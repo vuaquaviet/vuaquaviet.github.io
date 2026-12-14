@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbfc"/><stop offset="100%" stop-color="#fdf0f4"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g4)" rx="12" stroke="#e57373" stroke-width="2"/>
+  <text x="400" y="42" font-family="'Roboto Slab', serif" font-size="22" font-weight="bold" fill="#c2185b" text-anchor="middle">SƠ ĐỒ LUẬN TÌNH DUYÊN &amp; HÔN NHÂN TRONG TỬ VI</text>
+  <text x="400" y="68" font-family="Arial" font-size="14" fill="#555" text-anchor="middle">Khảo sát trục Mệnh - Phu Thê - Nô Bộc và các bộ Đào Hoa Tinh</text>
+
+  <g transform="translate(60, 110)">
+    <g transform="translate(0, 0)">
+      <rect width="320" height="150" rx="8" fill="#fff" stroke="#e91e63" stroke-width="2"/>
+      <text x="160" y="30" font-family="'Roboto Slab', serif" font-size="16" font-weight="bold" fill="#e91e63" text-anchor="middle">💖 BỘ SAO HỶ TÍN &amp; DUYÊN LÀNH</text>
+      <text x="20" y="65" font-family="Arial" font-size="13.5" fill="#333">• <b>Hồng Loan – Thiên Hỷ:</b> Duyên phận trời ban, tình cảm chân thành</text>
+      <text x="20" y="95" font-family="Arial" font-size="13.5" fill="#333">• <b>Đào Hoa:</b> Duyên ngầm, sức hút dị tính mạnh mẽ, giao tế rộng</text>
+      <text x="20" y="125" font-family="Arial" font-size="13.5" fill="#333">• <b>Hóa Khoa / Thiên Khôi:</b> Người bạn đời danh giá, môn đăng hộ đối</text>
+    </g>
+
+    <g transform="translate(360, 0)">
+      <rect width="320" height="150" rx="8" fill="#fff" stroke="#c62828" stroke-width="2"/>
+      <text x="160" y="30" font-family="'Roboto Slab', serif" font-size="16" font-weight="bold" fill="#c62828" text-anchor="middle">💔 BỘ SAO TRẮC TRỞ &amp; BẤT HÒA</text>
+      <text x="20" y="65" font-family="Arial" font-size="13.5" fill="#333">• <b>Cô Thần – Quả Tú:</b> Cô đơn, lạnh nhạt, khó sẻ chia thấu hiểu</text>
+      <text x="20" y="95" font-family="Arial" font-size="13.5" fill="#333">• <b>Phục Binh – Hóa Kỵ:</b> Nghi ngờ, ghen tuông, thị phi dèm pha</text>
+      <text x="20" y="125" font-family="Arial" font-size="13.5" fill="#333">• <b>Tả Phụ – Hữu Bật (Phu Thê):</b> Nguy cơ người thứ ba can thiệp</text>
+    </g>
+
+    <g transform="translate(0, 180)">
+      <rect width="680" height="130" rx="8" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+      <text x="340" y="30" font-family="'Roboto Slab', serif" font-size="16" font-weight="bold" fill="#7b1fa2" text-anchor="middle">💍 THỜI ĐIỂM KẾT HÔN &amp; HỶ TÍN BÙNG NỔ</text>
+      <text x="25" y="65" font-family="Arial" font-size="14" fill="#333">• Khi <b>Đại Hạn</b> bước vào cung Phu Thê hoặc cung có Hồng Loan, Thiên Hỷ, Hóa Lộc hội chiếu.</text>
+      <text x="25" y="95" font-family="Arial" font-size="14" fill="#333">• Khi <b>Lưu Niên Thái Tuế</b> trùng cung Phu Thê hoặc kích hoạt trục Nhất Lộc Tam Điểm cung Phu Thê.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">QUY TẮC TÍNH ĐẠI HẠN 10 NĂM TRONG TỬ VI</text>
+  <text x="400" y="65" text-anchor="middle" font-size="12.5" fill="#8C6524">Đại Hạn khởi từ Cung Mệnh theo Cục số → Chạy Thuận hoặc Nghịch theo Âm Dương Nam Nữ</text>
+
+  <!-- Left: Khởi Cục -->
+  <g transform="translate(40, 85)">
+    <rect width="340" height="335" rx="8" fill="#FFF" stroke="#2980B9" stroke-width="2"/>
+    <rect width="340" height="40" rx="8" fill="#D4E6F1"/>
+    <text x="170" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#154360">1. SỐ TUỔI KHỞI ĐẠI HẠN (THEO CỤC)</text>
+    <g transform="translate(20, 55)" font-size="13">
+      <text x="0" y="25" font-weight="700" fill="#154360">• Thủy Nhị Cục:</text><text x="150" y="25" fill="#555">Khởi từ 2 tuổi (2 - 11 tuổi)</text>
+      <text x="0" y="60" font-weight="700" fill="#154360">• Mộc Tam Cục:</text><text x="150" y="60" fill="#555">Khởi từ 3 tuổi (3 - 12 tuổi)</text>
+      <text x="0" y="95" font-weight="700" fill="#154360">• Kim Tứ Cục:</text><text x="150" y="95" fill="#555">Khởi từ 4 tuổi (4 - 13 tuổi)</text>
+      <text x="0" y="130" font-weight="700" fill="#154360">• Thổ Ngũ Cục:</text><text x="150" y="130" fill="#555">Khởi từ 5 tuổi (5 - 14 tuổi)</text>
+      <text x="0" y="165" font-weight="700" fill="#154360">• Hỏa Lục Cục:</text><text x="150" y="165" fill="#555">Khởi từ 6 tuổi (6 - 15 tuổi)</text>
+    </g>
+    <rect x="20" y="240" width="300" height="65" rx="6" fill="#EBF5FB" stroke="#AED6F1"/>
+    <text x="170" y="265" text-anchor="middle" font-size="12" font-weight="700" fill="#1B4F72">Đại Hạn đầu tiên luôn đóng tại CUNG MỆNH</text>
+    <text x="170" y="285" text-anchor="middle" font-size="11" fill="#555">Cứ mỗi 10 năm bước sang cung tiếp theo</text>
+  </g>
+
+  <!-- Right: Chiều quay -->
+  <g transform="translate(420, 85)">
+    <rect width="340" height="335" rx="8" fill="#FFF" stroke="#C0392B" stroke-width="2"/>
+    <rect width="340" height="40" rx="8" fill="#FADBD8"/>
+    <text x="170" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#922B21">2. CHIỀU ĐI THUẬN / NGHỊCH</text>
+    <g transform="translate(20, 55)" font-size="13">
+      <rect x="0" y="10" width="300" height="85" rx="6" fill="#F9EBEA" stroke="#E6B0AA"/>
+      <text x="150" y="35" text-anchor="middle" font-weight="800" fill="#C0392B">✔ ĐI THUẬN CHIỀU KIM ĐỒNG HỒ</text>
+      <text x="150" y="60" text-anchor="middle" font-size="12" fill="#555">DƯƠNG NAM &amp; ÂM NỮ</text>
+      <text x="150" y="80" text-anchor="middle" font-size="11" fill="#888">Mệnh → Phụ Mẫu → Phúc Đức...</text>
+
+      <rect x="0" y="115" width="300" height="85" rx="6" fill="#FDEDEC" stroke="#F5B7B1"/>
+      <text x="150" y="140" text-anchor="middle" font-weight="800" fill="#922B21">✔ ĐI NGHỊCH CHIỀU KIM ĐỒNG HỒ</text>
+      <text x="150" y="165" text-anchor="middle" font-size="12" fill="#555">ÂM NAM &amp; DƯƠNG NỮ</text>
+      <text x="150" y="185" text-anchor="middle" font-size="11" fill="#888">Mệnh → Huynh Đệ → Phu Thê...</text>
+    </g>
+    <rect x="20" y="270" width="300" height="35" rx="6" fill="#FEF9E7"/>
+    <text x="170" y="292" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7A4B00">Quy ước Can: Giáp Bính Mậu Canh Nhâm = Dương</text>
+  </g>
+</svg>

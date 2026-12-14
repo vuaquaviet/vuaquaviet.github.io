@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="100%" height="100%">
+  <defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffef9"/><stop offset="100%" stop-color="#fdf4e2"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g8)" rx="12" stroke="#d4af37" stroke-width="2"/>
+  <text x="400" y="42" font-family="'Roboto Slab', serif" font-size="22" font-weight="bold" fill="#7a2e00" text-anchor="middle">TỔNG HỢP 6 TRƯỜNG PHÁI TỬ VI TINH HOA TẠI VUAQUAVIET</text>
+  <text x="400" y="68" font-family="Arial" font-size="14" fill="#555" text-anchor="middle">Đầy đủ phương pháp từ Cổ Điển đến Thực Chiến Hiện Đại</text>
+
+  <g transform="translate(60, 95)">
+    <!-- Phái 1 -->
+    <rect x="0" y="0" width="210" height="175" rx="8" fill="#fff" stroke="#7a2e00" stroke-width="2"/>
+    <text x="105" y="30" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#7a2e00" text-anchor="middle">1. KHÂM THIÊN TỨ HÓA</text>
+    <text x="15" y="60" font-family="Arial" font-size="12.5" fill="#333">• Độc môn Tứ Hóa Tiên Thiên</text>
+    <text x="15" y="85" font-family="Arial" font-size="12.5" fill="#333">• Nhất Lộc/Kỵ Tam Điểm</text>
+    <text x="15" y="110" font-family="Arial" font-size="12.5" fill="#333">• Định chuẩn năm ứng kỳ</text>
+    <text x="15" y="145" font-family="Arial" font-size="12" font-weight="bold" fill="#7a2e00">Ứng dụng: Quyết định đại sự</text>
+
+    <!-- Phái 2 -->
+    <rect x="235" y="0" width="210" height="175" rx="8" fill="#fff" stroke="#1b9e20" stroke-width="2"/>
+    <text x="340" y="30" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#1b9e20" text-anchor="middle">2. PHI TINH LƯƠNG PHÁI</text>
+    <text x="250" y="60" font-family="Arial" font-size="12.5" fill="#333">• Lộc Đồ &amp; Kỵ Đồ toàn thư</text>
+    <text x="250" y="85" font-family="Arial" font-size="12.5" fill="#333">• Xuyên liên Thể Dụng 12 cung</text>
+    <text x="250" y="110" font-family="Arial" font-size="12.5" fill="#333">• Nghịch Thủy Kỵ đắc tài</text>
+    <text x="250" y="145" font-family="Arial" font-size="12" font-weight="bold" fill="#1b9e20">Ứng dụng: Dòng tiền &amp; Sự nghiệp</text>
+
+    <!-- Phái 3 -->
+    <rect x="470" y="0" width="210" height="175" rx="8" fill="#fff" stroke="#0044cc" stroke-width="2"/>
+    <text x="575" y="30" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#0044cc" text-anchor="middle">3. TỬ VI NAM PHÁI</text>
+    <text x="485" y="60" font-family="Arial" font-size="12.5" fill="#333">• 14 Chính tinh &amp; Cách cục</text>
+    <text x="485" y="85" font-family="Arial" font-size="12.5" fill="#333">• Vòng Thái Tuế, Bác Sĩ</text>
+    <text x="485" y="110" font-family="Arial" font-size="12.5" fill="#333">• Luận giải đa chiều chuẩn mực</text>
+    <text x="485" y="145" font-family="Arial" font-size="12" font-weight="bold" fill="#0044cc">Ứng dụng: Đọc tổng quan cuộc đời</text>
+
+    <!-- Phái 4 -->
+    <rect x="0" y="195" width="210" height="175" rx="8" fill="#fff" stroke="#c68a00" stroke-width="2"/>
+    <text x="105" y="225" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#c68a00" text-anchor="middle">4. TỬ VI ỨNG DỤNG (BỬU ĐÌNH)</text>
+    <text x="15" y="255" font-family="Arial" font-size="12.5" fill="#333">• Thái Tuế 6 sao đối lập</text>
+    <text x="15" y="280" font-family="Arial" font-size="12.5" fill="#333">• Trục Thiên Không &amp; Tam Minh</text>
+    <text x="15" y="305" font-family="Arial" font-size="12.5" fill="#333">• Triết lý nhân quả thức thời</text>
+    <text x="15" y="340" font-family="Arial" font-size="12" font-weight="bold" fill="#a67520">Ứng dụng: Tu tâm &amp; Tránh cạm bẫy</text>
+
+    <!-- Phái 5 -->
+    <rect x="235" y="195" width="210" height="175" rx="8" fill="#fff" stroke="#7b1fa2" stroke-width="2"/>
+    <text x="340" y="225" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#7b1fa2" text-anchor="middle">5. TỬ VI HIỆN ĐẠI</text>
+    <text x="250" y="255" font-family="Arial" font-size="12.5" fill="#333">• Tâm lý học &amp; Hành vi số</text>
+    <text x="250" y="280" font-family="Arial" font-size="12.5" fill="#333">• Phân tích ma trận bộ sao</text>
+    <text x="250" y="305" font-family="Arial" font-size="12.5" fill="#333">• Thực tế thời đại công nghệ</text>
+    <text x="250" y="340" font-family="Arial" font-size="12" font-weight="bold" fill="#7b1fa2">Ứng dụng: Định vị bản thân</text>
+
+    <!-- Phái 6 -->
+    <rect x="470" y="195" width="210" height="175" rx="8" fill="#fff" stroke="#cc0000" stroke-width="2"/>
+    <text x="575" y="225" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#cc0000" text-anchor="middle">6. TỬ VI CỤ TỪ TẰNG SINH</text>
+    <text x="485" y="255" font-family="Arial" font-size="12.5" fill="#333">• Bí truyền kinh nghiệm cụ Từ</text>
+    <text x="485" y="280" font-family="Arial" font-size="12.5" fill="#333">• Nhận diện tướng mạo, cốt cách</text>
+    <text x="485" y="305" font-family="Arial" font-size="12.5" fill="#333">• Khảo sát họa phúc gia truyền</text>
+    <text x="485" y="340" font-family="Arial" font-size="12" font-weight="bold" fill="#cc0000">Ứng dụng: Nhìn thấu nhân tướng</text>
+  </g>
+</svg>

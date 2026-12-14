@@ -1,0 +1,3578 @@
+﻿/**
+ * VUA QUẢ VIỆT - SHARED MODULE (vqv_shared.js)
+ * Milestone 1: Design System & Universal Nav/Copy Engine
+ * - Universal Dual Navigation Menu (#vqv-nav-top, #vqv-nav-bottom)
+ * - Dual Copy Buttons (#btn-copy-reading-top, #btn-copy-reading-bottom)
+ * - Clean Plain-Text Extraction & Clipboard API with Fallback
+ * - Feedback Toast Notification ("Đã sao chép nội dung bài luận!")
+ * - Cross-Page Profile State Persistence (vqv_tuvi_profile in localStorage)
+ */
+
+(function () {
+  'use strict';
+
+  // 1. REGISTRY OF THE ASTROLOGICAL SCHOOLS / READING MODULES (R5: includes xem-48-su-viec)
+  const SCHOOLS = [
+    { key: 'nam-phai-moi', title: 'Nam Phái Mới', file: 'tu-vi-nam-phai', panelId: 'tv-namphai-moi-panel', order: 0 },
+    { key: 'tong-luan', title: 'Tổng Luận', file: 'tong-luan', panelId: 'tv-luanvan', order: 1 },
+    { key: 'kham-thien', title: 'Khâm Thiên Tứ Hóa', file: 'tu-vi-kham-thien-tu-hoa', panelId: 'tv-khamthien-panel', order: 2 },
+    { key: 'ung-dung', title: 'Tử Vi Ứng Dụng', file: 'tu-vi-ung-dung', panelId: 'tv-tvud-panel', order: 3 },
+    { key: 'luong-phai', title: 'Phi Tinh Lương Phái', file: 'tu-vi-phi-tinh-luong-phai', panelId: 'tv-luong-panel', order: 4 },
+    { key: 'nam-phai', title: 'Tử Vi Nam Phái', file: 'tu-vi-nam-phai', panelId: 'tkt-lg', order: 5 },
+    { key: 'cu-tu', title: 'Nam Bắc Phái Kết Hợp', file: 'tu-vi-mien-phi', panelId: 'tv-luan', order: 6 },
+    { key: 'hien-dai', title: 'Tử Vi Hiện Đại', file: 'tu-vi-hien-dai', panelId: 'tv-tvhd-panel', order: 7 },
+    { key: 'phu-tu-vi', title: 'Phú Tử Vi', file: 'phu-tu-vi', panelId: 'tv-phu', order: 8 },
+    { key: 'tien-doan', title: 'Tiên Đoán Đến Từng Giờ', file: 'tien-doan-chi-tiet', panelId: 'tdct-wrap', order: 9 },
+    { key: 'xem-48-su-viec', title: 'Xem 48 Sự Việc', file: 'xem-48-su-viec', panelId: 'm48-wrap', order: 10 }
+  ];
+
+  // Helper to determine target URL (supports both static clean URLs and local file:/// / .html preview)
+  function getSchoolHref(school) {
+    const isHtml = window.location.protocol === 'file:' || window.location.pathname.endsWith('.html');
+    return isHtml ? (school.file + '.html') : ('/' + school.file);
+  }
+
+  // Detect current school based on current URL
+  function detectCurrentSchool() {
+    const path = window.location.pathname.toLowerCase();
+    for (let i = 0; i < SCHOOLS.length; i++) {
+      if (path.indexOf(SCHOOLS[i].file.toLowerCase()) !== -1) {
+        return SCHOOLS[i];
+      }
+    }
+    return SCHOOLS[0]; // Default to Tổng Luận
+  }
+
+  let activeSchool = detectCurrentSchool();
+  function isTongLuanContext() {
+    const p = (window.location && window.location.pathname ? window.location.pathname.toLowerCase() : '');
+    return p.indexOf('tong-luan') !== -1 ||
+           p === '/' ||
+           p.endsWith('/index.html') ||
+           p.endsWith('index.html') ||
+           p === '' ||
+           !!(document.getElementById('acc-root') || document.getElementById('tv-luanvan'));
+  }
+  let isTongLuanPage = isTongLuanContext();
+
+  // 1B. PA5 SUBPAGE HEADER & THEME UNIFICATION
+  const PA5_LOGO_URL = 'https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png';
+  // Thanh điều hướng chính dùng chung (Desktop + Mobile drawer); thay Lập Lá Số bằng Tra Lá Số Sai Giờ, giữ Lưu Trữ sau Học Tử Vi Miễn Phí
+  const PA5_CONCISE_LINKS = [
+    { path: '/', label: 'Trang Chủ', matchExact: true },
+    { path: '/gioi-thieu', label: 'Giới Thiệu' },
+    { path: '/kiem-tra-la-so', label: 'Tra Lá Số Sai Giờ' },
+    { path: '/xem-que', label: 'Xem Quẻ' },
+    { path: '/xem-ngay-tot', label: 'Lịch Ngày Tốt' },
+    { path: '/tu-dien-tu-vi', label: 'Từ Điển Tử Vi', matchPrefix: true },
+    { path: '/hoc-tu-vi', label: 'Học Tử Vi Miễn Phí', matchPrefix: true },
+    { path: '/tong-luan', label: 'Lưu Trữ' }
+  ];
+  // Danh sách mục con bên trong dropdown Menu Đầy Đủ (19 mục: Tiên Đoán Đến Từng Giờ ngay sau 48 Sự Việc; Độ Số 12 Cung ngay sau Độ Số Tài Chính (BĐS))
+  const PA5_LEGACY_17_LINKS = [
+    { path: '/tu-vi-phi-tinh-luong-phai', label: 'Phi Tinh Lương Phái' },
+    { path: '/tu-vi-kham-thien-tu-hoa', label: 'Khâm Thiên Tứ Hóa' },
+    { path: '/tu-vi-ung-dung', label: 'Tử Vi Ứng Dụng' },
+    { path: '/tu-vi-hien-dai', label: 'Tử Vi Hiện Đại' },
+    { path: '/tu-vi-nam-phai', label: 'Tử Vi Nam Phái' },
+    { path: '/tu-vi-mien-phi', label: 'Tử Vi Cụ Từ' },
+    { path: '/xem-48-su-viec', label: '48 Sự Việc' },
+    { path: '/tien-doan-chi-tiet', label: 'Tiên Đoán Đến Từng Giờ' },
+    { path: '/huu-duyen', label: 'Hữu Duyên' },
+    { path: '/phu-tu-vi', label: 'Phú Tử Vi' },
+    { path: '/lap-la-so-tu-vi', label: 'Lập Lá Số Tử Vi' },
+    { path: '/kiem-tra-la-so', label: 'Kiểm Tra Lá Số' },
+    { path: '/blog', label: 'Blog/Bài Viết Hay', matchPrefix: true },
+    { path: '/bi-kip-tu-vi', label: 'Nội Công Nam Bắc Phái' },
+    { path: '/kien-thuc-mat-truyen', label: 'Nội Công Tử Vi' },
+    { path: '/noi-truyen', label: 'Nội Truyền' },
+    { path: '/do-so-la-so', label: 'Độ Số Của Lá Số' },
+    { path: '/do-so-tai-chinh', label: 'Độ Số Tài Chính (BĐS)' },
+    { path: '/do-so-12-cung', label: 'Độ Số 12 Cung' }
+  ];
+
+  // Normalize URL pathname so both clean URLs (/gioi-thieu) and static .html (/gioi-thieu.html) match cleanly
+  function normalizeNavPath(rawPath) {
+    let p = (rawPath || '/').toLowerCase().split('?')[0].split('#')[0];
+    p = p.replace(/\/index\.html$/, '').replace(/\.html$/, '');
+    if (!p || p === '/index') return '/';
+    return p.replace(/\/+$/, '') || '/';
+  }
+
+  // Resolve href cleanly for both clean-URL production and static .html / file:// preview
+  function resolveSubpageHref(cleanPath) {
+    const loc = window.location || {};
+    const path = (loc.pathname || '').toLowerCase();
+    const isHtmlPreview = loc.protocol === 'file:' || path.endsWith('.html');
+    if (!isHtmlPreview) return cleanPath;
+
+    let prefix = '/';
+    if (loc.protocol === 'file:') {
+      const idx = path.lastIndexOf('/vuaquaviet/');
+      if (idx !== -1) {
+        const sub = path.slice(idx + '/vuaquaviet/'.length);
+        const depth = Math.max(0, sub.split('/').length - 1);
+        prefix = depth > 0 ? '../'.repeat(depth) : '';
+      } else {
+        prefix = '';
+      }
+    }
+    if (cleanPath === '/') return prefix + 'index.html';
+    return prefix + cleanPath.replace(/^\//, '') + '.html';
+  }
+
+  function isNavPathActive(item, currentNormPath) {
+    const targetNorm = normalizeNavPath(item.path);
+    if (item.matchExact || targetNorm === '/') {
+      return currentNormPath === targetNorm;
+    }
+    if (currentNormPath === targetNorm) return true;
+    if (item.matchPrefix && currentNormPath.indexOf(targetNorm + '/') === 0) return true;
+    return false;
+  }
+
+  // Kích hoạt đồng bộ cơ chế hover-bridge (độ trễ đóng 200ms), click/tap mobile và bàn phím cho Menu Đầy Đủ trên mọi trang
+  function wirePa5FullMenuInteractive() {
+    const fullBtn = document.getElementById('pa5-fullmenu-btn');
+    const fullDropdown = document.getElementById('pa5-fullmenu-dropdown');
+    const fullItem = fullBtn ? fullBtn.closest('.pa5-fullmenu-item') : null;
+    const mobBtn = document.getElementById('pa5-mobile-menu-btn');
+    const navLinks = document.getElementById('pa5-nav-links');
+
+    if (!fullBtn || !fullDropdown) return;
+
+    const HOVER_CLOSE_DELAY_MS = 200;
+    let hoverCloseTimer = null;
+    let lastTouchTs = 0;
+    let clickPinned = false;
+
+    const cancelHoverClose = function () {
+      if (hoverCloseTimer) {
+        clearTimeout(hoverCloseTimer);
+        hoverCloseTimer = null;
+      }
+    };
+
+    const isDesktopHoverAllowed = function () {
+      if (Date.now() - lastTouchTs < 600) return false;
+      if (window.innerWidth <= 1120) return false;
+      if (window.matchMedia) {
+        try {
+          if (window.matchMedia('(hover: none)').matches && !window.matchMedia('(pointer: fine)').matches) {
+            return false;
+          }
+        } catch (e) {}
+      }
+      return true;
+    };
+
+    const openFullMenu = function (fromClick) {
+      cancelHoverClose();
+      if (fromClick) clickPinned = true;
+      if (fullItem) {
+        fullItem.classList.add('is-open');
+        if (!fromClick) fullItem.classList.add('is-hover-open');
+      }
+      fullDropdown.classList.add('is-open');
+      fullBtn.setAttribute('aria-expanded', 'true');
+    };
+
+    const closeFullMenu = function () {
+      cancelHoverClose();
+      clickPinned = false;
+      if (fullItem) {
+        fullItem.classList.remove('is-open', 'is-hover-open');
+      }
+      fullDropdown.classList.remove('is-open');
+      fullBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    const scheduleHoverClose = function () {
+      if (!isDesktopHoverAllowed()) return;
+      cancelHoverClose();
+      hoverCloseTimer = setTimeout(function () {
+        const stillHovering =
+          (fullItem && fullItem.matches && fullItem.matches(':hover')) ||
+          (fullBtn.matches && fullBtn.matches(':hover')) ||
+          (fullDropdown.matches && fullDropdown.matches(':hover'));
+        if (stillHovering) return;
+        if (!clickPinned) {
+          closeFullMenu();
+        }
+      }, HOVER_CLOSE_DELAY_MS);
+    };
+
+    // Lưu hàm đóng chung để mobile drawer / nút ngoài có thể gọi đồng bộ
+    fullBtn._pa5_closeFullMenu = closeFullMenu;
+
+    // Gắn cơ chế hover mượt có cầu nối & trễ đóng 200ms trên wrapper, nút và dropdown panel
+    if (!fullBtn._pa5_hover_wired) {
+      fullBtn._pa5_hover_wired = true;
+
+      const onTouchMark = function () {
+        lastTouchTs = Date.now();
+      };
+      if (fullItem) fullItem.addEventListener('touchstart', onTouchMark, { passive: true });
+      fullBtn.addEventListener('touchstart', onTouchMark, { passive: true });
+
+      const onHoverEnter = function () {
+        if (!isDesktopHoverAllowed()) return;
+        openFullMenu(false);
+      };
+      const onHoverLeave = function () {
+        scheduleHoverClose();
+      };
+
+      if (fullItem) {
+        fullItem.addEventListener('mouseenter', onHoverEnter);
+        fullItem.addEventListener('mouseleave', onHoverLeave);
+        fullItem.addEventListener('focusout', function (e) {
+          if (!fullItem.contains(e.relatedTarget) && !clickPinned) {
+            scheduleHoverClose();
+          }
+        });
+      }
+      fullBtn.addEventListener('mouseenter', onHoverEnter);
+      fullBtn.addEventListener('mouseleave', onHoverLeave);
+      fullDropdown.addEventListener('mouseenter', onHoverEnter);
+      fullDropdown.addEventListener('mouseleave', onHoverLeave);
+
+      // Ủy quyền click trên container để luôn đóng dropdown kể cả khi danh sách link được hydrate lại
+      fullDropdown.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('a')) {
+          closeFullMenu();
+        }
+      });
+    }
+
+    // Gắn cơ chế click/tap (ưu tiên cảm ứng/mobile & ghim mở trên desktop nếu bấm trực tiếp)
+    if (!fullBtn._pa5_wired) {
+      fullBtn._pa5_wired = true;
+      fullBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isDesktopHoverAllowed()) {
+          if (fullDropdown.classList.contains('is-open') && clickPinned) {
+            closeFullMenu();
+          } else {
+            openFullMenu(true);
+          }
+        } else {
+          const nextOpen = !fullDropdown.classList.contains('is-open');
+          if (nextOpen) {
+            openFullMenu(true);
+          } else {
+            closeFullMenu();
+          }
+        }
+      });
+    }
+
+    if (mobBtn && navLinks && !mobBtn._pa5_wired) {
+      mobBtn._pa5_wired = true;
+      mobBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const opened = navLinks.classList.toggle('is-mobile-open');
+        mobBtn.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        if (!opened) closeFullMenu();
+      });
+    }
+
+    if (!document._pa5_subnav_outside_wired) {
+      document._pa5_subnav_outside_wired = true;
+      document.addEventListener('click', function (e) {
+        const curBtn = document.getElementById('pa5-fullmenu-btn');
+        const curDrop = document.getElementById('pa5-fullmenu-dropdown');
+        const curItem = curBtn ? curBtn.closest('.pa5-fullmenu-item') : null;
+        const curNav = document.getElementById('pa5-nav-links');
+        const curMob = document.getElementById('pa5-mobile-menu-btn');
+        if (curItem && curDrop && curDrop.classList.contains('is-open') && !curItem.contains(e.target)) {
+          if (curBtn && typeof curBtn._pa5_closeFullMenu === 'function') curBtn._pa5_closeFullMenu();
+        }
+        if (curNav && curMob && curNav.classList.contains('is-mobile-open') && !curNav.contains(e.target) && !curMob.contains(e.target)) {
+          curNav.classList.remove('is-mobile-open');
+          curMob.setAttribute('aria-expanded', 'false');
+          if (curBtn && typeof curBtn._pa5_closeFullMenu === 'function') curBtn._pa5_closeFullMenu();
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const curBtn = document.getElementById('pa5-fullmenu-btn');
+          const curNav = document.getElementById('pa5-nav-links');
+          const curMob = document.getElementById('pa5-mobile-menu-btn');
+          if (curBtn && typeof curBtn._pa5_closeFullMenu === 'function') curBtn._pa5_closeFullMenu();
+          if (curNav && curMob && curNav.classList.contains('is-mobile-open')) {
+            curNav.classList.remove('is-mobile-open');
+            curMob.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    }
+  }
+
+  // Bảo đảm #pa5-fullmenu-dropdown luôn có đủ 19 mục từ PA5_LEGACY_17_LINKS (kể cả khi HTML tĩnh bị thiếu)
+  function ensurePa5FullMenuDropdown() {
+    const fullDropdown = document.getElementById('pa5-fullmenu-dropdown');
+    if (!fullDropdown) return;
+    const currentNorm = normalizeNavPath(window.location ? window.location.pathname : '/');
+    const existingAnchors = Array.from(fullDropdown.querySelectorAll('a'));
+    const existingNorms = existingAnchors.map(a => normalizeNavPath(a.getAttribute('href') || ''));
+    const expectedNorms = PA5_LEGACY_17_LINKS.map(item => normalizeNavPath(item.path));
+    const needsSync =
+      existingNorms.length !== expectedNorms.length ||
+      expectedNorms.some((norm, idx) => existingNorms[idx] !== norm);
+
+    let hasDropdownActive = false;
+    if (needsSync) {
+      fullDropdown.innerHTML = PA5_LEGACY_17_LINKS.map(item => {
+        const active = isNavPathActive(item, currentNorm);
+        if (active) hasDropdownActive = true;
+        const cls = active ? ' class="active"' : '';
+        return `<a href="${resolveSubpageHref(item.path)}"${cls}>${item.label}</a>`;
+      }).join('');
+    } else {
+      existingAnchors.forEach((a, idx) => {
+        const item = PA5_LEGACY_17_LINKS[idx];
+        const active = item ? isNavPathActive(item, currentNorm) : false;
+        if (active) hasDropdownActive = true;
+        a.classList.toggle('active', active);
+      });
+    }
+
+    const fullBtn = document.getElementById('pa5-fullmenu-btn');
+    if (fullBtn) {
+      const hasConciseActive = PA5_CONCISE_LINKS.some(item => isNavPathActive(item, currentNorm));
+      fullBtn.classList.toggle('is-active-child', !hasConciseActive && hasDropdownActive);
+    }
+  }
+
+  // Upgrade legacy subpage header/menu into unified Emerald + Gold PA5 navigation bar
+  function upgradeSubpageChrome() {
+    if (!document.body || document.body.classList.contains('vqv-pa5-home')) {
+      ensurePa5FullMenuDropdown();
+      wirePa5FullMenuInteractive();
+      return;
+    }
+
+    document.body.classList.add('vqv-pa5-subpage');
+    if (document.getElementById('pa5-subpage-header')) {
+      ensurePa5FullMenuDropdown();
+      wirePa5FullMenuInteractive();
+      return;
+    }
+
+    const legacyHeader = document.querySelector('.header-wrapper') || document.getElementById('header-wrapper');
+    const legacyMenu = document.querySelector('.menu-full') || document.getElementById('menu-nav');
+    if (!legacyHeader && !legacyMenu) {
+      wirePa5FullMenuInteractive();
+      return;
+    }
+
+    const currentNorm = normalizeNavPath(window.location ? window.location.pathname : '/');
+    let hasConciseActive = false;
+
+    const conciseHtml = PA5_CONCISE_LINKS.map(item => {
+      const active = isNavPathActive(item, currentNorm);
+      if (active) hasConciseActive = true;
+      const cls = active ? ' class="active"' : '';
+      return `<li><a href="${resolveSubpageHref(item.path)}"${cls}>${item.label}</a></li>`;
+    }).join('');
+
+    let hasDropdownActive = false;
+    const dropdownHtml = PA5_LEGACY_17_LINKS.map(item => {
+      const active = isNavPathActive(item, currentNorm);
+      if (active) hasDropdownActive = true;
+      const cls = active ? ' class="active"' : '';
+      return `<a href="${resolveSubpageHref(item.path)}"${cls}>${item.label}</a>`;
+    }).join('');
+
+    const triggerCls = (!hasConciseActive && hasDropdownActive)
+      ? 'pa5-fullmenu-trigger is-active-child'
+      : 'pa5-fullmenu-trigger';
+
+    const headerEl = document.createElement('header');
+    headerEl.id = 'pa5-subpage-header';
+    headerEl.className = 'pa5-sub-header';
+    headerEl.innerHTML = `
+      <div class="pa5-nav-wrap">
+        <div class="pa5-nav-inner">
+          <a href="${resolveSubpageHref('/')}" class="pa5-brand">
+            <span class="pa5-brand-logo-wrap"><img class="pa5-brand-logo" src="${PA5_LOGO_URL}" alt="Vua Quà Việt"></span>
+            <span>Vua Quà Việt</span>
+          </a>
+          <ul class="pa5-nav-links" id="pa5-nav-links">
+            ${conciseHtml}
+            <li class="pa5-fullmenu-item">
+              <button type="button" class="${triggerCls}" id="pa5-fullmenu-btn" aria-expanded="false">Menu Đầy Đủ ▾</button>
+              <div class="pa5-fullmenu-dropdown" id="pa5-fullmenu-dropdown">${dropdownHtml}</div>
+            </li>
+          </ul>
+          <div class="pa5-nav-actions">
+            <button type="button" class="pa5-mobile-menu-btn" id="pa5-mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const anchorNode = legacyHeader || legacyMenu;
+    if (anchorNode && anchorNode.parentNode) {
+      anchorNode.parentNode.insertBefore(headerEl, anchorNode);
+    } else {
+      document.body.insertBefore(headerEl, document.body.firstChild);
+    }
+
+    // Gắn tương tác hover-bridge + click/mobile cho thanh điều hướng vừa dựng
+    wirePa5FullMenuInteractive();
+    upgradeSubpageChartUI();
+    ensureFooterDoSoLink();
+  }
+
+  // R6: Đồng bộ link "Độ Số Của Lá Số", "Độ Số Tài Chính (BĐS)" & "Độ Số 12 Cung" ở cuối danh sách footer (.tv-flist ul) toàn trang
+  function ensureFooterDoSoLink() {
+    try {
+      const lists = document.querySelectorAll('.tv-flist ul');
+      lists.forEach(ul => {
+        if (!ul) return;
+        let dosoLink = ul.querySelector('a[href*="do-so-la-so"]');
+        if (!dosoLink) {
+          const li = document.createElement('li');
+          dosoLink = document.createElement('a');
+          dosoLink.href = resolveSubpageHref('/do-so-la-so');
+          dosoLink.textContent = 'Độ Số Của Lá Số';
+          li.appendChild(dosoLink);
+          ul.appendChild(li);
+        }
+        // Kiểm tra độc lập cho Độ Số Tài Chính (BĐS), chèn ngay sau /do-so-la-so
+        let tcLink = ul.querySelector('a[href*="do-so-tai-chinh"]');
+        if (!tcLink) {
+          const tcLi = document.createElement('li');
+          tcLink = document.createElement('a');
+          tcLink.href = resolveSubpageHref('/do-so-tai-chinh');
+          tcLink.textContent = 'Độ Số Tài Chính (BĐS)';
+          tcLi.appendChild(tcLink);
+          const dosoLi = dosoLink && dosoLink.closest ? dosoLink.closest('li') : null;
+          if (dosoLi && dosoLi.parentNode === ul) {
+            ul.insertBefore(tcLi, dosoLi.nextSibling);
+          } else {
+            ul.appendChild(tcLi);
+          }
+        }
+        // Kiểm tra độc lập cho Độ Số 12 Cung, chèn ngay sau /do-so-tai-chinh (giữ /do-so-la-so -> /do-so-tai-chinh kề nhau)
+        if (!ul.querySelector('a[href*="do-so-12-cung"]')) {
+          const d12Li = document.createElement('li');
+          const d12A = document.createElement('a');
+          d12A.href = resolveSubpageHref('/do-so-12-cung');
+          d12A.textContent = 'Độ Số 12 Cung';
+          d12Li.appendChild(d12A);
+          const tcLi = tcLink && tcLink.closest ? tcLink.closest('li') : null;
+          if (tcLi && tcLi.parentNode === ul) {
+            ul.insertBefore(d12Li, tcLi.nextSibling);
+          } else {
+            const dosoLi = dosoLink && dosoLink.closest ? dosoLink.closest('li') : null;
+            if (dosoLi && dosoLi.parentNode === ul) {
+              ul.insertBefore(d12Li, dosoLi.nextSibling);
+            } else {
+              ul.appendChild(d12Li);
+            }
+          }
+        }
+      });
+    } catch (e) {}
+  }
+
+  // Upgrade #tv-form and #pa5-board-controls on all subpages containing #tv-app
+  // Moves real DOM nodes (zero cloning) so existing inline listeners & IDs stay 100% intact
+  function upgradeSubpageChartUI() {
+    if (!document.body || document.body.classList.contains('vqv-pa5-home')) return;
+
+    const app = document.getElementById('tv-app');
+    const form = document.getElementById('tv-form');
+    if (!app || !form || form._pa5_sub_upgraded) return;
+    form._pa5_sub_upgraded = true;
+
+    const solarRow = document.getElementById('tv-solar-row');
+    const lunarRow = document.getElementById('tv-lunar-row');
+
+    function setSubpageCalendarMode(cal) {
+      const isLunar = (cal === 'lunar');
+      form.classList.toggle('pa5-cal-lunar', isLunar);
+      form.classList.toggle('pa5-cal-solar', !isLunar);
+      if (solarRow) solarRow.classList.toggle('active-cal', !isLunar);
+      if (lunarRow) lunarRow.classList.toggle('active-cal', isLunar);
+      form.querySelectorAll('.pa5-cal-pill').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-cal') === (isLunar ? 'lunar' : 'solar'));
+      });
+    }
+
+    if (!window.VQV_PA5) {
+      window.VQV_PA5 = { setCalendarMode: setSubpageCalendarMode };
+    } else if (typeof window.VQV_PA5.setCalendarMode !== 'function') {
+      window.VQV_PA5.setCalendarMode = setSubpageCalendarMode;
+    }
+
+    // 1. Inject Loại lịch [Dương | Âm] switch right after Giới tính
+    const genderLabel = form.querySelector('.lbl-gender');
+    if (genderLabel && !form.querySelector('.pa5-cal-switch-wrap')) {
+      const calWrap = document.createElement('div');
+      calWrap.className = 'pa5-cal-switch-wrap';
+      calWrap.innerHTML = `
+        <span>Loại lịch</span>
+        <div class="pa5-cal-switch" role="group" aria-label="Chọn Dương lịch hoặc Âm lịch">
+          <button type="button" class="pa5-cal-pill is-active" data-cal="solar">Dương</button>
+          <button type="button" class="pa5-cal-pill" data-cal="lunar">Âm</button>
+        </div>
+      `;
+      if (genderLabel.nextSibling) {
+        genderLabel.parentNode.insertBefore(calWrap, genderLabel.nextSibling);
+      } else {
+        genderLabel.parentNode.appendChild(calWrap);
+      }
+      calWrap.querySelectorAll('.pa5-cal-pill').forEach(btn => {
+        btn.addEventListener('click', function () {
+          setSubpageCalendarMode(this.getAttribute('data-cal'));
+        });
+      });
+    }
+
+    const initIsLunar = !!(lunarRow && lunarRow.classList.contains('active-cal'));
+    setSubpageCalendarMode(initIsLunar ? 'lunar' : 'solar');
+
+    // 2. Rename primary submit button to "Xem Lá Số Ngay"
+    const submitBtn = form.querySelector('button[type="submit"].tv-btn-primary') || form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.textContent = 'Xem Lá Số Ngay';
+    }
+
+    // 3. Move chart action buttons, toggles, and Kiểu chips into 2-row #pa5-board-controls above #tv-viewport
+    const viewport = document.getElementById('tv-viewport');
+    if (viewport && viewport.parentNode && !document.getElementById('pa5-board-controls')) {
+      const saveBtn = document.getElementById('tv-btn-save-img');
+      const copyBtn = document.getElementById('tv-btn-copy-code');
+      const togglesGroup = form.querySelector('.tv-toggles-group');
+      const modesBar = form.querySelector('.tv-modes-bar');
+      const copyBox = document.getElementById('tv-copy-container');
+
+      const boardControls = document.createElement('div');
+      boardControls.className = 'pa5-board-controls';
+      boardControls.id = 'pa5-board-controls';
+
+      const actionRow = document.createElement('div');
+      actionRow.className = 'tv-row';
+      actionRow.id = 'pa5-board-actions-row';
+
+      const quickRunBtn = document.createElement('button');
+      quickRunBtn.type = 'button';
+      quickRunBtn.className = 'tv-btn tv-btn-primary';
+      quickRunBtn.id = 'pa5-quick-run-btn';
+      quickRunBtn.textContent = 'Lập Lá Số';
+      quickRunBtn.addEventListener('click', function () {
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit(submitBtn || undefined);
+        } else if (submitBtn && typeof submitBtn.click === 'function') {
+          submitBtn.click();
+        } else {
+          form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        }
+      });
+
+      actionRow.appendChild(quickRunBtn);
+      if (saveBtn) actionRow.appendChild(saveBtn);
+      if (copyBtn) actionRow.appendChild(copyBtn);
+      if (togglesGroup) actionRow.appendChild(togglesGroup);
+
+      boardControls.appendChild(actionRow);
+      if (modesBar) boardControls.appendChild(modesBar);
+
+      viewport.parentNode.insertBefore(boardControls, viewport);
+      if (copyBox) {
+        viewport.parentNode.insertBefore(copyBox, viewport);
+      }
+    }
+
+    // Năm xem và Tứ Hóa luôn hiển thị sẵn bên cạnh ngày giờ sinh theo yêu cầu toàn web
+    const existingExtraBar = document.querySelector('.pa5-sub-extra-bar');
+    if (existingExtraBar) existingExtraBar.remove();
+  }
+
+  // 2. TOAST NOTIFICATION ENGINE
+  function getOrCreateToast() {
+    let toast = document.getElementById('vqv-toast');
+    if (!toast && document.body) {
+      toast = document.createElement('div');
+      toast.id = 'vqv-toast';
+      document.body.appendChild(toast);
+    }
+    return toast;
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = getOrCreateToast();
+    if (!toast) return;
+    toast.innerHTML = `<span style="font-size:16px;">✓</span> <span>${message}</span>`;
+    toast.classList.remove('show');
+    void toast.offsetWidth; // Force reflow so animation re-triggers
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2600);
+  }
+
+  function getAllAccItems() {
+    return document.querySelectorAll('#pa5-tl-reading .acc-item, #acc-root .acc-item');
+  }
+
+  function getOpenAccItem() {
+    return document.querySelector('#pa5-tl-reading .acc-item:not(.acc-closed), #acc-root .acc-item:not(.acc-closed)');
+  }
+
+  // 3. CLEAN PLAIN-TEXT EXTRACTION
+  function getActiveReadingElement() {
+    if (isTongLuanPage) {
+      // In tong-luan.html, inspect if a specific panel inside #pa5-tl-reading or #acc-root is open
+      const root = document.getElementById('acc-root');
+      if (root || document.getElementById('pa5-tl-reading')) {
+        // Check currently active school's panel
+        const targetPanel = document.getElementById(activeSchool.panelId);
+        if (targetPanel && !targetPanel.classList.contains('acc-closed')) {
+          return targetPanel;
+        }
+        // Otherwise find first visible acc-item
+        const openItem = getOpenAccItem();
+        if (openItem) return openItem;
+      }
+      return document.getElementById('tv-luanvan') || document.getElementById('pa5-tl-reading') || document.getElementById('acc-root') || document.getElementById('tv-app');
+    }
+
+    // On specific school page, return its primary panel
+    const specificPanel = document.getElementById(activeSchool.panelId);
+    if (specificPanel) return specificPanel;
+
+    // Fallbacks
+    return document.getElementById('tkt-lg') ||
+           document.getElementById('tdct-wrap') ||
+           document.getElementById('tv-luan') ||
+           document.getElementById('tv-khamthien-panel') ||
+           document.getElementById('tv-tvud-panel') ||
+           document.getElementById('tv-luong-panel') ||
+           document.getElementById('tv-tvhd-panel') ||
+           document.getElementById('tv-phu') ||
+           document.getElementById('tv-app');
+  }
+
+  function extractCleanText(panelEl) {
+    if (!panelEl) return '';
+    const clone = panelEl.cloneNode(true);
+
+    // Elements to strip out completely (chrome, navigation, copy buttons, tabs, controls)
+    const excludeSelectors = [
+      '#vqv-nav-top', '#vqv-nav-bottom',
+      '.vqv-reading-header', '.vqv-reading-footer',
+      '.vqv-luan-footer-menu', '.vqv-footer-label', '.vqv-footer-tabs',
+      '#btn-copy-reading-top', '#btn-copy-reading-bottom', '.vqv-copy-btn',
+      '.kt-tabs', '.tvud-tabs', '.lp-tabs', '.tvhd-tabs', '.tl-tabs', '.ev48-tabs', '.npm-tabs', '.tabs', '#tkt-lg .tabs',
+      '.acc-h', '.no-copy', '#vqv-restricted-topbar', '#vqv-home-guide-root', '#vqv-sec-guide-root', '.vqv-guide-root', 'script', 'style', 'noscript', 'button', 'input', 'select'
+    ];
+
+    excludeSelectors.forEach(sel => {
+      clone.querySelectorAll(sel).forEach(el => el.remove());
+    });
+
+    let raw = clone.innerText || clone.textContent || '';
+    
+    // Normalize newlines and spaces
+    let clean = raw
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/\t/g, ' ')
+      .replace(/[ \u00a0]+/g, ' ')
+      .replace(/\n\s*\n\s*\n+/g, '\n\n')
+      .trim();
+
+    return clean;
+  }
+
+  function isNoCopyUiPage() {
+    return !!(typeof document !== 'undefined' && document.body && document.body.dataset && document.body.dataset.noCopyUi === '1');
+  }
+
+  // 4. CLIPBOARD COPY ENGINE WITH FALLBACK
+  function copyTextToClipboard(text, onSuccess, onError) {
+    if (isNoCopyUiPage()) {
+      if (onError) onError(new Error('Chức năng sao chép bị vô hiệu hóa trên trang bảo vệ.'));
+      return;
+    }
+    if (!text || !text.trim()) {
+      if (onError) onError(new Error('Nội dung bài luận đang tải hoặc trống.'));
+      return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+        fallbackCopyText(text, onSuccess, onError);
+      });
+    } else {
+      fallbackCopyText(text, onSuccess, onError);
+    }
+  }
+
+  function fallbackCopyText(text, onSuccess, onError) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      const success = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (success) {
+        if (onSuccess) onSuccess();
+      } else {
+        if (onError) onError(new Error('Lỗi copy bằng execCommand'));
+      }
+    } catch (err) {
+      if (onError) onError(err);
+    }
+  }
+
+  let copyButtonTimer = null;
+  function handleCopyAction(buttonEl) {
+    if (isNoCopyUiPage()) return;
+    const readingEl = getActiveReadingElement();
+    // Bảo đảm panel lazy-render đã dựng xong nội dung trước khi trích xuất text sao chép
+    if (readingEl && readingEl.id && typeof window.__VQV_ensurePanelRendered === 'function') {
+      window.__VQV_ensurePanelRendered(readingEl.id);
+    }
+    const cleanContent = extractCleanText(readingEl);
+    
+    copyTextToClipboard(
+      cleanContent,
+      () => {
+        showToast('Đã sao chép nội dung bài luận!');
+        const buttons = document.querySelectorAll('#btn-copy-reading-top, #btn-copy-reading-bottom, .vqv-copy-btn');
+        buttons.forEach(btn => {
+          btn.classList.add('copied');
+          btn.innerHTML = '<span class="vqv-copy-icon">✓</span> Đã sao chép!';
+        });
+
+        // Clear prior button timer to prevent premature revert on rapid clicks
+        clearTimeout(copyButtonTimer);
+        copyButtonTimer = setTimeout(() => {
+          buttons.forEach(btn => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<span class="vqv-copy-icon">📋</span> Sao chép bài luận';
+          });
+        }, 2200);
+      },
+      (err) => {
+        showToast('Không thể tự động sao chép. Vui lòng thử lại!');
+        console.error('VQV Copy Error:', err);
+      }
+    );
+  }
+
+  // Deterministic SPEC index mapping for tong-luan.html & index.html accordion buttons
+  const SPEC_INDEX_MAP = {
+    'tv-namphai-moi-panel': { index: 0, keyword: 'Nam Phái Mới' },
+    'tv-dict-search-box': { index: 0, keyword: 'Từ Điển' },
+    'tv-luanvan': { index: 1, keyword: 'Tổng Quát' },
+    'xnh-wrap': { index: 2, keyword: 'Đại Vận', altKeywords: ['Xem Nhanh', 'Tiểu Vận', 'Đại & Tiểu Vận'] },
+    'tdct-wrap': { index: 3, keyword: 'Tiên Đoán' },
+    'm48-wrap': { index: 4, keyword: '48 Việc', altKeywords: ['48 Sự Việc'] },
+    'tv-phu': { index: 5, keyword: 'Phú Tử Vi' },
+    'tv-luong-panel': { index: 6, keyword: 'Lương Phái' },
+    'tkt-lg': { index: 7, keyword: 'Nam Phái' },
+    'tv-tvhd-panel': { index: 8, keyword: 'Hiện Đại' },
+    'tv-tvud-panel': { index: 9, keyword: 'Ứng Dụng' },
+    'tv-khamthien-panel': { index: 10, keyword: 'Khâm Thiên' },
+    'tv-luan': { index: 11, keyword: 'Cụ Từ' }
+  };
+
+  // Kiểm tra nút hoặc thẻ accordion khớp panelId (hỗ trợ danh sách data-acc-ids phân tách dấu phẩy và fallback từ khóa/index)
+  function findAccordionButtonForPanel(panelId) {
+    const accRoot = document.getElementById('acc-root');
+    if (!accRoot) return null;
+
+    // 1. Khớp danh sách [data-acc-ids] (ưu tiên .acc-h trước, hỗ trợ nhiều ID cách nhau dấu phẩy)
+    const hasAccId = (el) => {
+      const raw = el.getAttribute('data-acc-ids') || '';
+      return raw.split(',').map(s => s.trim()).filter(Boolean).includes(panelId);
+    };
+    const exactAccBtn = Array.from(accRoot.querySelectorAll('.acc-h[data-acc-ids]')).find(hasAccId);
+    if (exactAccBtn) return exactAccBtn;
+    const anyTaggedBtn = Array.from(accRoot.querySelectorAll('[data-acc-ids]')).find(hasAccId);
+    if (anyTaggedBtn) return anyTaggedBtn;
+
+    const accButtons = Array.from(accRoot.querySelectorAll('.acc-h'));
+    const mapInfo = SPEC_INDEX_MAP[panelId];
+    const matchesKeyword = (btn, info) => {
+      if (!btn || !info) return false;
+      const txt = btn.textContent || '';
+      if (info.keyword && txt.includes(info.keyword)) return true;
+      if (Array.isArray(info.altKeywords)) {
+        return info.altKeywords.some(kw => kw && txt.includes(kw));
+      }
+      return false;
+    };
+
+    // 2. Direct SPEC index lookup (khi vị trí index khớp từ khóa)
+    if (mapInfo && accButtons[mapInfo.index] && matchesKeyword(accButtons[mapInfo.index], mapInfo)) {
+      return accButtons[mapInfo.index];
+    }
+
+    // 3. Semantic text content lookup (hỗ trợ cả keyword chính và altKeywords khi layout khác index)
+    if (mapInfo) {
+      const found = accButtons.find(b => matchesKeyword(b, mapInfo));
+      if (found) return found;
+    }
+
+    // 4. Fallback previous element sibling lookup
+    const panel = document.getElementById(panelId);
+    if (panel && panel.previousElementSibling && panel.previousElementSibling.classList.contains('acc-h')) {
+      return panel.previousElementSibling;
+    }
+
+    return null;
+  }
+
+  let isProgrammaticSwitch = false;
+  let scrollDebounceTimer = null;
+
+  function getStickyHeaderOffset() {
+    let offset = 12;
+    const candidates = [
+      document.querySelector('.pa5-hero-band .pa5-nav-wrap'),
+      document.getElementById('pa5-subpage-header'),
+      document.querySelector('.pa5-sub-header .pa5-nav-wrap')
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      const el = candidates[i];
+      if (!el || !el.getBoundingClientRect) continue;
+      const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+      const pos = cs ? cs.position : '';
+      if (pos === 'fixed' || pos === 'sticky') {
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > 0 && r.top <= 10) {
+          offset = Math.max(offset, Math.round(r.height) + 12);
+        }
+      }
+    }
+    return offset;
+  }
+
+  // R5: Cuộn mượt thẳng vào phần nội dung bài đọc bên trong panel (bù sticky header trên Desktop & Mobile)
+  function scrollToPanelContent(panelEl) {
+    if (!panelEl) return;
+    clearTimeout(scrollDebounceTimer);
+    const runScroll = () => {
+      const panelId = panelEl.id || '';
+      if (panelId && typeof window.__VQV_ensurePanelRendered === 'function') {
+        try { window.__VQV_ensurePanelRendered(panelId); } catch (e) {}
+      }
+      // Bảo đảm nội dung con (#tv-phu, #m48-wrap) đã mở trước khi đo tọa độ sau Pro Mode / accordion
+      if (panelId === 'tv-phu') {
+        const tpToggle = document.getElementById('tp-toggle');
+        if (tpToggle && !panelEl.querySelector('.tp-body.open')) {
+          try { tpToggle.click(); } catch (e) {}
+        }
+      } else if (panelId === 'm48-wrap') {
+        const m48MenuH = document.getElementById('m48-menu-h');
+        if (m48MenuH && !m48MenuH.classList.contains('open')) {
+          try { m48MenuH.click(); } catch (e) {}
+        }
+      }
+
+      const resolveContentTarget = () => {
+        const contentCandidates = [
+          panelEl.querySelector('.tp-body.open'),
+          panelEl.querySelector('.acc-body'),
+          panelEl.querySelector('.tl-panel'),
+          panelEl.querySelector('#m48-menu-b.open'),
+          panelEl.querySelector('.lp-sec, #lp-content'),
+          panelEl.querySelector('#kt-content'),
+          panelEl.querySelector('.tvud-body, #tvud-content'),
+          panelEl.querySelector('.tvhd-body, #tvhd-content'),
+          panelEl.querySelector('#tv-luan-list, .lg-head'),
+          panelEl.querySelector('.tdct-body, .tdct-panel'),
+          panelEl.querySelector('.xnh-body, .xnh-panel')
+        ];
+        for (let i = 0; i < contentCandidates.length; i++) {
+          const c = contentCandidates[i];
+          if (c && c.getBoundingClientRect && c.getBoundingClientRect().height > 8) {
+            return c;
+          }
+        }
+        return panelEl;
+      };
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const target = resolveContentTarget();
+            const rect = target.getBoundingClientRect();
+            const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            const stickyH = getStickyHeaderOffset();
+            const destY = Math.max(0, Math.round(rect.top + curY - stickyH));
+            const dist = Math.abs(destY - curY);
+
+            // Nếu khoảng cách cuộn quá xa (> 3500px), nhảy tiệm cận rồi smooth glide đoạn cuối để ổn định nhanh dưới sticky header
+            if (dist > 3500) {
+              const approachY = destY > curY ? Math.max(0, destY - 480) : destY + 480;
+              window.scrollTo(0, approachY);
+              requestAnimationFrame(() => {
+                try {
+                  window.scrollTo({ top: destY, behavior: 'smooth' });
+                } catch (e) {
+                  window.scrollTo(0, destY);
+                }
+              });
+            } else {
+              try {
+                window.scrollTo({ top: destY, behavior: 'smooth' });
+              } catch (e) {
+                window.scrollTo(0, destY);
+              }
+            }
+          }, 80);
+        });
+      });
+    };
+    scrollDebounceTimer = setTimeout(runScroll, 16);
+  }
+
+  function smoothScrollToReadingHeader(preferredEl) {
+    if (preferredEl) {
+      scrollToPanelContent(preferredEl);
+      return;
+    }
+    const fallback = document.getElementById('pa5-tl-reading') || document.querySelector('.vqv-reading-header');
+    if (fallback) scrollToPanelContent(fallback);
+  }
+
+  // 5. SCHOOL SWITCHING & ACCORDION AUTO-COLLAPSE (For tong-luan.html & across pages)
+  function switchSchool(targetSchoolKey) {
+    const target = SCHOOLS.find(s => s.key === targetSchoolKey);
+    if (!target) return;
+
+    // Save active chart state only when user actually modified #tv-form on this page
+    if (hasTvChartForm() && userModifiedForm && !isRestoring) {
+      saveActiveChart();
+      userModifiedForm = false;
+    }
+
+    if (isTongLuanPage) {
+      const targetPanel = document.getElementById(target.panelId);
+      const accRoot = document.getElementById('acc-root');
+
+      // If target panel exists in the current page, switch in-place without reload
+      if (targetPanel && accRoot) {
+        // R5: Trên Trang Chủ, mở chế độ Pro trước khi cuộn (truyền shouldScroll=false để không ghi đè scrollToPanelContent)
+        if (window.VQV_PA5 && typeof window.VQV_PA5.setProMode === 'function') {
+          window.VQV_PA5.setProMode(true, false);
+        }
+        activeSchool = target;
+        updateActiveSchoolVisuals();
+
+        const targetBtn = findAccordionButtonForPanel(target.panelId);
+
+        // DEFENSIVE GUARD 1: Prevent toggle collapse if already open
+        const isAlreadyOpen = targetBtn && targetBtn.classList.contains('open') &&
+                              !targetPanel.classList.contains('acc-closed');
+
+        if (isAlreadyOpen) {
+          if (target.panelId === 'tv-phu') {
+            const tpToggle = document.getElementById('tp-toggle');
+            if (tpToggle && !targetPanel.querySelector('.tp-body.open')) tpToggle.click();
+          } else if (target.panelId === 'm48-wrap') {
+            const m48MenuH = document.getElementById('m48-menu-h');
+            if (m48MenuH && !m48MenuH.classList.contains('open')) m48MenuH.click();
+          }
+          scrollToPanelContent(targetPanel);
+          return;
+        }
+
+        // DEFENSIVE GUARD 2: Synchronize tong-luan.html closure 'open' variable
+        isProgrammaticSwitch = true;
+        try {
+          if (targetBtn) {
+            if (!targetBtn.classList.contains('open')) {
+              targetBtn.click(); // Synchronizes closure 'open' variable and calls apply()
+            }
+          } else {
+            targetPanel.classList.remove('acc-closed');
+          }
+          if (target.panelId === 'tv-phu') {
+            const tpToggle = document.getElementById('tp-toggle');
+            if (tpToggle && !targetPanel.querySelector('.tp-body.open')) {
+              tpToggle.click();
+            }
+          } else if (target.panelId === 'm48-wrap') {
+            const m48MenuH = document.getElementById('m48-menu-h');
+            if (m48MenuH && !m48MenuH.classList.contains('open')) {
+              m48MenuH.click();
+            }
+          }
+        } finally {
+          isProgrammaticSwitch = false;
+        }
+
+        // DEFENSIVE GUARD 3: Ensure single-active invariant (across #acc-root and #pa5-tl-reading)
+        getAllAccItems().forEach(el => {
+          if (el.id === target.panelId) {
+            el.classList.remove('acc-closed');
+          } else {
+            el.classList.add('acc-closed');
+          }
+        });
+
+        // DEFENSIVE GUARD 4: Update URL hash cleanly
+        if (window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, '', '#' + target.key);
+          } catch (e) {}
+        }
+
+        // Bảo đảm panel lazy-render trên trang chủ đã có DOM trước khi chèn tên chủ lá số
+        if (typeof window.__VQV_ensurePanelRendered === 'function') {
+          window.__VQV_ensurePanelRendered(target.panelId);
+        }
+
+        // Apply dynamic viewer name to the newly opened panel (truyền TV_R để giữ ngữ cảnh lá số hiện tại)
+        applyViewerName(targetPanel, typeof window !== 'undefined' ? window.TV_R : undefined);
+        scrollToPanelContent(targetPanel);
+        return;
+      }
+    }
+
+    // On single-school pages (e.g. tu-vi-nam-phai.html or tien-doan-chi-tiet.html),
+    // scroll smoothly in-page when target is Tien Doan (#tdct-wrap) or the page's own panel
+    const inPageTarget = document.getElementById(target.panelId);
+    if (!isTongLuanPage && inPageTarget && (target.key === 'tien-doan' || target.key === detectCurrentSchool().key)) {
+      activeSchool = target;
+      updateActiveSchoolVisuals();
+      try {
+        inPageTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        inPageTarget.scrollIntoView(true);
+      }
+      return;
+    }
+
+    // Otherwise navigate to the school's dedicated page (cu-tu, phu-tu-vi, tien-doan-chi-tiet, or cross-page)
+    window.location.href = getSchoolHref(target);
+  }
+
+  function updateActiveSchoolVisuals() {
+    // Update active class on all nav items in both menus
+    document.querySelectorAll('.vqv-nav-item').forEach(item => {
+      const key = item.getAttribute('data-school');
+      if (key === activeSchool.key) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+
+    // Giữ đúng nhãn nút đang active trên menu (ví dụ "Nam Phái Mới" / "Khâm Thiên" trên trang chủ)
+    const activeNavItem = document.querySelector('#vqv-nav-top .vqv-nav-item.active');
+    const displayTitle = ((activeSchool.key === 'cu-tu' || activeSchool.key === 'nam-phai-moi' || isTongLuanPage) && activeNavItem && activeNavItem.textContent.trim())
+      ? activeNavItem.textContent.trim()
+      : activeSchool.title;
+
+    // Update current school title in header
+    document.querySelectorAll('.vqv-current-school').forEach(el => {
+      el.textContent = displayTitle;
+    });
+  }
+
+  // 6. BUILD UNIVERSAL DUAL NAVIGATION MENUS & DUAL COPY BUTTONS
+  function createNavItemsHtml() {
+    return SCHOOLS.filter(s => s.key !== 'nam-phai-moi').map(s => {
+      const isActive = s.key === activeSchool.key ? ' active' : '';
+      const href = getSchoolHref(s);
+      return `<a href="${href}" class="vqv-nav-item${isActive}" data-school="${s.key}" title="Xem luận giải theo ${s.title}">${s.title}</a>`;
+    }).join('');
+  }
+
+  function hasReadingPanels() {
+    return !!(
+      document.getElementById('tv-app') ||
+      document.getElementById('acc-root') ||
+      document.getElementById('tv-namphai-moi-panel') ||
+      document.getElementById('tv-luanvan') ||
+      document.getElementById('tv-luong-panel') ||
+      document.getElementById('tv-khamthien-panel') ||
+      document.getElementById('tv-tvud-panel') ||
+      document.getElementById('tv-tvhd-panel') ||
+      document.getElementById('tv-luan') ||
+      document.getElementById('tv-phu') ||
+      document.getElementById('m48-wrap') ||
+      document.getElementById('tv-ev48') ||
+      document.getElementById('tdct-wrap') ||
+      document.getElementById('tkt-lg')
+    );
+  }
+
+  function renderUniversalUI() {
+    const noCopyUi = isNoCopyUiPage();
+    if (noCopyUi) {
+      document.querySelectorAll('#btn-copy-reading-top, #btn-copy-reading-bottom, .vqv-copy-btn').forEach(el => el.remove());
+    }
+    if (!hasReadingPanels()) {
+      // Khong chen menu truong phai doc bai tren cac trang khong co la so/bai luan (nhu Gioi Thieu, Hoc Tu Vi...)
+      document.querySelectorAll('.vqv-reading-header, .vqv-reading-footer, #vqv-nav-top, #vqv-nav-bottom').forEach(el => el.remove());
+      return;
+    }
+    if (noCopyUi && document.body && document.body.dataset && document.body.dataset.noTopSchoolMenu === '1') {
+      document.querySelectorAll('.vqv-reading-header, .vqv-reading-footer, #vqv-nav-top, #vqv-nav-bottom').forEach(el => el.remove());
+      return;
+    }
+    const currentNormPath = normalizeNavPath(window.location ? window.location.pathname : '/');
+    const rawPathname = (window.location && window.location.pathname ? window.location.pathname.toLowerCase() : '');
+    // Trên trang /tien-doan-chi-tiet và /tu-dien-tu-vi không hiển thị menu trường phái trên/dưới
+    const isTienDoanRoute = (currentNormPath === '/tien-doan-chi-tiet' || rawPathname.indexOf('tien-doan-chi-tiet') !== -1);
+    const isTuDienRoute = (currentNormPath === '/tu-dien-tu-vi' || rawPathname.indexOf('tu-dien-tu-vi') !== -1);
+    if (isTienDoanRoute || isTuDienRoute) {
+      document.querySelectorAll('.vqv-reading-header, .vqv-reading-footer, #vqv-nav-top, #vqv-nav-bottom').forEach(el => el.remove());
+      const dictSlot = document.getElementById('pa5-dict-school-slot');
+      if (dictSlot) dictSlot.style.display = 'none';
+      return;
+    }
+    const app = document.getElementById('tv-app');
+    const skipTopSchoolMenu = !!(document.body && document.body.dataset && document.body.dataset.noTopSchoolMenu === '1') ||
+                              currentNormPath === '/lap-la-so-tu-vi';
+    const dictSchoolSlot = document.getElementById('pa5-dict-school-slot');
+    const dictTopSlot = document.getElementById('pa5-dict-top-slot');
+
+    // 1. Build or Hydrate Top Header (unless explicitly suppressed, e.g. lap-la-so-tu-vi)
+    let topNav = document.getElementById('vqv-nav-top');
+    let topHeader = topNav ? (topNav.closest ? topNav.closest('.vqv-reading-header') : topNav.parentNode) : null;
+
+    if (skipTopSchoolMenu) {
+      document.querySelectorAll('.vqv-reading-header, #vqv-nav-top').forEach(el => el.remove());
+      topNav = null;
+      topHeader = null;
+    } else if (!topNav) {
+      const topCopyBtnHtml = noCopyUi ? '' : `
+          <button type="button" id="btn-copy-reading-top" class="vqv-copy-btn" title="Sao chép toàn bộ bài luận của trường phái này">
+            <span class="vqv-copy-icon">📋</span> Sao chép bài luận
+          </button>`;
+      topHeader = document.createElement('div');
+      topHeader.className = 'vqv-reading-header';
+      topHeader.innerHTML = `
+        <div class="vqv-header-row">
+          <div class="vqv-section-title">
+            <span class="vqv-badge">TRƯỜNG PHÁI TỬ VI</span>
+            <span class="vqv-current-school">${activeSchool.title}</span>
+          </div>
+          ${topCopyBtnHtml}
+        </div>
+        <nav id="vqv-nav-top" class="vqv-nav-bar vqv-school-tabs" aria-label="Menu trường phái trên">
+          ${createNavItemsHtml()}
+        </nav>
+      `;
+
+      // Respect dedicated top slots on tu-dien-tu-vi and tong-luan split-screen
+      const accRoot = document.getElementById('acc-root');
+      if (dictSchoolSlot) {
+        dictSchoolSlot.appendChild(topHeader);
+      } else if (dictTopSlot) {
+        dictTopSlot.appendChild(topHeader);
+      } else if (accRoot && accRoot.parentNode) {
+        accRoot.parentNode.insertBefore(topHeader, accRoot);
+      } else if (app && app.nextSibling) {
+        app.parentNode.insertBefore(topHeader, app.nextSibling);
+      } else if (app && app.parentNode) {
+        app.parentNode.appendChild(topHeader);
+      } else if (document.body) {
+        document.body.appendChild(topHeader);
+      }
+      topNav = document.getElementById('vqv-nav-top');
+    } else {
+      if (topNav.children && topNav.children.length === 0) {
+        topNav.innerHTML = createNavItemsHtml();
+      }
+      // Keep topHeader in dedicated slot if present; otherwise place right before #acc-root
+      const accRoot = document.getElementById('acc-root');
+      if (topHeader && dictSchoolSlot) {
+        if (topHeader.parentNode !== dictSchoolSlot) {
+          dictSchoolSlot.appendChild(topHeader);
+        }
+      } else if (topHeader && dictTopSlot) {
+        if (topHeader.parentNode !== dictTopSlot) {
+          dictTopSlot.appendChild(topHeader);
+        }
+      } else if (topHeader && accRoot && accRoot.parentNode && topHeader.nextSibling !== accRoot) {
+        accRoot.parentNode.insertBefore(topHeader, accRoot);
+      }
+    }
+
+    // 2. Build or Hydrate Bottom Footer
+    let bottomNav = document.getElementById('vqv-nav-bottom');
+    if (!bottomNav) {
+      const bottomCopyBtnHtml = noCopyUi ? '' : `
+          <button type="button" id="btn-copy-reading-bottom" class="vqv-copy-btn" title="Sao chép toàn bộ bài luận của trường phái này">
+            <span class="vqv-copy-icon">📋</span> Sao chép bài luận
+          </button>`;
+      const footerHintText = noCopyUi
+        ? 'Chọn trường phái khác để đối chiếu:'
+        : 'Đọc xong bài luận này, bạn có thể sao chép hoặc chọn phái khác để đối chiếu:';
+      const bottomFooter = document.createElement('div');
+      bottomFooter.className = 'vqv-reading-footer';
+      bottomFooter.innerHTML = `
+        <div class="vqv-footer-row">
+          <div class="vqv-footer-hint">${footerHintText}</div>
+          ${bottomCopyBtnHtml}
+        </div>
+        <nav id="vqv-nav-bottom" class="vqv-nav-bar vqv-school-tabs" aria-label="Menu trường phái dưới">
+          ${createNavItemsHtml()}
+        </nav>
+      `;
+
+      // Insert bottomFooter at the bottom of reading content (never before #tv-sapo if #tv-sapo was moved above #tv-app)
+      const seoEl = document.querySelector('.tv-seo');
+      const sapo = document.getElementById('tv-sapo') || document.querySelector('.tv-sapo');
+      const mainAnchor = document.getElementById('pa5-tl-reading') || document.getElementById('tv-app') || document.getElementById('pa5-dict-top-wrap');
+      const sapoIsAfterContent = !!(sapo && (!mainAnchor || (mainAnchor.compareDocumentPosition(sapo) & 4)));
+      if (sapoIsAfterContent && sapo.parentNode) {
+        sapo.parentNode.insertBefore(bottomFooter, sapo);
+      } else if (seoEl && seoEl.parentNode) {
+        seoEl.parentNode.insertBefore(bottomFooter, seoEl);
+      } else {
+        const mainWrap = document.querySelector('.post-body') || document.querySelector('.main-wrapper') || document.body;
+        mainWrap.appendChild(bottomFooter);
+      }
+      bottomNav = document.getElementById('vqv-nav-bottom');
+    } else {
+      if (bottomNav.children && bottomNav.children.length === 0) {
+        bottomNav.innerHTML = createNavItemsHtml();
+      }
+    }
+
+    // 3. Wire Copy Buttons (Idempotent: guarded by _vqv_wired; skipped on protected noCopyUi pages)
+    if (!noCopyUi) {
+      document.querySelectorAll('#btn-copy-reading-top, #btn-copy-reading-bottom, .vqv-copy-btn').forEach(btn => {
+        if (!btn._vqv_wired) {
+          btn._vqv_wired = true;
+          btn.addEventListener('click', () => handleCopyAction(btn));
+        }
+      });
+    }
+
+    // 4. Wire Navigation Items for In-Page School Switching (Idempotent: guarded by _vqv_wired)
+    document.querySelectorAll('.vqv-nav-item').forEach(item => {
+      if (!item._vqv_wired) {
+        item._vqv_wired = true;
+        item.addEventListener('click', function (e) {
+          const targetSchoolKey = this.getAttribute('data-school');
+          const target = SCHOOLS.find(s => s.key === targetSchoolKey);
+          const hasPanelInPage = !!(target && document.getElementById(target.panelId));
+
+          if (isTongLuanPage && hasPanelInPage) {
+            e.preventDefault();
+            switchSchool(targetSchoolKey);
+          } else if (hasPanelInPage && (target.key === 'tien-doan' || target.key === detectCurrentSchool().key)) {
+            e.preventDefault();
+            switchSchool(targetSchoolKey);
+          } else if (hasTvChartForm() && userModifiedForm && !isRestoring) {
+            saveActiveChart();
+            userModifiedForm = false;
+          }
+        });
+      }
+    });
+
+    // 5. Hook into existing accordion in tong-luan.html to synchronize active tab
+    if (isTongLuanPage) {
+      const accRoot = document.getElementById('acc-root');
+      if (accRoot && !accRoot._vqv_wired) {
+        accRoot._vqv_wired = true;
+        accRoot.querySelectorAll('.acc-h').forEach(hBtn => {
+          hBtn.addEventListener('click', function () {
+            if (isProgrammaticSwitch) return; // Ignore programmatic clicks to avoid races
+            setTimeout(() => {
+              const openItem = getOpenAccItem();
+              if (openItem) {
+                const matchedSchool = SCHOOLS.find(s => s.panelId === openItem.id);
+                if (matchedSchool && matchedSchool.key !== activeSchool.key) {
+                  activeSchool = matchedSchool;
+                  updateActiveSchoolVisuals();
+                  if (window.history && window.history.replaceState) {
+                    try {
+                      window.history.replaceState(null, '', '#' + matchedSchool.key);
+                    } catch (e) {}
+                  }
+                }
+              }
+            }, 60);
+          });
+        });
+      }
+    }
+
+    // 6. Synchronize Visual Active State
+    updateActiveSchoolVisuals();
+  }
+
+  // 7. UNIFIED CROSS-SITE PROFILE & ACTIVE CHART PERSISTENCE ENGINE
+  const CHART_CACHE_KEY = 'vqv_active_chart';
+  const PROFILE_KEY = 'vqv_tuvi_profile';
+  const LEGACY_CHART_CACHE_KEY = 'vqv_chart_cache';
+  const DOSO_QUICK_HANDOFF_KEY = 'vqv_doso_quick_handoff';
+
+  let isRestoring = false;
+  let userModifiedForm = false;
+  let restoreAttempts = 0;
+  let restoreRetryTimer = null;
+  let lastRestoredSig = '';
+
+  // Embedded Ho Ngoc Duc astronomical Solar <-> Lunar converter (UTC+7 Vietnam)
+  function vqvJdn(d, m, y) {
+    const a = Math.floor((14 - m) / 12);
+    const y2 = y + 4800 - a;
+    const m2 = m + 12 * a - 3;
+    return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+  }
+
+  function vqvJdn2Date(jd) {
+    const a = jd + 32044;
+    const b = Math.floor((4 * a + 3) / 146097);
+    const c = a - Math.floor((b * 146097) / 4);
+    const d = Math.floor((4 * c + 3) / 1461);
+    const e = c - Math.floor((1461 * d) / 4);
+    const m = Math.floor((5 * e + 2) / 153);
+    return {
+      d: e - Math.floor((153 * m + 2) / 5) + 1,
+      m: m + 3 - 12 * Math.floor(m / 10),
+      y: b * 100 + d - 4800 + Math.floor(m / 10)
+    };
+  }
+
+  function vqvNewMoon(k) {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180, S = Math.sin;
+    let J = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    J += 0.00033 * S((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const P = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    const C = (0.1734 - 0.000393 * T) * S(M * dr) + 0.0021 * S(2 * dr * M) - 0.4068 * S(P * dr) +
+      0.0161 * S(dr * 2 * P) - 0.0004 * S(dr * 3 * P) + 0.0104 * S(dr * 2 * F) -
+      0.0051 * S(dr * (M + P)) - 0.0074 * S(dr * (M - P)) + 0.0004 * S(dr * (2 * F + M)) -
+      0.0004 * S(dr * (2 * F - M)) - 0.0006 * S(dr * (2 * F + P)) + 0.001 * S(dr * (2 * F - P)) +
+      0.0005 * S(dr * (2 * P + M));
+    const dt = T < -11
+      ? (0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3)
+      : (-0.000278 + 0.000265 * T + 0.000262 * T2);
+    return J + C - dt;
+  }
+
+  function vqvSunLong(j) {
+    const T = (j - 2451545) / 36525, T2 = T * T, dr = Math.PI / 180;
+    const M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    const DL = (1.9146 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M) +
+      (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.029 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr;
+    L -= Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+    return Math.floor(L / Math.PI * 6);
+  }
+
+  const VQV_TZ = 7;
+  function vqvNmd(k) { return Math.floor(vqvNewMoon(k) + 0.5 + VQV_TZ / 24); }
+  function vqvSl(j) { return vqvSunLong(j - 0.5 - VQV_TZ / 24); }
+
+  function vqvLm11(y) {
+    const k = Math.floor((vqvJdn(31, 12, y) - 2415021) / 29.530588853);
+    let n = vqvNmd(k);
+    if (vqvSl(n) >= 9) n = vqvNmd(k - 1);
+    return n;
+  }
+
+  function vqvLeapOff(a) {
+    const k = Math.floor((a - 2415021.076998695) / 29.530588853 + 0.5);
+    let last, i = 1, arc = vqvSl(vqvNmd(k + i));
+    do {
+      last = arc;
+      i++;
+      arc = vqvSl(vqvNmd(k + i));
+    } while (arc !== last && i < 14);
+    return i - 1;
+  }
+
+  function vqvSolar2Lunar(dd, mm, yy) {
+    const dn = vqvJdn(dd, mm, yy);
+    const k = Math.floor((dn - 2415021.076998695) / 29.530588853);
+    let ms = vqvNmd(k + 1);
+    if (ms > dn) ms = vqvNmd(k);
+    let a = vqvLm11(yy), b = a, ly;
+    if (a >= ms) { ly = yy; a = vqvLm11(yy - 1); }
+    else { ly = yy + 1; b = vqvLm11(yy + 1); }
+    const ld = dn - ms + 1;
+    const diff = Math.floor((ms - a) / 29);
+    let lmo = diff + 11, leap = 0;
+    if (b - a > 365) {
+      const lo = vqvLeapOff(a);
+      if (diff >= lo) {
+        lmo = diff + 10;
+        if (diff === lo) leap = 1;
+      }
+    }
+    if (lmo > 12) lmo -= 12;
+    if (lmo >= 11 && diff < 4) ly -= 1;
+    return { d: ld, m: lmo, y: ly, leap: leap };
+  }
+
+  function vqvLunar2Solar(ld, lm, ly, leap) {
+    let a11, b11;
+    if (lm < 11) { a11 = vqvLm11(ly - 1); b11 = vqvLm11(ly); }
+    else { a11 = vqvLm11(ly); b11 = vqvLm11(ly + 1); }
+    const k = Math.floor(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+    let off = lm - 11;
+    if (off < 0) off += 12;
+    if (b11 - a11 > 365) {
+      const lo = vqvLeapOff(a11);
+      const lM = lo - 2 < 0 ? lo + 10 : lo - 2;
+      if (leap && lm !== lM) return { d: 1, m: 1, y: ly };
+      if (leap || off >= lo) off += 1;
+    }
+    const ms = vqvNmd(k + off);
+    return vqvJdn2Date(ms + ld - 1);
+  }
+
+  // Convert 24h hour (0..23) to #tv-ltime / #nt-ltime / #doso-ltime option value ('0','1','3',...,'23')
+  function hourToLunarVal(h) {
+    const hh = Number.isFinite(Number(h)) ? Math.max(0, Math.min(23, Math.trunc(Number(h)))) : 0;
+    if (hh === 0) return '0';
+    if (hh === 23) return '23';
+    return String(Math.floor((hh + 1) / 2) * 2 - 1);
+  }
+
+  function toFiniteInt(v) {
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+    const n = typeof v === 'number' ? Math.trunc(v) : parseInt(String(v).trim(), 10);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function isValidSolarYMD(d, m, y) {
+    return Number.isFinite(d) && Number.isFinite(m) && Number.isFinite(y) &&
+      d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1800 && y <= 2200;
+  }
+
+  function isValidLunarYMD(ld, lm, ly) {
+    return Number.isFinite(ld) && Number.isFinite(lm) && Number.isFinite(ly) &&
+      ld >= 1 && ld <= 30 && lm >= 1 && lm <= 12 && ly >= 1800 && ly <= 2200;
+  }
+
+  function solarToLunarWithHour(d, m, y, timeH) {
+    if (timeH === 23) {
+      const nextDt = new Date(y, m - 1, d + 1);
+      return vqvSolar2Lunar(nextDt.getDate(), nextDt.getMonth() + 1, nextDt.getFullYear());
+    }
+    return vqvSolar2Lunar(d, m, y);
+  }
+
+  function lunarToSolarWithHour(ld, lm, ly, leap, hourOrLtime) {
+    let S = vqvLunar2Solar(ld, lm, ly, leap ? 1 : 0);
+    if (hourOrLtime === 23) {
+      const prevDt = new Date(S.y, S.m - 1, S.d - 1);
+      S = { d: prevDt.getDate(), m: prevDt.getMonth() + 1, y: prevDt.getFullYear() };
+    }
+    return S;
+  }
+
+  // Only returns true on pages that actually render the #tv-form birth chart controls
+  function hasTvChartForm() {
+    if (typeof document === 'undefined') return false;
+    const form = document.getElementById('tv-form');
+    const dEl = document.getElementById('tv-d') || document.getElementById('tv-ld');
+    return !!(form && dEl);
+  }
+
+  function parseHourMinuteFromRecord(src) {
+    if (!src || typeof src !== 'object') return { timeH: 23, timeM: 35 };
+    const sObj = (src.solar && typeof src.solar === 'object') ? src.solar : null;
+    const lObj = (src.lunar && typeof src.lunar === 'object') ? src.lunar : null;
+
+    let h = toFiniteInt(sObj ? sObj.timeH : null);
+    if (h === null) h = toFiniteInt(src.timeH);
+    if (h === null) h = toFiniteInt(src.hour);
+
+    let m = toFiniteInt(sObj ? sObj.timeM : null);
+    if (m === null) m = toFiniteInt(src.timeM);
+    if (m === null) m = toFiniteInt(src.min);
+
+    const rawTimeStr = (sObj && sObj.time) || src.time || src.timeStr || src.birthHour || src.timeString || '';
+    if ((h === null || m === null) && typeof rawTimeStr === 'string' && rawTimeStr.indexOf(':') !== -1) {
+      const parts = rawTimeStr.trim().split(':');
+      if (h === null) h = toFiniteInt(parts[0]);
+      if (m === null) m = toFiniteInt(parts[1]);
+    }
+
+    // Legacy Chi / lunar hour fallback if only ltime or single integer birthHour was provided
+    if (h === null) {
+      const singleBh = toFiniteInt(rawTimeStr);
+      if (singleBh !== null && singleBh >= 0 && singleBh <= 23) h = singleBh;
+    }
+    if (h === null) {
+      const lt = toFiniteInt(lObj && lObj.ltime !== undefined ? lObj.ltime : src.ltime);
+      if (lt !== null && lt >= 0 && lt <= 23) h = lt;
+    }
+
+    if (h === null) h = 23;
+    if (m === null) m = (h === 23 && !rawTimeStr) ? 35 : 0;
+
+    return {
+      timeH: Math.max(0, Math.min(23, h)),
+      timeM: Math.max(0, Math.min(59, m))
+    };
+  }
+
+  function normalizeGenderFemale(g) {
+    if (g === 0 || g === '0' || g === false) return true;
+    if (typeof g === 'string') {
+      const low = g.trim().toLowerCase();
+      if (low === 'nu' || low === 'nữ' || low === 'female') return true;
+    }
+    return false;
+  }
+
+  // Normalize any stored chart record (from vqv_active_chart, vqv_chart_cache, vqv_tuvi_profile, or handoff)
+  function normalizeStoredChartRecord(src, priority) {
+    if (!src || typeof src !== 'object') return null;
+    const sObj = (src.solar && typeof src.solar === 'object') ? src.solar : null;
+    const lObj = (src.lunar && typeof src.lunar === 'object') ? src.lunar : null;
+
+    const isLunar = (src.calMode === 'lunar' || src.cal === 'lunar' || src.isLunar === true);
+    const calMode = isLunar ? 'lunar' : 'solar';
+
+    let solD = toFiniteInt(sObj && sObj.d !== undefined ? sObj.d : (src.d !== undefined ? src.d : src.birthDay));
+    let solM = toFiniteInt(sObj && sObj.m !== undefined ? sObj.m : (src.m !== undefined ? src.m : src.birthMonth));
+    let solY = toFiniteInt(sObj && sObj.y !== undefined ? sObj.y : (src.y !== undefined ? src.y : src.birthYear));
+
+    // Also support ISO solarDate "YYYY-MM-DD" if birthDay/birthMonth/birthYear missing
+    if ((!isValidSolarYMD(solD, solM, solY)) && typeof src.solarDate === 'string') {
+      const iso = src.solarDate.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (iso) {
+        solY = toFiniteInt(iso[1]);
+        solM = toFiniteInt(iso[2]);
+        solD = toFiniteInt(iso[3]);
+      }
+    }
+
+    let lunD = toFiniteInt(lObj && lObj.d !== undefined ? lObj.d : (src.ld !== undefined ? src.ld : src.lunarDay));
+    let lunM = toFiniteInt(lObj && lObj.m !== undefined ? lObj.m : (src.lm !== undefined ? src.lm : src.lunarMonth));
+    let lunY = toFiniteInt(lObj && lObj.y !== undefined ? lObj.y : (src.ly !== undefined ? src.ly : src.lunarYear));
+    let lunLeap = Boolean(
+      (lObj && lObj.leap !== undefined) ? lObj.leap :
+      (src.leap !== undefined ? src.leap : src.lunarLeap)
+    );
+
+    const hasValidSolar = isValidSolarYMD(solD, solM, solY);
+    const hasValidLunar = isValidLunarYMD(lunD, lunM, lunY);
+    // Reject corrupted records that have neither valid solar nor valid lunar coordinates (e.g. legacy birthDay: null)
+    if (!hasValidSolar && !hasValidLunar) return null;
+
+    const hm = parseHourMinuteFromRecord(src);
+    let timeH = hm.timeH;
+    let timeM = hm.timeM;
+
+    const rawLtime = toFiniteInt((lObj && lObj.ltime !== undefined) ? lObj.ltime : src.ltime);
+    let ltimeNum = rawLtime !== null
+      ? parseInt(hourToLunarVal(rawLtime), 10)
+      : parseInt(hourToLunarVal(timeH), 10);
+
+    // Ensure both Solar & Lunar coordinates are complete and astronomically consistent
+    if (calMode === 'lunar' && hasValidLunar) {
+      const S = lunarToSolarWithHour(lunD, lunM, lunY, lunLeap, rawLtime !== null ? ltimeNum : timeH);
+      if (S && S.d) {
+        solD = S.d; solM = S.m; solY = S.y;
+      }
+      if (rawLtime !== null && Number(hourToLunarVal(timeH)) !== ltimeNum) {
+        timeH = ltimeNum;
+        timeM = (ltimeNum === 0 || ltimeNum === 23) ? 30 : 0;
+      }
+    } else if (hasValidSolar) {
+      const L = solarToLunarWithHour(solD, solM, solY, timeH);
+      if (L && L.d) {
+        lunD = L.d; lunM = L.m; lunY = L.y; lunLeap = !!L.leap;
+      }
+      ltimeNum = parseInt(hourToLunarVal(timeH), 10);
+    } else if (hasValidLunar) {
+      const S = lunarToSolarWithHour(lunD, lunM, lunY, lunLeap, rawLtime !== null ? ltimeNum : timeH);
+      solD = S.d; solM = S.m; solY = S.y;
+    }
+
+    const timeStr = pad2(timeH) + ':' + pad2(timeM);
+    const isFemale = normalizeGenderFemale(src.gender);
+    const genderNum = isFemale ? 0 : 1;
+    const rawName = typeof src.name === 'string' ? src.name.trim() : '';
+    const cleanName = isPlaceholderSubjectName(rawName) ? 'Bạn' : rawName;
+
+    const vy = toFiniteInt(src.viewYear);
+    const viewYear = (vy !== null && vy >= 1800 && vy <= 2200) ? vy : 2026;
+    // Canonical default bang = 'luong'; honor explicit 'pho'
+    const rawBang = src.bangTH !== undefined ? src.bangTH : src.bang;
+    const bangTH = rawBang === 'pho' ? 'pho' : 'luong';
+    const kvlVal = Boolean(src.kvlMode !== undefined ? src.kvlMode : src.kvl);
+    const tsRaw = Number(src.updatedAt);
+    const updatedAt = Number.isFinite(tsRaw) && tsRaw > 0 ? tsRaw : 0;
+
+    return {
+      name: cleanName,
+      gender: genderNum,
+      viewYear: viewYear,
+      bangTH: bangTH,
+      bang: bangTH,
+      ntBang: src.ntBang || undefined,
+      calMode: calMode,
+      solar: {
+        d: solD,
+        m: solM,
+        y: solY,
+        time: timeStr,
+        timeH: timeH,
+        timeM: timeM
+      },
+      lunar: {
+        d: lunD,
+        m: lunM,
+        y: lunY,
+        leap: !!lunLeap,
+        ltime: ltimeNum
+      },
+      d: solD,
+      m: solM,
+      y: solY,
+      hour: timeH,
+      min: timeM,
+      time: timeStr,
+      timeH: timeH,
+      timeM: timeM,
+      ld: lunD,
+      lm: lunM,
+      ly: lunY,
+      leap: !!lunLeap,
+      ltime: ltimeNum,
+      kvl: kvlVal,
+      kvlMode: kvlVal,
+      isDeceased: src.isDeceased === true,
+      showLuu: Boolean(src.showLuu),
+      userToggledShowLuu: Boolean(src.userToggledShowLuu),
+      isUserSubmitted: src.isUserSubmitted !== undefined ? Boolean(src.isUserSubmitted) : true,
+      updatedAt: updatedAt,
+      _priority: priority || 0
+    };
+  }
+
+  function safeParseStorageJson(storage, key) {
+    try {
+      if (!storage) return null;
+      const raw = storage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Pick the newest valid birth chart across vqv_active_chart, vqv_chart_cache, vqv_tuvi_profile, and sessionStorage handoff
+  function getUnifiedProfile() {
+    const candidates = [];
+    const ls = (typeof localStorage !== 'undefined') ? localStorage : null;
+    const ss = (typeof sessionStorage !== 'undefined') ? sessionStorage : null;
+
+    const handoffRec = normalizeStoredChartRecord(safeParseStorageJson(ss, DOSO_QUICK_HANDOFF_KEY), 4);
+    if (handoffRec && handoffRec.updatedAt > 0) candidates.push(handoffRec);
+
+    const activeRec = normalizeStoredChartRecord(safeParseStorageJson(ls, CHART_CACHE_KEY), 3);
+    if (activeRec) candidates.push(activeRec);
+
+    const cacheRec = normalizeStoredChartRecord(safeParseStorageJson(ls, LEGACY_CHART_CACHE_KEY), 2);
+    if (cacheRec) candidates.push(cacheRec);
+
+    const profRec = normalizeStoredChartRecord(safeParseStorageJson(ls, PROFILE_KEY), 1);
+    if (profRec) candidates.push(profRec);
+
+    let best = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (!best || c.updatedAt > best.updatedAt || (c.updatedAt === best.updatedAt && c._priority > best._priority)) {
+        best = c;
+      }
+    }
+
+    // Apply explicit URL query parameters (?name=...&gender=...) if present
+    try {
+      if (typeof window !== 'undefined' && window.location && window.location.search) {
+        const params = new URLSearchParams(window.location.search);
+        const urlName = params.get('name') || params.get('hoten');
+        const urlGender = params.get('gender') || params.get('gioitinh');
+        if (urlName && urlName.trim()) {
+          const base = best || normalizeStoredChartRecord({
+            d: 5, m: 8, y: 1968, timeH: 23, timeM: 35, gender: 1, viewYear: 2026, calMode: 'solar'
+          }, 0);
+          base.name = isPlaceholderSubjectName(urlName) ? 'Bạn' : urlName.trim();
+          if (urlGender && urlGender.trim()) {
+            base.gender = normalizeGenderFemale(urlGender) ? 0 : 1;
+          }
+          base.isUserSubmitted = true;
+          best = base;
+        }
+      }
+    } catch (e) {}
+
+    if (!best) return null;
+    const out = Object.assign({}, best);
+    delete out._priority;
+    return out;
+  }
+
+  function getActiveChart() {
+    return getUnifiedProfile();
+  }
+
+  // Write synchronized birth chart state with identical updatedAt to ALL shared storage keys
+  function saveUnifiedProfile(inputData, opts) {
+    try {
+      const ls = (typeof localStorage !== 'undefined') ? localStorage : null;
+      const ss = (typeof sessionStorage !== 'undefined') ? sessionStorage : null;
+      const prevActiveRaw = safeParseStorageJson(ls, CHART_CACHE_KEY);
+      const prevActive = normalizeStoredChartRecord(prevActiveRaw, 3);
+      const prevProfRaw = safeParseStorageJson(ls, PROFILE_KEY) || {};
+
+      const mergedSrc = Object.assign({}, prevActive || {}, inputData || {});
+      // Prevent stale nested solar/lunar objects from overriding flat inputData coordinates
+      if (inputData && typeof inputData === 'object') {
+        if (!inputData.solar && (inputData.d !== undefined || inputData.birthDay !== undefined || inputData.hour !== undefined || inputData.timeH !== undefined || inputData.time !== undefined || inputData.birthHour !== undefined)) {
+          delete mergedSrc.solar;
+        }
+        if (!inputData.lunar && (inputData.ld !== undefined || inputData.lunarDay !== undefined || inputData.leap !== undefined || inputData.lunarLeap !== undefined || inputData.ltime !== undefined)) {
+          delete mergedSrc.lunar;
+        }
+      }
+
+      const norm = normalizeStoredChartRecord(mergedSrc, 3);
+      if (!norm) return null;
+
+      // Preserve ntBang / bangTH / kvlMode from previous vqv_active_chart unless explicitly updated
+      const ntBang = (inputData && inputData.ntBang !== undefined)
+        ? inputData.ntBang
+        : (prevActiveRaw && prevActiveRaw.ntBang !== undefined ? prevActiveRaw.ntBang : undefined);
+      const rawInBang = (inputData && inputData.bangTH !== undefined)
+        ? inputData.bangTH
+        : (inputData ? inputData.bang : undefined);
+      const bangTH = rawInBang !== undefined
+        ? (rawInBang === 'pho' ? 'pho' : 'luong')
+        : (prevActive ? prevActive.bangTH : norm.bangTH);
+      const kvlVal = (inputData && (inputData.kvlMode !== undefined || inputData.kvl !== undefined))
+        ? Boolean(inputData.kvlMode !== undefined ? inputData.kvlMode : inputData.kvl)
+        : (prevActive ? prevActive.kvlMode : norm.kvlMode);
+
+      // Preserve isDeceased ONLY if birth coordinates (d/m/y/timeH/timeM/gender) did NOT change
+      const sameBirthCoords = !!(
+        prevActive &&
+        prevActive.d === norm.d &&
+        prevActive.m === norm.m &&
+        prevActive.y === norm.y &&
+        prevActive.timeH === norm.timeH &&
+        prevActive.timeM === norm.timeM &&
+        prevActive.gender === norm.gender
+      );
+      let finalIsDeceased = false;
+      if (inputData && typeof inputData.isDeceased === 'boolean') {
+        finalIsDeceased = inputData.isDeceased;
+      } else if (sameBirthCoords && prevActiveRaw && prevActiveRaw.isDeceased === true) {
+        finalIsDeceased = true;
+      }
+
+      let isUserToggledShowLuu = false;
+      try {
+        isUserToggledShowLuu = (ss && ss.getItem('vqv_user_toggled_show_luu') === 'true') ||
+          Boolean(prevActiveRaw && prevActiveRaw.userToggledShowLuu);
+      } catch (e) {}
+      const showLuuVal = (inputData && inputData.showLuu !== undefined)
+        ? Boolean(inputData.showLuu)
+        : Boolean(prevActiveRaw && prevActiveRaw.showLuu);
+
+      const nowTs = (inputData && Number.isFinite(Number(inputData.updatedAt)) && Number(inputData.updatedAt) > 0)
+        ? Number(inputData.updatedAt)
+        : Date.now();
+
+      const activeChartData = {
+        name: norm.name,
+        gender: norm.gender,
+        viewYear: norm.viewYear,
+        bangTH: bangTH,
+        bang: bangTH,
+        calMode: norm.calMode,
+        solar: {
+          d: norm.d,
+          m: norm.m,
+          y: norm.y,
+          time: norm.time,
+          timeH: norm.timeH,
+          timeM: norm.timeM
+        },
+        lunar: {
+          d: norm.ld,
+          m: norm.lm,
+          y: norm.ly,
+          leap: !!norm.leap,
+          ltime: norm.ltime
+        },
+        d: norm.d,
+        m: norm.m,
+        y: norm.y,
+        hour: norm.timeH,
+        min: norm.timeM,
+        time: norm.time,
+        timeH: norm.timeH,
+        timeM: norm.timeM,
+        ld: norm.ld,
+        lm: norm.lm,
+        ly: norm.ly,
+        leap: !!norm.leap,
+        ltime: norm.ltime,
+        kvl: kvlVal,
+        kvlMode: kvlVal,
+        isDeceased: finalIsDeceased,
+        showLuu: showLuuVal,
+        userToggledShowLuu: isUserToggledShowLuu,
+        isUserSubmitted: (inputData && inputData.isUserSubmitted !== undefined) ? Boolean(inputData.isUserSubmitted) : true,
+        updatedAt: nowTs
+      };
+      if (ntBang !== undefined) {
+        activeChartData.ntBang = ntBang;
+      }
+
+      const chartResult = (typeof window !== 'undefined') ? (window.TV_R || window.R || null) : null;
+      const resultMatchesCoords = !!(
+        chartResult && chartResult.solar &&
+        Number(chartResult.solar.d) === norm.d &&
+        Number(chartResult.solar.m) === norm.m &&
+        Number(chartResult.solar.y) === norm.y
+      );
+
+      const profileData = {
+        name: norm.name,
+        gender: norm.gender === 0 ? 'nu' : 'nam',
+        calMode: norm.calMode,
+        birthDay: norm.d,
+        birthMonth: norm.m,
+        birthYear: norm.y,
+        birthHour: norm.time,
+        timeH: norm.timeH,
+        timeM: norm.timeM,
+        hourIndex: Math.floor(((norm.timeH + 1) % 24) / 2),
+        solarDate: norm.y + '-' + pad2(norm.m) + '-' + pad2(norm.d),
+        timeString: norm.time,
+        lunarDay: norm.ld,
+        lunarMonth: norm.lm,
+        lunarYear: norm.ly,
+        lunarLeap: !!norm.leap,
+        ltime: norm.ltime,
+        viewYear: norm.viewYear,
+        bangTH: bangTH,
+        kvlMode: kvlVal,
+        isDeceased: finalIsDeceased,
+        cuc: (inputData && inputData.cuc) || (resultMatchesCoords ? (chartResult.cuc || chartResult.cucTen) : (sameBirthCoords ? prevProfRaw.cuc : undefined)) || 3,
+        cucTen: (inputData && inputData.cucTen) || (resultMatchesCoords ? (chartResult.cucTen || String(chartResult.cuc)) : (sameBirthCoords ? prevProfRaw.cucTen : undefined)) || 'Mộc tam cục',
+        menh: (inputData && inputData.menh) || (resultMatchesCoords ? (chartResult.menhChi || chartResult.napAmMenh) : (sameBirthCoords ? prevProfRaw.menh : undefined)) || 'Dần',
+        menhChi: (inputData && inputData.menhChi) || (resultMatchesCoords ? chartResult.menhChi : (sameBirthCoords ? prevProfRaw.menhChi : undefined)) || 'Dần',
+        than: (inputData && inputData.than) || (resultMatchesCoords ? (chartResult.thanCung || chartResult.thanChi) : (sameBirthCoords ? prevProfRaw.than : undefined)) || 'Ngọ',
+        thanCung: (inputData && inputData.thanCung) || (resultMatchesCoords ? chartResult.thanCung : (sameBirthCoords ? prevProfRaw.thanCung : undefined)) || 'Ngọ',
+        updatedAt: nowTs
+      };
+
+      const legacyCacheData = {
+        name: norm.name,
+        gender: norm.gender === 0 ? '0' : '1',
+        cal: norm.calMode,
+        calMode: norm.calMode,
+        d: norm.d,
+        m: norm.m,
+        y: norm.y,
+        hour: norm.timeH,
+        min: norm.timeM,
+        time: norm.time,
+        timeH: norm.timeH,
+        timeM: norm.timeM,
+        ld: norm.ld,
+        lm: norm.lm,
+        ly: norm.ly,
+        leap: norm.leap ? 1 : 0,
+        ltime: norm.ltime,
+        viewYear: norm.viewYear,
+        bangTH: bangTH,
+        kvlMode: kvlVal,
+        isDeceased: finalIsDeceased,
+        updatedAt: nowTs
+      };
+
+      if (ls) {
+        ls.setItem(CHART_CACHE_KEY, JSON.stringify(activeChartData));
+        ls.setItem(PROFILE_KEY, JSON.stringify(profileData));
+        ls.setItem(LEGACY_CHART_CACHE_KEY, JSON.stringify(legacyCacheData));
+      }
+      if (ss && ((opts && opts.writeHandoff) || ss.getItem(DOSO_QUICK_HANDOFF_KEY))) {
+        try {
+          ss.setItem(DOSO_QUICK_HANDOFF_KEY, JSON.stringify(activeChartData));
+        } catch (e) {}
+      }
+
+      if (!(opts && opts.skipApplyName)) {
+        applyViewerName();
+      }
+
+      return activeChartData;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Synchronize #tv-time <-> (#tv-time-h, #tv-time-m) and active Solar <-> Lunar inputs before reading or running #tv-form
+  function syncTvFormCalendars() {
+    if (!hasTvChartForm()) return;
+    const form = document.getElementById('tv-form');
+    const solarRow = document.getElementById('tv-solar-row');
+    const lunarRow = document.getElementById('tv-lunar-row');
+    const sD = document.getElementById('tv-d');
+    const sM = document.getElementById('tv-m');
+    const sY = document.getElementById('tv-y');
+    const sTime = document.getElementById('tv-time') || document.getElementById('tv-gio');
+    const tH = document.getElementById('tv-time-h');
+    const tM = document.getElementById('tv-time-m');
+    const lD = document.getElementById('tv-ld');
+    const lM = document.getElementById('tv-lm');
+    const lY = document.getElementById('tv-ly');
+    const lLeap = document.getElementById('tv-leap');
+    const lTime = document.getElementById('tv-ltime');
+
+    if (tH && tM && sTime && tH.value !== '' && tM.value !== '') {
+      const hh = toFiniteInt(tH.value);
+      const mm = toFiniteInt(tM.value);
+      if (hh !== null && mm !== null) {
+        sTime.value = pad2(Math.max(0, Math.min(23, hh))) + ':' + pad2(Math.max(0, Math.min(59, mm)));
+      }
+    }
+
+    const isLunar = (form && form.classList.contains('pa5-cal-lunar')) ||
+                    (lunarRow && lunarRow.classList.contains('active-cal'));
+
+    if (isLunar && lD && lM && lY) {
+      const ld = toFiniteInt(lD.value || lD.placeholder) || 13;
+      const lm = toFiniteInt(lM.value || lM.placeholder) || 7;
+      const ly = toFiniteInt(lY.value || lY.placeholder) || 1968;
+      const leap = lLeap ? !!lLeap.checked : false;
+      const lHour = (lTime && lTime.value !== '') ? (toFiniteInt(lTime.value) ?? 23) : 23;
+      if (isValidLunarYMD(ld, lm, ly)) {
+        const S = lunarToSolarWithHour(ld, lm, ly, leap, lHour);
+        if (sD && sM && sY) {
+          if (lD.value || lM.value || lY.value) {
+            sD.value = String(S.d);
+            sM.value = String(S.m);
+            sY.value = String(S.y);
+          } else {
+            sD.placeholder = String(S.d);
+            sM.placeholder = String(S.m);
+            sY.placeholder = String(S.y);
+          }
+        }
+        if (sTime) {
+          const curParts = (sTime.value || '00:00').split(':');
+          const curH = toFiniteInt(curParts[0]) ?? 0;
+          if (hourToLunarVal(curH) !== String(lHour)) {
+            const nextM = (lHour === 0 || lHour === 23) ? 30 : 0;
+            sTime.value = pad2(lHour) + ':' + pad2(nextM);
+            if (tH) tH.value = String(lHour);
+            if (tM) tM.value = String(nextM);
+          }
+        }
+      }
+    } else if (sD && sM && sY) {
+      const d = toFiniteInt(sD.value || sD.placeholder) || 5;
+      const m = toFiniteInt(sM.value || sM.placeholder) || 8;
+      const y = toFiniteInt(sY.value || sY.placeholder) || 1968;
+      const tParts = ((sTime && sTime.value) || '23:35').split(':');
+      const gio = toFiniteInt(tParts[0]) ?? 0;
+      if (isValidSolarYMD(d, m, y)) {
+        const L = solarToLunarWithHour(d, m, y, gio);
+        if (L && L.d && lD && lM && lY) {
+          if (sD.value || sM.value || sY.value) {
+            lD.value = String(L.d);
+            lM.value = String(L.m);
+            lY.value = String(L.y);
+          } else {
+            lD.placeholder = String(L.d);
+            lM.placeholder = String(L.m);
+            lY.placeholder = String(L.y);
+          }
+          if (lLeap) lLeap.checked = !!L.leap;
+          if (lTime) lTime.value = hourToLunarVal(gio);
+        }
+      }
+    }
+  }
+
+  function isTvFormDateReadyForSave() {
+    if (!hasTvChartForm()) return false;
+    const form = document.getElementById('tv-form');
+    const lunarRow = document.getElementById('tv-lunar-row');
+    const isLunar = (form && form.classList.contains('pa5-cal-lunar')) ||
+                    (lunarRow && lunarRow.classList.contains('active-cal'));
+    const dEl = document.getElementById(isLunar ? 'tv-ld' : 'tv-d');
+    const mEl = document.getElementById(isLunar ? 'tv-lm' : 'tv-m');
+    const yEl = document.getElementById(isLunar ? 'tv-ly' : 'tv-y');
+    const dMax = isLunar ? 30 : 31;
+    if (dEl && dEl.value.trim() !== '') {
+      const dv = toFiniteInt(dEl.value);
+      if (dv === null || dv < 1 || dv > dMax) return false;
+    }
+    if (mEl && mEl.value.trim() !== '') {
+      const mv = toFiniteInt(mEl.value);
+      if (mv === null || mv < 1 || mv > 12) return false;
+    }
+    if (yEl && yEl.value.trim() !== '') {
+      const yv = toFiniteInt(yEl.value);
+      if (yv === null || yv < 1800 || yv > 2200) return false;
+    }
+    const vyEl = document.getElementById('tv-view-year') || document.getElementById('tv-namxem');
+    if (vyEl && vyEl.value.trim() !== '') {
+      const vy = toFiniteInt(vyEl.value);
+      if (vy === null || vy < 1800 || vy > 2200) return false;
+    }
+    return true;
+  }
+
+  function saveActiveChart(customData, opts) {
+    try {
+      // If explicit customData was passed on a page without #tv-form, save it directly
+      if (customData && typeof customData === 'object' && !hasTvChartForm()) {
+        return saveUnifiedProfile(customData, opts);
+      }
+      // Guard: never fabricate or re-stamp #tv-form values on pages that do NOT have #tv-form!
+      if (!hasTvChartForm()) {
+        return getUnifiedProfile();
+      }
+      if (!customData && !isTvFormDateReadyForSave()) {
+        return getUnifiedProfile();
+      }
+
+      syncTvFormCalendars();
+
+      const form = document.getElementById('tv-form');
+      const nameEl = document.getElementById('tv-name');
+      const genderEl = document.getElementById('tv-gender');
+      const viewYearEl = document.getElementById('tv-view-year') || document.getElementById('tv-namxem');
+      const bangThEl = document.getElementById('tv-bang-th');
+      const dEl = document.getElementById('tv-d');
+      const mEl = document.getElementById('tv-m');
+      const yEl = document.getElementById('tv-y');
+      const timeHEl = document.getElementById('tv-time-h');
+      const timeMEl = document.getElementById('tv-time-m');
+      const timeEl = document.getElementById('tv-time') || document.getElementById('tv-gio');
+      const ldEl = document.getElementById('tv-ld');
+      const lmEl = document.getElementById('tv-lm');
+      const lyEl = document.getElementById('tv-ly');
+      const leapEl = document.getElementById('tv-leap');
+      const ltimeEl = document.getElementById('tv-ltime');
+      const kvlEl = document.getElementById('tv-kvl-tvvn');
+      const showLuuEl = document.getElementById('tv-show-luu');
+      const lunarRow = document.getElementById('tv-lunar-row');
+
+      const isLunar = (customData && customData.calMode)
+        ? (customData.calMode === 'lunar')
+        : ((form && form.classList.contains('pa5-cal-lunar')) || !!(lunarRow && lunarRow.classList.contains('active-cal')));
+      const calMode = isLunar ? 'lunar' : 'solar';
+
+      // Safe 00:00 midnight parsing (never use || on hour 0)
+      let timeH = (timeHEl && timeHEl.value !== '') ? toFiniteInt(timeHEl.value) : null;
+      let timeM = (timeMEl && timeMEl.value !== '') ? toFiniteInt(timeMEl.value) : null;
+      const rawTimeVal = (timeEl && timeEl.value) ? timeEl.value.trim() : '23:35';
+      if (timeH === null || timeM === null) {
+        const parts = rawTimeVal.split(':');
+        if (timeH === null) timeH = toFiniteInt(parts[0]);
+        if (timeM === null) timeM = toFiniteInt(parts[1]);
+      }
+      if (timeH === null) timeH = 23;
+      if (timeM === null) timeM = 0;
+      timeH = Math.max(0, Math.min(23, timeH));
+      timeM = Math.max(0, Math.min(59, timeM));
+
+      // Authoritative name from DOM input: if #tv-name is cleared/empty, reset to 'Bạn' instead of resurrecting stale existing.name!
+      let rawName = 'Bạn';
+      if (customData && customData.name !== undefined) {
+        rawName = customData.name;
+      } else if (nameEl) {
+        rawName = nameEl.value.trim() || 'Bạn';
+      }
+      if (isPlaceholderSubjectName(rawName)) {
+        rawName = 'Bạn';
+      }
+
+      let rawGender = 1;
+      if (customData && customData.gender !== undefined) {
+        rawGender = normalizeGenderFemale(customData.gender) ? 0 : 1;
+      } else if (genderEl && genderEl.value !== '') {
+        rawGender = normalizeGenderFemale(genderEl.value) ? 0 : 1;
+      }
+
+      const viewYear = (viewYearEl && (viewYearEl.value || viewYearEl.placeholder))
+        ? (toFiniteInt(viewYearEl.value || viewYearEl.placeholder) || 2026)
+        : 2026;
+      const bangTH = (bangThEl && bangThEl.value === 'pho') ? 'pho' : 'luong';
+
+      const dVal = dEl ? (toFiniteInt(dEl.value || dEl.placeholder) || 5) : 5;
+      const mVal = mEl ? (toFiniteInt(mEl.value || mEl.placeholder) || 8) : 8;
+      const yVal = yEl ? (toFiniteInt(yEl.value || yEl.placeholder) || 1968) : 1968;
+
+      const ldVal = ldEl ? (toFiniteInt(ldEl.value || ldEl.placeholder) || 13) : 13;
+      const lmVal = lmEl ? (toFiniteInt(lmEl.value || lmEl.placeholder) || 7) : 7;
+      const lyVal = lyEl ? (toFiniteInt(lyEl.value || lyEl.placeholder) || 1968) : 1968;
+      const leapVal = leapEl ? !!leapEl.checked : false;
+      const ltimeVal = (ltimeEl && ltimeEl.value !== '')
+        ? (toFiniteInt(ltimeEl.value) ?? parseInt(hourToLunarVal(timeH), 10))
+        : parseInt(hourToLunarVal(timeH), 10);
+
+      const payload = {
+        name: rawName,
+        gender: rawGender,
+        viewYear: viewYear,
+        bangTH: bangTH,
+        calMode: calMode,
+        d: dVal,
+        m: mVal,
+        y: yVal,
+        timeH: timeH,
+        timeM: timeM,
+        time: pad2(timeH) + ':' + pad2(timeM),
+        ld: ldVal,
+        lm: lmVal,
+        ly: lyVal,
+        leap: leapVal,
+        ltime: ltimeVal,
+        kvlMode: kvlEl ? !!kvlEl.checked : false,
+        showLuu: showLuuEl ? !!showLuuEl.checked : false,
+        isUserSubmitted: true
+      };
+
+      if (customData && typeof customData === 'object') {
+        Object.assign(payload, customData);
+      }
+
+      return saveUnifiedProfile(payload, Object.assign({ skipApplyName: true }, opts || {}));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function triggerRun() {
+    let executed = false;
+
+    syncTvFormCalendars();
+
+    // 1. Chạy duy nhất 1 luồng lập lá số (ưu tiên window.run) để tránh bão tv:render
+    if (typeof window.run === 'function') {
+      try {
+        window.run();
+        executed = true;
+      } catch (e) {
+        console.warn('VQV: window.run error', e);
+      }
+    }
+
+    // 2. Fallback: Dispatch submit event on #tv-form
+    if (!executed) {
+      const form = document.getElementById('tv-form') || document.querySelector('.tv-ctrl');
+      if (form) {
+        try {
+          const submitEvt = new Event('submit', { bubbles: true, cancelable: true });
+          form.dispatchEvent(submitEvt);
+          executed = true;
+        } catch (e) {}
+      }
+    }
+
+    // 3. Fallback: Click primary submit button
+    if (!executed) {
+      const btn = document.querySelector('#tv-form button[type="submit"]') ||
+                  document.getElementById('tv-btn-run') ||
+                  document.querySelector('.tv-btn-primary');
+      if (btn && btn.click) {
+        try {
+          btn.click();
+          executed = true;
+        } catch (e) {}
+      }
+    }
+
+    // 4. Fallback: trigger tv:render if window.TV_R exists and chưa chạy run()
+    if (!executed && window.TV_R) {
+      try {
+        document.dispatchEvent(new Event('tv:render'));
+      } catch (e) {}
+    }
+
+    setTimeout(applyViewerName, 80);
+    return executed;
+  }
+
+  function buildChartRestoreSig(c) {
+    if (!c) return '';
+    return [
+      c.name || 'Bạn',
+      c.gender,
+      c.calMode,
+      c.d, c.m, c.y,
+      c.timeH, c.timeM,
+      c.ld, c.lm, c.ly, c.leap ? 1 : 0, c.ltime,
+      c.viewYear,
+      c.bangTH,
+      c.kvlMode ? 1 : 0
+    ].join('|');
+  }
+
+  // Hydrate auxiliary non-#tv-form pages such as xem-ngay-tot.html (#nt-birthyear)
+  function hydrateAuxPageInputs(cached) {
+    if (!cached || typeof document === 'undefined') return;
+    // xem-ngay-tot.html has select#nt-birthyear and NO #nt-form (noi-truyen has #nt-form)
+    const ntBirthYearSel = document.getElementById('nt-birthyear');
+    if (ntBirthYearSel && !document.getElementById('nt-form')) {
+      const targetYear = cached.ly || cached.y;
+      if (Number.isFinite(targetYear) && targetYear >= 1900 && targetYear <= 2100) {
+        let hasOpt = false;
+        for (let i = 0; i < ntBirthYearSel.options.length; i++) {
+          if (String(ntBirthYearSel.options[i].value) === String(targetYear)) {
+            hasOpt = true;
+            break;
+          }
+        }
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = String(targetYear);
+          opt.textContent = 'Năm ' + targetYear;
+          ntBirthYearSel.appendChild(opt);
+        }
+        if (String(ntBirthYearSel.value) !== String(targetYear)) {
+          ntBirthYearSel.value = String(targetYear);
+          try {
+            ntBirthYearSel.dispatchEvent(new Event('change', { bubbles: true }));
+          } catch (e) {}
+        }
+      }
+    }
+  }
+
+  function restoreActiveChart(forceRun) {
+    try {
+      const cached = getUnifiedProfile();
+      if (!cached) return false;
+
+      if (!hasTvChartForm()) {
+        hydrateAuxPageInputs(cached);
+        return false;
+      }
+
+      const form = document.getElementById('tv-form');
+      if (!form) {
+        if (restoreAttempts < 8) {
+          restoreAttempts++;
+          clearTimeout(restoreRetryTimer);
+          restoreRetryTimer = setTimeout(() => restoreActiveChart(forceRun), 50);
+        }
+        return false;
+      }
+
+      const solD = cached.d;
+      const solM = cached.m;
+      const solY = cached.y;
+      const hVal = cached.timeH;
+      const mVal = cached.timeM;
+      const solTime = cached.time;
+
+      const isDefaultChart = (!cached.isUserSubmitted) &&
+        isPlaceholderSubjectName(cached.name) &&
+        solD === 5 && solM === 8 && solY === 1968 &&
+        hVal === 23 && mVal === 35 &&
+        cached.gender === 1 &&
+        cached.viewYear === 2026 &&
+        cached.calMode !== 'lunar';
+
+      const targetSig = buildChartRestoreSig(cached);
+      const alreadyHydrated = !forceRun && lastRestoredSig === targetSig && !!window.TV_R;
+
+      isRestoring = true;
+
+      // 1. Name & Gender
+      const nameEl = document.getElementById('tv-name');
+      if (nameEl) {
+        nameEl.value = (!isDefaultChart && !isPlaceholderSubjectName(cached.name)) ? cached.name.trim() : '';
+        nameEl.placeholder = 'Bạn';
+      }
+
+      const genderEl = document.getElementById('tv-gender');
+      if (genderEl && cached.gender !== undefined) {
+        genderEl.value = cached.gender === 0 ? '0' : '1';
+      }
+
+      // 2. View Year & Tu Hoa mode
+      const viewYearEl = document.getElementById('tv-view-year') || document.getElementById('tv-namxem');
+      if (viewYearEl) {
+        if (isDefaultChart) {
+          viewYearEl.value = '';
+          viewYearEl.placeholder = '2026';
+        } else if (cached.viewYear) {
+          viewYearEl.value = String(cached.viewYear);
+          viewYearEl.placeholder = '2026';
+        }
+      }
+
+      const bangThEl = document.getElementById('tv-bang-th');
+      if (bangThEl && (cached.bangTH || cached.bang)) {
+        bangThEl.value = cached.bangTH || cached.bang;
+      }
+
+      // 3. Solar inputs (safe for 00:00 midnight hour/minute)
+      const sD = document.getElementById('tv-d') || document.getElementById('tv-day');
+      const sM = document.getElementById('tv-m') || document.getElementById('tv-month');
+      const sY = document.getElementById('tv-y') || document.getElementById('tv-year');
+      const sTime = document.getElementById('tv-time') || document.getElementById('tv-gio');
+      const tH = document.getElementById('tv-time-h');
+      const tM = document.getElementById('tv-time-m');
+
+      if (sD) {
+        if (isDefaultChart) { sD.value = ''; sD.placeholder = '5'; }
+        else if (solD) { sD.value = String(solD); sD.placeholder = '5'; }
+      }
+      if (sM) {
+        if (isDefaultChart) { sM.value = ''; sM.placeholder = '8'; }
+        else if (solM) { sM.value = String(solM); sM.placeholder = '8'; }
+      }
+      if (sY) {
+        if (isDefaultChart) { sY.value = ''; sY.placeholder = '1968'; }
+        else if (solY) { sY.value = String(solY); sY.placeholder = '1968'; }
+      }
+      if (sTime && solTime) { sTime.value = solTime; }
+
+      if (tH && tM) {
+        if (tH.options.length === 0) {
+          for (let i = 0; i < 24; i++) tH.add(new Option(pad2(i), i));
+        }
+        if (tM.options.length === 0) {
+          for (let i = 0; i < 60; i++) tM.add(new Option(pad2(i), i));
+        }
+        tH.value = String(hVal);
+        tM.value = String(mVal);
+        if (isDefaultChart) {
+          tH.classList.add('tv-dflt');
+          tM.classList.add('tv-dflt');
+        } else {
+          tH.classList.remove('tv-dflt');
+          tM.classList.remove('tv-dflt');
+        }
+      }
+
+      // 4. Lunar inputs
+      const lD = document.getElementById('tv-ld');
+      const lM = document.getElementById('tv-lm');
+      const lY = document.getElementById('tv-ly');
+      const lLeap = document.getElementById('tv-leap');
+      const lTime = document.getElementById('tv-ltime');
+
+      const lunD = cached.ld;
+      const lunM = cached.lm;
+      const lunY = cached.ly;
+      const lunLeap = cached.leap;
+      const lunTimeOpt = hourToLunarVal(cached.ltime !== undefined ? cached.ltime : hVal);
+
+      if (lD) {
+        if (isDefaultChart) { lD.value = ''; lD.placeholder = '13'; }
+        else if (lunD) { lD.value = String(lunD); lD.placeholder = '13'; }
+      }
+      if (lM) {
+        if (isDefaultChart) { lM.value = ''; lM.placeholder = '7'; }
+        else if (lunM) { lM.value = String(lunM); lM.placeholder = '7'; }
+      }
+      if (lY) {
+        if (isDefaultChart) { lY.value = ''; lY.placeholder = '1968'; }
+        else if (lunY) { lY.value = String(lunY); lY.placeholder = '1968'; }
+      }
+      if (lLeap) { lLeap.checked = !!lunLeap; }
+      if (lTime) {
+        lTime.value = lunTimeOpt;
+        if (isDefaultChart) {
+          lTime.classList.add('tv-dflt');
+        } else {
+          lTime.classList.remove('tv-dflt');
+        }
+      }
+
+      // 5. Active calendar row toggle (Solar vs Lunar)
+      const solarRow = document.getElementById('tv-solar-row');
+      const lunarRow = document.getElementById('tv-lunar-row');
+      const isLunarMode = cached.calMode === 'lunar';
+      form.classList.toggle('pa5-cal-lunar', isLunarMode);
+      form.classList.toggle('pa5-cal-solar', !isLunarMode);
+      if (solarRow) solarRow.classList.toggle('active-cal', !isLunarMode);
+      if (lunarRow) lunarRow.classList.toggle('active-cal', isLunarMode);
+      document.querySelectorAll('.pa5-cal-pill').forEach(btn => {
+        btn.classList.toggle('is-active', btn.getAttribute('data-cal') === (isLunarMode ? 'lunar' : 'solar'));
+      });
+      if (window.VQV_PA5 && typeof window.VQV_PA5.setCalendarMode === 'function') {
+        window.VQV_PA5.setCalendarMode(isLunarMode ? 'lunar' : 'solar');
+      }
+
+      // 6. Optional checkboxes
+      const kvlEl = document.getElementById('tv-kvl-tvvn');
+      if (kvlEl) kvlEl.checked = !!cached.kvlMode;
+
+      const showLuuEl = document.getElementById('tv-show-luu');
+      if (showLuuEl) {
+        let userToggled = false;
+        try {
+          userToggled = sessionStorage.getItem('vqv_user_toggled_show_luu') === 'true' || !!cached.userToggledShowLuu;
+        } catch (e) {}
+        showLuuEl.checked = (userToggled && cached.showLuu !== undefined) ? !!cached.showLuu : false;
+      }
+
+      // 7. Trigger Calculation & Reading generation synchronously while isRestoring === true
+      if (!alreadyHydrated && (!window.TV_R || !isDefaultChart || forceRun)) {
+        triggerRun();
+      }
+      lastRestoredSig = targetSig;
+      userModifiedForm = false;
+
+      // Lightweight deferred check for subpage panels that initialize late
+      setTimeout(() => {
+        if (!userModifiedForm && (!window.TV_R || (!isDefaultChart && Number(window.TV_R.solar && window.TV_R.solar.y) !== Number(solY)))) {
+          isRestoring = true;
+          try { triggerRun(); } finally { isRestoring = false; }
+        } else if (!isTongLuanContext()) {
+          const m48Sub = document.getElementById('m48-sub');
+          if (m48Sub && !m48Sub.textContent.trim() && window.TV_R) {
+            try { document.dispatchEvent(new Event('tv:render')); } catch (e) {}
+          }
+        }
+        applyViewerName();
+      }, 220);
+
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      isRestoring = false;
+    }
+  }
+
+  function getProfile() {
+    const unified = getUnifiedProfile();
+    const rawProf = safeParseStorageJson(typeof localStorage !== 'undefined' ? localStorage : null, PROFILE_KEY);
+    if (!unified) {
+      if (rawProf && typeof rawProf === 'object') {
+        if (isPlaceholderSubjectName(rawProf.name)) rawProf.name = 'Bạn';
+        return rawProf;
+      }
+      return null;
+    }
+
+    const sameCoords = !!(
+      rawProf &&
+      toFiniteInt(rawProf.birthDay) === unified.d &&
+      toFiniteInt(rawProf.birthMonth) === unified.m &&
+      toFiniteInt(rawProf.birthYear) === unified.y
+    );
+
+    return {
+      name: isPlaceholderSubjectName(unified.name) ? 'Bạn' : unified.name,
+      gender: unified.gender === 0 ? 'nu' : 'nam',
+      calMode: unified.calMode,
+      birthDay: unified.d,
+      birthMonth: unified.m,
+      birthYear: unified.y,
+      birthHour: unified.time,
+      timeH: unified.timeH,
+      timeM: unified.timeM,
+      hourIndex: Math.floor(((unified.timeH + 1) % 24) / 2),
+      solarDate: unified.y + '-' + pad2(unified.m) + '-' + pad2(unified.d),
+      timeString: unified.time,
+      lunarDay: unified.ld,
+      lunarMonth: unified.lm,
+      lunarYear: unified.ly,
+      lunarLeap: !!unified.leap,
+      ltime: unified.ltime,
+      viewYear: unified.viewYear,
+      bangTH: unified.bangTH,
+      kvlMode: unified.kvlMode,
+      isDeceased: unified.isDeceased,
+      cuc: (sameCoords && rawProf.cuc) ? rawProf.cuc : 3,
+      cucTen: (sameCoords && rawProf.cucTen) ? rawProf.cucTen : 'Mộc tam cục',
+      menh: (sameCoords && rawProf.menh) ? rawProf.menh : 'Dần',
+      menhChi: (sameCoords && rawProf.menhChi) ? rawProf.menhChi : 'Dần',
+      than: (sameCoords && rawProf.than) ? rawProf.than : 'Ngọ',
+      thanCung: (sameCoords && rawProf.thanCung) ? rawProf.thanCung : 'Ngọ',
+      updatedAt: unified.updatedAt
+    };
+  }
+
+  function saveProfileState(customData, opts) {
+    if (customData && typeof customData === 'object') {
+      saveUnifiedProfile(customData, opts);
+      return getProfile();
+    }
+    if (hasTvChartForm() && !isRestoring) {
+      saveActiveChart(null, opts);
+    }
+    return getProfile();
+  }
+
+  function restoreProfileState() {
+    restoreActiveChart();
+    applyViewerName();
+  }
+
+  // 8. DYNAMIC NAME INJECTION & SANITIZATION ENGINE (F08)
+  // Kiểm tra tên mặc định / placeholder không phải tên thật của người dùng
+  function isPlaceholderSubjectName(raw) {
+    if (typeof raw !== 'string') return true;
+    const s = raw.trim();
+    if (!s) return true;
+    const low = s.toLowerCase();
+    return low === 'đương số' || low === 'nguyễn văn a' || low === 'bạn' || low === 'nhật vượng';
+  }
+
+  // Trả về tên chủ lá số đã nhập hoặc 'Bạn' nếu rỗng / placeholder (hỗ trợ R hoặc fallback TV_R / profile)
+  function getSubjectName(R) {
+    if (typeof R === 'string') {
+      return isPlaceholderSubjectName(R) ? 'Bạn' : R.trim();
+    }
+    const source = (R && typeof R === 'object') ? R : (typeof window !== 'undefined' ? window.TV_R : null);
+    let raw = '';
+    if (source && typeof source.name === 'string') {
+      raw = source.name;
+    } else if (!R) {
+      const profile = getProfile();
+      if (profile && typeof profile.name === 'string') raw = profile.name;
+    }
+    return isPlaceholderSubjectName(raw) ? 'Bạn' : raw.trim();
+  }
+
+  function formatNameWithHonorific(name, gender, isSentenceStart) {
+    if (isPlaceholderSubjectName(name)) {
+      return isSentenceStart ? 'Bạn' : 'bạn';
+    }
+    const cleanName = name.trim();
+    const g = (typeof gender === 'string') ? gender.toLowerCase() : gender;
+    const isMale = (g === 'nam' || g === 1 || g === '1');
+    const isFemale = (g === 'nu' || g === 'nữ' || g === 0 || g === '0');
+
+    if (isMale) {
+      return (isSentenceStart ? 'Anh ' : 'anh ') + cleanName;
+    }
+    if (isFemale) {
+      return (isSentenceStart ? 'Chị ' : 'chị ') + cleanName;
+    }
+    return (isSentenceStart ? 'Bạn ' : 'bạn ') + cleanName;
+  }
+
+  // Chèn tên chủ lá số vào các .vqv-person-name, ưu tiên đối tượng R tùy chọn nếu được truyền vào
+  function applyViewerName(rootElement, R) {
+    try {
+      const profile = getProfile();
+      let rawName = '';
+      let currentGender = profile ? profile.gender : 'nam';
+      if (R && typeof R === 'object') {
+        rawName = (typeof R.name === 'string')
+          ? R.name
+          : ((profile && typeof profile.name === 'string') ? profile.name : '');
+        if (R.gender !== undefined) {
+          currentGender = R.gender;
+        }
+      } else {
+        rawName = (profile && typeof profile.name === 'string') ? profile.name : '';
+      }
+      const currentName = !isPlaceholderSubjectName(rawName) ? rawName.trim() : '';
+
+      let targetSpans = [];
+      if (rootElement) {
+        targetSpans = rootElement.querySelectorAll ? rootElement.querySelectorAll('.vqv-person-name') : [];
+      } else if (isTongLuanPage && (document.getElementById('acc-root') || document.getElementById('pa5-tl-reading'))) {
+        // Trên trang chủ / Tổng luận, chỉ cập nhật các vùng đang mở để tránh quét panel ẩn
+        targetSpans = document.querySelectorAll('#tv-app .vqv-person-name, #acc-root .acc-item:not(.acc-closed) .vqv-person-name, #pa5-tl-reading .acc-item:not(.acc-closed) .vqv-person-name, #tv-phu .tp-body.open .vqv-person-name');
+      } else {
+        targetSpans = document.querySelectorAll('.vqv-person-name');
+      }
+
+      targetSpans.forEach(span => {
+        const fmt = span.getAttribute('data-format') || 'honorific';
+        // Ghi nhớ trạng thái viết hoa ban đầu vào span.dataset.vqvCap trước khi sửa textContent
+        const cachedCap = span.dataset ? span.dataset.vqvCap : (span.getAttribute ? span.getAttribute('data-vqv-cap') : null);
+        let isCapitalized;
+        if (span.classList.contains('vqv-capitalize')) {
+          isCapitalized = true;
+          if (span.dataset) span.dataset.vqvCap = '1';
+          else if (span.setAttribute) span.setAttribute('data-vqv-cap', '1');
+        } else if (cachedCap === '1' || cachedCap === '0') {
+          isCapitalized = cachedCap === '1';
+        } else {
+          const initTxt = (span.textContent || '').trim();
+          isCapitalized = initTxt.startsWith('B') || initTxt.startsWith('A') || initTxt.startsWith('C');
+          const capVal = isCapitalized ? '1' : '0';
+          if (span.dataset) span.dataset.vqvCap = capVal;
+          else if (span.setAttribute) span.setAttribute('data-vqv-cap', capVal);
+        }
+
+        if (!currentName) {
+          span.textContent = isCapitalized ? 'Bạn' : 'bạn';
+          return;
+        }
+
+        if (fmt === 'plain' || fmt === 'raw') {
+          span.textContent = currentName;
+        } else {
+          span.textContent = formatNameWithHonorific(currentName, currentGender, isCapitalized);
+        }
+      });
+    } catch (e) {
+      // Graceful error recovery
+    }
+  }
+
+  // 9. HASH ROUTING & HISTORY NAVIGATION
+  function resolveSchoolFromHash() {
+    const hash = (window.location && window.location.hash ? window.location.hash : '').replace(/^#/, '').toLowerCase().trim();
+    if (!hash) return null;
+    return SCHOOLS.find(s =>
+      s.key.toLowerCase() === hash ||
+      s.panelId.toLowerCase() === hash ||
+      s.file.toLowerCase() === hash
+    ) || null;
+  }
+
+  function handleInitialHashOrRouting() {
+    if (isTongLuanPage) {
+      const hashTarget = resolveSchoolFromHash();
+      if (hashTarget && document.getElementById(hashTarget.panelId)) {
+        setTimeout(() => {
+          switchSchool(hashTarget.key);
+        }, 80);
+      }
+    }
+  }
+
+  // 9B. INTERACTIVE GUIDE 3-TIER LAZY BOOTSTRAP (ZERO-BLOCKING, 0 KB WHEN COLLAPSED)
+  const GUIDE_VER = '20261214_v1';
+  const GUIDE_SCRIPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src)
+    ? String(document.currentScript.src)
+    : '';
+  const GUIDE_LOCKED_SLUGS = {
+    'bi-kip-tu-vi': 1, 'kien-thuc-mat-truyen': 1, 'noi-truyen': 1,
+    'do-so-la-so': 1, 'do-so-tai-chinh': 1, 'do-so-12-cung': 1
+  };
+  const GUIDE_SECTION_SLUGS = {
+    'kiem-tra-la-so': 1, 'xem-que': 1, 'xem-ngay-tot': 1, 'tu-dien-tu-vi': 1,
+    'hoc-tu-vi': 1, 'tong-luan': 1, 'tu-vi-phi-tinh-luong-phai': 1,
+    'tu-vi-kham-thien-tu-hoa': 1, 'tu-vi-ung-dung': 1, 'tu-vi-hien-dai': 1,
+    'tu-vi-nam-phai': 1, 'tu-vi-mien-phi': 1, 'xem-48-su-viec': 1,
+    'tien-doan-chi-tiet': 1, 'phu-tu-vi': 1, 'lap-la-so-tu-vi': 1, 'blog': 1,
+    'bi-kip-tu-vi': 1, 'kien-thuc-mat-truyen': 1, 'noi-truyen': 1,
+    'do-so-la-so': 1, 'do-so-tai-chinh': 1, 'do-so-12-cung': 1
+  };
+  let guideAssetsPromise = null;
+
+  // Derive asset root directly from vqv_shared.js script URL (works for clean URLs, nested */index.html & file:///)
+  function resolveGuideAssetBase() {
+    let src = GUIDE_SCRIPT_SRC;
+    if (!src && typeof document !== 'undefined') {
+      const scripts = document.getElementsByTagName('script');
+      for (let i = scripts.length - 1; i >= 0; i--) {
+        const s = scripts[i] && scripts[i].src ? String(scripts[i].src) : '';
+        if (/vqv_shared\.js(\?|#|$)/i.test(s)) { src = s; break; }
+      }
+    }
+    if (src) return src.replace(/vqv_shared\.js(\?.*|#.*)?$/i, '');
+    return (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') ? '' : '/';
+  }
+
+  // Normalize current URL into { type: 'home' } | { type: 'section', slug } | null (skip excluded/article routes)
+  function resolveGuideRoute() {
+    const loc = (typeof window !== 'undefined' && window.location) ? window.location : {};
+    let raw = String(loc.pathname || '/');
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    raw = raw.replace(/\\/g, '/').toLowerCase();
+    const vqvIdx = raw.lastIndexOf('/vuaquaviet/');
+    if (vqvIdx !== -1) {
+      raw = '/' + raw.slice(vqvIdx + '/vuaquaviet/'.length);
+    } else if (loc.protocol === 'file:') {
+      // Fallback for file:/// opened outside a /vuaquaviet/ folder: inspect last 2 segments
+      const parts = raw.replace(/\/index\.html$/, '').replace(/\.html$/, '').split('/').filter(Boolean);
+      const last = parts[parts.length - 1] || '';
+      const prev = parts[parts.length - 2] || '';
+      if (prev === 'hoc-tu-vi' || prev === 'blog') return null;
+      if (last === 'gioi-thieu' || last === 'huu-duyen') return null;
+      if (document.body && document.body.classList.contains('vqv-pa5-home')) return { type: 'home', slug: 'home' };
+      if (GUIDE_SECTION_SLUGS[last]) return { type: 'section', slug: last };
+      return null;
+    }
+
+    const norm = normalizeNavPath(raw);
+    if (norm === '/gioi-thieu' || norm === '/huu-duyen') return null;
+    if (norm.indexOf('/hoc-tu-vi/') === 0 || norm.indexOf('/blog/') === 0) return null;
+    if ((document.body && document.body.classList.contains('vqv-pa5-home')) ||
+        (norm === '/' && document.getElementById('tv-app') && document.getElementById('tv-form'))) {
+      return { type: 'home', slug: 'home' };
+    }
+    const seg = norm.replace(/^\/+/, '');
+    if (seg && seg.indexOf('/') === -1 && GUIDE_SECTION_SLUGS[seg]) {
+      return { type: 'section', slug: seg };
+    }
+    return null;
+  }
+
+  // Inject minimal inline bootstrap CSS once for collapsed bar + CLS-safe Homepage skeleton
+  function ensureGuideBootCss() {
+    if (document.getElementById('vqv-guide-boot-css') || !document.head) return;
+    const st = document.createElement('style');
+    st.id = 'vqv-guide-boot-css';
+    st.textContent =
+      '.vqv-guide-root{position:relative;z-index:15;width:100%;max-width:100%;box-sizing:border-box;margin:0 0 12px;font-family:inherit}' +
+      '#vqv-home-guide-root{margin:0 0 14px}' +
+      '.vqv-gb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:44px;padding:7px 14px;border-radius:12px;border:1.5px solid #D4AF37;background:linear-gradient(135deg,#FAF7F0 0%,#FFF8E7 100%);color:#064E3B;box-shadow:0 2px 8px rgba(4,57,39,.07);cursor:pointer;box-sizing:border-box;transition:border-color .18s,box-shadow .18s}' +
+      '.vqv-gb-bar:hover{border-color:#064E3B;box-shadow:0 4px 12px rgba(4,57,39,.12)}' +
+      '.vqv-gb-title{font-size:14px;font-weight:700;line-height:1.35;color:#064E3B;flex:1 1 200px;min-width:0}' +
+      '.vqv-gb-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;border:1px solid #064E3B;background:#064E3B;color:#FFF8E7;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}' +
+      '.vqv-gb-btn:hover{background:#043927}' +
+      '.vqv-gb-skel{min-height:290px;border-radius:14px;border:1.5px solid #D4AF37;background:linear-gradient(135deg,#FAF7F0 0%,#FFF8E7 100%);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;box-shadow:0 6px 20px rgba(4,57,39,.08)}' +
+      '.vqv-gb-skel-bar{height:14px;border-radius:7px;background:rgba(6,78,59,.10);width:62%;max-width:340px}' +
+      '.vqv-gb-skel-body{flex:1;margin:12px 0;border-radius:10px;background:rgba(6,78,59,.05);border:1px dashed rgba(212,175,55,.45)}' +
+      '@media(max-width:768px){.vqv-gb-skel{min-height:360px}.vqv-gb-bar{padding:8px 11px;gap:8px}.vqv-gb-title{font-size:13.5px}.vqv-gb-btn{font-size:12.5px;padding:5px 10px}}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-bar,:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border-color:#C99A2E;color:#F8FAFC}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-title{color:#FDE68A}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-btn{background:#0F766E;border-color:#D4AF37;color:#FFF8E7}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel-bar{background:rgba(248,250,252,.12)}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel-body{background:rgba(248,250,252,.05);border-color:rgba(253,230,138,.3)}';
+    document.head.appendChild(st);
+  }
+
+  // Insert guide container at exact safe DOM anchor per route
+  function injectGuideRoot(route, root) {
+    if (route.type === 'home') {
+      const tvApp = document.getElementById('tv-app');
+      const tvForm = document.getElementById('tv-form');
+      if (tvApp && tvForm && tvForm.parentNode === tvApp) { tvApp.insertBefore(root, tvForm); return true; }
+      if (tvApp) { tvApp.insertBefore(root, tvApp.firstChild); return true; }
+      return false;
+    }
+    if (route.slug === 'tu-dien-tu-vi') {
+      const sapo = document.querySelector('#tv-sapo.pa5-dict-intro') || document.getElementById('tv-sapo');
+      if (sapo && sapo.parentNode) { sapo.parentNode.insertBefore(root, sapo.nextSibling); return true; }
+      const topWrap = document.getElementById('pa5-dict-top-wrap');
+      if (topWrap && topWrap.parentNode) { topWrap.parentNode.insertBefore(root, topWrap); return true; }
+      return false;
+    }
+    if (route.slug === 'kiem-tra-la-so') {
+      const ktls = document.getElementById('ktls-app');
+      if (!ktls) return false;
+      const hero = ktls.querySelector('.ktls-hero');
+      if (hero && hero.parentNode === ktls) ktls.insertBefore(root, hero.nextSibling);
+      else ktls.insertBefore(root, ktls.firstChild);
+      return true;
+    }
+    if (route.slug === 'hoc-tu-vi' || route.slug === 'blog') {
+      const blogMain = document.getElementById('vqv-blog');
+      if (!blogMain) return false;
+      const hdr = blogMain.querySelector('.tv-blog-header-simple, .tv-blog-hero');
+      if (hdr && hdr.parentNode === blogMain) blogMain.insertBefore(root, hdr.nextSibling);
+      else blogMain.insertBefore(root, blogMain.firstChild);
+      return true;
+    }
+    if (GUIDE_LOCKED_SLUGS[route.slug]) {
+      // Strictly inside unlocked workspace only — never above/inside #*-lock-card
+      const ws = document.getElementById('bktv-workspace') || document.getElementById('ktmt-workspace') ||
+                 document.getElementById('nt-workspace') || document.getElementById('doso-workspace');
+      if (!ws) return false;
+      ws.insertBefore(root, ws.firstChild);
+      return true;
+    }
+    const pb = document.querySelector('.post-body.entry-content') || document.querySelector('.post-body');
+    if (!pb) return false;
+    const h1 = pb.querySelector('h1.post-title');
+    if (h1 && h1.parentNode === pb) { pb.insertBefore(root, h1.nextSibling); return true; }
+    const anchor = pb.querySelector('#pa5-tl-split, #tv-app, #xq-app, #vn-widget');
+    if (anchor && anchor.parentNode === pb) { pb.insertBefore(root, anchor); return true; }
+    pb.insertBefore(root, pb.firstChild);
+    return true;
+  }
+
+  // Singleton lazy loader for guide CSS + Data + Player scripts
+  function loadGuideAssets() {
+    if (window.VQV_GUIDE_PLAYER && window.VQV_GUIDE_DATA) return Promise.resolve();
+    if (guideAssetsPromise) return guideAssetsPromise;
+    const base = resolveGuideAssetBase();
+    const loadCss = (href) => new Promise((resolve) => {
+      if (document.getElementById('vqv-guide-css')) return resolve();
+      const link = document.createElement('link');
+      link.id = 'vqv-guide-css';
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = resolve;
+      link.onerror = resolve;
+      document.head.appendChild(link);
+    });
+    const loadJs = (src, id) => new Promise((resolve, reject) => {
+      if (document.getElementById(id)) return resolve();
+      const s = document.createElement('script');
+      s.id = id;
+      s.src = src;
+      s.async = false;
+      s.onload = resolve;
+      s.onerror = () => {
+        if (s.parentNode) s.parentNode.removeChild(s);
+        reject(new Error('Failed to load ' + src));
+      };
+      document.head.appendChild(s);
+    });
+    guideAssetsPromise = Promise.all([
+      loadCss(base + 'css/vqv_guide.css?v=' + GUIDE_VER),
+      loadJs(base + 'js/vqv_guide_data.js?v=' + GUIDE_VER, 'vqv-guide-data-js')
+        .then(() => loadJs(base + 'js/vqv_guide_player.js?v=' + GUIDE_VER, 'vqv-guide-player-js'))
+    ]).catch((err) => {
+      guideAssetsPromise = null;
+      throw err;
+    });
+    return guideAssetsPromise;
+  }
+
+  // Mount full interactive player once assets are loaded (fall back cleanly to collapsed bar on error)
+  function mountInteractiveGuide(route, root) {
+    return loadGuideAssets().then(() => {
+      if (!window.VQV_GUIDE_PLAYER) throw new Error('VQV_GUIDE_PLAYER missing');
+      if (route.type === 'home' && typeof window.VQV_GUIDE_PLAYER.mountHome === 'function') {
+        window.VQV_GUIDE_PLAYER.mountHome(root, { expanded: true });
+      } else if (route.type === 'section' && typeof window.VQV_GUIDE_PLAYER.mountSection === 'function') {
+        window.VQV_GUIDE_PLAYER.mountSection(root, route.slug, { expanded: true });
+      }
+    }).catch(() => {
+      renderCollapsedGuideBar(route, root);
+    });
+  }
+
+  function renderCollapsedGuideBar(route, root) {
+    const isHome = route.type === 'home';
+    const title = isHome ? '🎬 Demo nhanh cách xem & học Tử Vi (45s)' : '💡 Demo nhanh cách dùng mục này (10 giây)';
+    const btnLabel = isHome ? '▶ Mở xem lại ▾' : '▶ Xem demo ▾';
+    root.innerHTML =
+      '<div class="vqv-gb-bar">' +
+        '<span class="vqv-gb-title">' + title + '</span>' +
+        '<button type="button" class="vqv-gb-btn" aria-expanded="false">' + btnLabel + '</button>' +
+      '</div>';
+    const bar = root.firstElementChild;
+    const btn = root.querySelector('.vqv-gb-btn');
+    let opening = false;
+    const onOpen = () => {
+      if (opening) return;
+      opening = true;
+      try {
+        if (isHome) localStorage.setItem('vqv_guide_home_collapsed', '0');
+        else localStorage.setItem('vqv_guide_sec_' + route.slug, 'open');
+      } catch (e) {}
+      if (btn) { btn.textContent = '⏳ Đang mở...'; btn.setAttribute('aria-expanded', 'true'); }
+      mountInteractiveGuide(route, root);
+    };
+    if (bar) bar.addEventListener('click', onOpen);
+  }
+
+  function initGuideBootstrap() {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('vqv-home-guide-root') || document.getElementById('vqv-sec-guide-root')) return;
+    const route = resolveGuideRoute();
+    if (!route) return;
+
+    const root = document.createElement('div');
+    root.id = route.type === 'home' ? 'vqv-home-guide-root' : 'vqv-sec-guide-root';
+    root.className = 'vqv-guide-root';
+    root.setAttribute('data-vqv-guide', route.slug);
+    if (!injectGuideRoot(route, root)) return;
+
+    ensureGuideBootCss();
+
+    // Determine initial expanded state from localStorage (Home defaults expanded; subpages default collapsed)
+    let isExpanded = false;
+    try {
+      if (route.type === 'home') {
+        isExpanded = localStorage.getItem('vqv_guide_home_collapsed') !== '1';
+      } else {
+        isExpanded = localStorage.getItem('vqv_guide_sec_' + route.slug) === 'open';
+      }
+    } catch (e) {
+      isExpanded = (route.type === 'home');
+    }
+
+    if (!isExpanded) {
+      renderCollapsedGuideBar(route, root);
+      return;
+    }
+
+    // Tier 2/3: Show CLS-safe skeleton on Homepage (or compact bar on subpage) and lazy-load on idle
+    if (route.type === 'home') {
+      root.innerHTML =
+        '<div class="vqv-gb-skel" aria-busy="true">' +
+          '<span class="vqv-gb-title">🎬 Demo nhanh cách xem &amp; học Tử Vi (45s)</span>' +
+          '<div class="vqv-gb-skel-body"></div>' +
+          '<div class="vqv-gb-skel-bar"></div>' +
+        '</div>';
+    } else {
+      renderCollapsedGuideBar(route, root);
+    }
+    const scheduleIdle = (typeof window.requestIdleCallback === 'function')
+      ? (fn) => window.requestIdleCallback(fn, { timeout: 600 })
+      : (fn) => setTimeout(fn, 120);
+    scheduleIdle(() => mountInteractiveGuide(route, root));
+  }
+
+  // 9C. RESTRICTED TOOL PAGE SESSION BAR & ANTI-COPY SHIELD (ACTIVE ONLY WHEN pageRestricted === true)
+  const RST_AUTH_SYNC_KEY = 'vqv_auth_sync';
+  const RST_SHIELD_VER = '20261214_pass1';
+  let rstTickTimer = null;
+  let rstPollTimer = null;
+  let rstShieldPromise = null;
+  let rstChecking = false;
+  let rstExpiring = false;
+  let rstGlobalWired = false;
+  let rstState = {
+    active: false,
+    role: null,
+    unlimited: false,
+    tierId: null,
+    viewMin: null,
+    expiresAt: null,
+    serverOffsetMs: 0,
+    pageLabel: '',
+  };
+
+  function hasBuiltInAuthController() {
+    if (typeof window !== 'undefined' && window.VQV_AUTH_LOCK) return true;
+    if (typeof document === 'undefined') return true;
+    const norm = normalizeNavPath(window.location ? window.location.pathname : '/');
+    if (norm === '/pass') return true;
+    return Boolean(
+      document.querySelector(
+        'script[src*="vqv_auth_lock"], script[src*="vqv_pass_admin"], #ktmt-lock-card, #doso-lock-card, #bktv-lock-card, #nt-lock-card, #pass-lock-card, #vqv-gate-lock-card'
+      )
+    );
+  }
+
+  function formatRstCountdown(ms) {
+    const totalSec = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
+    if (totalSec >= 3600) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return (
+        String(hrs).padStart(2, '0') +
+        ':' +
+        String(mins).padStart(2, '0') +
+        ':' +
+        String(secs).padStart(2, '0')
+      );
+    }
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+
+  function escapeRstHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function broadcastRstAuthSync(kind) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(
+          RST_AUTH_SYNC_KEY,
+          JSON.stringify({ kind: kind || 'logout', ts: Date.now() })
+        );
+      }
+    } catch (e) {}
+  }
+
+  function ensureRstStyles() {
+    if (document.getElementById('vqv-shared-restricted-css') || !document.head) return;
+    const st = document.createElement('style');
+    st.id = 'vqv-shared-restricted-css';
+    st.textContent =
+      '.vqv-restricted-topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#ECFDF5;border:1.5px solid #10B981;border-radius:10px;padding:9px 14px;margin:8px 0 14px;box-sizing:border-box;width:100%;font-family:inherit}' +
+      '.vqv-rst-info{font-size:14px;font-weight:700;color:#064E3B;line-height:1.4}' +
+      '.vqv-rst-info b{color:#043927;font-weight:800}' +
+      '.vqv-rst-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}' +
+      '.vqv-rst-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:#FEF3C7;border:1px solid #D97706;color:#78350F;font-size:13px;font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}' +
+      '.vqv-rst-badge.is-master{border-color:#B45309}' +
+      '.vqv-rst-badge.is-urgent{background:#FEE2E2;border-color:#DC2626;color:#991B1B}' +
+      '.vqv-rst-lock-btn{padding:6px 13px;border-radius:8px;border:1.5px solid #B45309 !important;background:#FFFBEB !important;color:#78350F !important;font-size:13px;font-weight:800;line-height:1.3;cursor:pointer;white-space:nowrap}' +
+      '.vqv-rst-lock-btn:hover{background:#FEF3C7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-restricted-topbar{background:#064E3B !important;border-color:#10B981 !important;color:#ECFDF5 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-restricted-topbar :is(.vqv-rst-info,.vqv-rst-info b,.vqv-rst-info strong){color:#ECFDF5 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-rst-badge{background:#451A03 !important;border-color:#F59E0B !important;color:#FEF3C7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-rst-badge.is-urgent{background:#450A0A !important;border-color:#EF4444 !important;color:#FECACA !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-rst-lock-btn{background:#451A03 !important;border-color:#F59E0B !important;color:#FEF3C7 !important}';
+    document.head.appendChild(st);
+  }
+
+  function loadRstShieldScript() {
+    if (typeof window !== 'undefined' && window.VQV_SHIELD) return Promise.resolve(window.VQV_SHIELD);
+    if (rstShieldPromise) return rstShieldPromise;
+    rstShieldPromise = new Promise((resolve) => {
+      const existing = document.getElementById('vqv-dynamic-shield-js');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.VQV_SHIELD || null));
+        existing.addEventListener('error', () => resolve(null));
+        return;
+      }
+      const s = document.createElement('script');
+      s.id = 'vqv-dynamic-shield-js';
+      s.src = resolveGuideAssetBase() + 'js/vqv_shield.js?v=' + RST_SHIELD_VER;
+      s.onload = () => resolve(window.VQV_SHIELD || null);
+      s.onerror = () => {
+        rstShieldPromise = null;
+        resolve(null);
+      };
+      (document.head || document.body).appendChild(s);
+    });
+    return rstShieldPromise;
+  }
+
+  function applyRstCopyProtection(isMaster) {
+    loadRstShieldScript().then((shield) => {
+      if (shield && typeof shield.setCopyAllowed === 'function') {
+        try { shield.setCopyAllowed(Boolean(isMaster)); } catch (e) {}
+      }
+      if (!isMaster) {
+        document
+          .querySelectorAll('#btn-copy-reading-top, #btn-copy-reading-bottom, .vqv-copy-btn, #tv-btn-copy-code')
+          .forEach((btn) => { btn.style.display = 'none'; });
+      }
+    });
+  }
+
+  function stopRstTimers() {
+    if (rstTickTimer) {
+      clearInterval(rstTickTimer);
+      rstTickTimer = null;
+    }
+    if (rstPollTimer) {
+      clearInterval(rstPollTimer);
+      rstPollTimer = null;
+    }
+  }
+
+  function unmountRstTopbar() {
+    stopRstTimers();
+    rstState.active = false;
+    const el = document.getElementById('vqv-restricted-topbar');
+    if (el) el.remove();
+    if (typeof window !== 'undefined' && window.VQV_SHIELD && typeof window.VQV_SHIELD.setCopyAllowed === 'function') {
+      try { window.VQV_SHIELD.setCopyAllowed(true); } catch (e) {}
+    }
+  }
+
+  function insertRstTopbarElement(barEl) {
+    const container =
+      document.getElementById('ktls-app') ||
+      document.getElementById('vqv-blog') ||
+      document.querySelector('.main-wrapper') ||
+      document.querySelector('main');
+    if (container) {
+      const firstChild = container.firstElementChild;
+      if (firstChild && firstChild.classList && firstChild.classList.contains('breadcrumbs')) {
+        if (firstChild.nextSibling) {
+          container.insertBefore(barEl, firstChild.nextSibling);
+        } else {
+          container.appendChild(barEl);
+        }
+      } else {
+        container.insertBefore(barEl, container.firstChild);
+      }
+      return;
+    }
+    const hdr = document.getElementById('pa5-subpage-header') || document.querySelector('header.pa5-hero-band');
+    if (hdr && hdr.parentNode) {
+      hdr.parentNode.insertBefore(barEl, hdr.nextSibling);
+    } else if (document.body) {
+      document.body.insertBefore(barEl, document.body.firstChild);
+    }
+  }
+
+  function updateRstCountdownDom() {
+    const cdEl = document.getElementById('vqv-rst-countdown');
+    if (!cdEl || !rstState.expiresAt) return;
+    const remMs = Math.max(0, rstState.expiresAt - (Date.now() + rstState.serverOffsetMs));
+    cdEl.className = 'vqv-rst-badge' + (remMs <= 60000 ? ' is-urgent' : '');
+    const lbl = rstState.viewMin ? 'Phiên xem ' + rstState.viewMin + ' phút' : 'Phiên xem';
+    cdEl.textContent = '⏳ ' + lbl + ' — còn ' + formatRstCountdown(remMs);
+  }
+
+  async function handleRstL2Expired() {
+    if (rstExpiring) return;
+    rstExpiring = true;
+    stopRstTimers();
+    const expectedTierId = rstState.tierId;
+    const expectedExp = rstState.expiresAt;
+    try {
+      const pagePath = (window.location && window.location.pathname) || '/';
+      const resp = await fetch('/api/auth/session?page=' + encodeURIComponent(pagePath), {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      let data = {};
+      try { data = await resp.json(); } catch (e) {}
+      if (resp.ok && data && data.pageRestricted === false) {
+        unmountRstTopbar();
+        return;
+      }
+      if (
+        resp.ok &&
+        data &&
+        data.authenticated === true &&
+        data.pageAllowed !== false &&
+        (data.role === 'master' ||
+          Boolean(data.unlimited) ||
+          (typeof data.expiresAt === 'number' && typeof data.serverNow === 'number' && data.serverNow < data.expiresAt))
+      ) {
+        mountOrUpdateRstTopbar(data);
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expectedRole: 'l2',
+          expectedTierId: expectedTierId,
+          expectedExp: expectedExp,
+        }),
+      });
+    } catch (e) {}
+    broadcastRstAuthSync('logout');
+    window.location.reload();
+  }
+
+  function mountOrUpdateRstTopbar(data) {
+    const nowLocal = Date.now();
+    const sNow = typeof data.serverNow === 'number' && isFinite(data.serverNow) ? data.serverNow : nowLocal;
+    const isMaster = Boolean(data.role === 'master' || data.unlimited);
+
+    rstState = {
+      active: true,
+      role: data.role || null,
+      unlimited: isMaster,
+      tierId: data.tierId || null,
+      viewMin: Number(data.viewMin) > 0 ? Number(data.viewMin) : null,
+      expiresAt: !isMaster && typeof data.expiresAt === 'number' ? data.expiresAt : null,
+      serverOffsetMs: sNow - nowLocal,
+      pageLabel: data.pageLabel ? String(data.pageLabel) : 'Chuyên mục bảo vệ',
+    };
+
+    ensureRstStyles();
+    applyRstCopyProtection(isMaster);
+
+    let bar = document.getElementById('vqv-restricted-topbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'vqv-restricted-topbar';
+      bar.className = 'vqv-restricted-topbar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Trạng thái phiên mở khóa chuyên mục');
+      insertRstTopbarElement(bar);
+    }
+
+    const badgeHtml = isMaster
+      ? '<span class="vqv-rst-badge is-master">👑 Quyền Cao Cấp — Xem không giới hạn</span>'
+      : '<span id="vqv-rst-countdown" class="vqv-rst-badge"></span>';
+
+    bar.innerHTML =
+      '<div class="vqv-rst-info">🔐 Đã mở khóa mục <b>' + escapeRstHtml(rstState.pageLabel) + '</b></div>' +
+      '<div class="vqv-rst-actions">' +
+        badgeHtml +
+        '<button type="button" id="vqv-rst-lock-btn" class="vqv-rst-lock-btn">🔒 Khóa lại</button>' +
+      '</div>';
+
+    if (!isMaster) {
+      updateRstCountdownDom();
+    }
+
+    const lockBtn = document.getElementById('vqv-rst-lock-btn');
+    if (lockBtn) {
+      lockBtn.addEventListener('click', async function () {
+        lockBtn.disabled = true;
+        try {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+          });
+        } catch (e) {}
+        broadcastRstAuthSync('logout');
+        window.location.reload();
+      });
+    }
+
+    stopRstTimers();
+    if (!isMaster && rstState.expiresAt) {
+      rstTickTimer = setInterval(function () {
+        if (!rstState.active) {
+          stopRstTimers();
+          return;
+        }
+        if (Date.now() + rstState.serverOffsetMs >= rstState.expiresAt) {
+          handleRstL2Expired();
+          return;
+        }
+        updateRstCountdownDom();
+      }, 1000);
+    }
+
+    rstPollTimer = setInterval(function () {
+      if (rstState.active) {
+        checkRestrictedToolSession();
+      }
+    }, 30000);
+
+    if (!rstGlobalWired) {
+      rstGlobalWired = true;
+      window.addEventListener('storage', function (e) {
+        if (e && e.key === RST_AUTH_SYNC_KEY && rstState.active) {
+          checkRestrictedToolSession();
+        }
+      });
+      window.addEventListener('pageshow', function (e) {
+        if (e && e.persisted) {
+          checkRestrictedToolSession();
+        }
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && rstState.active) {
+          checkRestrictedToolSession();
+        }
+      });
+    }
+  }
+
+  async function checkRestrictedToolSession() {
+    if (rstChecking || rstExpiring) return;
+    if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') return;
+    if (hasBuiltInAuthController()) return;
+
+    rstChecking = true;
+    try {
+      const pagePath = window.location.pathname || '/';
+      const resp = await fetch('/api/auth/session?page=' + encodeURIComponent(pagePath), {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!resp.ok) return;
+      const data = await resp.json().catch(() => null);
+      if (!data || data.pageRestricted !== true) {
+        if (rstState.active) {
+          unmountRstTopbar();
+        }
+        return;
+      }
+      if (data.pageAllowed === false || !data.authenticated) {
+        window.location.reload();
+        return;
+      }
+      mountOrUpdateRstTopbar(data);
+    } catch (e) {
+      // Silent no-op when running against plain static server without Worker API
+    } finally {
+      rstChecking = false;
+    }
+  }
+
+  function scheduleRestrictedToolSessionCheck() {
+    if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') return;
+    setTimeout(function () {
+      if (!hasBuiltInAuthController()) {
+        checkRestrictedToolSession();
+      }
+    }, 80);
+  }
+
+  // 10. INITIALIZATION & RE-RENDER LISTENERS
+  function init() {
+    isTongLuanPage = isTongLuanContext();
+    upgradeSubpageChrome();
+    ensureFooterDoSoLink();
+    // Pre-create toast so copy button click never causes childList DOM mutations
+    getOrCreateToast();
+
+    // Restore active chart & profile state
+    restoreActiveChart();
+    renderUniversalUI();
+    applyViewerName();
+    handleInitialHashOrRouting();
+    initGuideBootstrap();
+    scheduleRestrictedToolSessionCheck();
+
+    // Listen for form submissions & edits on #tv-form pages ONLY
+    const tvForm = hasTvChartForm() ? document.getElementById('tv-form') : null;
+    if (tvForm && !tvForm._vqv_cache_wired) {
+      tvForm._vqv_cache_wired = true;
+      let formAutoSaveTimer = null;
+
+      tvForm.addEventListener('submit', function () {
+        clearTimeout(formAutoSaveTimer);
+        userModifiedForm = true;
+        saveActiveChart(null, { writeHandoff: true });
+        userModifiedForm = false;
+      }, true);
+
+      // Save immediately on committed field change (both real user & automated programmatic change)
+      tvForm.addEventListener('change', function () {
+        if (isRestoring) return;
+        clearTimeout(formAutoSaveTimer);
+        userModifiedForm = true;
+        if (isTvFormDateReadyForSave()) {
+          saveActiveChart();
+        }
+      });
+
+      // Debounced auto-save while typing into text/number inputs
+      tvForm.addEventListener('input', function () {
+        if (isRestoring) return;
+        userModifiedForm = true;
+        clearTimeout(formAutoSaveTimer);
+        formAutoSaveTimer = setTimeout(() => {
+          if (!isRestoring && isTvFormDateReadyForSave()) {
+            saveActiveChart();
+          }
+        }, 140);
+      });
+
+      // Also persist when toggling [Dương | Âm] calendar pills or #tv-kvl-tvvn / #tv-show-luu outside #tv-form
+      document.querySelectorAll('.pa5-cal-pill').forEach(btn => {
+        btn.addEventListener('click', function () {
+          if (isRestoring) return;
+          userModifiedForm = true;
+          setTimeout(() => {
+            if (!isRestoring && isTvFormDateReadyForSave()) saveActiveChart();
+          }, 0);
+        });
+      });
+
+      document.addEventListener('change', function (e) {
+        if (!e.target || isRestoring) return;
+        if (e.target.id === 'tv-show-luu') {
+          try {
+            sessionStorage.setItem('vqv_user_toggled_show_luu', 'true');
+          } catch (err) {}
+          userModifiedForm = true;
+          saveActiveChart();
+        } else if (e.target.id === 'tv-kvl-tvvn') {
+          userModifiedForm = true;
+          saveActiveChart();
+        }
+      });
+    }
+
+    // Navigation click listener: flush uncommitted #tv-form edits & write handoff when going to /do-so-la-so, /do-so-tai-chinh, /do-so-12-cung or /noi-truyen
+    if (!document._vqv_nav_click_wired) {
+      document._vqv_nav_click_wired = true;
+      document.addEventListener('click', function (e) {
+        const link = e.target && e.target.closest ? e.target.closest('a[href], .menu a, .vqv-nav-item, #menu-box a, .tv-flist a, .tv-card a') : null;
+        if (!link || isRestoring || !hasTvChartForm()) return;
+        const href = String(link.getAttribute('href') || '');
+        const isPassPageHandoff = /do-so-la-so|do-so-tai-chinh|do-so-12-cung|noi-truyen/i.test(href);
+        if (userModifiedForm) {
+          saveActiveChart(null, { writeHandoff: isPassPageHandoff });
+          userModifiedForm = false;
+        } else if (isPassPageHandoff) {
+          const cur = getUnifiedProfile();
+          if (cur && typeof sessionStorage !== 'undefined') {
+            try { sessionStorage.setItem(DOSO_QUICK_HANDOFF_KEY, JSON.stringify(cur)); } catch (err) {}
+          }
+        }
+      }, { capture: true, passive: true });
+    }
+
+    // Unload listeners: ONLY flush if user actually modified #tv-form on this page (never clobber storage from untouched/non-chart pages!)
+    window.addEventListener('beforeunload', () => {
+      if (!isRestoring && hasTvChartForm() && userModifiedForm) {
+        saveActiveChart();
+        userModifiedForm = false;
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (!isRestoring && hasTvChartForm() && userModifiedForm) {
+        saveActiveChart();
+        userModifiedForm = false;
+      }
+    });
+
+    // Cross-tab & bfcache storage sync: re-hydrate form immediately if another tab or back-navigation updates the birth chart
+    window.addEventListener('storage', (e) => {
+      if (!e || (e.key !== CHART_CACHE_KEY && e.key !== PROFILE_KEY && e.key !== LEGACY_CHART_CACHE_KEY)) return;
+      if (!isRestoring) {
+        userModifiedForm = false;
+        restoreActiveChart();
+        applyViewerName();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      if (!isRestoring) {
+        userModifiedForm = false;
+        restoreActiveChart();
+        applyViewerName();
+      }
+    });
+
+    // Listen for chart render events: keep unified storage in sync with rendered chart on #tv-form pages
+    document.addEventListener('tv:render', () => {
+      if (!isRestoring && hasTvChartForm()) {
+        saveActiveChart();
+      }
+      const topNav = document.getElementById('vqv-nav-top');
+      const bottomNav = document.getElementById('vqv-nav-bottom');
+      const acc = document.getElementById('acc-root');
+      if (!topNav || !bottomNav || (acc && !acc._vqv_wired)) {
+        renderUniversalUI();
+      }
+      applyViewerName();
+    });
+
+    // Listen for browser Back/Forward navigation between school hashes
+    window.addEventListener('hashchange', () => {
+      if (isTongLuanPage) {
+        const hashTarget = resolveSchoolFromHash();
+        if (hashTarget && hashTarget.key !== activeSchool.key && document.getElementById(hashTarget.panelId)) {
+          switchSchool(hashTarget.key);
+        }
+      }
+    });
+
+    // Delegated in-page anchor click handler for school panels (e.g. hero CTA button href="#tv-luanvan")
+    if (!document._vqv_anchor_wired) {
+      document._vqv_anchor_wired = true;
+      document.addEventListener('click', function(e) {
+        const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href === '#' || href === '#lap-la-so') return;
+        const targetId = href.substring(1);
+        const targetSchool = SCHOOLS.find(s => s.panelId === targetId || s.key === targetId);
+        if (targetSchool && isTongLuanPage && document.getElementById(targetSchool.panelId)) {
+          e.preventDefault();
+          switchSchool(targetSchool.key);
+        }
+      });
+    }
+
+    // Delegated smooth scroll to top tab bar when clicking bottom .vqv-footer-tab-btn
+    if (!document._vqv_footer_scroll_wired) {
+      document._vqv_footer_scroll_wired = true;
+      document.addEventListener('click', (e) => {
+        const footerBtn = e.target && e.target.closest ? e.target.closest('.vqv-footer-tab-btn') : null;
+        if (!footerBtn) return;
+        const container = footerBtn.closest(
+          '#tv-luong-panel, #tv-tvud-panel, #tv-khamthien-panel, #tv-tvhd-panel, #tkt-lg, #tdct-wrap, #tv-luan, #tv-phu, #tv-luanvan, .acc-item, #o, #tv-ev48, .main-wrapper'
+        ) || document;
+        setTimeout(() => {
+          const topTabBar = container.querySelector('.kt-tabs, .tvud-tabs, .lp-tabs, .tvhd-tabs, #tkt-lg .tabs, .tl-tabs, .ev48-tabs, .tabs');
+          if (topTabBar && topTabBar.scrollIntoView) {
+            try {
+              topTabBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (err) {
+              topTabBar.scrollIntoView(true);
+            }
+          }
+        }, 30);
+      });
+    }
+
+    // Đồng bộ 1 lần sau khi panel trì hoãn khởi tạo (nếu chưa có nav hoặc thiếu wire)
+    setTimeout(() => {
+      const topNav = document.getElementById('vqv-nav-top');
+      const bottomNav = document.getElementById('vqv-nav-bottom');
+      const acc = document.getElementById('acc-root');
+      if (!topNav || !bottomNav || (acc && !acc._vqv_wired)) {
+        renderUniversalUI();
+      }
+      applyViewerName();
+    }, 350);
+  }
+
+  // Expose public API
+  const _global = typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this);
+  _global.showToast = showToast;
+  _global.copyTextToClipboard = copyTextToClipboard;
+  if (typeof _global.solar2lunar !== 'function') _global.solar2lunar = vqvSolar2Lunar;
+  if (typeof _global.lunar2solar !== 'function') _global.lunar2solar = vqvLunar2Solar;
+  _global.VQV = {
+    schools: SCHOOLS,
+    switchSchool: switchSchool,
+    scrollToPanelContent: scrollToPanelContent,
+    copyReading: handleCopyAction,
+    copyTextToClipboard: copyTextToClipboard,
+    showToast: showToast,
+    getUnifiedProfile: getUnifiedProfile,
+    saveUnifiedProfile: saveUnifiedProfile,
+    solar2lunar: vqvSolar2Lunar,
+    lunar2solar: vqvLunar2Solar,
+    hourToLunarVal: hourToLunarVal,
+    syncTvFormCalendars: syncTvFormCalendars,
+    saveProfile: saveProfileState,
+    restoreProfile: restoreProfileState,
+    getProfile: getProfile,
+    saveActiveChart: saveActiveChart,
+    restoreActiveChart: restoreActiveChart,
+    getActiveChart: getActiveChart,
+    applyViewerName: applyViewerName,
+    injectName: applyViewerName,
+    formatNameWithHonorific: formatNameWithHonorific,
+    getSubjectName: getSubjectName,
+    isPlaceholderSubjectName: isPlaceholderSubjectName
+  };
+  if (typeof window !== 'undefined') {
+    window.showToast = showToast;
+    window.copyTextToClipboard = copyTextToClipboard;
+    if (typeof window.solar2lunar !== 'function') window.solar2lunar = vqvSolar2Lunar;
+    if (typeof window.lunar2solar !== 'function') window.lunar2solar = vqvLunar2Solar;
+    window.VQV = _global.VQV;
+  }
+
+  if (document.body) {
+    upgradeSubpageChrome();
+    // Pre-hydrate #tv-form synchronously before downstream scripts (e.g. PA5 Bento) read window.TV_R
+    if (hasTvChartForm() && typeof window.run === 'function') {
+      restoreActiveChart();
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

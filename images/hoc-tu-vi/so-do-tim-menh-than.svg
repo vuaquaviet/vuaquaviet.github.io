@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 500" width="740" height="500" text-rendering="geometricPrecision" style="background:#FFFDF8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <rect x="8" y="8" width="724" height="484" rx="12" fill="#FAF6ED" stroke="#C9922E" stroke-width="1.8"/>
+  <text x="370" y="44" text-anchor="middle" font-size="22" font-weight="800" fill="#6E4706">BÍ PHÁP ĐỊNH VỊ CUNG MỆNH VÀ CUNG THÂN</text>
+  <text x="370" y="70" text-anchor="middle" font-size="14.5" font-weight="600" fill="#5A3A00">Khởi từ cung DẦN làm Tháng 1 → Đếm THUẬN đến tháng sinh → Tính giờ sinh</text>
+
+  <!-- 1. Cung Mệnh -->
+  <g transform="translate(20, 96)">
+    <rect x="2" y="3" width="342" height="332" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="342" height="332" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.2"/>
+    <rect x="0" y="0" width="342" height="50" rx="10" fill="#FADBD8"/>
+    <text x="171" y="31" text-anchor="middle" font-size="16.5" font-weight="800" fill="#991B1B">1. TÌM CUNG MỆNH (ĐI NGHỊCH)</text>
+
+    <text x="18" y="80" font-size="15" font-weight="800" fill="#B91C1C">Bước 1: Khởi Tháng 1 tại DẦN</text>
+    <text x="26" y="106" font-size="14" font-weight="500" fill="#1E293B">Đếm THUẬN theo chiều kim đồng hồ:</text>
+    <text x="26" y="128" font-size="14" font-weight="600" fill="#0F172A">Dần(1) → Mão(2) → Thìn(3)... tới Tháng Sinh</text>
+
+    <line x1="18" y1="148" x2="324" y2="148" stroke="#F2D7D5" stroke-width="1.5"/>
+
+    <text x="18" y="178" font-size="15" font-weight="800" fill="#B91C1C">Bước 2: Khởi Giờ TÝ tại Cung Tháng</text>
+    <text x="26" y="204" font-size="14" font-weight="500" fill="#1E293B">Đếm NGHỊCH (ngược kim đồng hồ):</text>
+    <text x="26" y="226" font-size="14" font-weight="600" fill="#0F172A">Tý → Hợi → Tuất → Dậu... tới Giờ Sinh</text>
+
+    <line x1="18" y1="246" x2="324" y2="246" stroke="#F2D7D5" stroke-width="1.5"/>
+
+    <rect x="16" y="264" width="310" height="48" rx="7" fill="#FEF2F2" stroke="#E6B0AA" stroke-width="1.2"/>
+    <text x="171" y="293" text-anchor="middle" font-size="14.5" font-weight="800" fill="#7F1D1D">★ Cung dừng lại chính là CUNG MỆNH</text>
+  </g>
+
+  <!-- 2. Cung Thân -->
+  <g transform="translate(378, 96)">
+    <rect x="2" y="3" width="342" height="332" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="342" height="332" rx="10" fill="#FFFFFF" stroke="#1E40AF" stroke-width="2.2"/>
+    <rect x="0" y="0" width="342" height="50" rx="10" fill="#DBEAFE"/>
+    <text x="171" y="31" text-anchor="middle" font-size="16.5" font-weight="800" fill="#1E40AF">2. TÌM CUNG THÂN (ĐI THUẬN)</text>
+
+    <text x="18" y="80" font-size="15" font-weight="800" fill="#1E40AF">Bước 1: Khởi Tháng 1 tại DẦN</text>
+    <text x="26" y="106" font-size="14" font-weight="500" fill="#1E293B">Đếm THUẬN theo chiều kim đồng hồ:</text>
+    <text x="26" y="128" font-size="14" font-weight="600" fill="#0F172A">Dần(1) → Mão(2) → Thìn(3)... tới Tháng Sinh</text>
+
+    <line x1="18" y1="148" x2="324" y2="148" stroke="#DBEAFE" stroke-width="1.5"/>
+
+    <text x="18" y="178" font-size="15" font-weight="800" fill="#1E40AF">Bước 2: Khởi Giờ TÝ tại Cung Tháng</text>
+    <text x="26" y="204" font-size="14" font-weight="500" fill="#1E293B">Đếm THUẬN (cùng chiều kim đồng hồ):</text>
+    <text x="26" y="226" font-size="14" font-weight="600" fill="#0F172A">Tý → Sửu → Dần → Mão... tới Giờ Sinh</text>
+
+    <line x1="18" y1="246" x2="324" y2="246" stroke="#DBEAFE" stroke-width="1.5"/>
+
+    <rect x="16" y="264" width="310" height="48" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+    <text x="171" y="293" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1E3A8A">★ Cung dừng lại chính là CUNG THÂN</text>
+  </g>
+
+  <text x="370" y="464" text-anchor="middle" font-size="14" font-weight="700" fill="#6E4706">Khẩu quyết: "Tháng Thuận Giờ Nghịch tìm Mệnh — Tháng Thuận Giờ Thuận tìm Thân"</text>
+</svg>

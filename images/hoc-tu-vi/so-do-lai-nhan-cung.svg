@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="45" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">LAI NHÂN CUNG — NGUỒN GỐC NGHIỆP LỰC TIỀN ĐỊNH</text>
+  <text x="400" y="70" text-anchor="middle" font-size="13" fill="#8C6524">Can năm sinh của đương số ngự tại cung nào trên Địa Bàn → Cung đó chính là LAI NHÂN CUNG</text>
+
+  <!-- Flow layout -->
+  <g transform="translate(60, 110)">
+    <!-- Node 1 -->
+    <rect width="180" height="230" rx="8" fill="#FFF" stroke="#B7950B" stroke-width="1.5"/>
+    <rect width="180" height="38" rx="8" fill="#FEF9E7"/>
+    <text x="90" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="#7D6608">CAN NĂM SINH</text>
+    <text x="90" y="75" text-anchor="middle" font-size="28" fill="#7A4B00">👑</text>
+    <text x="90" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#333">Khí Tiên Thiên</text>
+    <text x="90" y="145" text-anchor="middle" font-size="11.5" fill="#666">Mỗi người sinh ra</text>
+    <text x="90" y="165" text-anchor="middle" font-size="11.5" fill="#666">mang một Thiên Can</text>
+    <text x="90" y="185" text-anchor="middle" font-size="11.5" fill="#666">(Giáp, Ất, Bính...)</text>
+    <text x="90" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C0392B">Khởi điểm tạo hóa</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <path d="M 255 225 L 305 225" stroke="#D4AF37" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="280" y="215" text-anchor="middle" font-size="11" font-weight="700" fill="#B7950B">Chiếu vào</text>
+
+  <!-- Node 2 -->
+  <g transform="translate(310, 95)">
+    <rect width="200" height="260" rx="10" fill="#FFF" stroke="#C0392B" stroke-width="2.5"/>
+    <rect width="200" height="42" rx="10" fill="#FADBD8"/>
+    <text x="100" y="27" text-anchor="middle" font-size="14" font-weight="900" fill="#922B21">LAI NHÂN CUNG</text>
+    <text x="100" y="75" text-anchor="middle" font-size="28" fill="#C0392B">🏛️</text>
+    <text x="100" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#922B21">Trọng Tâm Cuộc Đời</text>
+    <text x="100" y="140" text-anchor="middle" font-size="11.5" fill="#444">Nơi phát sinh nợ nần,</text>
+    <text x="100" y="160" text-anchor="middle" font-size="11.5" fill="#444">duyên nợ &amp; trách nhiệm</text>
+    <text x="100" y="180" text-anchor="middle" font-size="11.5" fill="#444">tiền kiếp mang theo</text>
+    <rect x="15" y="205" width="170" height="40" rx="6" fill="#F9EBEA" stroke="#E6B0AA"/>
+    <text x="100" y="230" text-anchor="middle" font-size="11" font-weight="800" fill="#C0392B">Điểm Chịu Lực Số 1</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <path d="M 525 225 L 575 225" stroke="#D4AF37" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text x="550" y="215" text-anchor="middle" font-size="11" font-weight="700" fill="#B7950B">Phát sinh</text>
+
+  <!-- Node 3 -->
+  <g transform="translate(580, 110)">
+    <rect width="170" height="230" rx="8" fill="#FFF" stroke="#1B4F72" stroke-width="1.5"/>
+    <rect width="170" height="38" rx="8" fill="#D4E6F1"/>
+    <text x="85" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="#154360">TỨ HÓA SINH NIÊN</text>
+    <text x="85" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1B9E20">HÓA LỘC: Duyên lành</text>
+    <text x="85" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#7B1FA2">HÓA QUYỀN: Nỗ lực</text>
+    <text x="85" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#0044CC">HÓA KHOA: Trí tuệ</text>
+    <text x="85" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#CC0000">HÓA KỴ: Nghiệp quả</text>
+    <line x1="15" y1="175" x2="155" y2="175" stroke="#E5E8E8" stroke-width="1"/>
+    <text x="85" y="200" text-anchor="middle" font-size="10.5" fill="#666">Bay đến 12 Cung</text>
+    <text x="85" y="218" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1B4F72">Định vị cát hung</text>
+  </g>
+</svg>

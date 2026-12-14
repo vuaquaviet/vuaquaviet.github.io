@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="45" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">HỌC THUYẾT GIẬN &amp; HỜN: HỎA TINH vs LINH TINH</text>
+  <text x="400" y="70" text-anchor="middle" font-size="13" fill="#8C6524">Tâm lý học hành vi độc đáo của Bác Bửu Đình trong việc luận giải Sát Tinh</text>
+
+  <!-- Hỏa Tinh: Giận -->
+  <g transform="translate(60, 105)">
+    <rect width="320" height="310" rx="10" fill="#FFF" stroke="#E67E22" stroke-width="2"/>
+    <rect width="320" height="46" rx="10" fill="#FDEBD0"/>
+    <text x="160" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#B9770E">🔥 HỎA TINH: CƠN GIẬN BỘC PHÁT</text>
+    <text x="25" y="80" font-size="13" font-weight="700" fill="#D35400">Đặc tính tâm lý:</text>
+    <text x="40" y="105" font-size="12" fill="#444">• Giận dữ như ngọn lửa bùng phát</text>
+    <text x="40" y="125" font-size="12" fill="#444">• Lôi đình chớp giật, nói thẳng, to tiếng</text>
+    <text x="40" y="145" font-size="12" fill="#444">• Nhanh nổi nóng nhưng cũng nhanh nguội</text>
+    <text x="40" y="165" font-size="12" fill="#444">• Không để bụng, không thù dai</text>
+    <line x1="20" y1="185" x2="300" y2="185" stroke="#F8C471" stroke-width="1"/>
+    <text x="25" y="210" font-size="13" font-weight="700" fill="#D35400">Ứng xử hóa giải:</text>
+    <text x="40" y="235" font-size="12" fill="#444">• Tránh đối đầu lúc đang sôi lửa</text>
+    <text x="40" y="255" font-size="12" fill="#444">• Chờ qua cơn nóng rồi mềm mỏng phân tích</text>
+    <rect x="20" y="270" width="280" height="32" rx="4" fill="#FEF5E7"/>
+    <text x="160" y="291" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B9770E">"Hỏa Tinh bộc lộ ra ngoài, dễ thấy dễ trị"</text>
+  </g>
+
+  <!-- Linh Tinh: Hờn -->
+  <g transform="translate(420, 105)">
+    <rect width="320" height="310" rx="10" fill="#FFF" stroke="#8E44AD" stroke-width="2"/>
+    <rect width="320" height="46" rx="10" fill="#F4ECF7"/>
+    <text x="160" y="30" text-anchor="middle" font-size="16" font-weight="800" fill="#6C3483">⚡ LINH TINH: NỖI HỜN ÂM ÂM</text>
+    <text x="25" y="80" font-size="13" font-weight="700" fill="#8E44AD">Đặc tính tâm lý:</text>
+    <text x="40" y="105" font-size="12" fill="#444">• Không thèm nói, im lặng chiến tranh lạnh</text>
+    <text x="40" y="125" font-size="12" fill="#444">• Giấu kín nỗi oán hận trong lòng sâu</text>
+    <text x="40" y="145" font-size="12" fill="#444">• Thù dai nhớ lâu, chờ thời cơ trả đũa</text>
+    <text x="40" y="165" font-size="12" fill="#444">• Nét mặt lạnh tanh nhưng bụng sục sôi</text>
+    <line x1="20" y1="185" x2="300" y2="185" stroke="#D7BDE2" stroke-width="1"/>
+    <text x="25" y="210" font-size="13" font-weight="700" fill="#8E44AD">Ứng xử hóa giải:</text>
+    <text x="40" y="235" font-size="12" fill="#444">• Chủ động trò chuyện giải tỏa khúc mắc</text>
+    <text x="40" y="255" font-size="12" fill="#444">• Lấy sự chân thành nhẫn nại làm tan băng</text>
+    <rect x="20" y="270" width="280" height="32" rx="4" fill="#FBF7FD"/>
+    <text x="160" y="291" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6C3483">"Linh Tinh ngấm ngầm, sâu độc và khó lường"</text>
+  </g>
+</svg>

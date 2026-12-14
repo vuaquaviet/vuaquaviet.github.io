@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 880" width="700" height="880" text-rendering="geometricPrecision" style="background:#FFFDF8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="100%" stop-color="#FBF4E6"/>
+    </linearGradient>
+    <linearGradient id="handSkin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5E5"/>
+      <stop offset="50%" stop-color="#FCE8CC"/>
+      <stop offset="100%" stop-color="#F3D9B6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Khung nền -->
+  <rect x="8" y="8" width="684" height="864" rx="14" fill="url(#bgGrad)" stroke="#E4CFA9" stroke-width="2"/>
+  <rect x="15" y="15" width="670" height="850" rx="10" fill="none" stroke="#C9922E" stroke-width="1.2" stroke-dasharray="6,4"/>
+
+  <!-- Tiêu đề -->
+  <text x="350" y="48" text-anchor="middle" font-size="22" font-weight="800" fill="#6E4706">BẢN ĐỒ 12 CUNG ĐỊA BÀN TRÊN BÀN TAY TRÁI</text>
+  <text x="350" y="72" text-anchor="middle" font-size="13.5" font-weight="600" fill="#7A4B00">12 đốt ngón tay tương ứng 12 Địa Chi theo chiều kim đồng hồ</text>
+
+  <!-- Bàn tay trái (bóng vector nhẹ + hình bàn tay, không dùng SVG filter để nét 100% trên iOS Safari) -->
+  <g id="hand-silhouette">
+    <path d="M 318 788 C 232 788, 166 742, 136 664 C 106 588, 62 544, 42 496 C 28 462, 48 424, 82 424 C 110 424, 134 468, 154 510 L 154 202 C 154 148, 274 148, 274 202 L 288 182 C 288 122, 408 122, 408 182 L 422 198 C 422 140, 542 140, 542 198 L 556 244 C 556 188, 676 188, 676 244 L 676 626 C 676 724, 594 788, 466 788 Z" transform="translate(3,5)" fill="#5A3A00" fill-opacity="0.10"/>
+    <path d="M 318 788 C 232 788, 166 742, 136 664 C 106 588, 62 544, 42 496 C 28 462, 48 424, 82 424 C 110 424, 134 468, 154 510 L 154 202 C 154 148, 274 148, 274 202 L 288 182 C 288 122, 408 122, 408 182 L 422 198 C 422 140, 542 140, 542 198 L 556 244 C 556 188, 676 188, 676 244 L 676 626 C 676 724, 594 788, 466 788 Z" fill="url(#handSkin)" stroke="#C79F6A" stroke-width="2.5"/>
+
+    <!-- Đường khớp ngón tay -->
+    <line x1="158" y1="296" x2="270" y2="296" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="158" y1="446" x2="270" y2="446" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="156" y1="604" x2="272" y2="604" stroke="#BFA074" stroke-width="2.2" stroke-linecap="round"/>
+
+    <line x1="292" y1="280" x2="404" y2="280" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="290" y1="604" x2="406" y2="604" stroke="#BFA074" stroke-width="2.2" stroke-linecap="round"/>
+
+    <line x1="426" y1="290" x2="538" y2="290" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="424" y1="604" x2="540" y2="604" stroke="#BFA074" stroke-width="2.2" stroke-linecap="round"/>
+
+    <line x1="560" y1="332" x2="672" y2="332" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="560" y1="470" x2="672" y2="470" stroke="#BFA074" stroke-width="2" stroke-linecap="round"/>
+    <line x1="558" y1="612" x2="674" y2="612" stroke="#BFA074" stroke-width="2.2" stroke-linecap="round"/>
+
+    <!-- Chỉ tay nhẹ -->
+    <path d="M 164 622 C 260 644, 460 618, 668 564" stroke="#C7A474" stroke-width="1.8" fill="none" opacity="0.55"/>
+    <path d="M 150 562 C 204 644, 244 716, 258 784" stroke="#C7A474" stroke-width="1.8" fill="none" opacity="0.5"/>
+  </g>
+
+  <!-- Nhãn tên ngón tay -->
+  <text x="213" y="138" text-anchor="middle" font-size="14" font-weight="800" fill="#5A3A00">NGÓN TRỎ</text>
+  <text x="347" y="114" text-anchor="middle" font-size="14" font-weight="800" fill="#5A3A00">NGÓN GIỮA</text>
+  <text x="481" y="132" text-anchor="middle" font-size="14" font-weight="800" fill="#5A3A00">NGÓN ÁP ÚT</text>
+  <text x="615" y="178" text-anchor="middle" font-size="14" font-weight="800" fill="#5A3A00">NGÓN ÚT</text>
+  <text x="82" y="388" text-anchor="middle" font-size="13.5" font-weight="800" fill="#6E4706">NGÓN CÁI<tspan x="82" dy="17" font-size="12" font-weight="600">(Dùng để bấm)</tspan></text>
+
+  <!-- Đường vòng chiều kim đồng hồ -->
+  <path d="M 481 691 L 347 691 L 213 691 L 213 521 L 213 371 L 213 221 L 347 196 L 481 211 L 615 263 L 615 401 L 615 539 L 615 691 Z" fill="none" stroke="#C9922E" stroke-width="2.5" stroke-dasharray="6,5" stroke-linejoin="round" opacity="0.9"/>
+
+  <!-- 12 Ô CUNG ĐỊA BÀN (122x82, dùng bóng vector thay cho filter) -->
+
+  <!-- 1. TỴ -->
+  <g transform="translate(152, 180)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFF7F5" stroke="#B91C1C" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#B91C1C">TỴ [Hỏa]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đầu ngón trỏ</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Hỏa · Nam</text>
+  </g>
+
+  <!-- 2. NGỌ -->
+  <g transform="translate(286, 155)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFF7F5" stroke="#DC2626" stroke-width="2.5"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#B91C1C">NGỌ [Hỏa]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đầu ngón giữa</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Dương Hỏa · Nam</text>
+  </g>
+
+  <!-- 3. MÙI -->
+  <g transform="translate(420, 170)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFFDF5" stroke="#B45309" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#92400E">MÙI [Thổ]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đầu ngón áp út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Thổ · Tây Nam</text>
+  </g>
+
+  <!-- 4. THÂN -->
+  <g transform="translate(554, 222)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#F0F7FF" stroke="#1D4ED8" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#1D4ED8">THÂN [Kim]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đầu ngón út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Dương Kim · Tây Nam</text>
+  </g>
+
+  <!-- 5. THÌN -->
+  <g transform="translate(152, 330)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFFDF5" stroke="#B45309" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#92400E">THÌN [Thổ]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đốt 2 ngón trỏ</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Dương Thổ · Đ.Nam</text>
+  </g>
+
+  <!-- TRUNG TÂM: QUY TẮC BẤM ĐỘN -->
+  <g transform="translate(286, 328)">
+    <rect x="2" y="3" width="256" height="234" rx="10" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="256" height="234" rx="10" fill="#FFFFFF" stroke="#C9922E" stroke-width="2"/>
+    <rect x="6" y="6" width="244" height="222" rx="8" fill="#FBF6EA" stroke="#E4CFA9" stroke-width="1"/>
+    <text x="128" y="34" text-anchor="middle" font-size="15.5" font-weight="800" fill="#6E4706">QUY TẮC BẤM ĐỘN</text>
+    <path d="M 38 43 L 218 43" stroke="#C9922E" stroke-width="1.2"/>
+
+    <text x="16" y="68" font-size="13" font-weight="800" fill="#B91C1C">✓ Đi Thuận (Chiều kim đồng hồ):</text>
+    <text x="16" y="88" font-size="12.5" font-weight="600" fill="#0F172A">Tý → Sửu → Dần → Mão → Thìn → Tỵ...</text>
+
+    <text x="16" y="118" font-size="13" font-weight="800" fill="#1D4ED8">✓ Đi Nghịch (Ngược kim đồng hồ):</text>
+    <text x="16" y="138" font-size="12.5" font-weight="600" fill="#0F172A">Tý → Hợi → Tuất → Dậu → Thân...</text>
+
+    <text x="16" y="168" font-size="13" font-weight="800" fill="#15803D">✓ Ngón cái di chuyển:</text>
+    <text x="16" y="188" font-size="12.5" font-weight="600" fill="#1E293B">Ấn nhẹ vào từng đốt để tính</text>
+    <text x="16" y="207" font-size="12.5" font-weight="600" fill="#1E293B">Cung Mệnh, Thân, Cục, Sao...</text>
+  </g>
+
+  <!-- 6. DẬU -->
+  <g transform="translate(554, 360)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#F0F7FF" stroke="#1D4ED8" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#1D4ED8">DẬU [Kim]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đốt 2 ngón út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Kim · Chính Tây</text>
+  </g>
+
+  <!-- 7. MÃO -->
+  <g transform="translate(152, 480)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#15803D">MÃO [Mộc]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đốt 1 ngón trỏ</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Mộc · Chính Đông</text>
+  </g>
+
+  <!-- 8. TUẤT -->
+  <g transform="translate(554, 498)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFFDF5" stroke="#B45309" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#92400E">TUẤT [Thổ]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Đốt 1 ngón út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Dương Thổ · T.Bắc</text>
+  </g>
+
+  <!-- 9. DẦN -->
+  <g transform="translate(152, 650)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#15803D">DẦN [Mộc]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Gốc ngón trỏ</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Dương Mộc · Đ.Bắc</text>
+  </g>
+
+  <!-- 10. SỬU -->
+  <g transform="translate(286, 650)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#FFFDF5" stroke="#B45309" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#92400E">SỬU [Thổ]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Gốc ngón giữa</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Thổ · Đông Bắc</text>
+  </g>
+
+  <!-- 11. TÝ (Khởi điểm) -->
+  <g transform="translate(420, 650)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#EFF6FF" stroke="#0C4A6E" stroke-width="2.6"/>
+    <circle cx="109" cy="14" r="9" fill="#D97706"/>
+    <text x="109" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">★</text>
+    <text x="53" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#0C4A6E">TÝ [Thủy]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#0C4A6E">Gốc ngón áp út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">Khởi điểm bấm độn</text>
+  </g>
+
+  <!-- 12. HỢI -->
+  <g transform="translate(554, 650)">
+    <rect x="2" y="3" width="122" height="82" rx="8" fill="#5A3A00" fill-opacity="0.10"/>
+    <rect width="122" height="82" rx="8" fill="#EFF6FF" stroke="#0C4A6E" stroke-width="2.2"/>
+    <text x="61" y="30" text-anchor="middle" font-size="18.5" font-weight="800" fill="#0C4A6E">HỢI [Thủy]</text>
+    <text x="61" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">Gốc ngón út</text>
+    <text x="61" y="69" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Âm Thủy · Tây Bắc</text>
+  </g>
+
+  <!-- Chân trang ghi nhớ -->
+  <g transform="translate(24, 810)">
+    <rect width="652" height="48" rx="8" fill="#F4EAD4" stroke="#C9922E" stroke-width="1.2"/>
+    <text x="326" y="20" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6E4706">💡 Ghi nhớ nhanh: Tý (Gốc áp út) → Sửu (Gốc giữa) → Dần (Gốc trỏ)</text>
+    <text x="326" y="39" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6E4706">→ Ngọ (Đầu ngón giữa) → Thân (Đầu ngón út) · Đi thuận chiều kim đồng hồ</text>
+  </g>
+</svg>

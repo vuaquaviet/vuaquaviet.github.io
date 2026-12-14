@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">PHƯƠNG PHÁP ĐỐI CHỨNG GIỜ SINH BẰNG BIẾN CỐ</text>
+  <text x="400" y="65" text-anchor="middle" font-size="12.5" fill="#8C6524">Khi không nhớ chính xác giờ sinh, dùng 4 cột mốc quá khứ để xác định lá số chuẩn</text>
+
+  <!-- 4 Step Cards -->
+  <g transform="translate(40, 90)">
+    <!-- Step 1 -->
+    <rect width="165" height="320" rx="8" fill="#FFF" stroke="#2980B9" stroke-width="1.5"/>
+    <rect width="165" height="36" rx="8" fill="#D4E6F1"/>
+    <text x="82" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#154360">1. HÌNH DÁNG</text>
+    <text x="82" y="65" text-anchor="middle" font-size="24">👤</text>
+    <text x="82" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1B4F72">Tướng Mạo &amp; Khí Chất</text>
+    <text x="15" y="135" font-size="11" fill="#555">• Chiều cao, cân nặng</text>
+    <text x="15" y="155" font-size="11" fill="#555">• Nước da, ánh mắt</text>
+    <text x="15" y="175" font-size="11" fill="#555">• Vết sẹo hoặc nốt ruồi</text>
+    <text x="15" y="195" font-size="11" fill="#555">• Giọng nói, phong thái</text>
+    <rect x="10" y="240" width="145" height="65" rx="6" fill="#EAF2F8"/>
+    <text x="82" y="265" text-anchor="middle" font-size="10.5" fill="#154360">Đối chiếu với</text>
+    <text x="82" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#1B4F72">Sao Cung MỆNH</text>
+  </g>
+
+  <g transform="translate(225, 90)">
+    <!-- Step 2 -->
+    <rect width="165" height="320" rx="8" fill="#FFF" stroke="#27AE60" stroke-width="1.5"/>
+    <rect width="165" height="36" rx="8" fill="#D5F5E3"/>
+    <text x="82" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#196F3D">2. CHA MẸ &amp; AE</text>
+    <text x="82" y="65" text-anchor="middle" font-size="24">👨‍👩‍👧‍👦</text>
+    <text x="82" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E8449">Gia Cảnh Xuất Thân</text>
+    <text x="15" y="135" font-size="11" fill="#555">• Nghề nghiệp cha mẹ</text>
+    <text x="15" y="155" font-size="11" fill="#555">• Cha mẹ hợp/khắc</text>
+    <text x="15" y="175" font-size="11" fill="#555">• Số lượng anh chị em</text>
+    <text x="15" y="195" font-size="11" fill="#555">• Là con trưởng hay thứ</text>
+    <rect x="10" y="240" width="145" height="65" rx="6" fill="#EAFAF1"/>
+    <text x="82" y="265" text-anchor="middle" font-size="10.5" fill="#196F3D">Đối chiếu với</text>
+    <text x="82" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#1E8449">PHỤ MẪU &amp; HUYNH ĐỆ</text>
+  </g>
+
+  <g transform="translate(410, 90)">
+    <!-- Step 3 -->
+    <rect width="165" height="320" rx="8" fill="#FFF" stroke="#E67E22" stroke-width="1.5"/>
+    <rect width="165" height="36" rx="8" fill="#FDEBD0"/>
+    <text x="82" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#B9770E">3. HỌC HÀNH</text>
+    <text x="82" y="65" text-anchor="middle" font-size="24">🎓</text>
+    <text x="82" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D35400">Đường Học Vấn</text>
+    <text x="15" y="135" font-size="11" fill="#555">• Năm thi đỗ đại học</text>
+    <text x="15" y="155" font-size="11" fill="#555">• Năm đi du học/đổi ngành</text>
+    <text x="15" y="175" font-size="11" fill="#555">• Trắc trở học vị nếu có</text>
+    <text x="15" y="195" font-size="11" fill="#555">• Chuyên môn nổi bật</text>
+    <rect x="10" y="240" width="145" height="65" rx="6" fill="#FEF5E7"/>
+    <text x="82" y="265" text-anchor="middle" font-size="10.5" fill="#B9770E">Đối chiếu với</text>
+    <text x="82" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#D35400">QUAN LỘC &amp; VẬN HẠN</text>
+  </g>
+
+  <g transform="translate(595, 90)">
+    <!-- Step 4 -->
+    <rect width="165" height="320" rx="8" fill="#FFF" stroke="#C0392B" stroke-width="1.5"/>
+    <rect width="165" height="36" rx="8" fill="#FADBD8"/>
+    <text x="82" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#922B21">4. ĐẠI BIẾN CỐ</text>
+    <text x="82" y="65" text-anchor="middle" font-size="24">💍</text>
+    <text x="82" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C0392B">Cột Mốc Lớn Đời</text>
+    <text x="15" y="135" font-size="11" fill="#555">• Năm kết hôn / ly hôn</text>
+    <text x="15" y="155" font-size="11" fill="#555">• Năm sinh con đầu lòng</text>
+    <text x="15" y="175" font-size="11" fill="#555">• Năm mua nhà / đại hạn</text>
+    <text x="15" y="195" font-size="11" fill="#555">• Năm tang chế / phẫu thuật</text>
+    <rect x="10" y="240" width="145" height="65" rx="6" fill="#F9EBEA"/>
+    <text x="82" y="265" text-anchor="middle" font-size="10.5" fill="#922B21">Lá số đúng ắt</text>
+    <text x="82" y="285" text-anchor="middle" font-size="11" font-weight="700" fill="#C0392B">TRÙNG KHỚP 100%</text>
+  </g>
+</svg>

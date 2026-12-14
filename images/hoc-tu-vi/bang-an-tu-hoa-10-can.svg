@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 590" width="760" height="590" text-rendering="geometricPrecision" style="background:#FFFDF8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <rect x="8" y="8" width="744" height="574" rx="12" fill="#FAF6ED" stroke="#C9922E" stroke-width="1.8"/>
+  <text x="380" y="42" text-anchor="middle" font-size="21" font-weight="800" fill="#6E4706">BẢNG AN TỨ HÓA THEO 10 THIÊN CAN NĂM SINH</text>
+  <text x="380" y="68" text-anchor="middle" font-size="14" font-weight="600" fill="#5A3A00">4 Hóa tượng Sinh Niên: Hóa Lộc (Xanh) · Hóa Quyền (Tím) · Hóa Khoa (Lam) · Hóa Kỵ (Đỏ)</text>
+
+  <!-- Tiêu đề bảng -->
+  <g transform="translate(18, 86)">
+    <rect width="724" height="42" fill="#9E6F18" rx="6"/>
+    <text x="62" y="26" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">THIÊN CAN</text>
+    <text x="190" y="26" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">HÓA LỘC [Duyên]</text>
+    <text x="345" y="26" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">HÓA QUYỀN [Lực]</text>
+    <text x="500" y="26" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">HÓA KHOA [Danh]</text>
+    <text x="650" y="26" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">HÓA KỴ [Nghiệp]</text>
+  </g>
+
+  <!-- 10 hàng Thiên Can -->
+  <g transform="translate(18, 132)" font-size="16" font-weight="700">
+    <!-- 1. Giáp -->
+    <rect y="0" width="724" height="38" fill="#FFFFFF"/>
+    <line x1="0" y1="38" x2="724" y2="38" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="25" text-anchor="middle" fill="#6E4706" font-weight="800">GIÁP</text>
+    <text x="190" y="25" text-anchor="middle" fill="#15803D">Liêm Trinh</text>
+    <text x="345" y="25" text-anchor="middle" fill="#6B21A8">Phá Quân</text>
+    <text x="500" y="25" text-anchor="middle" fill="#1D4ED8">Vũ Khúc</text>
+    <text x="650" y="25" text-anchor="middle" fill="#B91C1C">Thái Dương</text>
+
+    <!-- 2. Ất -->
+    <rect y="38" width="724" height="38" fill="#FAF4E6"/>
+    <line x1="0" y1="76" x2="724" y2="76" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="63" text-anchor="middle" fill="#6E4706" font-weight="800">ẤT</text>
+    <text x="190" y="63" text-anchor="middle" fill="#15803D">Thiên Cơ</text>
+    <text x="345" y="63" text-anchor="middle" fill="#6B21A8">Thiên Lương</text>
+    <text x="500" y="63" text-anchor="middle" fill="#1D4ED8">Tử Vi</text>
+    <text x="650" y="63" text-anchor="middle" fill="#B91C1C">Thái Âm</text>
+
+    <!-- 3. Bính -->
+    <rect y="76" width="724" height="38" fill="#FFFFFF"/>
+    <line x1="0" y1="114" x2="724" y2="114" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="101" text-anchor="middle" fill="#6E4706" font-weight="800">BÍNH</text>
+    <text x="190" y="101" text-anchor="middle" fill="#15803D">Thiên Đồng</text>
+    <text x="345" y="101" text-anchor="middle" fill="#6B21A8">Thiên Cơ</text>
+    <text x="500" y="101" text-anchor="middle" fill="#1D4ED8">Văn Xương</text>
+    <text x="650" y="101" text-anchor="middle" fill="#B91C1C">Liêm Trinh</text>
+
+    <!-- 4. Đinh -->
+    <rect y="114" width="724" height="38" fill="#FAF4E6"/>
+    <line x1="0" y1="152" x2="724" y2="152" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="139" text-anchor="middle" fill="#6E4706" font-weight="800">ĐINH</text>
+    <text x="190" y="139" text-anchor="middle" fill="#15803D">Thái Âm</text>
+    <text x="345" y="139" text-anchor="middle" fill="#6B21A8">Thiên Đồng</text>
+    <text x="500" y="139" text-anchor="middle" fill="#1D4ED8">Thiên Cơ</text>
+    <text x="650" y="139" text-anchor="middle" fill="#B91C1C">Cự Môn</text>
+
+    <!-- 5. Mậu -->
+    <rect y="152" width="724" height="38" fill="#FFFFFF"/>
+    <line x1="0" y1="190" x2="724" y2="190" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="177" text-anchor="middle" fill="#6E4706" font-weight="800">MẬU</text>
+    <text x="190" y="177" text-anchor="middle" fill="#15803D">Tham Lang</text>
+    <text x="345" y="177" text-anchor="middle" fill="#6B21A8">Thái Âm</text>
+    <text x="500" y="177" text-anchor="middle" fill="#1D4ED8">Hữu Bật</text>
+    <text x="650" y="177" text-anchor="middle" fill="#B91C1C">Thiên Cơ</text>
+
+    <!-- 6. Kỷ -->
+    <rect y="190" width="724" height="38" fill="#FAF4E6"/>
+    <line x1="0" y1="228" x2="724" y2="228" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="215" text-anchor="middle" fill="#6E4706" font-weight="800">KỶ</text>
+    <text x="190" y="215" text-anchor="middle" fill="#15803D">Vũ Khúc</text>
+    <text x="345" y="215" text-anchor="middle" fill="#6B21A8">Tham Lang</text>
+    <text x="500" y="215" text-anchor="middle" fill="#1D4ED8">Thiên Lương</text>
+    <text x="650" y="215" text-anchor="middle" fill="#B91C1C">Văn Khúc</text>
+
+    <!-- 7. Canh -->
+    <rect y="228" width="724" height="38" fill="#FFFFFF"/>
+    <line x1="0" y1="266" x2="724" y2="266" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="253" text-anchor="middle" fill="#6E4706" font-weight="800">CANH</text>
+    <text x="190" y="253" text-anchor="middle" fill="#15803D">Thái Dương</text>
+    <text x="345" y="253" text-anchor="middle" fill="#6B21A8">Vũ Khúc</text>
+    <text x="500" y="253" text-anchor="middle" fill="#1D4ED8">Thái Âm</text>
+    <text x="650" y="253" text-anchor="middle" fill="#B91C1C">Thiên Đồng</text>
+
+    <!-- 8. Tân -->
+    <rect y="266" width="724" height="38" fill="#FAF4E6"/>
+    <line x1="0" y1="304" x2="724" y2="304" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="291" text-anchor="middle" fill="#6E4706" font-weight="800">TÂN</text>
+    <text x="190" y="291" text-anchor="middle" fill="#15803D">Cự Môn</text>
+    <text x="345" y="291" text-anchor="middle" fill="#6B21A8">Thái Dương</text>
+    <text x="500" y="291" text-anchor="middle" fill="#1D4ED8">Văn Khúc</text>
+    <text x="650" y="291" text-anchor="middle" fill="#B91C1C">Văn Xương</text>
+
+    <!-- 9. Nhâm -->
+    <rect y="304" width="724" height="38" fill="#FFFFFF"/>
+    <line x1="0" y1="342" x2="724" y2="342" stroke="#E5D9BE" stroke-width="1"/>
+    <text x="62" y="329" text-anchor="middle" fill="#6E4706" font-weight="800">NHÂM</text>
+    <text x="190" y="329" text-anchor="middle" fill="#15803D">Thiên Lương</text>
+    <text x="345" y="329" text-anchor="middle" fill="#6B21A8">Tử Vi</text>
+    <text x="500" y="329" text-anchor="middle" fill="#1D4ED8">Tả Phụ</text>
+    <text x="650" y="329" text-anchor="middle" fill="#B91C1C">Vũ Khúc</text>
+
+    <!-- 10. Quý -->
+    <rect y="342" width="724" height="38" fill="#FAF4E6"/>
+    <line x1="0" y1="380" x2="724" y2="380" stroke="#C9922E" stroke-width="1.2"/>
+    <text x="62" y="367" text-anchor="middle" fill="#6E4706" font-weight="800">QUÝ</text>
+    <text x="190" y="367" text-anchor="middle" fill="#15803D">Phá Quân</text>
+    <text x="345" y="367" text-anchor="middle" fill="#6B21A8">Cự Môn</text>
+    <text x="500" y="367" text-anchor="middle" fill="#1D4ED8">Thái Âm</text>
+    <text x="650" y="367" text-anchor="middle" fill="#B91C1C">Tham Lang</text>
+  </g>
+
+  <!-- Khẩu quyết cuối -->
+  <rect x="18" y="526" width="724" height="48" rx="7" fill="#F4EAD4" stroke="#C9922E" stroke-width="1.2"/>
+  <text x="380" y="546" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6E4706">Khẩu quyết: Giáp Liêm Phá Vũ Dương · Ất Cơ Lương Tử Âm · Bính Đồng Cơ Xương Liêm</text>
+  <text x="380" y="565" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6E4706">Đinh Âm Đồng Cơ Cự · Mậu Tham Âm Bật Cơ · Kỷ Vũ Tham Lương Khúc · Canh Nhật Vũ Âm Đồng</text>
+</svg>

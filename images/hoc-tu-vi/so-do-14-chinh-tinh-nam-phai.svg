@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" text-rendering="geometricPrecision" style="background:#FFFDF8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFEF9"/>
+      <stop offset="100%" stop-color="#FDF4E4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="6" y="6" width="748" height="648" rx="12" fill="url(#g2)" stroke="#C9922E" stroke-width="2"/>
+  <text x="380" y="42" font-size="22" font-weight="800" fill="#6E4706" text-anchor="middle">14 CHÍNH TINH &amp; 4 ĐẠI CÁCH CỤC TRONG TỬ VI</text>
+  <text x="380" y="68" font-size="14.5" font-weight="600" fill="#334155" text-anchor="middle">Khảo sát cốt tủy tính cách, thiên bẩm và phong cách hành sự của đương số</text>
+
+  <!-- Bộ 1: Tử Phủ Vũ Tướng Liêm -->
+  <g transform="translate(20, 92)">
+    <rect x="2" y="3" width="350" height="262" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="262" rx="10" fill="#FFFFFF" stroke="#9E6F18" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#9E6F18"/>
+    <text x="175" y="27" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">TỬ PHỦ VŨ TƯỚNG LIÊM</text>
+
+    <text x="16" y="70" font-size="14.5" font-weight="800" fill="#7A4B00">👑 Đế Vương &amp; Lãnh Đạo Tối Cao</text>
+    <text x="16" y="100" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Tử Vi:</tspan> Đế tinh chí tôn, tài lãnh đạo</text>
+    <text x="16" y="128" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thiên Phủ:</tspan> Kho tàng, vững chãi, thận trọng</text>
+    <text x="16" y="156" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Vũ Khúc, Thiên Tướng, Liêm Trinh:</tspan></text>
+    <text x="26" y="178" font-size="14.5" fill="#1E293B">Tài cán, chấp pháp, giữ nguyên tắc</text>
+    <rect x="14" y="206" width="322" height="40" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+    <text x="175" y="231" font-size="14" font-weight="800" fill="#065F46" text-anchor="middle">Đặc trưng: Uy phong, quản trị đại nghiệp</text>
+  </g>
+
+  <!-- Bộ 2: Sát Phá Tham -->
+  <g transform="translate(390, 92)">
+    <rect x="2" y="3" width="350" height="262" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="262" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#B91C1C"/>
+    <text x="175" y="27" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">SÁT PHÁ THAM</text>
+
+    <text x="16" y="70" font-size="14.5" font-weight="800" fill="#B91C1C">⚡ Tiên Phong &amp; Biến Động Đột Phá</text>
+    <text x="16" y="100" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thất Sát:</tspan> Đại tướng, dũng mãnh quyết đoán</text>
+    <text x="16" y="128" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Phá Quân:</tspan> Tiên phong khai phá lối mòn</text>
+    <text x="16" y="156" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Tham Lang:</tspan> Linh hoạt, tham vọng, đa tài</text>
+    <text x="26" y="178" font-size="14.5" fill="#1E293B">Ưa hành động thực tế, nắm bắt thời cơ</text>
+    <rect x="14" y="206" width="322" height="40" rx="6" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+    <text x="175" y="231" font-size="14" font-weight="800" fill="#9A3412" text-anchor="middle">Đặc trưng: Thích thử thách, bứt phá mạnh mẽ</text>
+  </g>
+
+  <!-- Bộ 3: Cơ Nguyệt Đồng Lương -->
+  <g transform="translate(20, 374)">
+    <rect x="2" y="3" width="350" height="262" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="262" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#1D4ED8"/>
+    <text x="175" y="27" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">CƠ NGUYỆT ĐỒNG LƯƠNG</text>
+
+    <text x="16" y="70" font-size="14.5" font-weight="800" fill="#1D4ED8">📜 Quân Sư, Hành Chính &amp; Chuyên Môn</text>
+    <text x="16" y="100" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thiên Cơ:</tspan> Trí tuệ, mưu lược, cơ biến</text>
+    <text x="16" y="128" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thái Âm:</tspan> Tài chính, ôn hòa, chu toàn</text>
+    <text x="16" y="156" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thiên Đồng, Thiên Lương:</tspan></text>
+    <text x="26" y="178" font-size="14.5" fill="#1E293B">Phúc thiện, nguyên tắc, che chở, sư phạm</text>
+    <rect x="14" y="206" width="322" height="40" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+    <text x="175" y="231" font-size="14" font-weight="800" fill="#1E40AF" text-anchor="middle">Đặc trưng: Ổn định, bền bỉ, tham mưu giỏi</text>
+  </g>
+
+  <!-- Bộ 4: Cự Nhật -->
+  <g transform="translate(390, 374)">
+    <rect x="2" y="3" width="350" height="262" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="262" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#15803D"/>
+    <text x="175" y="27" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">CỰ NHẬT (CỰ MÔN – THÁI DƯƠNG)</text>
+
+    <text x="16" y="70" font-size="14.5" font-weight="800" fill="#15803D">📢 Truyền Thông, Giao Tiếp &amp; Tỏa Sáng</text>
+    <text x="16" y="100" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Thái Dương:</tspan> Danh tiếng, chiếu rọi, quang minh</text>
+    <text x="16" y="128" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Cự Môn:</tspan> Khẩu khí, biện thuyết, phản biện</text>
+    <text x="16" y="156" font-size="14.5" fill="#1E293B">• <tspan font-weight="700">Hội hợp:</tspan> Dễ phát triển ngoại giao, dị quốc</text>
+    <text x="26" y="178" font-size="14.5" fill="#1E293B">Tạo tầm ảnh hưởng và truyền cảm hứng</text>
+    <rect x="14" y="206" width="322" height="40" rx="6" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+    <text x="175" y="231" font-size="14" font-weight="800" fill="#166534" text-anchor="middle">Đặc trưng: Thuyết phục, ảnh hưởng rộng lớn</text>
+  </g>
+</svg>

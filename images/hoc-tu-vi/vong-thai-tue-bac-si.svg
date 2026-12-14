@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620" text-rendering="geometricPrecision" style="background:#FFFDF8; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#FDF4E2"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="6" y="6" width="748" height="608" rx="12" fill="url(#bg)" stroke="#C9922E" stroke-width="2"/>
+  <text x="380" y="42" font-size="22" font-weight="800" fill="#6E4706" text-anchor="middle">SƠ ĐỒ VÒNG THÁI TUẾ &amp; VÒNG BÁC SĨ</text>
+  <text x="380" y="68" font-size="14.5" font-weight="600" fill="#334155" text-anchor="middle">Hệ thống sao nền tảng định vị tư cách, đạo đức và hoàn cảnh sống</text>
+
+  <!-- Vòng Thái Tuế -->
+  <g transform="translate(20, 92)">
+    <rect x="2" y="3" width="350" height="505" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="505" rx="10" fill="#FFFFFF" stroke="#9E6F18" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#9E6F18"/>
+    <text x="175" y="27" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">VÒNG THÁI TUẾ (HÀNG CHI)</text>
+
+    <text x="16" y="72" font-size="14.5" font-weight="800" fill="#065F46">👑 1. Nhóm Tuế Hổ Phù (Chính phái):</text>
+    <text x="24" y="96" font-size="13.5" font-weight="600" fill="#0F172A">• Thái Tuế, Quan Phù, Bạch Hổ:</text>
+    <text x="32" y="116" font-size="13.5" fill="#1E293B">Lập trường kiên định, lý lẽ đanh thép</text>
+
+    <text x="16" y="154" font-size="14.5" font-weight="800" fill="#B91C1C">⚡ 2. Nhóm Tang Hư Khách (Nghịch cảnh):</text>
+    <text x="24" y="178" font-size="13.5" font-weight="600" fill="#0F172A">• Tang Môn, Tuế Phá, Điếu Khách:</text>
+    <text x="32" y="198" font-size="13.5" fill="#1E293B">Bôn ba vượt khó, tự lực cánh sinh</text>
+
+    <text x="16" y="236" font-size="14.5" font-weight="800" fill="#9A3412">🌺 3. Nhóm Tam Minh Đào Hồng Hỷ:</text>
+    <text x="24" y="260" font-size="13.5" font-weight="600" fill="#0F172A">• Đào Hoa, Hồng Loan, Thiên Hỷ:</text>
+    <text x="32" y="280" font-size="13.5" fill="#1E293B">Hỷ tín, nhân duyên, thanh tú, tài hoa</text>
+
+    <text x="16" y="318" font-size="14.5" font-weight="800" fill="#1D4ED8">🛡️ 4. Tứ Linh Phù Trợ:</text>
+    <text x="24" y="342" font-size="13.5" font-weight="600" fill="#0F172A">• Long Trì, Phượng Các, Bạch Hổ, Hoa Cái:</text>
+    <text x="32" y="362" font-size="13.5" fill="#1E293B">Quý hiển, phong thái thanh cao gia tăng</text>
+
+    <rect x="16" y="408" width="318" height="62" rx="8" fill="#FDF8EC" stroke="#C9922E" stroke-width="1.3"/>
+    <text x="175" y="434" font-size="13.5" font-weight="800" fill="#6E4706" text-anchor="middle">Lưu ý trường phái Bửu Đình:</text>
+    <text x="175" y="455" font-size="13.5" font-weight="700" fill="#7A4B00" text-anchor="middle">Chỉ dùng 6 sao Vòng Thái Tuế</text>
+  </g>
+
+  <!-- Vòng Bác Sĩ -->
+  <g transform="translate(390, 92)">
+    <rect x="2" y="3" width="350" height="505" rx="10" fill="#5A3A00" fill-opacity="0.08"/>
+    <rect width="350" height="505" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+    <rect width="350" height="42" rx="10" fill="#1D4ED8"/>
+    <text x="175" y="27" font-size="15.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">VÒNG BÁC SĨ (HÀNG CAN - LỘC TỒN)</text>
+
+    <text x="16" y="72" font-size="14.5" font-weight="800" fill="#1D4ED8">🌿 Khởi từ sao Lộc Tồn gồm 12 sao:</text>
+    <g font-size="13.5" font-weight="600" fill="#1E293B">
+      <text x="18" y="98">1. Bác Sĩ</text><text x="128" y="98">2. Lực Sĩ</text><text x="234" y="98">3. Thanh Long</text>
+      <text x="18" y="122">4. Tiểu Hao</text><text x="128" y="122">5. Tướng Quân</text><text x="234" y="122">6. Tấu Thư</text>
+      <text x="18" y="146">7. Phi Liêm</text><text x="128" y="146">8. Hỷ Thần</text><text x="234" y="146">9. Bệnh Phù</text>
+      <text x="18" y="170">10. Đại Hao</text><text x="128" y="170">11. Phục Binh</text><text x="234" y="170">12. Quan Phủ</text>
+    </g>
+
+    <line x1="16" y1="194" x2="334" y2="194" stroke="#DBEAFE" stroke-width="1.5"/>
+
+    <text x="16" y="222" font-size="14.5" font-weight="800" fill="#6E4706">📦 4 Cụm Tam Hợp Vòng Lộc Tồn:</text>
+
+    <text x="20" y="250" font-size="13.5" font-weight="700" fill="#0F172A">• Tồn Tướng Phù:</text>
+    <text x="30" y="270" font-size="13.5" fill="#1E293B">Nền tảng học thức, danh uy, vững vàng</text>
+
+    <text x="20" y="308" font-size="13.5" font-weight="700" fill="#0F172A">• Lực Liêm Phục:</text>
+    <text x="30" y="328" font-size="13.5" fill="#1E293B">Thao lược, đối ngoại quyền biến, cạnh tranh</text>
+
+    <text x="20" y="366" font-size="13.5" font-weight="700" fill="#0F172A">• Thanh Tấu Phủ:</text>
+    <text x="30" y="386" font-size="13.5" fill="#1E293B">Văn chương, khẩu tài, giấy tờ, pháp lý</text>
+
+    <text x="20" y="424" font-size="13.5" font-weight="700" fill="#0F172A">• Hao Hỷ Hao:</text>
+    <text x="30" y="444" font-size="13.5" fill="#1E293B">Dịch chuyển dòng tiền, lưu thông thương mại</text>
+  </g>
+</svg>
