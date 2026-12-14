@@ -441,9 +441,17 @@
     sessionState.expiresAt = null;
     sessionState.nextAvailableAt = null;
 
-    // Immediately wipe any open protected reader & lightbox DOM
+    // Immediately wipe any open protected reader & lightbox DOM + cross-origin media blobs
     closeLightbox();
     closeReaderModal(true);
+    if (global.VQV_API && typeof global.VQV_API.revokeAllMediaUrls === 'function') {
+      try { global.VQV_API.revokeAllMediaUrls(); } catch (e) {}
+    }
+    if (global.VQV_API && typeof global.VQV_API.isCrossOrigin === 'function' && global.VQV_API.isCrossOrigin()) {
+      if (typeof global.VQV_API.clearBearerToken === 'function') {
+        try { global.VQV_API.clearBearerToken(); } catch (e) {}
+      }
+    }
 
     // Sync locked flag inside cached teaser results
     ['bk', 'kt'].forEach(function (k) {
@@ -1620,6 +1628,56 @@
     lb.setAttribute('aria-hidden', 'false');
   }
 
+  const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  function isCrossOriginMediaMode() {
+    return Boolean(
+      global.VQV_API &&
+        typeof global.VQV_API.isCrossOrigin === 'function' &&
+        global.VQV_API.isCrossOrigin()
+    );
+  }
+
+  function buildProtectedImgAttrs(rawUrl, altText, extraAttrs) {
+    const safeAlt = escapeHtml(altText || '');
+    const tail = extraAttrs ? ' ' + extraAttrs : '';
+    if (isCrossOriginMediaMode() && rawUrl && String(rawUrl).indexOf('/api/') === 0) {
+      return (
+        'src="' +
+        TRANSPARENT_PIXEL +
+        '" data-vqv-asset-src="' +
+        escapeHtml(rawUrl) +
+        '" alt="' +
+        safeAlt +
+        '"' +
+        tail
+      );
+    }
+    return 'src="' + escapeHtml(rawUrl) + '" alt="' + safeAlt + '"' + tail;
+  }
+
+  function hydrateCrossOriginImages(containerEl) {
+    if (!containerEl || !isCrossOriginMediaMode()) return;
+    if (!global.VQV_API || typeof global.VQV_API.resolveMediaUrl !== 'function') return;
+    const imgs = containerEl.querySelectorAll('img[data-vqv-asset-src]');
+    imgs.forEach(function (imgEl) {
+      const rawUrl = imgEl.getAttribute('data-vqv-asset-src');
+      if (!rawUrl) return;
+      global.VQV_API.resolveMediaUrl(rawUrl)
+        .then(function (resolvedUrl) {
+          if (!resolvedUrl || !imgEl.isConnected) return;
+          if (imgEl.getAttribute('data-vqv-asset-src') === rawUrl) {
+            imgEl.src = resolvedUrl;
+          }
+        })
+        .catch(function () {
+          if (!imgEl.isConnected) return;
+          imgEl.removeAttribute('data-vqv-asset-src');
+          imgEl.removeAttribute('src');
+        });
+    });
+  }
+
   function renderLightboxContent() {
     const lb = document.getElementById('tvvault-lightbox');
     const stage = document.getElementById('tvvault-lb-stage');
@@ -1634,7 +1692,7 @@
     stage.className = 'tvvault-lb-stage' + (item.kind === 'chart' ? ' is-chart' : ' is-image') + (lightboxZoom > 1 ? ' is-zoomed' : '');
     stage.innerHTML =
       '<div class="tvvault-lb-img-wrap" style="transform:scale(' + lightboxZoom + ');">' +
-        '<img src="' + escapeHtml(item.url) + '" alt="' + escapeHtml(item.caption) + '" draggable="false">' +
+        '<img ' + buildProtectedImgAttrs(item.url, item.caption, 'draggable="false"') + '>' +
       '</div>';
 
     if (capEl) capEl.textContent = item.caption || '';
@@ -1644,6 +1702,7 @@
     if (zoomBtn) zoomBtn.textContent = lightboxZoom > 1 ? '🔍 Thu vừa (1x)' : '🔎 Phóng đại (1.6x)';
 
     protectModalMedia(stage);
+    hydrateCrossOriginImages(stage);
   }
 
   function closeLightbox() {
@@ -1819,7 +1878,7 @@
         chunks.push(
           '<figure class="tvvault-media-figure tvvault-inline-media">' +
             '<div class="tvvault-media-frame is-image" role="button" tabindex="0" data-media-idx="' + imgCursor + '" aria-label="Phóng to ' + escapeHtml(mItem.caption) + '">' +
-              '<img src="' + escapeHtml(mItem.url) + '" alt="' + escapeHtml(mItem.caption) + '" loading="' + (imgCursor < 2 ? 'eager' : 'lazy') + '" draggable="false">' +
+              '<img ' + buildProtectedImgAttrs(mItem.url, mItem.caption, 'loading="' + (imgCursor < 2 ? 'eager' : 'lazy') + '" draggable="false"') + '>' +
               '<span class="tvvault-zoom-badge">🔍 Phóng to</span>' +
             '</div>' +
             '<figcaption class="tvvault-media-cap">' + escapeHtml(mItem.caption) + '</figcaption>' +
@@ -1836,7 +1895,7 @@
         trailing +=
           '<figure class="tvvault-media-figure">' +
             '<div class="tvvault-media-frame is-image" role="button" tabindex="0" data-media-idx="' + imgCursor + '" aria-label="Phóng to ' + escapeHtml(mItem.caption) + '">' +
-              '<img src="' + escapeHtml(mItem.url) + '" alt="' + escapeHtml(mItem.caption) + '" loading="' + (imgCursor < 2 ? 'eager' : 'lazy') + '" draggable="false">' +
+              '<img ' + buildProtectedImgAttrs(mItem.url, mItem.caption, 'loading="' + (imgCursor < 2 ? 'eager' : 'lazy') + '" draggable="false"') + '>' +
               '<span class="tvvault-zoom-badge">🔍 Phóng to</span>' +
             '</div>' +
             '<figcaption class="tvvault-media-cap">' + escapeHtml(mItem.caption) + '</figcaption>' +
@@ -1889,7 +1948,7 @@
         return (
           '<figure class="tvvault-media-figure">' +
             '<div class="tvvault-media-frame is-chart" role="button" tabindex="0" data-media-idx="' + idx + '" aria-label="Phóng to ' + escapeHtml(mItem.caption) + '">' +
-              '<img src="' + escapeHtml(mItem.url) + '" alt="' + escapeHtml(mItem.caption) + '" loading="eager" draggable="false">' +
+              '<img ' + buildProtectedImgAttrs(mItem.url, mItem.caption, 'loading="eager" draggable="false"') + '>' +
               '<span class="tvvault-zoom-badge">🔍 Phóng to</span>' +
             '</div>' +
             '<figcaption class="tvvault-media-cap">' + escapeHtml(mItem.caption) + '</figcaption>' +
@@ -1910,7 +1969,7 @@
         return (
           '<figure class="tvvault-media-figure">' +
             '<div class="tvvault-media-frame is-image" role="button" tabindex="0" data-media-idx="' + mediaIdx + '" aria-label="Phóng to ' + escapeHtml(mItem.caption) + '">' +
-              '<img src="' + escapeHtml(mItem.url) + '" alt="' + escapeHtml(mItem.caption) + '" loading="eager" draggable="false">' +
+              '<img ' + buildProtectedImgAttrs(mItem.url, mItem.caption, 'loading="eager" draggable="false"') + '>' +
               '<span class="tvvault-zoom-badge">🔍 Phóng to</span>' +
             '</div>' +
             '<figcaption class="tvvault-media-cap">' + escapeHtml(mItem.caption) + '</figcaption>' +
@@ -2032,6 +2091,7 @@
         contentEl.innerHTML = rendered;
         contentEl.scrollTop = 0;
         protectModalMedia(contentEl);
+        hydrateCrossOriginImages(contentEl);
       }
       syncReaderShieldMode();
     } catch (err) {

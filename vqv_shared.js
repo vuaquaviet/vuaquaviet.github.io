@@ -11,6 +11,224 @@
 (function () {
   'use strict';
 
+  // 0. CROSS-ORIGIN API BRIDGE & PROTECTED MEDIA RESOLVER
+  // Enables https://vuaquaviet.github.io & https://vuaquaviet.netlify.app (plus local E2E via __VQV_CROSS_API_BASE)
+  // to call https://vuaquaviet.com/api/* seamlessly using Authorization: Bearer <token>,
+  // while leaving same-origin (vuaquaviet.com / localhost / 127.0.0.1) 100% untouched on HttpOnly cookies.
+  const VQV_BEARER_STORAGE_KEY = 'vqv_auth_bearer';
+  const VQV_DEFAULT_CROSS_API_BASE = 'https://vuaquaviet.com';
+  const mediaBlobUrlCache = new Map();
+  const mediaInflightMap = new Map();
+  let mediaCacheEpoch = 0;
+
+  function isCrossOriginHost() {
+    if (typeof window === 'undefined') return false;
+    if (typeof window.__VQV_CROSS_API_BASE === 'string' && window.__VQV_CROSS_API_BASE.trim()) {
+      return true;
+    }
+    const host =
+      window.location && window.location.hostname
+        ? String(window.location.hostname).toLowerCase()
+        : '';
+    return host === 'vuaquaviet.github.io' || host === 'vuaquaviet.netlify.app';
+  }
+
+  function getCrossApiBase() {
+    if (!isCrossOriginHost()) return '';
+    const custom =
+      typeof window !== 'undefined' && typeof window.__VQV_CROSS_API_BASE === 'string'
+        ? window.__VQV_CROSS_API_BASE.trim().replace(/\/+$/, '')
+        : '';
+    return custom || VQV_DEFAULT_CROSS_API_BASE;
+  }
+
+  function readBearerToken() {
+    try {
+      return (typeof localStorage !== 'undefined' && localStorage.getItem(VQV_BEARER_STORAGE_KEY)) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveBearerToken(token) {
+    if (!token || typeof token !== 'string') return;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(VQV_BEARER_STORAGE_KEY, token);
+      }
+    } catch (e) {}
+  }
+
+  function clearBearerToken() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(VQV_BEARER_STORAGE_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function extractApiPathAndQuery(rawInput) {
+    let rawUrl = '';
+    if (typeof rawInput === 'string') {
+      rawUrl = rawInput;
+    } else if (rawInput && typeof rawInput === 'object' && typeof rawInput.url === 'string') {
+      rawUrl = rawInput.url;
+    }
+    if (!rawUrl) return null;
+    if (rawUrl.indexOf('/api/') === 0 || rawUrl === '/api') {
+      return rawUrl;
+    }
+    if (/^https?:\/\//i.test(rawUrl) && typeof URL === 'function') {
+      try {
+        const parsed = new URL(rawUrl);
+        const curOrigin =
+          typeof window !== 'undefined' && window.location && window.location.origin
+            ? window.location.origin
+            : '';
+        const apiBase = getCrossApiBase();
+        if (
+          (curOrigin && parsed.origin === curOrigin) ||
+          (apiBase && parsed.origin === apiBase)
+        ) {
+          if (parsed.pathname.indexOf('/api/') === 0 || parsed.pathname === '/api') {
+            return parsed.pathname + parsed.search;
+          }
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function toApiUrl(rawUrl) {
+    const pq = extractApiPathAndQuery(rawUrl);
+    if (!pq || !isCrossOriginHost()) return rawUrl;
+    return getCrossApiBase() + pq;
+  }
+
+  function revokeAllMediaUrls() {
+    mediaCacheEpoch += 1;
+    mediaInflightMap.clear();
+    mediaBlobUrlCache.forEach(function (objUrl) {
+      try {
+        if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+          URL.revokeObjectURL(objUrl);
+        }
+      } catch (e) {}
+    });
+    mediaBlobUrlCache.clear();
+  }
+
+  function resolveMediaUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return Promise.resolve('');
+    const pq = extractApiPathAndQuery(rawUrl);
+    if (!isCrossOriginHost() || !pq) return Promise.resolve(rawUrl);
+
+    if (mediaBlobUrlCache.has(pq)) {
+      return Promise.resolve(mediaBlobUrlCache.get(pq));
+    }
+    if (mediaInflightMap.has(pq)) {
+      return mediaInflightMap.get(pq);
+    }
+
+    const startEpoch = mediaCacheEpoch;
+    const p = window
+      .fetch(pq, { method: 'GET', cache: 'no-store' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.blob();
+      })
+      .then(function (blob) {
+        const objUrl = URL.createObjectURL(blob);
+        if (startEpoch !== mediaCacheEpoch) {
+          try { URL.revokeObjectURL(objUrl); } catch (e) {}
+          return '';
+        }
+        mediaBlobUrlCache.set(pq, objUrl);
+        return objUrl;
+      })
+      .finally(function () {
+        mediaInflightMap.delete(pq);
+      });
+
+    mediaInflightMap.set(pq, p);
+    return p;
+  }
+
+  if (typeof window !== 'undefined' && typeof window.fetch === 'function' && !window.fetch._vqvCrossBridgeWrapped) {
+    const origFetch = window.fetch;
+    const bridgedFetch = async function (input, init) {
+      if (!isCrossOriginHost()) {
+        return origFetch.apply(this, arguments);
+      }
+      const pq = extractApiPathAndQuery(input);
+      if (!pq) {
+        return origFetch.apply(this, arguments);
+      }
+
+      const targetUrl = getCrossApiBase() + pq;
+      const apiPath = pq.split('?')[0];
+      const isReqObj = typeof Request === 'function' && input instanceof Request;
+      const baseHeaders = (init && init.headers) || (isReqObj ? input.headers : undefined) || {};
+      const headers = new Headers(baseHeaders);
+      const bearer = readBearerToken();
+      if (bearer && !headers.has('Authorization')) {
+        headers.set('Authorization', 'Bearer ' + bearer);
+      }
+
+      const nextInit = Object.assign(
+        {},
+        isReqObj
+          ? {
+              method: input.method,
+              signal: input.signal,
+            }
+          : {},
+        init || {},
+        {
+          credentials: 'omit',
+          headers: headers,
+        }
+      );
+
+      const resp = await origFetch.call(window, targetUrl, nextInit);
+
+      if (apiPath === '/api/auth/logout' || resp.status === 401) {
+        clearBearerToken();
+        revokeAllMediaUrls();
+        return resp;
+      }
+
+      if (apiPath === '/api/auth/verify' || apiPath === '/api/auth/session') {
+        try {
+          const snap = await resp.clone().json();
+          if (apiPath === '/api/auth/verify' && snap && snap.ok && typeof snap.authToken === 'string' && snap.authToken) {
+            saveBearerToken(snap.authToken);
+          } else if (apiPath === '/api/auth/session' && snap && snap.authenticated === false) {
+            clearBearerToken();
+            revokeAllMediaUrls();
+          }
+        } catch (e) {}
+      }
+
+      return resp;
+    };
+    bridgedFetch._vqvCrossBridgeWrapped = true;
+    window.fetch = bridgedFetch;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.VQV_API = {
+      isCrossOrigin: isCrossOriginHost,
+      getApiBase: getCrossApiBase,
+      toApiUrl: toApiUrl,
+      resolveMediaUrl: resolveMediaUrl,
+      revokeAllMediaUrls: revokeAllMediaUrls,
+      readBearerToken: readBearerToken,
+      saveBearerToken: saveBearerToken,
+      clearBearerToken: clearBearerToken,
+    };
+  }
+
   // 1. REGISTRY OF THE ASTROLOGICAL SCHOOLS / READING MODULES (R5: includes xem-48-su-viec)
   const SCHOOLS = [
     { key: 'nam-phai-moi', title: 'Nam Phái Mới', file: 'tu-vi-nam-phai', panelId: 'tv-namphai-moi-panel', order: 0 },
@@ -2942,12 +3160,13 @@
     scheduleIdle(() => mountInteractiveGuide(route, root));
   }
 
-  // 9C. RESTRICTED TOOL PAGE SESSION BAR & ANTI-COPY SHIELD (ACTIVE ONLY WHEN pageRestricted === true)
+  // 9C. RESTRICTED TOOL PAGE SESSION BAR, ANTI-COPY SHIELD & STATIC-HOST GATE LOCK
   const RST_AUTH_SYNC_KEY = 'vqv_auth_sync';
-  const RST_SHIELD_VER = '20261214_pass1';
+  const RST_SHIELD_VER = '20261214_xb1';
   let rstTickTimer = null;
   let rstPollTimer = null;
   let rstShieldPromise = null;
+  let rstAuthLockPromise = null;
   let rstChecking = false;
   let rstExpiring = false;
   let rstGlobalWired = false;
@@ -3279,6 +3498,150 @@
     }
   }
 
+  function loadRstAuthLockScript() {
+    if (typeof window !== 'undefined' && window.VQV_AUTH_LOCK) return Promise.resolve(window.VQV_AUTH_LOCK);
+    if (rstAuthLockPromise) return rstAuthLockPromise;
+    rstAuthLockPromise = new Promise((resolve) => {
+      const existing = document.getElementById('vqv-dynamic-authlock-js');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(window.VQV_AUTH_LOCK || null));
+        existing.addEventListener('error', () => resolve(null));
+        return;
+      }
+      const s = document.createElement('script');
+      s.id = 'vqv-dynamic-authlock-js';
+      s.src = resolveGuideAssetBase() + 'js/vqv_auth_lock.js?v=' + RST_SHIELD_VER;
+      s.onload = () => resolve(window.VQV_AUTH_LOCK || null);
+      s.onerror = () => {
+        rstAuthLockPromise = null;
+        resolve(null);
+      };
+      (document.head || document.body).appendChild(s);
+    });
+    return rstAuthLockPromise;
+  }
+
+  function ensureStaticGateStyles() {
+    if (document.getElementById('vqv-static-gate-css') || !document.head) return;
+    const st = document.createElement('style');
+    st.id = 'vqv-static-gate-css';
+    st.textContent =
+      'body.vqv-static-gated [data-vqv-gate-hidden="1"]{display:none !important}' +
+      '.vqv-static-gate-shell{max-width:1200px;margin:0 auto;padding:18px 20px 44px;box-sizing:border-box;width:100%}' +
+      '.vqv-static-gate-shell *,.vqv-static-gate-shell *::before,.vqv-static-gate-shell *::after{box-sizing:border-box}' +
+      '#vqv-gate-lock-card{max-width:640px;margin:22px auto 32px;background:#FFFFFF;border:2px solid #C9922E;border-radius:14px;padding:28px 26px;box-shadow:0 10px 28px rgba(4,57,39,.08);color:#0F172A}' +
+      '.vqv-gate-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#FEF3C7;color:#78350F;border:1px solid #D97706;font-size:13px;font-weight:800;margin-bottom:12px}' +
+      '.vqv-gate-title{margin:0 0 10px;font-size:21px;font-weight:800;color:#064E3B;line-height:1.35}' +
+      '.vqv-gate-notice{background:#FFFBEB;border-left:4px solid #B45309;padding:12px 14px;border-radius:8px;color:#451A03 !important;font-size:15px;line-height:1.65;font-weight:600;margin:0 0 18px}' +
+      '.vqv-gate-pass-group{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}' +
+      '.vqv-gate-pass-wrap{position:relative;flex:1 1 auto;min-width:0;display:flex}' +
+      '.vqv-gate-pass-input{width:100%;height:46px;padding:0 46px 0 14px;border:2px solid #94A3B8;border-radius:9px;font-size:16px;font-weight:700;color:#0F172A;background:#FFFFFF}' +
+      '.vqv-gate-pass-input:focus{outline:none;border-color:#064E3B;box-shadow:0 0 0 3px rgba(6,78,59,.16)}' +
+      '.vqv-gate-eye-btn{position:absolute;right:4px;top:4px;bottom:4px;width:38px;border:none !important;background:#F1F5F9 !important;color:#0F172A !important;border-radius:6px;cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center}' +
+      '.vqv-gate-unlock-btn{height:46px;padding:0 20px;border:none !important;border-radius:9px;background:#064E3B !important;color:#FFFFFF !important;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;border-bottom:2px solid #C9922E !important}' +
+      '.vqv-gate-pass-error{margin:8px 0 0;padding:9px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B !important;font-size:14px;font-weight:700;line-height:1.5}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #vqv-gate-lock-card{background:#1E293B !important;border-color:#C9922E !important;color:#F1F5F9 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-badge{background:#451A03 !important;border-color:#F59E0B !important;color:#FEF3C7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-title{color:#FDE68A !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-notice,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-notice :is(b,strong){background:#272011 !important;border-left-color:#F59E0B !important;color:#FEF3C7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-pass-input{background:#0F172A !important;border-color:#64748B !important;color:#F8FAFC !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-eye-btn{background:#334155 !important;color:#F8FAFC !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .vqv-gate-pass-error{background:#450A0A !important;border-color:#EF4444 !important;color:#FECACA !important}' +
+      '@media(max-width:560px){.vqv-gate-pass-group{flex-direction:column}.vqv-gate-unlock-btn{width:100%}}';
+    document.head.appendChild(st);
+  }
+
+  /**
+   * Client-side lock gate on static hosts (vuaquaviet.github.io / vuaquaviet.netlify.app)
+   * when a regular tool page has been restricted via /pass and the visitor lacks access.
+   */
+  function mountStaticHostGateLock(data) {
+    if (document.getElementById('vqv-gate-lock-card')) return;
+    stopRstTimers();
+    rstState.active = false;
+    const topBar = document.getElementById('vqv-restricted-topbar');
+    if (topBar) topBar.remove();
+
+    ensureStaticGateStyles();
+    if (document.body) {
+      document.body.classList.add('vqv-static-gated');
+    }
+
+    // Hide main tool/article content while keeping Header/Menu and Footer intact
+    const hideTargets = document.querySelectorAll(
+      'main, .pa5-hero-copy, #tv-app, #tdct-wrap, #m48-wrap, #ktls-app, #vqv-blog, .vqv-reading-header, .vqv-reading-footer, #vqv-home-guide-root, #vqv-sec-guide-root'
+    );
+    hideTargets.forEach(function (el) {
+      el.hidden = true;
+      el.setAttribute('data-vqv-gate-hidden', '1');
+    });
+
+    document.querySelectorAll('.ct-wrapper').forEach(function (ct) {
+      if (
+        ct.closest('#footer, .footer-credits, .header-wrapper, .menu-full, #pa5-subpage-header')
+      ) {
+        return;
+      }
+      ct.hidden = true;
+      ct.setAttribute('data-vqv-gate-hidden', '1');
+    });
+
+    const pageTitle = data && data.pageLabel ? String(data.pageLabel) : 'Chuyên Mục Này';
+    const shell = document.createElement('div');
+    shell.id = 'vqv-static-gate-shell';
+    shell.className = 'vqv-static-gate-shell';
+    shell.innerHTML =
+      '<section id="vqv-gate-lock-card" aria-label="Xác thực mật khẩu mở khóa chuyên mục">' +
+        '<div class="vqv-gate-badge">🔐 Chuyên mục có khóa bảo vệ</div>' +
+        '<h2 class="vqv-gate-title">Nhập mật khẩu để mở khóa ' + escapeRstHtml(pageTitle) + '</h2>' +
+        '<p class="vqv-gate-notice">Nội dung chuyên mục <b>' + escapeRstHtml(pageTitle) + '</b> hiện chỉ hiển thị sau khi xác thực mật khẩu được cấp quyền (mật khẩu xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>' +
+        '<form id="vqv-gate-lock-form" novalidate>' +
+          '<div class="vqv-gate-pass-group">' +
+            '<div class="vqv-gate-pass-wrap">' +
+              '<input type="password" id="vqv-gate-pass-input" class="vqv-gate-pass-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nhập mật khẩu mở khóa..." aria-label="Mật khẩu mở khóa">' +
+              '<button type="button" id="vqv-gate-pass-toggle" class="vqv-gate-eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false">👁</button>' +
+            '</div>' +
+            '<button type="submit" id="vqv-gate-unlock-btn" class="vqv-gate-unlock-btn">Mở khóa xem ngay</button>' +
+          '</div>' +
+          '<p id="vqv-gate-pass-error" class="vqv-gate-pass-error" hidden></p>' +
+        '</form>' +
+      '</section>' +
+      '<div id="vqv-gate-workspace" hidden></div>';
+
+    const hdr =
+      document.getElementById('pa5-subpage-header') ||
+      document.querySelector('header.pa5-hero-band') ||
+      document.querySelector('.menu-full');
+    if (hdr && hdr.parentNode) {
+      hdr.parentNode.insertBefore(shell, hdr.nextSibling);
+    } else if (document.body) {
+      document.body.insertBefore(shell, document.body.firstChild);
+    }
+
+    Promise.all([loadRstShieldScript(), loadRstAuthLockScript()]).then(function (mods) {
+      const shield = mods[0];
+      const authLock = mods[1];
+      if (shield && typeof shield.setCopyAllowed === 'function') {
+        try { shield.setCopyAllowed(false); } catch (e) {}
+      }
+      if (authLock && typeof authLock.init === 'function') {
+        authLock.init({
+          pageKey: (data && data.pageMenuId) || 'static-gate',
+          lockCardId: 'vqv-gate-lock-card',
+          lockFormId: 'vqv-gate-lock-form',
+          passInputId: 'vqv-gate-pass-input',
+          passToggleId: 'vqv-gate-pass-toggle',
+          unlockBtnId: 'vqv-gate-unlock-btn',
+          errorBoxId: 'vqv-gate-pass-error',
+          workspaceId: 'vqv-gate-workspace',
+          onUnlock: function () {
+            window.location.reload();
+          },
+        });
+      }
+    });
+  }
+
   async function checkRestrictedToolSession() {
     if (rstChecking || rstExpiring) return;
     if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') return;
@@ -3301,7 +3664,11 @@
         return;
       }
       if (data.pageAllowed === false || !data.authenticated) {
-        window.location.reload();
+        if (isCrossOriginHost()) {
+          mountStaticHostGateLock(data);
+        } else {
+          window.location.reload();
+        }
         return;
       }
       mountOrUpdateRstTopbar(data);
@@ -3314,11 +3681,12 @@
 
   function scheduleRestrictedToolSessionCheck() {
     if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') return;
+    const delayMs = isCrossOriginHost() ? 0 : 60;
     setTimeout(function () {
       if (!hasBuiltInAuthController()) {
         checkRestrictedToolSession();
       }
-    }, 80);
+    }, delayMs);
   }
 
   // 10. INITIALIZATION & RE-RENDER LISTENERS

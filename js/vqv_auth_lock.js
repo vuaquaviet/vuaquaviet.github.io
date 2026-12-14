@@ -595,13 +595,16 @@
       if (resp.ok && data && data.authenticated === true) {
         if (isRequireMasterMode() && data.role !== 'master') {
           lockedWhileCookieActive = true;
-          enterLockedView('Trang quản trị phân quyền chỉ dành cho mật khẩu Cao Cấp Nhất.');
+          enterLockedView('Trang quản trị phân quyền chỉ dành cho mật khẩu Cao Cấp Nhất.', {
+            keepAuthToken: true,
+          });
           return;
         }
         if (data.pageAllowed === false) {
           lockedWhileCookieActive = true;
           enterLockedView(
-            'Mật khẩu gói hiện tại của bạn không có quyền xem mục này. Vui lòng nhập mật khẩu được cấp quyền cao hơn để mở khóa.'
+            'Mật khẩu gói hiện tại của bạn không có quyền xem mục này. Vui lòng nhập mật khẩu được cấp quyền cao hơn để mở khóa.',
+            { keepAuthToken: true }
           );
           return;
         }
@@ -716,10 +719,26 @@
     }, POLL_INTERVAL_MS);
   }
 
+  function cleanupCrossOriginLockState(keepAuthToken) {
+    if (global.VQV_API && typeof global.VQV_API.revokeAllMediaUrls === 'function') {
+      try { global.VQV_API.revokeAllMediaUrls(); } catch (e) {}
+    }
+    if (!keepAuthToken && global.VQV_API && typeof global.VQV_API.isCrossOrigin === 'function' && global.VQV_API.isCrossOrigin()) {
+      if (typeof global.VQV_API.clearBearerToken === 'function') {
+        try { global.VQV_API.clearBearerToken(); } catch (e) {}
+      } else {
+        try {
+          if (global.localStorage) global.localStorage.removeItem('vqv_auth_bearer');
+        } catch (e) {}
+      }
+    }
+  }
+
   function enterLockedView(errMsg, opts) {
     stopTimers();
     const wasAuth = sessionState.authenticated;
     const preserveInput = Boolean(opts && opts.preserveInput);
+    const keepAuthToken = Boolean(opts && opts.keepAuthToken);
     sessionState.authenticated = false;
     sessionState.role = null;
     sessionState.unlimited = false;
@@ -730,6 +749,7 @@
     sessionState.expiresAt = null;
     sessionState.nextAvailableAt = null;
 
+    cleanupCrossOriginLockState(keepAuthToken);
     clearL2Mount();
     clearStatusBadges();
     syncLockButtonVisibility();
@@ -835,7 +855,7 @@
         return;
       }
 
-      // 1) Admin-only page (/pass): keep non-master session cookie intact, show Master prompt
+      // 1) Admin-only page (/pass): keep non-master session cookie/bearer intact, show Master prompt
       if (isRequireMasterMode() && data && data.authenticated === true && data.role !== 'master') {
         lockedWhileCookieActive = true;
         if (activeCfg && typeof activeCfg.onNonMasterSession === 'function') {
@@ -846,7 +866,7 @@
           'Bạn đang ở phiên xem tầng dưới' +
             tierHint +
             '. Vui lòng nhập Mật khẩu Quản trị Cao Nhất để mở bảng cài đặt.',
-          { preserveInput: !wasAuth }
+          { preserveInput: !wasAuth, keepAuthToken: true }
         );
         return;
       }
@@ -856,7 +876,7 @@
         lockedWhileCookieActive = true;
         enterLockedView(
           'Mật khẩu gói hiện tại của bạn không có quyền xem mục này. Vui lòng nhập mật khẩu được cấp quyền cao hơn để mở khóa.',
-          { preserveInput: !wasAuth }
+          { preserveInput: !wasAuth, keepAuthToken: true }
         );
         return;
       }
@@ -931,7 +951,7 @@
     }
     if (incoming.code === 'TIER_FORBIDDEN' || incoming.code === 'MASTER_REQUIRED') {
       lockedWhileCookieActive = true;
-      enterLockedView(mapUnauthorizedMessage(incoming));
+      enterLockedView(mapUnauthorizedMessage(incoming), { keepAuthToken: true });
       return;
     }
     if (

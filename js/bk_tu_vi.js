@@ -207,6 +207,56 @@
     }
   }
 
+  const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  function isCrossOriginMediaMode() {
+    return Boolean(
+      global.VQV_API &&
+        typeof global.VQV_API.isCrossOrigin === 'function' &&
+        global.VQV_API.isCrossOrigin()
+    );
+  }
+
+  function buildProtectedImgAttrs(rawUrl, altText, extraAttrs) {
+    const safeAlt = escapeHtml(altText || '');
+    const tail = extraAttrs ? ' ' + extraAttrs : '';
+    if (isCrossOriginMediaMode() && rawUrl && String(rawUrl).indexOf('/api/') === 0) {
+      return (
+        'src="' +
+        TRANSPARENT_PIXEL +
+        '" data-vqv-asset-src="' +
+        escapeHtml(rawUrl) +
+        '" alt="' +
+        safeAlt +
+        '"' +
+        tail
+      );
+    }
+    return 'src="' + escapeHtml(rawUrl) + '" alt="' + safeAlt + '"' + tail;
+  }
+
+  function hydrateCrossOriginImages(containerEl) {
+    if (!containerEl || !isCrossOriginMediaMode()) return;
+    if (!global.VQV_API || typeof global.VQV_API.resolveMediaUrl !== 'function') return;
+    const imgs = containerEl.querySelectorAll('img[data-vqv-asset-src]');
+    imgs.forEach(function (imgEl) {
+      const rawUrl = imgEl.getAttribute('data-vqv-asset-src');
+      if (!rawUrl) return;
+      global.VQV_API.resolveMediaUrl(rawUrl)
+        .then(function (resolvedUrl) {
+          if (!resolvedUrl || !imgEl.isConnected) return;
+          if (imgEl.getAttribute('data-vqv-asset-src') === rawUrl) {
+            imgEl.src = resolvedUrl;
+          }
+        })
+        .catch(function () {
+          if (!imgEl.isConnected) return;
+          imgEl.removeAttribute('data-vqv-asset-src');
+          imgEl.removeAttribute('src');
+        });
+    });
+  }
+
   function applyMediaShield(containerEl) {
     if (!containerEl) return;
     if (global.VQV_SHIELD && typeof global.VQV_SHIELD.protectMedia === 'function') {
@@ -214,6 +264,7 @@
         global.VQV_SHIELD.protectMedia(containerEl);
       } catch (e) {}
     }
+    hydrateCrossOriginImages(containerEl);
   }
 
   function abortRequest(ctrl) {
@@ -283,6 +334,9 @@
     lightboxZoom = 1;
 
     const searchInp = getEl('bktv-search-input');
+    if (global.VQV_API && typeof global.VQV_API.revokeAllMediaUrls === 'function') {
+      try { global.VQV_API.revokeAllMediaUrls(); } catch (e) {}
+    }
     const secSel = getEl('bktv-sec-select');
     const tocEl = getEl('bktv-toc-panel');
     const resultsEl = getEl('bktv-results');
@@ -781,7 +835,7 @@
     return (
       '<figure class="bktv-media-figure bktv-inline-media">' +
         '<div class="bktv-media-frame is-image" role="button" tabindex="0" data-media-idx="' + mediaIdx + '" aria-label="Phóng to ' + escapeHtml(cap) + '">' +
-          '<img src="' + escapeHtml(im.url) + '" alt="' + escapeHtml(cap) + '" loading="' + loadingAttr + '" draggable="false">' +
+          '<img ' + buildProtectedImgAttrs(im.url, cap, 'loading="' + loadingAttr + '" draggable="false"') + '>' +
           '<span class="bktv-zoom-badge">🔍 Phóng to</span>' +
         '</div>' +
         '<figcaption class="bktv-media-cap">' + escapeHtml(cap) + '</figcaption>' +
@@ -924,7 +978,7 @@
         trailingCards +=
           '<figure class="bktv-media-figure">' +
             '<div class="bktv-media-frame is-image" role="button" tabindex="0" data-media-idx="' + imgCursor + '" aria-label="Phóng to ' + escapeHtml(cap) + '">' +
-              '<img src="' + escapeHtml(im.url) + '" alt="' + escapeHtml(cap) + '" loading="' + loadingAttr + '" draggable="false">' +
+              '<img ' + buildProtectedImgAttrs(im.url, cap, 'loading="' + loadingAttr + '" draggable="false"') + '>' +
               '<span class="bktv-zoom-badge">🔍 Phóng to</span>' +
             '</div>' +
             '<figcaption class="bktv-media-cap">' + escapeHtml(cap) + '</figcaption>' +
@@ -1009,7 +1063,7 @@
     stage.className = 'bktv-lb-stage is-image' + (lightboxZoom > 1 ? ' is-zoomed' : '');
     stage.innerHTML =
       '<div class="bktv-lb-img-wrap" style="transform:scale(' + lightboxZoom + ');">' +
-        '<img src="' + escapeHtml(item.url) + '" alt="' + escapeHtml(item.caption) + '" draggable="false">' +
+        '<img ' + buildProtectedImgAttrs(item.url, item.caption, 'draggable="false"') + '>' +
       '</div>';
 
     if (capEl) capEl.textContent = item.caption || '';
@@ -1042,6 +1096,9 @@
     uiWired = true;
 
     const searchInp = getEl('bktv-search-input');
+    if (global.VQV_API && typeof global.VQV_API.revokeAllMediaUrls === 'function') {
+      try { global.VQV_API.revokeAllMediaUrls(); } catch (e) {}
+    }
     const searchBtn = getEl('bktv-search-btn');
     const clearBtn = getEl('bktv-clear-btn');
     const secSel = getEl('bktv-sec-select');
