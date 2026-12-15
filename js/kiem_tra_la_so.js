@@ -792,125 +792,1128 @@ if (opts.kvlMode) {
     return ' [' + arr.slice(0, maxCount || 2).join(', ') + ']';
   }
 
-  // Xây dựng các gạch đầu dòng súc tích cho 5 nhóm (giữ Mode 1 gọn trong ngân sách 950–1650 từ, Mode 2 đầy đủ chi tiết)
-  function buildGroupBulletsForChart(item, diag, groupKey, isMode2) {
-    const R = item.R;
-    const ax = diag.axes;
-    const ms = diag.milestones;
+  // Làm sạch thuật ngữ R5 & chống lỗi dấu câu trước khi hiển thị ra DOM hoặc plainText
+  function sanitizeKtlsProse(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/đương\s*số/gi, 'chủ lá số')
+      .replace(/người\s*xem/gi, 'bạn')
+      .replace(/chủ\s*mệnh/gi, 'bản thân')
+      .replace(/phụ\s*tinh/gi, 'trung bàng tinh')
+      .replace(/thực\s*dụng/gi, 'thực tế')
+      .replace(/minh\s*quân/gi, 'lãnh đạo sáng suốt')
+      .replace(/\bundefined\b/g, '')
+      .replace(/\bNaN\b/g, '0')
+      .replace(/\bnull\b/g, '')
+      .replace(/\((?:Ngã|Tha)\)/g, '')
+      .replace(/(?<![\p{L}\p{N}])Ngã\s+cung(?![\p{L}\p{N}])/gu, 'nhóm cung nội tại')
+      .replace(/(?<![\p{L}\p{N}])Tha\s+cung(?![\p{L}\p{N}])/gu, 'nhóm cung đối ngoại')
+      .replace(/(?<![\p{L}\p{N}])([ABCD])\s+(Lộc|Quyền|Khoa|Kỵ)(?![\p{L}\p{N}])/gu, 'Hóa $2')
+      .replace(/--+/g, '—')
+      .replace(/([^\s.])\.\.(?!\.)/g, '$1.')
+      .replace(/([\p{L}\p{N}])…+/gu, '$1.')
+      .replace(/\s*…+/g, '.')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+  }
+
+  // =========================================================================
+  // 4B. BO PHAN TICH CHUYEN SAU 8 KHIA CANH (NAM PHAI + BAC PHAI + DOI THUC)
+  // =========================================================================
+  const LUC_CAT_LIST = ['Tả Phụ', 'Hữu Bật', 'Văn Xương', 'Văn Khúc', 'Thiên Khôi', 'Thiên Việt'];
+  const LUC_SAT_LIST = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp'];
+  const BRIGHT_FULL_VN = ['Hãm', 'Bình', 'Đắc', 'Vượng', 'Miếu'];
+  const KT_BODY_CHI = ['Mật', 'Gan', 'Phổi', 'Đại tràng', 'Dạ dày (Vị)', 'Tỳ (Lá lách)', 'Tim', 'Tiểu tràng', 'Bàng quang', 'Thận', 'Tâm bào', 'Tam tiêu'];
+
+  const CHINH_APPEARANCE_MAP = {
+    'Tử Vi': 'Vóc dáng đẫy đà cân đối, lưng dày vai rộng, gương mặt đầy đặn phúc hậu, bước đi chững chạc có uy thế tự nhiên.',
+    'Thiên Phủ': 'Người tròn đầy chắc khỏe, da thịt mịn đầy, mặt tròn hoặc vuông vức phúc hậu, phong thái điềm đạm đáng tin cậy.',
+    'Thái Dương': 'Gương mặt tròn hoặc hơi vuông sáng sủa; miếu vượng thì khí sắc hồng hào rạng rỡ, ánh mắt có thần; hãm địa thì dáng vừa hoặc mảnh hơn, mắt dễ mỏi hoặc cận.',
+    'Thái Âm': 'Làn da sáng mịn, đường nét thanh tú, ánh mắt dịu hiền; miếu vượng thì dáng đầy đặn mềm mại, hãm địa thì người mảnh hơn và dễ có quầng mệt ở mắt.',
+    'Vũ Khúc': 'Dáng người vừa phải hoặc hơi thấp đậm, khung xương chắc, vai và gò má rõ nét, ánh mắt cương nghị, tác phong nhanh gọn dứt khoát.',
+    'Thiên Cơ': 'Người dong dỏng cao hoặc mảnh khảnh, mặt dài gọn, trán cao, cử chỉ tay chân lanh lẹ, ánh mắt hay quan sát suy tư.',
+    'Thiên Đồng': 'Dáng người tròn trịa có da có thịt, dễ tăng cân từ trung niên, nét mặt hiền hòa trẻ lâu, nụ cười thân thiện, giọng nói nhẹ nhàng.',
+    'Liêm Trinh': 'Dáng cao vừa, xương cốt lộ rõ, gò má và quai hàm góc cạnh, ánh mắt sắc bén có lực, phong thái nghiêm túc và tự trọng.',
+    'Thiên Tướng': 'Khuôn mặt cân đối chữ điền hoặc trái xoan hài hòa, dáng đứng thẳng chỉn chu, ăn mặc gọn gàng có gu, thần thái đàng hoàng lịch thiệp.',
+    'Thiên Lương': 'Dáng cao thanh, người gầy vừa phải, khuôn mặt hơi dài sáng sủa, vẻ ngoài chín chắn điềm tĩnh trước tuổi, giọng nói ôn tồn thuyết phục.',
+    'Thất Sát': 'Dáng cao gầy xương chắc hoặc vạm vỡ góc cạnh, ánh mắt sắc lạnh có uy lực, lông mày đậm, bước đi nhanh mạnh dứt khoát.',
+    'Phá Quân': 'Vai rộng hoặc dáng đậm chắc, nét mặt cương trực hơi ngang tàng, ánh mắt thẳng và mạnh, cử chỉ dứt khoát không thích rườm rà.',
+    'Tham Lang': 'Thân hình cân đối săn chắc (đóng Tứ Mộ hoặc Hợi dễ đậm người hơn), ánh mắt linh hoạt có sức hút, điệu bộ tự tin lanh lợi.',
+    'Cự Môn': 'Dáng người vừa hoặc hơi thấp, khuôn mặt hơi vuông gọn, ánh mắt dò xét tinh anh, khẩu hình rõ nét và giọng nói vang có lực.'
+  };
+
+  const CHINH_TRAIT_MAP = {
+    'Tử Vi': 'có khí chất tự trọng cao, thích nắm quyền chủ động, biết bao quát đại cục nhưng kỵ bị ép buộc hoặc xem thường',
+    'Thiên Phủ': 'điềm đạm, chắc chắn, coi trọng an toàn và tích lũy bền vững, biết giữ uy tín nhưng đôi lúc hơi thận trọng quá mức',
+    'Vũ Khúc': 'cương nghị, thẳng thắn, trọng kết quả thực tế hơn lời nói hoa mỹ, có ý chí tự lập mạnh nhưng dễ khô khan cứng rắn',
+    'Liêm Trinh': 'giàu nguyên tắc, phân minh đúng sai, tự tôn cao và làm việc bền bỉ, nhưng khi căng thẳng dễ giữ định kiến lâu',
+    'Thiên Tướng': 'chân thành, trọng tình nghĩa, thích chăm lo và hàn gắn tập thể, nhưng đôi lúc dễ mềm lòng hoặc cả nể người thân quen',
+    'Phá Quân': 'dám nghĩ dám làm, sẵn sàng phá lối mòn cũ để mở hướng mới, ưa thực chiến và khó chịu khi bị gò bó khuôn mẫu',
+    'Thất Sát': 'độc lập, dũng cảm, quyết đoán trước thử thách, dám gánh trách nhiệm lớn nhưng dễ nóng vội khi gặp cản trở chậm chạp',
+    'Tham Lang': 'lanh lợi, đa tài, khéo ngoại giao, nhiều hoài bão và nhạy với cơ hội mới, dễ bị cuốn theo trải nghiệm đa dạng',
+    'Thiên Cơ': 'thông minh, linh hoạt, phản xạ phân tích nhanh và giàu ý tưởng, nhưng hay suy nghĩ nhiều chiều khiến tâm trí dễ phân tâm',
+    'Thiên Đồng': 'hiền hòa, cởi mở, chuộng hòa khí và cảm xúc nhẹ nhàng, dễ thích nghi nhưng thiếu bền chí nếu áp lực quá gắt',
+    'Thiên Lương': 'chín chắn, nhân hậu, sống có nguyên tắc đạo lý và thích che chở người khác, hay tự nhận phần lo lắng về mình',
+    'Thái Âm': 'tinh tế, dịu dàng, quan sát sâu sắc và giàu cảm xúc nội tâm, thích tích lũy âm thầm nhưng hay giấu tâm sự',
+    'Thái Dương': 'quang minh, hào sảng, nhiệt tình cống hiến và thích sự minh bạch, dễ ôm đồm việc cho người xung quanh',
+    'Cự Môn': 'sắc sảo, tư duy phản biện mạnh, ăn nói có trọng lượng và hay xét kỹ ẩn ý, nhưng cần tiết chế sự đa nghi hoặc thẳng lời quá mức'
+  };
+
+  const CHINH_SPOUSE_MAP = {
+    'Tử Vi': 'Bạn đời có khí chất chững chạc, tự trọng cao, có vị thế hoặc vai trò dẫn dắt rõ trong gia đình.',
+    'Thiên Phủ': 'Bạn đời điềm đạm, biết vun vén giữ tài chính và tạo hậu phương ổn định cho mái ấm.',
+    'Vũ Khúc': 'Bạn đời thẳng tính, thực tế, chăm làm kinh tế nhưng giao tiếp vợ chồng dễ cứng nhắc nếu thiếu nhường nhịn.',
+    'Liêm Trinh': 'Bạn đời nguyên tắc, tự tôn và có cá tính mạnh; tình cảm sâu sắc nhưng hay giữ quan điểm riêng.',
+    'Thiên Tướng': 'Bạn đời đoan chính, chu đáo, ngoại hình chỉn chu và biết chăm lo cho gia đình đôi bên.',
+    'Phá Quân': 'Bạn đời cá tính mạnh, thẳng thắn, ưa đổi mới; dễ trải qua va chạm quan điểm trước khi hiểu nhau sâu.',
+    'Thất Sát': 'Bạn đời quyết đoán, độc lập cao, nóng tính nhưng dám gánh vác; hợp nhường nhau quyền tự chủ công việc.',
+    'Tham Lang': 'Bạn đời hoạt bát, khéo giao tiếp, có sức hút xã giao tốt nên cần giữ ranh giới minh bạch với bên ngoài.',
+    'Thiên Cơ': 'Bạn đời thông minh, nhanh nhẹn, hay suy tính hoặc thường chênh lệch tuổi tác/trải nghiệm rõ nét.',
+    'Thiên Đồng': 'Bạn đời hiền lành, trẻ trung tính cách, thích không khí gia đình vui vẻ nhẹ nhàng.',
+    'Thiên Lương': 'Bạn đời chín chắn, biết lo xa, có xu hướng chăm sóc hoặc đóng vai trò người lớn tuổi hơn về tâm tính.',
+    'Thái Âm': 'Bạn đời tinh tế, chu đáo nội trợ/tích sản; nếu hãm địa cần tăng chia sẻ để tránh giữ nỗi buồn một mình.',
+    'Thái Dương': 'Bạn đời năng động, hướng ngoại, quang minh và có năng lực gánh vác ngoài xã hội.',
+    'Cự Môn': 'Bạn đời sắc sảo, ăn nói rõ ràng nhưng dễ tranh luận vặt nếu thiếu lắng nghe lẫn nhau.'
+  };
+
+  function getCellStarArray(cell) {
+    if (!cell) return [];
+    const arr = (cell.chinh || []).concat(cell.phu || []);
+    if (cell.tuan) arr.push('Tuần');
+    if (cell.triet) arr.push('Triệt');
+    return arr;
+  }
+
+  function getCellStarSet(cell) {
+    return new Set(getCellStarArray(cell));
+  }
+
+  function getTptcStarSet(R, idx) {
+    const out = new Set();
+    [0, 4, 8, 6].forEach(off => {
+      const c = R.cells[mod12(idx + off)];
+      if (c) getCellStarArray(c).forEach(st => out.add(st));
+    });
+    return out;
+  }
+
+  function getPhiTargetMap(cell, R) {
+    const map = {};
+    if (!cell || !Array.isArray(cell.phi)) return map;
+    cell.phi.forEach(p => {
+      const dst = R.cells[p.to];
+      if (!dst) return;
+      map[p.type] = {
+        toIdx: p.to,
+        toKey: dst.cungKey,
+        toChi: dst.chi,
+        star: p.star,
+        isSelf: p.to === cell.idx
+      };
+    });
+    return map;
+  }
+
+  function formatMainStarsWithBright(R, cell) {
+    const eff = getEffectiveStars(R, cell);
+    if (eff.isVCD) {
+      const oppBr = eff.stars.map(s => s + ' (' + (BRIGHT_TAG[BRIGHT[s] ? BRIGHT[s][eff.brightIdx] : 2]) + ')').join(' – ');
+      return 'Vô Chính Diệu (mượn ' + (oppBr || 'đối cung') + ' từ ' + eff.opp.cungKey + ')';
+    }
+    return eff.stars.map(s => s + ' (' + BRIGHT_TAG[BRIGHT[s] ? BRIGHT[s][cell.idx] : 2] + ')').join(' – ');
+  }
+
+  function pickPresentStars(starSet, list, limit) {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      if (starSet.has(list[i]) && out.indexOf(list[i]) === -1) {
+        out.push(list[i]);
+        if (limit && out.length >= limit) break;
+      }
+    }
+    return out;
+  }
+
+  // 1. Hình dáng, Diện mạo, Thần thái & Dấu vết (Sẹo)
+  function buildDeepAppearance(R, diag) {
     const menh = getCellByKey(R, 'Mệnh');
     const than = getThanCell(R);
+    const pm = getCellByKey(R, 'Phụ Mẫu');
+    const effM = getEffectiveStars(R, menh);
+    const mSet = getCellStarSet(menh);
+    const tSet = getCellStarSet(than);
+    const pmSet = getCellStarSet(pm);
+    const combinedSet = new Set([...mSet, ...tSet, ...pmSet]);
+
+    const mainLead = effM.stars[0] || 'Thiên Cơ';
+    const baseFace = CHINH_APPEARANCE_MAP[mainLead] || 'Khung xương cân đối, đường nét hài hòa.';
+    const phy = diag && diag.axes ? diag.axes.physique : null;
+    const sc = diag && diag.axes ? diag.axes.scars : null;
+
+    const auraNotes = [];
+    const daoHong = pickPresentStars(combinedSet, ['Đào Hoa', 'Hồng Loan', 'Thiên Hỷ'], 3);
+    if (daoHong.length) {
+      auraNotes.push('Có ' + daoHong.join(', ') + ' ở trục Mệnh–Thân–Phụ: nét mặt tươi tắn, ánh mắt có sức hút và nụ cười dễ tạo thiện cảm.');
+    }
+    const khoiViet = pickPresentStars(combinedSet, ['Thiên Khôi', 'Thiên Việt'], 2);
+    if (khoiViet.length) {
+      auraNotes.push('Hội ' + khoiViet.join(', ') + ': dáng đứng thẳng, trán sáng, phong thái đĩnh đạc dễ nổi bật trong đám đông.');
+    }
+    const xuongKhuc = pickPresentStars(combinedSet, ['Văn Xương', 'Văn Khúc'], 2);
+    if (xuongKhuc.length) {
+      auraNotes.push('Có ' + xuongKhuc.join(', ') + ': đường nét thanh tú có chất thư sinh, giọng nói lưu loát và cử chỉ chừng mực.');
+    }
+    const taHuuFull = pickPresentStars(new Set([...mSet, ...tSet]), ['Tả Phụ', 'Hữu Bật', 'Tam Thai', 'Bát Tọa', 'Lộc Tồn', 'Hóa Lộc'], 3);
+    if (taHuuFull.length) {
+      auraNotes.push('Phối ' + taHuuFull.join(', ') + ' tại Mệnh–Thân: thân hình có da có thịt, vai lưng đầy đặn và thần thái ung dung.');
+    }
+    const sharpMinors = pickPresentStars(new Set([...mSet, ...pmSet]), ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Hình'], 3);
+    if (sharpMinors.length) {
+      auraNotes.push('Gặp ' + sharpMinors.join(', ') + ' tại Mệnh/Phụ Mẫu: đường nét khuôn mặt góc cạnh, ánh mắt sắc, vóc người gọn săn hoặc da/tóc có nét đặc trưng dễ nhận.');
+    }
+    if (mSet.has('Hóa Kỵ') || pmSet.has('Hóa Kỵ')) {
+      auraNotes.push('Hóa Kỵ đóng tại trục Mệnh–Phụ: thần thái trầm sâu, khi tập trung hay nhíu mày, ít cười xã giao.');
+    }
+
+    const hanhBodyMap = {
+      'Kim': 'Mệnh hành Kim thường thiên về da sáng, khung xương gọn rắn rỏi.',
+      'Mộc': 'Mệnh hành Mộc thường thiên về dáng cao thanh, tay chân dài.',
+      'Thủy': 'Mệnh hành Thủy thường thiên về dáng mềm mại linh hoạt, dễ thay đổi cân nặng.',
+      'Hỏa': 'Mệnh hành Hỏa thường thiên về sắc mặt hồng ấm, động tác nhanh nhẹn dứt khoát.',
+      'Thổ': 'Mệnh hành Thổ thường thiên về khung người vững chắc, lưng dày và dáng đi đằm.'
+    };
+    const hanhNote = hanhBodyMap[R.hanhMenhTen] || '';
+
+    const bodyBuild = sanitizeKtlsProse(
+      (phy ? phy.summary : '') + ' ' +
+      (effM.isVCD ? 'Do Mệnh (' + menh.chi + ') Vô Chính Diệu nên vóc dáng chịu ảnh hưởng trực tiếp từ đối cung Thiên Di (' + effM.stars.join(' – ') + '). ' : 'Chính tinh ' + formatMainStarsWithBright(R, menh) + ' tại Mệnh (' + menh.chi + '). ') +
+      hanhNote + ' Thân cư ' + R.thanCung + ' (' + than.chi + ') khiến từ sau tuổi 30 dáng vẻ và khí chất ngả rõ sang sắc thái cung ' + R.thanCung + '.'
+    );
+
+    const faceAndAura = sanitizeKtlsProse(
+      baseFace + (auraNotes.length ? (' ' + auraNotes.join(' ')) : '')
+    );
+
+    const scarsDetail = sanitizeKtlsProse(
+      sc ? sc.summary : 'Quan sát vùng mặt/đầu so với tay chân qua trục Mệnh – Phụ Mẫu – Tật Ách.'
+    );
+
+    const headline = sanitizeKtlsProse(
+      (phy && phy.buildTag === 'gay_xuong' ? 'Dáng mảnh xương rõ' : (phy && phy.buildTag === 'day_tron' ? 'Dáng đầy đặn chắc khỏe' : 'Vóc dáng cân đối')) +
+      (sc && sc.locationVerdict === 'mat_dau' ? ' · dễ có sẹo mặt/đầu' : (sc && sc.locationVerdict === 'tay_chan' ? ' · mặt sạch, sẹo tay chân' : ' · ít sẹo rõ')) +
+      (daoHong.length ? ' · nét duyên đào hồng' : (sharpMinors.length ? ' · nét góc cạnh sắc' : ''))
+    );
+
+    return { headline, bodyBuild, faceAndAura, scarsDetail };
+  }
+
+  // 2. Tính cách Nội tâm & Biểu hiện Thực tế (Nam Phái + Bắc Phái)
+  function buildDeepCharacter(R, diag) {
+    const menh = getCellByKey(R, 'Mệnh');
+    const than = getThanCell(R);
+    const di = getCellByKey(R, 'Thiên Di');
+    const phuc = getCellByKey(R, 'Phúc Đức');
+    const effM = getEffectiveStars(R, menh);
+    const effDi = getEffectiveStars(R, di);
+    const effPhuc = getEffectiveStars(R, phuc);
+    const mSet = getCellStarSet(menh);
+    const mTptc = getTptcStarSet(R, menh.idx);
+    const pers = diag && diag.axes ? diag.axes.personality : null;
+    const life = diag && diag.axes ? diag.axes.lifestyle : null;
+
+    const leadM = effM.stars[0] || 'Thiên Cơ';
+    const leadDi = effDi.stars[0] || 'Thiên Đồng';
+    const leadPhuc = effPhuc.stars[0] || 'Thiên Lương';
+
+    const mTrait = CHINH_TRAIT_MAP[leadM] || 'cân bằng giữa lý trí và cảm xúc';
+    const diOutNote = effDi.stars.some(s => ['Thái Dương', 'Thiên Đồng', 'Tham Lang', 'Đào Hoa', 'Phá Quân'].includes(s)) || di.phu.some(s => ['Đào Hoa', 'Hồng Loan', 'Hóa Lộc'].includes(s))
+      ? 'Ra ngoài xã hội (Thiên Di ' + di.chi + ' có ' + (effDi.stars.join('–') || 'chính tinh') + ') dễ tỏ ra cởi mở, hoạt bát và linh hoạt thích nghi.'
+      : 'Khi bước ra xã hội (Thiên Di ' + di.chi + ' có ' + (effDi.stars.join('–') || 'chính tinh') + ') giữ chừng mực, quan sát kỹ trước khi mở lòng.';
+
+    const mPhi = getPhiTargetMap(menh, R);
+    const phucPhi = getPhiTargetMap(phuc, R);
+    const namTinh = getCellStarArray(menh).filter(s => ['Thiên Cơ', 'Thái Dương', 'Thiên Đồng', 'Thiên Phủ', 'Tham Lang', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Văn Xương', 'Tả Phụ'].includes(s));
+    const nuTinh = getCellStarArray(menh).filter(s => ['Tử Vi', 'Vũ Khúc', 'Phá Quân', 'Thái Âm', 'Cự Môn', 'Văn Khúc', 'Hữu Bật'].includes(s));
+
+    const innerVsOuter = sanitizeKtlsProse(
+      'Cốt lõi tại Mệnh (' + menh.chi + ' — ' + formatMainStarsWithBright(R, menh) + '): ' + mTrait + '. ' +
+      diOutNote + ' ' +
+      'Ở tầng nội tâm sâu kín tại Phúc Đức (' + phuc.chi + ' — ' + (effPhuc.stars.join('–') || 'Vô Chính Diệu') + '), tâm trí hay hướng niềm vui vào ' + (phucPhi['Lộc'] ? phucPhi['Lộc'].toKey : 'đời sống tinh thần') + ' và thường tự canh cánh nỗi lo về ' + (phucPhi['Kỵ'] ? phucPhi['Kỵ'].toKey : 'gia đạo và sự ổn định') + '. ' +
+      (menh.idx === than.idx ? 'Mệnh Thân đồng cung nên từ trẻ tới già tính cách nhất quán, tự chủ rất rõ.' : 'Thân cư ' + R.thanCung + ' (' + than.chi + ') khiến sang trung vận thực tế sẽ dồn tâm sức mạnh vào ' + R.thanCung + '.')
+    );
+
+    const pressureReaction = sanitizeKtlsProse(
+      (pers ? pers.temperamentVerdict : '') + ' ' +
+      (mTptc.has('Hỏa Tinh') || mTptc.has('Linh Tinh') || mTptc.has('Kình Dương')
+        ? 'Khi bị dồn áp lực dễ phản ứng bộc phát nhanh, cần hít thở chậm trước khi chốt lời.'
+        : (mTptc.has('Đà La') || mTptc.has('Hóa Kỵ')
+          ? 'Khi gặp chuyện trái ý thường nén lại suy nghĩ lâu hoặc do dự cân nhắc nhiều vòng.'
+          : 'Biết điều tiết cảm xúc để giữ nhịp xử lý ổn định trước tình huống khó.'))
+    );
+
+    const namPhaiSummary = sanitizeKtlsProse(
+      'Nam Phái: Tam phương Mệnh–Tài–Quan ' +
+      (pickPresentStars(mTptc, LUC_CAT_LIST.concat(['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Lộc Tồn']), 4).length
+        ? ('có cát tinh ' + pickPresentStars(mTptc, LUC_CAT_LIST.concat(['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Lộc Tồn']), 4).join(', ') + ' nâng đỡ')
+        : 'tự lực là chính') +
+      (menh.tuan || menh.triet ? (', kèm ' + (menh.tuan ? 'Tuần' : 'Triệt') + ' thủ Mệnh khiến tiền vận rèn luyện chậm chắc, càng lớn tuổi càng mở vận.') : '.')
+    );
+
+    const tuHoaMenhTxt = (menh.tuHoa && menh.tuHoa.length)
+      ? ('Mệnh có Tự Hóa ' + menh.tuHoa.map(t => t.type + ' (' + t.star + ')').join(', ') + ' nên cảm xúc và quyết định dễ tự bộc phát rồi chuyển biến nhanh.')
+      : 'Mệnh không Tự Hóa nên giữ được tính cách ổn định ít thay đổi thất thường.';
+    const bacPhaiSummary = sanitizeKtlsProse(
+      'Bắc Phái (Khâm Thiên & Lương Phái): ' +
+      (namTinh.length && !nuTinh.length ? 'Thuần Nam tinh (' + namTinh.slice(0, 2).join(', ') + ') thiên chủ động, lý trí. ' : (nuTinh.length && !namTinh.length ? 'Thuần Nữ tinh (' + nuTinh.slice(0, 2).join(', ') + ') thiên tinh tế, kín đáo. ' : 'Âm Dương Nam–Nữ tinh phối hợp cân bằng. ')) +
+      (mPhi['Lộc'] ? ('Mệnh phi Hóa Lộc sang ' + mPhi['Lộc'].toKey + ' (nơi đặt thiện cảm tự nhiên), ') : '') +
+      (mPhi['Kỵ'] ? ('phi Hóa Kỵ sang ' + mPhi['Kỵ'].toKey + ' (nơi dễ lo nghĩ và bận tâm nhất). ') : '') +
+      tuHoaMenhTxt
+    );
+
+    const lifestyleDetail = sanitizeKtlsProse(life ? life.summary : 'Cân bằng giữa đi lại giao tiếp và không gian riêng.');
+
+    const headline = sanitizeKtlsProse(
+      (pers && pers.decisionStyle === 'quyet_liet_nong_voi' ? 'Quyết liệt, nóng vội' : (pers && pers.decisionStyle === 'diem_tinh_mem_deo' ? 'Điềm tĩnh, mềm dẻo' : 'Cương nhu linh hoạt')) +
+      ' · ' + (life && life.tag === 'thich_di_choi_xe_dich' ? 'Ưa đi lại, xê dịch' : (life && life.tag === 'thich_o_nha_kin_dao' ? 'Thích ở nhà, kín đáo' : 'Cân bằng trong – ngoài'))
+    );
+
+    return { headline, innerVsOuter, pressureReaction, namPhaiSummary, bacPhaiSummary, lifestyleDetail };
+  }
+
+  // 3. Học hành, Thi cử, Bằng cấp & Tư duy
+  function buildDeepStudy(R, diag) {
+    const menh = getCellByKey(R, 'Mệnh');
+    const pm = getCellByKey(R, 'Phụ Mẫu');
+    const quan = getCellByKey(R, 'Quan Lộc');
+    const no = getCellByKey(R, 'Nô Bộc');
+    const effM = getEffectiveStars(R, menh);
+    const studyAxis = diag && diag.axes ? diag.axes.studyHabit : null;
+    const examMs = diag && diag.milestones ? diag.milestones.studyAndExam : null;
+
+    const studyPool = new Set([...getCellStarArray(menh), ...getCellStarArray(pm), ...getCellStarArray(quan)]);
+    const goodStudyStars = pickPresentStars(studyPool, ['Văn Xương', 'Văn Khúc', 'Hóa Khoa', 'Thiên Khôi', 'Thiên Việt', 'Quốc Ấn', 'Phong Cáo', 'Thai Phụ', 'Tam Thai', 'Bát Tọa'], 5);
+    const dragStudyStars = pickPresentStars(studyPool, ['Hóa Kỵ', 'Địa Không', 'Địa Kiếp', 'Đà La', 'Thiên Diêu', 'Hỏa Tinh', 'Linh Tinh'], 4);
+
+    let thinkingType = 'Tư duy tổng hợp, cân bằng giữa lý thuyết và thực hành';
+    if (effM.stars.some(s => ['Thiên Cơ', 'Thiên Lương', 'Cự Môn'].includes(s)) || goodStudyStars.includes('Văn Xương') || goodStudyStars.includes('Hóa Khoa')) {
+      thinkingType = 'Tư duy phân tích logic, mạch lạc, có khả năng hệ thống hóa kiến thức và lập luận chặt chẽ';
+    } else if (effM.stars.some(s => ['Thất Sát', 'Phá Quân', 'Tham Lang', 'Vũ Khúc'].includes(s))) {
+      thinkingType = 'Tư duy thực chiến, nắm bắt nhanh qua trải nghiệm trực tiếp hơn là ngồi học thuộc lý thuyết khô khan';
+    } else if (effM.stars.some(s => ['Thái Âm', 'Thiên Đồng'].includes(s)) || goodStudyStars.includes('Văn Khúc')) {
+      thinkingType = 'Tư duy cảm thụ tinh tế, giàu trí tưởng tượng, học rất nhanh môn mình yêu thích';
+    }
+
+    const pmNote = (pm.tuan || pm.triet)
+      ? ('Phụ Mẫu (cung Quang Minh/Văn Thư) gặp ' + (pm.tuan ? 'Tuần' : 'Triệt') + ': việc học thời phổ thông hoặc bằng cấp ban đầu dễ có nhịp gián đoạn, chuyển trường hoặc tự mày mò nhiều hơn.')
+      : (goodStudyStars.length
+        ? ('Hội văn tinh và khoa bảng (' + goodStudyStars.join(', ') + ') tại trục Mệnh–Phụ Mẫu–Quan Lộc: thuận lợi thi cử, giấy tờ bằng cấp và được thầy cô ghi nhận.')
+        : 'Đường học vấn ở mức ổn định, thành tích phụ thuộc vào kỷ luật tự rèn.');
+
+    const quanTrietNote = quan.triet
+      ? ' Quan Lộc có Triệt rất dễ học một ngành nhưng ra trường lại làm trái ngành hoặc rẽ hướng chuyên môn mới.'
+      : '';
+
+    const dragNote = dragStudyStars.length
+      ? (' Lưu ý sự hiện diện của ' + dragStudyStars.join(', ') + ' dễ tạo tâm lý chóng chán môn khô khan, học lệch hoặc áp lực thi cử.')
+      : '';
+
+    const examPeakTxt = examMs && examMs.examPeak18_19 ? examMs.examPeak18_19.verdict : (examMs ? examMs.verdict : '');
+    const gradPeakTxt = examMs && examMs.gradPeak22_23 ? (' ' + examMs.gradPeak22_23.verdict) : '';
+    const competitionNote = (getCellStarSet(no).has('Văn Xương') || getCellStarSet(no).has('Văn Khúc') || getCellStarSet(no).has('Hóa Khoa'))
+      ? ' Cung Nô Bộc có văn/khoa tinh hỗ trợ năng lực cạnh tranh thi tuyển.'
+      : '';
+
+    const detail = sanitizeKtlsProse(
+      thinkingType + '. ' + (studyAxis ? studyAxis.summary + ' ' : '') + pmNote + quanTrietNote + dragNote + competitionNote +
+      (examPeakTxt ? (' Mốc kiểm chứng: ' + examPeakTxt + gradPeakTxt) : '')
+    );
+
+    const headline = sanitizeKtlsProse(
+      (studyAxis && studyAxis.tag === 'ham_hoc_do_dat' ? 'Ham học, thuận bằng cấp' : (studyAxis && studyAxis.tag === 'luoi_hoc_lech' ? 'Học lệch theo hứng, dễ đổi hướng' : 'Học ổn định, bền sức')) +
+      (goodStudyStars.length ? (' (' + goodStudyStars.slice(0, 2).join(', ') + ')') : '')
+    );
+
+    return { headline, detail };
+  }
+
+  // 4. Bệnh tật, Cơ quan yếu & Tai ách đặc trưng
+  function buildDeepHealth(R, diag) {
     const tat = getCellByKey(R, 'Tật Ách');
-    const starLimit = isMode2 ? 3 : 2;
+    const menh = getCellByKey(R, 'Mệnh');
+    const than = getThanCell(R);
+    const pm = getCellByKey(R, 'Phụ Mẫu');
+    const phuc = getCellByKey(R, 'Phúc Đức');
+    const tatSet = getCellStarSet(tat);
+    const tatTptc = getTptcStarSet(R, tat.idx);
+    const effTat = getEffectiveStars(R, tat);
+    const hf = diag && diag.axes ? diag.axes.healthFocus : null;
+    const ms = diag && diag.milestones ? diag.milestones : null;
 
+    const organNotes = [];
+    const checkSet = new Set([...effTat.stars, ...getCellStarArray(tat), ...getCellStarArray(menh)]);
+    if (checkSet.has('Thái Dương') || checkSet.has('Liêm Trinh') || tatSet.has('Hỏa Tinh')) {
+      organNotes.push('Tim mạch, huyết áp, thị lực (mắt) và chứng nóng trong');
+    }
+    if (checkSet.has('Thiên Đồng') || checkSet.has('Thiên Phủ') || checkSet.has('Cự Môn')) {
+      organNotes.push('Hệ tiêu hóa, dạ dày, đường ruột và vòm họng');
+    }
+    if (checkSet.has('Vũ Khúc') || checkSet.has('Thất Sát') || tatSet.has('Bạch Hổ') || tatSet.has('Thiên Khốc')) {
+      organNotes.push('Hệ hô hấp, phổi, răng miệng và xương khớp');
+    }
+    if (checkSet.has('Thiên Cơ') || checkSet.has('Thiên Lương') || tatSet.has('Linh Tinh')) {
+      organNotes.push('Hệ thần kinh, chất lượng giấc ngủ, gan mật và gân cốt');
+    }
+    if (checkSet.has('Thái Âm') || checkSet.has('Tham Lang') || checkSet.has('Phá Quân')) {
+      organNotes.push('Thận, tiết niệu, nội tiết và chuyển hóa');
+    }
+    const organChi = KT_BODY_CHI[tat.idx] || '';
+
+    const tatPhi = getPhiTargetMap(tat, R);
+    const mPhi = getPhiTargetMap(menh, R);
+    const pmPhi = getPhiTargetMap(pm, R);
+    const kyFlowNotes = [];
+    if (tatSet.has('Hóa Kỵ') || tatSet.has('Thiên Hình') || tatSet.has('Bệnh Phù')) {
+      const hitList = pickPresentStars(tatSet, ['Hóa Kỵ', 'Thiên Hình', 'Bệnh Phù', 'Kình Dương', 'Đà La', 'Địa Không', 'Địa Kiếp'], 4);
+      kyFlowNotes.push('Tại Tật Ách có ' + hitList.join(', ') + ' báo hiệu vùng cơ địa nhạy cảm cần theo dõi định kỳ.');
+    }
+    if (tatSet.has('Lộc Tồn')) {
+      kyFlowNotes.push('Lộc Tồn đóng Tật Ách: dễ tích bệnh mãn tính nhẹ hoặc tốn chi phí chăm sóc sức khỏe (làm trong ngành y dược sẽ hóa giải tốt).');
+    }
+    if (pmPhi['Kỵ'] && pmPhi['Kỵ'].toKey === 'Tật Ách') {
+      kyFlowNotes.push('Phụ Mẫu phi Hóa Kỵ nhập Tật Ách: cần chú ý yếu tố bệnh lý di truyền từ gia đình.');
+    }
+    if (mPhi['Kỵ'] && mPhi['Kỵ'].toKey === 'Tật Ách') {
+      kyFlowNotes.push('Mệnh phi Hóa Kỵ nhập Tật Ách: hay tự làm việc quá sức dẫn tới mệt mỏi thể chất.');
+    }
+    if (tatPhi['Kỵ'] && tatPhi['Kỵ'].isSelf) {
+      kyFlowNotes.push('Tật Ách Tự Hóa Kỵ: sinh hoạt dễ thất thường, bỏ bữa hoặc thức khuya làm suy giảm đề kháng.');
+    }
+
+    // Kiểm tra hội chứng nặng (Linh Xương Đà Vũ, Hình Kỵ, Cự Kỵ Hà Kiếp Sát)
+    const syndromeNotes = [];
+    const mTptc = getTptcStarSet(R, menh.idx);
+    if (mTptc.has('Cự Môn') && mTptc.has('Hóa Kỵ') && mTptc.has('Lưu Hà') && mTptc.has('Kiếp Sát')) {
+      syndromeNotes.push('Hội Cự – Kỵ – Lưu Hà – Kiếp Sát: đặc biệt cẩn trọng an toàn sông nước, bơi lội.');
+    }
+    if ((tatTptc.has('Thiên Hình') && (tatTptc.has('Kình Dương') || tatTptc.has('Hóa Kỵ'))) || (mTptc.has('Thiên Hình') && mTptc.has('Kình Dương'))) {
+      syndromeNotes.push('Có tổ hợp Hình – Kình/Kỵ: trong đời dễ từng qua tiểu phẫu, khâu vá hoặc va chạm vật sắc nhọn.');
+    }
+    if (mTptc.has('Thái Âm') && mTptc.has('Linh Tinh') && mTptc.has('Hóa Kỵ')) {
+      syndromeNotes.push('Có Âm – Linh – Kỵ: thần kinh nhạy cảm, dễ mất ngủ hoặc mộng mị khi căng thẳng.');
+    }
+
+    const rescueStars = pickPresentStars(new Set([...tatTptc, ...getCellStarArray(phuc)]), ['Hóa Khoa', 'Thiên Lương', 'Thiên Giải', 'Địa Giải', 'Giải Thần', 'Thiên Y', 'Ân Quang', 'Thiên Quý'], 4);
+    const tuanTrietTat = tat.tuan
+      ? 'Tật Ách có Tuần giúp kìm giữ bớt bệnh cấp tính phát tác đột ngột.'
+      : (tat.triet ? 'Tật Ách có Triệt cần chủ động tầm soát sớm khi chuyển đại vận, không chủ quan.' : '');
+
+    const topSurg = ms && ms.surgeryMedical && ms.surgeryMedical.topYears[0];
+    const topTraf = ms && ms.trafficAccident && ms.trafficAccident.topYears[0];
+
+    const weakOrgans = sanitizeKtlsProse(
+      'Cung Tật Ách tại ' + tat.chi + ' (' + formatMainStarsWithBright(R, tat) + ' · tạng phủ Khâm Thiên: ' + organChi + '). ' +
+      'Nhóm cơ quan cần ưu tiên bảo dưỡng: ' + (organNotes.length ? organNotes.slice(0, 2).join('; ') : (hf ? hf.organLabel : 'cân bằng tổng thể')) + '. ' +
+      (kyFlowNotes.join(' ') || ('Ngũ hành ' + R.cucTen + ' (' + R.hanhMenhTen + ') giữ nhịp sinh hoạt điều độ.'))
+    );
+
+    const hazardsAndRescue = sanitizeKtlsProse(
+      (syndromeNotes.length ? syndromeNotes.join(' ') + ' ' : '') +
+      (topSurg ? ('Nguy cơ phẫu thuật / y khoa nổi bật quanh năm ' + topSurg.year + ' (' + topSurg.ageAl + 't ÂL — ' + topSurg.subType + '). ') : 'Ít dấu hiệu tụ sát tinh mổ xẻ cấp tính tại Tật Ách. ') +
+      (topTraf ? ('Lưu ý va chạm giao thông quanh năm ' + topTraf.year + ' (' + topTraf.ageAl + 't ÂL). ') : '') +
+      (rescueStars.length ? ('Lực cứu giải tốt nhờ ' + rescueStars.join(', ') + ' giúp ốm đau gặp thầy hợp thuốc.') : 'Ít sao giải thụ động nên cần khám định kỳ chủ động.') +
+      (tuanTrietTat ? (' ' + tuanTrietTat) : '')
+    );
+
+    const headline = sanitizeKtlsProse(
+      (hf ? hf.organLabel : 'Sức khỏe cân bằng') +
+      (topSurg ? (' · Mốc y khoa ' + topSurg.year + ' (' + topSurg.ageAl + 't)') : '')
+    );
+
+    return { headline, weakOrgans, hazardsAndRescue };
+  }
+
+  // 5. Công việc, Nghề nghiệp, Tài chính & Thăng trầm
+  function buildDeepCareerFinance(R, diag) {
+    const menh = getCellByKey(R, 'Mệnh');
+    const quan = getCellByKey(R, 'Quan Lộc');
+    const tai = getCellByKey(R, 'Tài Bạch');
+    const dien = getCellByKey(R, 'Điền Trạch');
+    const huynh = getCellByKey(R, 'Huynh Đệ');
+    const phuc = getCellByKey(R, 'Phúc Đức');
+    const effQ = getEffectiveStars(R, quan);
+    const effTai = getEffectiveStars(R, tai);
+    const wc = diag && diag.axes ? diag.axes.wealthCareer : null;
+
+    const careerPool = new Set([...getTptcStarSet(R, menh.idx), ...getTptcStarSet(R, quan.idx)]);
+    const professions = [];
+    if (careerPool.has('Vũ Khúc') || careerPool.has('Thiên Phủ') || careerPool.has('Thái Âm') || (careerPool.has('Lộc Tồn') && careerPool.has('Hóa Lộc'))) {
+      professions.push('Tài chính – ngân hàng – kế toán – đầu tư BĐS');
+    }
+    if (careerPool.has('Thiên Cơ') || careerPool.has('Thiên Lương') || careerPool.has('Văn Xương') || careerPool.has('Hóa Khoa')) {
+      professions.push('Kỹ thuật – công nghệ – tư vấn chuyên môn – giáo dục/nghiên cứu');
+    }
+    if (careerPool.has('Tử Vi') || careerPool.has('Thiên Tướng') || careerPool.has('Hóa Quyền') || (careerPool.has('Tướng Quân') && careerPool.has('Quốc Ấn'))) {
+      professions.push('Quản trị điều hành – tổ chức nhân sự – pháp chế/nhà nước');
+    }
+    if (careerPool.has('Cự Môn') || careerPool.has('Thái Dương') || careerPool.has('Đào Hoa') || careerPool.has('Hồng Loan')) {
+      professions.push('Truyền thông – ngoại giao – kinh doanh dịch vụ/thương hiệu');
+    }
+    if (careerPool.has('Thất Sát') || careerPool.has('Phá Quân') || careerPool.has('Tham Lang') || careerPool.has('Thiên Mã')) {
+      professions.push('Thương mại mở rộng – xuất nhập khẩu – vận hành/kỹ nghệ thực chiến');
+    }
+    if (!professions.length) {
+      professions.push('Chuyên môn văn phòng – điều phối dịch vụ – quản lý vận hành');
+    }
+
+    const ownerBias = wc ? wc.ownerBiasPct : 50;
+    const roleLabel = ownerBias >= 60
+      ? 'Thiên hướng làm chủ, tự doanh hoặc nắm vị trí quản lý điều hành (' + ownerBias + '%)'
+      : (ownerBias <= 42
+        ? 'Thiên hướng chuyên gia chuyên môn sâu, cố vấn hoặc công chức/văn phòng ổn định (' + (100 - ownerBias) + '% chuyên môn)'
+        : 'Linh hoạt giữa làm chuyên môn lõi và tự mở mảng kinh doanh riêng');
+
+    const quanShiftNote = quan.triet
+      ? 'Quan Lộc (' + quan.chi + ') gặp Triệt: cực kỳ dễ làm trái ngành so với bằng cấp ban đầu hoặc có bước ngoặt đổi nghề giữa đời.'
+      : (quan.tuan
+        ? 'Quan Lộc (' + quan.chi + ') gặp Tuần: bước đầu lập nghiệp chậm chắc, từ sau tuổi 30 sự nghiệp mới thông thoáng.'
+        : (getCellStarSet(quan).has('Phá Quân') || getTptcStarSet(R, quan.idx).has('Thiên Mã')
+          ? 'Quan Lộc có Phá Quân/Thiên Mã: ít chịu ngồi yên một chỗ cố định, thích đổi mới hoặc dịch chuyển môi trường làm việc.'
+          : 'Lộ trình công việc tương đối liền mạch theo chuyên môn đã chọn.'));
+
+    const taiTptc = getTptcStarSet(R, tai.idx);
+    const taiSet = getCellStarSet(tai);
+    const dienSet = getCellStarSet(dien);
+    const huynhSet = getCellStarSet(huynh);
+    const taiPhi = getPhiTargetMap(tai, R);
+    const dienPhi = getPhiTargetMap(dien, R);
+
+    const hasSongLocTai = taiTptc.has('Hóa Lộc') && taiTptc.has('Lộc Tồn');
+    const hasHaoKKTai = taiSet.has('Địa Không') || taiSet.has('Địa Kiếp') || taiSet.has('Đại Hao') || taiSet.has('Tiểu Hao');
+    const dienGood = pickPresentStars(dienSet, ['Thiên Phủ', 'Thái Âm', 'Vũ Khúc', 'Tử Vi', 'Lộc Tồn', 'Hóa Lộc', 'Hóa Quyền'], 3);
+    const dienBad = pickPresentStars(dienSet, ['Địa Không', 'Địa Kiếp', 'Phá Quân', 'Hóa Kỵ', 'Đại Hao', 'Triệt'], 3);
+
+    const financeMechanism = sanitizeKtlsProse(
+      'Tài Bạch (' + tai.chi + ' — ' + formatMainStarsWithBright(R, tai) + '): ' + (wc ? wc.summary : '') + ' ' +
+      (hasSongLocTai ? 'Hội Song Lộc giúp dòng tiền đa nguồn. ' : '') +
+      (hasHaoKKTai ? ('Có ' + pickPresentStars(taiSet, ['Địa Không', 'Địa Kiếp', 'Đại Hao', 'Tiểu Hao'], 3).join(', ') + ' tại Tài: tiền vào ra biên độ lớn, kỵ đầu cơ lướt sóng thiếu dự phòng. ') : '') +
+      'Kho tiết kiệm Huynh Đệ (' + huynh.chi + ') ' + (huynhSet.has('Lộc Tồn') || huynhSet.has('Hóa Lộc') || huynhSet.has('Thiên Phủ') ? 'tụ tài tốt' : (huynhSet.has('Đại Hao') || huynhSet.has('Hóa Kỵ') ? 'dễ chi rút cho gia đình/bạn bè' : 'giữ ở mức trung bình')) + '; ' +
+      'Kho tài sản Điền Trạch (' + dien.chi + ') ' +
+      (dienGood.length ? ('có ' + dienGood.join(', ') + ' thuận tích lũy nhà đất') : 'tích sản từng bước') +
+      (dienBad.length ? (', lưu ý ' + dienBad.join(', ') + ' dễ chuyển chỗ ở hoặc sửa chữa nhà cửa.') : '.') +
+      (taiPhi['Kỵ'] ? (' Tài phi Kỵ sang ' + taiPhi['Kỵ'].toKey + ' cho thấy dòng tiền dễ hao hoặc bận tâm vì mảng ' + taiPhi['Kỵ'].toKey + '.') : '') +
+      (dienPhi['Kỵ'] && dienPhi['Kỵ'].isSelf ? ' Điền Tự Hóa Kỵ tránh đứng tên chung hoặc giữ hàng tồn đất lướt sóng.' : '')
+    );
+
+    const careerStyle = sanitizeKtlsProse(
+      'Quan Lộc (' + quan.chi + ' — ' + formatMainStarsWithBright(R, quan) + '): ' + roleLabel + '. ' +
+      'Ngành hợp: ' + professions.slice(0, 2).join('; ') + '. ' + quanShiftNote
+    );
+
+    const headline = sanitizeKtlsProse(
+      (wc && wc.moneyStyle === 'tu_tai' ? 'Tích sản bền' : (wc && wc.moneyStyle === 'hao_tan_kiem_soat' ? 'Dòng tiền biến động mạnh' : 'Xoay vốn nhanh')) +
+      ' · ' + (ownerBias >= 60 ? 'Thiên hướng làm chủ/quản lý' : (ownerBias <= 42 ? 'Thiên hướng chuyên môn' : 'Linh hoạt chủ – chuyên'))
+    );
+
+    return { headline, careerStyle, financeMechanism };
+  }
+
+  // 6. Bốn Mối Quan Hệ Gia Đạo & Xã Hội tách biệt rõ (Ba Mẹ, Anh Em, Bạn Bè, Hôn Nhân)
+  function buildDeepRelationships(R, diag) {
+    const pm = getCellByKey(R, 'Phụ Mẫu');
+    const hd = getCellByKey(R, 'Huynh Đệ');
+    const no = getCellByKey(R, 'Nô Bộc');
+    const pt = getCellByKey(R, 'Phu Thê');
+    const quan = getCellByKey(R, 'Quan Lộc');
+    const menh = getCellByKey(R, 'Mệnh');
+
+    const pmSet = getCellStarSet(pm);
+    const hdSet = getCellStarSet(hd);
+    const noSet = getCellStarSet(no);
+    const ptSet = getCellStarSet(pt);
+    const effPM = getEffectiveStars(R, pm);
+    const effHD = getEffectiveStars(R, hd);
+    const effNo = getEffectiveStars(R, no);
+    const effPT = getEffectiveStars(R, pt);
+
+    const pc = diag && diag.axes ? diag.axes.parentalCare : null;
+    const lf = diag && diag.axes ? diag.axes.loveFamily : null;
+
+    // 6a. Ba Mẹ (Phụ Mẫu)
+    const pmGood = pickPresentStars(pmSet, ['Thiên Phủ', 'Thiên Lương', 'Thiên Đồng', 'Tử Vi', 'Hóa Lộc', 'Lộc Tồn', 'Hóa Khoa', 'Ân Quang', 'Thiên Quý', 'Tả Phụ', 'Hữu Bật'], 4);
+    const pmBad = pickPresentStars(pmSet, ['Tuần', 'Triệt', 'Cô Thần', 'Quả Tú', 'Thiên Mã', 'Hóa Kỵ', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thất Sát', 'Phá Quân'], 4);
+    const pmPhi = getPhiTargetMap(pm, R);
+    let sunMoonPm = '';
+    if (pmSet.has('Thái Dương')) {
+      sunMoonPm = (BRIGHT['Thái Dương'][pm.idx] >= 2 ? ' Thái Dương sáng ở Phụ Mẫu chủ cha có uy tín, nâng đỡ tốt.' : ' Thái Dương hãm ở Phụ Mẫu chủ cha vất vả hoặc hai cha con ít gần gũi.');
+    }
+    if (pmSet.has('Thái Âm')) {
+      sunMoonPm += (BRIGHT['Thái Âm'][pm.idx] >= 2 ? ' Thái Âm sáng chủ mẹ hiền hòa, chu đáo.' : ' Thái Âm hãm chủ mẹ hay lo âu hoặc sức khỏe mẹ cần quan tâm.');
+    }
+    const parents = sanitizeKtlsProse(
+      'Cung Phụ Mẫu (' + pm.chi + ' — ' + formatMainStarsWithBright(R, pm) + '): ' +
+      (pc ? pc.summary : '') + sunMoonPm +
+      (pmGood.length ? (' Có ' + pmGood.join(', ') + ' hỗ trợ nền tảng gia đình và nề nếp.') : '') +
+      (pmBad.length ? (' Gặp ' + pmBad.join(', ') + ' dễ tạo khoảng cách quan điểm thế hệ, sớm tự lập hoặc cha mẹ vất vả.') : '') +
+      (pmPhi['Kỵ'] && (pmPhi['Kỵ'].toKey === 'Mệnh' || pmPhi['Kỵ'].toKey === 'Thiên Di') ? ' Phụ Mẫu phi Hóa Kỵ xung/nhập Mệnh dễ khắc khẩu hoặc chịu áp lực kỳ vọng từ gia đình.' : '')
+    );
+
+    // 6b. Anh Em (Huynh Đệ)
+    const hdGood = pickPresentStars(hdSet, ['Thiên Phủ', 'Thiên Đồng', 'Thái Âm', 'Hóa Lộc', 'Hóa Khoa', 'Tả Phụ', 'Hữu Bật', 'Ân Quang', 'Thiên Quý', 'Tam Thai', 'Bát Tọa'], 3);
+    const hdBad = pickPresentStars(hdSet, ['Tuần', 'Triệt', 'Cô Thần', 'Quả Tú', 'Hóa Kỵ', 'Kình Dương', 'Đà La', 'Địa Không', 'Địa Kiếp', 'Thất Sát', 'Phá Quân', 'Phục Binh'], 3);
+    const hdPhi = getPhiTargetMap(hd, R);
+    let hdSizeTone = 'Anh em vừa phải, tình cảm giữ mức ôn hòa.';
+    if (hdSet.has('Cô Thần') || hdSet.has('Quả Tú') || hd.triet || hdSet.has('Thất Sát') || hdSet.has('Phá Quân')) {
+      hdSizeTone = 'Số lượng anh em ít hoặc cách tuổi/ít sống gần nhau, mỗi người tự lập một phương.';
+    } else if (hdSet.has('Tả Phụ') || hdSet.has('Hữu Bật') || hdSet.has('Thiên Phủ') || hdSet.has('Thiên Đồng')) {
+      hdSizeTone = 'Có anh chị em đông hoặc dễ có sự gắn kết, hỗ trợ nhau khi cần.';
+    }
+    const siblings = sanitizeKtlsProse(
+      'Cung Huynh Đệ (' + hd.chi + ' — ' + formatMainStarsWithBright(R, hd) + '): ' + hdSizeTone +
+      (hdGood.length ? (' Sao tốt ' + hdGood.join(', ') + ' giúp anh em có thiện chí nâng đỡ.') : '') +
+      (hdBad.length ? (' Có ' + hdBad.join(', ') + ' nhắc không nên hùn hạp tiền bạc mập mờ với người nhà dễ sinh hiểu lầm.') : '') +
+      (hdPhi['Kỵ'] && (hdPhi['Kỵ'].toKey === 'Mệnh' || hdPhi['Kỵ'].toKey === 'Tài Bạch') ? ' Huynh Đệ phi Kỵ về Mệnh/Tài dễ phải gánh vác hoặc lo cho anh em.' : '')
+    );
+
+    // 6c. Bạn Bè & Đồng Nghiệp (Nô Bộc)
+    const noGood = pickPresentStars(noSet, ['Tả Phụ', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt', 'Hóa Lộc', 'Hóa Khoa', 'Hóa Quyền', 'Ân Quang', 'Thiên Quý', 'Lộc Tồn'], 4);
+    const noBad = pickPresentStars(noSet, ['Phục Binh', 'Hóa Kỵ', 'Kình Dương', 'Đà La', 'Địa Không', 'Địa Kiếp', 'Kiếp Sát', 'Tuần', 'Triệt', 'Thiên Hình'], 4);
+    const noPhi = getPhiTargetMap(no, R);
+    let noVerdict = 'Quan hệ bạn bè, đồng nghiệp ở mức vừa phải, chọn lọc theo sự chân thành.';
+    if (noGood.length >= 2 && noBad.length === 0) {
+      noVerdict = 'Nhiều bạn bè và cộng sự đắc lực (' + noGood.join(', ') + '), ra ngoài dễ được đồng nghiệp, cấp dưới trợ lực.';
+    } else if (noBad.length >= 2 || noSet.has('Hóa Kỵ') || noSet.has('Phục Binh')) {
+      noVerdict = 'Cần hết sức chọn lọc bạn bè và đối tác (' + noBad.join(', ') + '); dễ gặp người cạnh tranh ngầm, nói xấu sau lưng hoặc hao tiền vì tin bạn.';
+    } else if (no.tuan || no.triet) {
+      noVerdict = 'Nô Bộc có ' + (no.tuan ? 'Tuần' : 'Triệt') + ' nên vòng bạn bè thân ít nhưng chất lượng, không thích xã giao hời hợt.';
+    }
+    const friends = sanitizeKtlsProse(
+      'Cung Nô Bộc (' + no.chi + ' — ' + formatMainStarsWithBright(R, no) + '): ' + noVerdict +
+      (noPhi['Lộc'] && (noPhi['Lộc'].toKey === 'Mệnh' || noPhi['Lộc'].toKey === 'Tài Bạch') ? ' Bạn bè/khách hàng mang lại cơ hội tài lộc.' : '') +
+      (noPhi['Kỵ'] && (noPhi['Kỵ'].toKey === 'Mệnh' || noPhi['Kỵ'].toKey === 'Tài Bạch' || noPhi['Kỵ'].toKey === 'Huynh Đệ') ? ' Tuyệt đối thận trọng khi bảo lãnh hoặc hùn hạp vốn chung vì Nô Bộc phi Kỵ dội áp lực về tài chính.' : '')
+    );
+
+    // 6d. Hôn Nhân & Bạn Đời (Phu Thê)
+    const leadPT = effPT.stars[0] || '';
+    const spousePortrait = CHINH_SPOUSE_MAP[leadPT] || 'Bạn đời có cá tính hài hòa theo hoàn cảnh thực tế.';
+    const ptGood = pickPresentStars(ptSet, ['Hóa Lộc', 'Hóa Khoa', 'Hóa Quyền', 'Lộc Tồn', 'Ân Quang', 'Thiên Quý', 'Tả Phụ', 'Hữu Bật', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ'], 4);
+    const ptBad = pickPresentStars(ptSet, ['Tuần', 'Triệt', 'Cô Thần', 'Quả Tú', 'Hóa Kỵ', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Hình', 'Phi Liêm'], 4);
+    const ptPhi = getPhiTargetMap(pt, R);
+    const quanPhi = getPhiTargetMap(quan, R);
+    let ptExtra = '';
+    if (pt.tuan || pt.triet) {
+      ptExtra += ' Phu Thê có ' + (pt.tuan ? 'Tuần' : 'Triệt') + ' nên tình duyên đầu đời hay trắc trở hoặc kết hôn muộn sau 27–30 tuổi mới bền vững.';
+    }
+    if (ptSet.has('Tả Phụ') || ptSet.has('Hữu Bật')) {
+      ptExtra += ' Có Tả/Hữu tại Phu Thê dễ thu hút người thứ ba hoặc từng qua một lần dang dở trước khi ổn định, cần giữ ranh giới rõ.';
+    }
+    if (quanPhi['Kỵ'] && quanPhi['Kỵ'].toKey === 'Phu Thê') {
+      ptExtra += ' Quan Lộc phi Kỵ xung/nhập Phu Thê: áp lực công việc dễ làm lạnh nhạt thời gian dành cho vợ chồng.';
+    }
+    if (ptPhi['Lộc'] && (ptPhi['Lộc'].toKey === 'Mệnh' || ptPhi['Lộc'].toKey === 'Điền Trạch')) {
+      ptExtra += ' Phu Thê phi Lộc về Mệnh/Điền: bạn đời mang lại tình cảm ấm áp và vun vén tài sản gia đình.';
+    }
+
+    const marriage = sanitizeKtlsProse(
+      'Cung Phu Thê (' + pt.chi + ' — ' + formatMainStarsWithBright(R, pt) + '): ' +
+      (lf ? lf.stabilityHint + ' ' : '') + spousePortrait + ptExtra +
+      (ptGood.length ? (' Điểm sáng: ' + ptGood.join(', ') + '.') : '') +
+      (ptBad.length ? (' Thử thách từ: ' + ptBad.join(', ') + '.') : '')
+    );
+
+    const headline = sanitizeKtlsProse(
+      (pc && pc.tag === 'xa_som_tu_lap' ? 'Xa cha mẹ sớm' : (pc && pc.tag === 'duoc_cham_soc' ? 'Cha mẹ chăm kỹ' : 'Tự lập vừa')) +
+      ' · ' + (noBad.length >= 2 ? 'Kỵ hùn hạp bạn bè' : (noGood.length >= 2 ? 'Bạn bè trợ lực' : 'Bạn vừa phải')) +
+      ' · ' + (lf && lf.marriagePace === 'som_thuan' ? 'Hôn nhân êm ấm' : (lf && lf.marriagePace === 'muon_vung' ? 'Hôn nhân muộn vững' : 'Hôn nhân cần nhường nhịn'))
+    );
+
+    return { headline, parents, siblings, friends, marriage };
+  }
+
+  // 7. Phân Tầng Các Bộ Sao Có Độ Nặng TỐT và XẤU (kèm giải thích tác động thực tế)
+  function buildStarWeights(R) {
+    const menh = getCellByKey(R, 'Mệnh');
+    const than = getThanCell(R);
+    const tai = getCellByKey(R, 'Tài Bạch');
+    const quan = getCellByKey(R, 'Quan Lộc');
+    const dien = getCellByKey(R, 'Điền Trạch');
+    const phuc = getCellByKey(R, 'Phúc Đức');
+    const tat = getCellByKey(R, 'Tật Ách');
+    const pt = getCellByKey(R, 'Phu Thê');
+    const pm = getCellByKey(R, 'Phụ Mẫu');
+    const no = getCellByKey(R, 'Nô Bộc');
+
+    const goodCombos = [];
+    const badCombos = [];
+    const transformNotes = [];
+
+    const addGood = (tier, weight, name, palace, stars, impact) => {
+      goodCombos.push({ tier, weight, name, palace, stars, impact: sanitizeKtlsProse(impact) });
+    };
+    const addBad = (tier, weight, name, palace, stars, impact) => {
+      badCombos.push({ tier, weight, name, palace, stars, impact: sanitizeKtlsProse(impact) });
+    };
+
+    // Quét các trục trọng yếu (Mệnh, Thân, Tài, Quan, Điền, Phúc, Tật, Phu Thê, Phụ Mẫu, Nô Bộc)
+    const keyPalaces = [
+      { cell: menh, label: 'Mệnh' },
+      { cell: quan, label: 'Quan Lộc' },
+      { cell: tai, label: 'Tài Bạch' },
+      { cell: dien, label: 'Điền Trạch' },
+      { cell: phuc, label: 'Phúc Đức' },
+      { cell: tat, label: 'Tật Ách' },
+      { cell: pt, label: 'Phu Thê' },
+      { cell: pm, label: 'Phụ Mẫu' },
+      { cell: no, label: 'Nô Bộc' }
+    ];
+
+    const mTptc = getTptcStarSet(R, menh.idx);
+    const mSet = getCellStarSet(menh);
+    const tSet = getCellStarSet(than);
+    const taiTptc = getTptcStarSet(R, tai.idx);
+    const quanTptc = getTptcStarSet(R, quan.idx);
+
+    // --- TẦNG CÁT CÁCH TRỤ CỘT & BỔ TRỢ ---
+    if (mTptc.has('Hóa Lộc') && mTptc.has('Hóa Quyền') && mTptc.has('Hóa Khoa')) {
+      addGood('Trụ cột (Rất mạnh)', 10, 'Tam Kỳ Gia Hội (Lộc – Quyền – Khoa)', 'Tam phương Mệnh–Tài–Quan', ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa'],
+        'Hội đủ tài lộc, quyền uy và danh tiếng khoa bảng: càng vào vận lớn càng dễ nắm vị thế vững chắc, gặp hung có quý nhân đỡ.');
+    } else {
+      if (mTptc.has('Hóa Lộc') && mTptc.has('Lộc Tồn')) {
+        addGood('Trụ cột (Rất mạnh)', 9, 'Song Lộc Triều Viên (Hóa Lộc + Lộc Tồn)', 'Tam phương Mệnh–Tài–Quan', ['Hóa Lộc', 'Lộc Tồn'],
+          'Dòng tiền lưu thông mạnh đi kèm kho giữ của bền vững, khả năng tạo nguồn thu và tích lũy tài sản vượt trội.');
+      } else if (taiTptc.has('Hóa Lộc') && taiTptc.has('Lộc Tồn')) {
+        addGood('Trụ cột (Rất mạnh)', 9, 'Song Lộc Hội Tài Bạch', 'Tam phương Tài Bạch', ['Hóa Lộc', 'Lộc Tồn'],
+          'Tiền bạc có nhiều nguồn bổ trợ, dễ nắm bắt cơ hội sinh lời và gây dựng nền kinh tế ổn định.');
+      }
+      if (mTptc.has('Hóa Khoa') && (mTptc.has('Hóa Quyền') || mTptc.has('Hóa Lộc'))) {
+        const pair = ['Hóa Khoa', mTptc.has('Hóa Quyền') ? 'Hóa Quyền' : 'Hóa Lộc'];
+        addGood('Bổ trợ (Mạnh)', 8, 'Song Hóa Cát (' + pair.join(' – ') + ')', 'Tam phương Mệnh', pair,
+          'Vừa có tri thức giải ách vừa có năng lực thực thi hoặc tài lộc đi cùng, tăng uy tín chuyên môn rõ rệt.');
+      }
+    }
+
+    if ((mSet.has('Tử Vi') && mSet.has('Thiên Phủ')) || (mTptc.has('Tử Vi') && mTptc.has('Thiên Phủ') && mTptc.has('Vũ Khúc'))) {
+      const hit = pickPresentStars(mTptc, ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng'], 3);
+      addGood('Trụ cột (Rất mạnh)', 9, 'Cục diện Tử Phủ Vũ Tướng', 'Trục Mệnh–Quan–Tài', hit,
+        'Bản lĩnh quản trị, tư duy tài chính thực tế và sức bền tích sản cao; hợp giữ vị trí điều hành hoặc xây cơ nghiệp lâu dài.');
+    }
+
+    if (mTptc.has('Thiên Cơ') && mTptc.has('Thiên Lương') && mTptc.has('Thiên Đồng') && mTptc.has('Thái Âm')) {
+      addGood('Trụ cột (Mạnh)', 8, 'Cơ Nguyệt Đồng Lương hội tụ', 'Tam phương Mệnh–Quan–Tài', ['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương'],
+        'Tư duy mưu lược, khéo xử lý chuyên môn, phù hợp công việc ổn định, giáo dục, kỹ thuật, y tế hoặc quản lý hệ thống.');
+    }
+
+    if ((mSet.has('Thái Dương') && BRIGHT['Thái Dương'][menh.idx] >= 3) || (mSet.has('Thái Âm') && BRIGHT['Thái Âm'][menh.idx] >= 3)) {
+      const sunMoon = mSet.has('Thái Dương') ? 'Thái Dương' : 'Thái Âm';
+      addGood('Bổ trợ (Mạnh)', 8, sunMoon + ' Miếu/Vượng Thủ Mệnh', 'Mệnh (' + menh.chi + ')', [sunMoon],
+        'Khí chất sáng rõ, thông minh, đầu óc minh mẫn và có phúc khí tự nhiên giúp giảm nhẹ trở ngại đầu đời.');
+    }
+
+    const menhLucCat = pickPresentStars(mTptc, LUC_CAT_LIST, 6);
+    if (menhLucCat.length >= 3) {
+      addGood('Trụ cột (Mạnh)', 8, 'Lục Cát Tinh Hội Tụ (' + menhLucCat.length + ' sao)', 'Tam phương Mệnh', menhLucCat.slice(0, 4),
+        'Hội nhiều sao quý nhân, văn chương và trợ lực nên khi làm việc lớn thường có cộng sự, thầy giỏi hoặc người nâng đỡ đúng lúc.');
+    } else if (menhLucCat.length >= 2) {
+      addGood('Bổ trợ (Khá)', 6, 'Cặp Sao Trợ Lực (' + menhLucCat.join(' – ') + ')', 'Tam phương Mệnh', menhLucCat,
+        'Tăng năng lực học hỏi, giao tiếp và khả năng gặp quý nhân hỗ trợ trong công việc.');
+    }
+
+    if ((mTptc.has('Lộc Tồn') || mTptc.has('Hóa Lộc')) && mTptc.has('Thiên Mã')) {
+      const lmStars = [mTptc.has('Hóa Lộc') ? 'Hóa Lộc' : 'Lộc Tồn', 'Thiên Mã'];
+      addGood('Bổ trợ (Mạnh)', 8, 'Lộc Mã Giao Trì', 'Trục Mệnh–Tài–Quan', lmStars,
+        'Càng năng động di chuyển, mở rộng giao thương hoặc làm việc liên vùng thì tiền bạc càng lưu thông sinh sôi.');
+    }
+
+    if (mTptc.has('Long Trì') && mTptc.has('Phượng Các') && mTptc.has('Hoa Cái')) {
+      addGood('Bổ trợ (Khá)', 6, 'Long – Phượng – Cái (Tứ Linh)', 'Tam phương Mệnh', ['Long Trì', 'Phượng Các', 'Hoa Cái'],
+        'Tăng phong thái trang nhã, uy tín danh dự và khả năng gặp may mắn thanh cao trong các dịp trọng đại.');
+    }
+
+    const rescueAll = pickPresentStars(new Set([...getCellStarArray(menh), ...getCellStarArray(phuc), ...getCellStarArray(tat)]), ['Ân Quang', 'Thiên Quý', 'Thiên Quan', 'Thiên Phúc', 'Thiên Giải', 'Địa Giải', 'Hóa Khoa'], 4);
+    if (rescueAll.length >= 2) {
+      addGood('Bổ trợ (Khá)', 6, 'Hệ Thống Cứu Giải & Phúc Đức', 'Mệnh–Phúc–Tật', rescueAll,
+        'Có sao phúc thiện và giải ách che chở: khi gặp tai nạn, bệnh tật hoặc bế tắc dễ gặp người giúp thoát hiểm nhẹ nhàng.');
+    }
+
+    // --- TẦNG HUNG / SÁT CÁCH NẶNG ---
+    keyPalaces.forEach(p => {
+      const pSet = getCellStarSet(p.cell);
+      const pTptc = getTptcStarSet(R, p.cell.idx);
+      const isCore = (p.label === 'Mệnh' || p.label === 'Tài Bạch' || p.label === 'Quan Lộc');
+
+      if (pSet.has('Địa Không') && pSet.has('Địa Kiếp')) {
+        addBad(isCore ? 'Hung cách Nặng' : 'Sát cách Đáng lưu ý', isCore ? 10 : 8, 'Không – Kiếp Đồng Cung tại ' + p.label, p.label + ' (' + p.cell.chi + ')', ['Địa Không', 'Địa Kiếp'],
+          isCore
+            ? 'Tạo biến động dữ dội, lên nhanh xuống đột ngột về tiền bạc và công việc; dễ mất trắng nếu đầu cơ mạo hiểm.'
+            : 'Gây xáo trộn bất ngờ trực tiếp lên phương diện ' + p.label + ', đòi hỏi luôn có phương án dự phòng.');
+      } else if (isCore && (pSet.has('Địa Không') || pSet.has('Địa Kiếp'))) {
+        const kk1 = pSet.has('Địa Không') ? 'Địa Không' : 'Địa Kiếp';
+        addBad('Sát cách Nặng', 8, kk1 + ' Thủ Cung ' + p.label, p.label + ' (' + p.cell.chi + ')', [kk1],
+          'Dễ phát sinh hao hụt bất ngờ hoặc thay đổi hướng đi đột ngột trong ' + p.label + '; kỵ đầu tư liều lĩnh.');
+      }
+
+      const localSats = pickPresentStars(pSet, LUC_SAT_LIST, 4);
+      if (localSats.length >= 2 && !(pSet.has('Địa Không') && pSet.has('Địa Kiếp'))) {
+        addBad(isCore ? 'Hung cách Nặng' : 'Sát cách Đáng lưu ý', isCore ? 9 : 7, 'Tụ ' + localSats.length + ' Sát Tinh tại ' + p.label, p.label + ' (' + p.cell.chi + ')', localSats,
+          'Áp lực xung khắc dồn trực diện vào ' + p.label + ': làm tăng tính nóng vội, cạnh tranh gay gắt hoặc nguy cơ va chạm.');
+      }
+
+      if (pTptc.has('Thiên Hình') && (pSet.has('Hóa Kỵ') || pSet.has('Kình Dương') || pTptc.has('Hóa Kỵ')) && (p.label === 'Mệnh' || p.label === 'Tật Ách' || p.label === 'Quan Lộc' || p.label === 'Phu Thê')) {
+        const hkStars = pickPresentStars(pTptc, ['Thiên Hình', 'Hóa Kỵ', 'Kình Dương'], 3);
+        if (hkStars.length >= 2) {
+          addBad(p.label === 'Tật Ách' || p.label === 'Mệnh' ? 'Hung cách Nặng' : 'Sát cách Đáng lưu ý', 8, 'Tổ hợp Hình – Kỵ/Kình tại ' + p.label, p.label + ' (' + p.cell.chi + ')', hkStars,
+            p.label === 'Tật Ách'
+              ? 'Báo hiệu nguy cơ chấn thương, sẹo mổ hoặc can thiệp dao kéo y khoa trong đời.'
+              : 'Dễ vướng tranh chấp giấy tờ, thị phi lời nói, kiện tụng hoặc rạn nứt quan hệ nếu nóng nảy.');
+        }
+      }
+
+      if (pSet.has('Hóa Kỵ')) {
+        const hasSelfKy = (p.cell.tuHoa || []).some(t => t.type === 'Kỵ');
+        addBad(isCore || p.label === 'Phu Thê' ? 'Sát cách Đáng lưu ý' : 'Lưu ý', (isCore || hasSelfKy) ? 8 : 6,
+          (hasSelfKy ? 'Niên Hóa Kỵ + Tự Hóa Kỵ tại ' : 'Sinh Niên Hóa Kỵ Tọa ') + p.label,
+          p.label + ' (' + p.cell.chi + ')', ['Hóa Kỵ'],
+          'Tạo điểm nghẽn bận tâm, dễ hiểu lầm, mất mát hoặc trắc trở lặp lại ở mảng ' + p.label + (hasSelfKy ? ' (cộng hưởng Tự Kỵ làm dễ buông hoặc hao tán nhanh).' : '.'));
+      }
+
+      if (p.cell.triet && (pSet.has('Tử Vi') || pSet.has('Thiên Phủ') || pSet.has('Thiên Tướng') || pSet.has('Lộc Tồn'))) {
+        const hitTriet = pickPresentStars(pSet, ['Tử Vi', 'Thiên Phủ', 'Thiên Tướng', 'Lộc Tồn'], 2);
+        addBad('Sát cách Đáng lưu ý', 7, 'Triệt Án Ngữ ' + hitTriet.join('–') + ' tại ' + p.label, p.label + ' (' + p.cell.chi + ')', hitTriet.concat(['Triệt']),
+          'Triệt cắt giảm bớt lực tụ tài/quyền lực hoặc gây đứt gánh, đổi hướng bất ngờ ở tiền vận tại cung ' + p.label + '.');
+      }
+    });
+
+    if ((taiTptc.has('Đại Hao') || taiTptc.has('Tiểu Hao')) && (taiTptc.has('Địa Không') || taiTptc.has('Địa Kiếp') || taiTptc.has('Phá Quân'))) {
+      const haoList = pickPresentStars(taiTptc, ['Đại Hao', 'Tiểu Hao', 'Địa Không', 'Địa Kiếp', 'Phá Quân'], 3);
+      addBad('Hung cách Nặng', 8, 'Song Hao Hội Không Kiếp/Phá tại Tài', 'Tam phương Tài Bạch', haoList,
+        'Tiền vào nhanh nhưng cũng dễ thoát ra những khoản chi lớn bất ngờ; tối kỵ vay nợ đầu tư theo cảm hứng.');
+    }
+
+    if (mTptc.has('Linh Tinh') && mTptc.has('Văn Xương') && mTptc.has('Đà La') && mTptc.has('Vũ Khúc')) {
+      addBad('Hung cách Nặng', 9, 'Cách Cục Linh – Xương – Đà – Vũ', 'Tam phương Mệnh', ['Linh Tinh', 'Văn Xương', 'Đà La', 'Vũ Khúc'],
+        'Cảnh báo nặng về áp lực tinh thần, rủi ro sức khỏe hoặc biến cố tài chính bất ngờ khi nhập hạn xấu.');
+    }
+
+    // Kiểm tra Chuyển hóa (Tuần/Triệt chế sát, Phản cách Tham Hỏa/Linh, Không+Sát+Cát)
+    if ((menh.tuan || menh.triet) && pickPresentStars(mSet, LUC_SAT_LIST, 2).length >= 1) {
+      transformNotes.push((menh.tuan ? 'Tuần' : 'Triệt') + ' thủ Mệnh giúp kìm bớt hung tính của sát tinh tại chỗ.');
+    }
+    if (mSet.has('Tham Lang') && (mTptc.has('Hỏa Tinh') || mTptc.has('Linh Tinh'))) {
+      transformNotes.push('Cách Tham Hỏa/Linh tương phùng: nếu không gặp Tuần/Triệt/Không Kiếp phá có thể bứt phá tài lộc đột biến.');
+    }
+    if (rescueAll.length >= 2 && badCombos.length >= 1) {
+      transformNotes.push('Có ' + rescueAll.slice(0, 3).join(', ') + ' giúp giảm nhẹ mức độ rủi ro khi hung tinh phát tác.');
+    }
+
+    goodCombos.sort((a, b) => b.weight - a.weight);
+    badCombos.sort((a, b) => b.weight - a.weight);
+
+    const topGood = goodCombos.slice(0, 4);
+    const topBad = badCombos.slice(0, 4);
+    const goodScore = topGood.reduce((acc, x) => acc + x.weight, 0);
+    const badScore = topBad.reduce((acc, x) => acc + x.weight, 0);
+    const diff = goodScore - badScore;
+    const balanceTag = diff >= 6
+      ? 'Cát cách chiếm ưu thế rõ'
+      : (diff <= -6 ? 'Hung sát dồn nặng, cần chế hóa' : 'Cát – Hung đan xen song hành');
+
+    return {
+      goodCombos: topGood,
+      badCombos: topBad,
+      transformNotes: transformNotes.map(sanitizeKtlsProse),
+      goodScore,
+      badScore,
+      balanceTag
+    };
+  }
+
+  // 8. Chuỗi Đại Hạn 10 Năm & Các Năm Lưu Niên / Tiểu Hạn Nhạy Cảm Nhất
+  function buildDeepTimeline(R, diag) {
+    const birthLunarY = (R && R.lunar && R.lunar.y) ? R.lunar.y : 1990;
+    const curYear = (R && R.nx) ? R.nx : 2026;
+    const curAge = (R && typeof R.tuoi === 'number') ? R.tuoi : (curYear - birthLunarY + 1);
+    const nam = (R && R.opts && R.opts.gender === 0) ? 0 : 1;
+    const yz = mod12(birthLunarY - 4);
+    const startTH = [10, 7, 4, 1][yz % 4];
+    const TB = (R && R.opts && R.opts.bang === 'luong') ? TUHOA_LUONG : TUHOA_PHO;
+    const menhCell = getCellByKey(R, 'Mệnh');
+    const quanCell = getCellByKey(R, 'Quan Lộc');
+    const taiCell = getCellByKey(R, 'Tài Bạch');
+    const ptCell = getCellByKey(R, 'Phu Thê');
+    const dienCell = getCellByKey(R, 'Điền Trạch');
+
+    // 8a. Quét 12 Đại Hạn -> chọn các Đại Hạn trưởng thành từ ~12t đến ~75t
+    const sortedCells = (R.cells || []).slice().sort((a, b) => a.aStart - b.aStart);
+    const daiVans = [];
+    for (let i = 0; i < sortedCells.length; i++) {
+      const c = sortedCells[i];
+      const aEnd = c.aStart + 9;
+      if (aEnd < 12 || c.aStart > 75) continue;
+      const yStart = birthLunarY + c.aStart - 1;
+      const yEnd = birthLunarY + aEnd - 1;
+      const status = c.isDH || (curAge >= c.aStart && curAge <= aEnd)
+        ? 'Đang đi'
+        : (curAge > aEnd ? 'Đã qua' : 'Sắp tới');
+
+      const scTptc = getTptcStarSet(R, c.idx);
+      const scSelf = getCellStarSet(c);
+      const dvPhi = getPhiTargetMap(c, R);
+      const cats = pickPresentStars(scTptc, ['Hóa Lộc', 'Lộc Tồn', 'Hóa Quyền', 'Hóa Khoa', 'Tả Phụ', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt', 'Đào Hoa', 'Hồng Loan'], 4);
+      const sats = pickPresentStars(scSelf, ['Địa Không', 'Địa Kiếp', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Hóa Kỵ', 'Thiên Hình', 'Đại Hao'], 4);
+
+      let goodPts = cats.length * 2 + (c.tuan && sats.length ? 1 : 0);
+      let badPts = sats.length * 2 + (c.triet ? 1.5 : 0);
+      if (dvPhi['Lộc'] && (dvPhi['Lộc'].toKey === 'Mệnh' || dvPhi['Lộc'].toKey === 'Tài Bạch' || dvPhi['Lộc'].toKey === 'Quan Lộc' || dvPhi['Lộc'].toKey === 'Điền Trạch')) goodPts += 2;
+      if (dvPhi['Kỵ'] && (dvPhi['Kỵ'].toKey === 'Mệnh' || dvPhi['Kỵ'].toKey === 'Tật Ách' || dvPhi['Kỵ'].toKey === 'Tài Bạch')) badPts += 2;
+
+      const tone = goodPts >= badPts + 2 ? 'good' : (badPts >= goodPts + 2 ? 'warn' : 'mixed');
+      const themes = [];
+      if (c.cungKey === 'Phu Thê' || scSelf.has('Hồng Loan') || scSelf.has('Đào Hoa')) themes.push('nhân duyên/hỉ sự');
+      if (c.cungKey === 'Quan Lộc' || scSelf.has('Thiên Mã') || c.triet || scSelf.has('Phá Quân')) themes.push('đổi việc/bước ngoặt nghề');
+      if (c.cungKey === 'Tài Bạch' || c.cungKey === 'Điền Trạch' || scTptc.has('Hóa Lộc') || scTptc.has('Lộc Tồn')) themes.push('tài chính/nhà đất');
+      if (c.cungKey === 'Tật Ách' || sats.length >= 2) themes.push('áp lực sức khỏe/an toàn');
+      if (!themes.length) themes.push('tích lũy nội lực');
+
+      const headline = tone === 'good'
+        ? ('Đại hạn hanh thông (' + themes.slice(0, 2).join(', ') + ')')
+        : (tone === 'warn'
+          ? ('Đại hạn thử thách mạnh (' + themes.slice(0, 2).join(', ') + ')')
+          : ('Đại hạn chuyển biến đan xen (' + themes.slice(0, 2).join(', ') + ')'));
+
+      const dvPhiParts = [];
+      if (dvPhi['Lộc']) dvPhiParts.push('Đại vận phi Lộc về ' + dvPhi['Lộc'].toKey);
+      if (dvPhi['Kỵ']) dvPhiParts.push('phi Kỵ về ' + dvPhi['Kỵ'].toKey);
+      const dvMainStr = formatMainStarsWithBright(R, c);
+      const detail = sanitizeKtlsProse(
+        'Qua ' + c.cungKey + ' (' + c.chi + ' — ' + dvMainStr + '). ' +
+        (cats.length ? ('Cát tinh trợ: ' + cats.slice(0, 3).join(', ') + '. ') : '') +
+        (sats.length ? ('Sát/kỵ tinh tại chỗ: ' + sats.slice(0, 3).join(', ') + '. ') : '') +
+        (c.tuan || c.triet ? ((c.tuan ? 'Tuần' : 'Triệt') + ' làm 5 năm đầu chậm nhịp, nửa sau rõ nét hơn. ') : '') +
+        (dvPhiParts.length ? (dvPhiParts.join(', ') + '.') : '')
+      );
+
+      daiVans.push({
+        order: i + 1,
+        hang: c.hang + 't',
+        years: yStart + '–' + yEnd,
+        cungKey: c.cungKey,
+        chi: c.chi,
+        status,
+        tone,
+        headline,
+        detail
+      });
+    }
+
+    // 8b. Quét thêm năm Đổi nghề / Thăng tiến (18..65t ÂL) kết hợp với milestones từ diag
+    const starCellMap = {};
+    (R.cells || []).forEach(c => {
+      (c.chinh || []).forEach(st => { starCellMap[st] = c.idx; });
+      (c.phu || []).forEach(st => {
+        if (['Văn Xương', 'Văn Khúc', 'Tả Phụ', 'Hữu Bật'].includes(st)) starCellMap[st] = c.idx;
+      });
+    });
+
+    const careerPeaks = [];
+    for (let yr = birthLunarY + 19; yr <= birthLunarY + 62; yr++) {
+      const ageAl = yr - birthLunarY + 1;
+      const lyc = mod10(yr - 4);
+      const lyz = mod12(yr - 4);
+      const delta = mod12(lyz - yz);
+      const thIdx = (nam === 1) ? mod12(startTH + delta) : mod12(startTH - delta);
+      const thCell = R.cells[thIdx];
+      const lttCell = R.cells[lyz];
+      const thSet = getCellStarSet(thCell);
+      const luuTH = TB[lyc];
+
+      let cScore = 0;
+      let cType = 'shift';
+      const cReasons = [];
+      const hitCareerAxis = thIdx === quanCell.idx || thIdx === mod12(quanCell.idx + 6) || thIdx === menhCell.idx || lyz === quanCell.idx;
+      if (hitCareerAxis) cScore += 12;
+      if (thSet.has('Thiên Mã') || thSet.has('Phá Quân') || thCell.triet) {
+        cScore += 10;
+        cType = 'change';
+        if (thSet.has('Thiên Mã')) cReasons.push('Thiên Mã');
+        if (thSet.has('Phá Quân')) cReasons.push('Phá Quân');
+        if (thCell.triet) cReasons.push('Triệt');
+      }
+      if (thSet.has('Hóa Lộc') || thSet.has('Hóa Quyền') || thSet.has('Hóa Khoa') || thSet.has('Quốc Ấn')) {
+        cScore += 10;
+        if (cType !== 'change') cType = 'promote';
+        cReasons.push(pickPresentStars(thSet, ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Quốc Ấn'], 2).join(', '));
+      }
+      if (starCellMap[luuTH[0]] === thIdx || starCellMap[luuTH[1]] === thIdx || starCellMap[luuTH[0]] === quanCell.idx) {
+        cScore += 10;
+        if (cType !== 'change') cType = 'promote';
+        cReasons.push('Lưu Lộc/Quyền');
+      }
+      if (starCellMap[luuTH[3]] === thIdx || starCellMap[luuTH[3]] === quanCell.idx) {
+        cScore += 9;
+        cType = 'change';
+        cReasons.push('Lưu Hóa Kỵ');
+      }
+
+      if (cScore >= 29) {
+        const tense = yr < curYear ? 'past' : (yr === curYear ? 'current' : 'future');
+        const msg = cType === 'promote'
+          ? 'Bước tiến công danh, tăng vị thế hoặc mở hướng việc thuận lợi'
+          : 'Bước ngoặt đổi việc, chuyển hướng hoặc biến động môi trường làm việc';
+        careerPeaks.push({
+          category: 'Sự nghiệp',
+          year: yr,
+          ageAl,
+          canChi: CAN[lyc] + ' ' + CHI[lyz],
+          tense,
+          score: cScore,
+          text: (tense === 'future' ? 'Dự kiến ' : (tense === 'current' ? 'Năm nay ' : 'Năm ')) + yr + ' (' + ageAl + 't ÂL — Tiểu Hạn ' + thCell.cungKey + '): ' + msg + (cReasons.length ? ' [' + cReasons.filter(Boolean).slice(0, 3).join(', ') + '].' : '.')
+        });
+      }
+    }
+    careerPeaks.sort((a, b) => b.score - a.score);
+    const pickedCareer = [];
+    for (let i = 0; i < careerPeaks.length && pickedCareer.length < 2; i++) {
+      if (!pickedCareer.some(p => Math.abs(p.year - careerPeaks[i].year) <= 2)) pickedCareer.push(careerPeaks[i]);
+    }
+
+    const ms = diag && diag.milestones ? diag.milestones : null;
+    const events = [];
+    if (ms) {
+      if (ms.studyAndExam.examPeak18_19) {
+        const e = ms.studyAndExam.examPeak18_19;
+        events.push({ category: 'Học tập / Thi cử', year: e.year, ageAl: e.ageAl, tense: e.tense, text: e.verdict });
+      }
+      pickedCareer.forEach(c => events.push(c));
+      if (ms.wealthAndMarriage.marriageYears[0]) {
+        const m = ms.wealthAndMarriage.marriageYears[0];
+        events.push({ category: 'Tình cảm / Hôn nhân', year: m.year, ageAl: m.ageAl, tense: m.tense, text: m.verdict + ' (' + m.daiVanText + ').' });
+      }
+      if (ms.wealthAndMarriage.wealthYears[0]) {
+        const w = ms.wealthAndMarriage.wealthYears[0];
+        events.push({ category: 'Tài chính / Nhà đất', year: w.year, ageAl: w.ageAl, tense: w.tense, text: w.verdict + ' (' + w.daiVanText + ').' });
+      }
+      if (ms.trafficAccident.topYears[0]) {
+        const t = ms.trafficAccident.topYears[0];
+        events.push({ category: 'Giao thông / Va chạm', year: t.year, ageAl: t.ageAl, tense: t.tense, text: t.year + ' (' + t.ageAl + 't ÂL): ' + t.verdict });
+      }
+      if (ms.surgeryMedical.topYears[0]) {
+        const s = ms.surgeryMedical.topYears[0];
+        events.push({ category: 'Sức khỏe / Phẫu thuật', year: s.year, ageAl: s.ageAl, tense: s.tense, text: s.year + ' (' + s.ageAl + 't ÂL): ' + s.verdict });
+      }
+    }
+    events.sort((a, b) => a.year - b.year);
+
+    return {
+      daiVans: daiVans.slice(0, 6),
+      sensitiveYears: events.map(ev => Object.assign({}, ev, { text: sanitizeKtlsProse(ev.text) }))
+    };
+  }
+
+  function buildDeepProfileForChart(item, diag) {
+    const R = item.R;
+    return {
+      slotKey: item.slotKey,
+      slotLabel: item.slotLabel,
+      appearance: buildDeepAppearance(R, diag),
+      character: buildDeepCharacter(R, diag),
+      study: buildDeepStudy(R, diag),
+      health: buildDeepHealth(R, diag),
+      careerFinance: buildDeepCareerFinance(R, diag),
+      relationships: buildDeepRelationships(R, diag),
+      starWeights: buildStarWeights(R),
+      timeline: buildDeepTimeline(R, diag)
+    };
+  }
+
+  // Tóm tắt điểm đối lập gay gắt nhất giữa các lá số để người dùng chốt giờ ngay
+  function buildCrossDiffHighlights(items, deepProfiles) {
+    if (!items || items.length < 2 || !deepProfiles || deepProfiles.length < 2) return [];
+    const sigs = items.map(it => it.R.menhChi + '|' + it.R.gioChi + '|' + (it.R.opts ? it.R.opts.gender : 1) + '|' + it.lunar.y + '|' + it.lunar.m + '|' + it.lunar.d);
+    if (new Set(sigs).size === 1) {
+      return [{
+        title: 'Trùng khớp hoàn toàn',
+        text: 'Các lá số đang chọn có ngày giờ sinh và giới tính giống nhau; hãy thay đổi giờ sinh để xem sự phân tách rõ nét giữa các giờ.'
+      }];
+    }
+
+    const slotShort = it => it.slotKey === 'prev' ? 'Giờ Trước' : (it.slotKey === 'curr' ? 'Hiện Tại' : (it.slotKey === 'next' ? 'Giờ Sau' : it.slotLabel));
+    const cues = [];
+
+    cues.push({
+      title: 'Khác biệt Hình dáng & Sẹo',
+      text: items.map((it, idx) => slotShort(it) + ': ' + deepProfiles[idx].appearance.headline).join(' | ') + '.'
+    });
+    cues.push({
+      title: 'Khác biệt Tính cách & Học hành',
+      text: items.map((it, idx) => slotShort(it) + ': ' + deepProfiles[idx].character.headline + '; ' + deepProfiles[idx].study.headline).join(' | ') + '.'
+    });
+    cues.push({
+      title: 'Khác biệt Gia đạo & Quan hệ',
+      text: items.map((it, idx) => slotShort(it) + ': ' + deepProfiles[idx].relationships.headline).join(' | ') + '.'
+    });
+    cues.push({
+      title: 'Cán cân Bộ Sao Tốt / Xấu',
+      text: items.map((it, idx) => {
+        const sw = deepProfiles[idx].starWeights;
+        const topG = sw.goodCombos[0] ? sw.goodCombos[0].name : 'nền ổn định';
+        const topB = sw.badCombos[0] ? sw.badCombos[0].name : 'ít sát nặng';
+        return slotShort(it) + ' (' + sw.balanceTag + '): Tốt nổi bật [' + topG + '] vs Xấu nặng [' + topB + ']';
+      }).join(' | ') + '.'
+    });
+    cues.push({
+      title: 'Đối chiếu Mốc Hạn Lớn',
+      text: items.map((it, idx) => {
+        const tl = deepProfiles[idx].timeline;
+        const curDv = tl.daiVans.find(d => d.status === 'Đang đi') || tl.daiVans[0];
+        const firstEv = tl.sensitiveYears[0];
+        return slotShort(it) + ': ' + (curDv ? ('ĐH ' + curDv.hang + ' (' + curDv.cungKey + ' — ' + curDv.headline + ')') : '') + (firstEv ? ('; mốc ' + firstEv.year + ' (' + firstEv.category + ')') : '');
+      }).join(' | ') + '.'
+    });
+
+    return cues.map(c => ({ title: c.title, text: sanitizeKtlsProse(c.text) }));
+  }
+
+  // Xây dựng các gạch đầu dòng đầy đủ cho 5 nhóm (đồng bộ cho cả plainText & fallback render)
+  function buildGroupBulletsForChart(item, diag, deepProfile, groupKey) {
+    if (!deepProfile) return [];
     if (groupKey === 'hinh-dang') {
-      if (!isMode2) {
-        const phyShort = ax.physique.buildTag === 'gay_xuong'
-          ? (ax.physique.heightTag === 'cao_manh' ? 'Cao gầy, xương rõ' : 'Dáng mảnh, gầy gọn')
-          : (ax.physique.buildTag === 'day_tron' ? 'Đầy đặn, chắc khỏe' : 'Vóc dáng cân đối');
-        const scarShort = ax.scars.locationVerdict === 'mat_dau'
-          ? 'Dễ có sẹo mặt/đầu'
-          : (ax.scars.locationVerdict === 'tay_chan' ? 'Mặt sạch, sẹo tay chân' : 'Ít sẹo rõ');
-        return [
-          'Vóc (' + menh.chi + '): ' + phyShort + formatCompactStars(ax.physique.evidenceStars, starLimit),
-          'Sẹo: ' + scarShort + formatCompactStars(ax.scars.evidenceStars, starLimit),
-          'Thân cư ' + R.thanCung + ' (' + than.chi + ').'
-        ];
-      }
       return [
-        'Vóc người (' + menh.chi + '): ' + ax.physique.summary + formatCompactStars(ax.physique.evidenceStars, 3),
-        'Dấu vết / Sẹo: ' + ax.scars.summary,
-        'Thân cư ' + R.thanCung + ' (' + than.chi + '): khí chất hậu vận định hình rõ theo cung ' + R.thanCung + '.'
+        'Vóc dáng & Ngũ hành: ' + deepProfile.appearance.bodyBuild,
+        'Diện mạo, Ánh mắt & Thần thái: ' + deepProfile.appearance.faceAndAura,
+        'Dấu vết / Sẹo đặc trưng: ' + deepProfile.appearance.scarsDetail
       ];
     }
-
     if (groupKey === 'tinh-cach') {
-      if (!isMode2) {
-        const persShort = ax.personality.decisionStyle === 'quyet_liet_nong_voi'
-          ? 'Quyết liệt, nóng vội'
-          : (ax.personality.decisionStyle === 'diem_tinh_mem_deo' ? 'Điềm tĩnh, mềm dẻo' : 'Cương nhu linh hoạt');
-        const studyShort = ax.studyHabit.tag === 'ham_hoc_do_dat'
-          ? 'Ham học, đỗ đạt'
-          : (ax.studyHabit.tag === 'luoi_hoc_lech' ? 'Lười học / học lệch' : 'Học ổn định');
-        const lifeShort = ax.lifestyle.tag === 'thich_di_choi_xe_dich'
-          ? 'Ưa đi chơi, xê dịch'
-          : (ax.lifestyle.tag === 'thich_o_nha_kin_dao' ? 'Thích ở nhà, kín đáo' : 'Cân bằng trong – ngoài');
-        return [
-          'Tính cách: ' + persShort + formatCompactStars(ax.personality.evidenceStars, starLimit),
-          'Học tập: ' + studyShort + formatCompactStars(ax.studyHabit.evidenceStars, starLimit),
-          'Sinh hoạt: ' + lifeShort + '.'
-        ];
-      }
       return [
-        'Cốt cách (' + ax.personality.archetype + '): ' + ax.personality.temperamentVerdict + formatCompactStars(ax.personality.evidenceStars, 3),
-        'Học tập: ' + ax.studyHabit.summary + formatCompactStars(ax.studyHabit.evidenceStars, 3),
-        'Sinh hoạt: ' + ax.lifestyle.summary + formatCompactStars(ax.lifestyle.evidenceStars, 3)
+        'Nội tâm & Biểu hiện thực tế: ' + deepProfile.character.innerVsOuter,
+        'Phản ứng áp lực & Thói quen sống: ' + deepProfile.character.pressureReaction + ' ' + deepProfile.character.lifestyleDetail,
+        'Góc nhìn Nam Phái & Bắc Phái: ' + deepProfile.character.namPhaiSummary + ' ' + deepProfile.character.bacPhaiSummary,
+        'Học hành, Tư duy & Thi cử: ' + deepProfile.study.detail
       ];
     }
-
     if (groupKey === 'suc-khoe') {
-      const topSurg = ms.surgeryMedical.topYears[0];
-      if (!isMode2) {
-        const surgShort = topSurg
-          ? ('Mốc ' + topSurg.year + ' (' + topSurg.ageAl + 't): ' + topSurg.subType + '.')
-          : ('Tật Ách (' + tat.chi + ') ít tụ dao kéo.');
-        return [
-          'Cơ quan: ' + ax.healthFocus.organLabel + formatCompactStars(ax.healthFocus.evidenceStars, starLimit),
-          'Dao kéo: ' + surgShort,
-          R.cucTen + ' (' + R.hanhMenhTen + ').'
-        ];
-      }
-      const surgLine = topSurg
-        ? ('Mốc cần chú ý (' + topSurg.year + ', ' + topSurg.ageAl + 't): ' + topSurg.subType + '.')
-        : ('Chưa thấy tụ sát tinh dao kéo cấp tính tại Tật Ách (' + tat.chi + ').');
       return [
-        'Cơ quan nhạy cảm: ' + ax.healthFocus.summary,
-        'Nguy cơ phẫu thuật: ' + surgLine,
-        'Ngũ hành ' + R.cucTen + ': ưu tiên kiểm tra định kỳ theo thể trạng ' + R.hanhMenhTen + '.'
+        'Cơ quan yếu & Tạng phủ (Nam & Bắc Phái): ' + deepProfile.health.weakOrgans,
+        'Tai ách đặc trưng & Cứu giải: ' + deepProfile.health.hazardsAndRescue
       ];
     }
-
     if (groupKey === 'quan-he') {
-      if (!isMode2) {
-        const parShort = ax.parentalCare.tag === 'xa_som_tu_lap'
-          ? 'Xa cha mẹ sớm'
-          : (ax.parentalCare.tag === 'duoc_cham_soc' ? 'Cha mẹ chăm sóc kỹ' : 'Tự lập vừa phải');
-        const moneyShort = ax.wealthCareer.moneyStyle === 'tu_tai'
-          ? 'Tích sản chậm chắc'
-          : (ax.wealthCareer.moneyStyle === 'hao_tan_kiem_soat' ? 'Tiền biến động mạnh' : 'Xoay vốn nhanh');
-        const loveShort = ax.loveFamily.marriagePace === 'som_thuan'
-          ? 'Êm ấm, thuận duyên'
-          : (ax.loveFamily.marriagePace === 'muon_vung' ? 'Thử thách / muộn vững' : 'Cần giữ hòa khí');
-        return [
-          'Cha mẹ: ' + parShort + formatCompactStars(ax.parentalCare.evidenceStars, starLimit),
-          'Tài lộc: ' + moneyShort + '.',
-          'Phu Thê: ' + loveShort + formatCompactStars(ax.loveFamily.evidenceStars, starLimit)
-        ];
-      }
       return [
-        'Cha mẹ thời nhỏ: ' + ax.parentalCare.summary + formatCompactStars(ax.parentalCare.evidenceStars, 3),
-        'Tài lộc & giữ tiền: ' + ax.wealthCareer.summary + formatCompactStars(ax.wealthCareer.evidenceStars, 3),
-        'Gia đạo & hôn nhân: ' + ax.loveFamily.summary + formatCompactStars(ax.loveFamily.evidenceStars, 3)
+        'Công việc & Nghề nghiệp: ' + deepProfile.careerFinance.careerStyle,
+        'Tài chính & Tích sản: ' + deepProfile.careerFinance.financeMechanism,
+        'Ba Mẹ (Phụ Mẫu): ' + deepProfile.relationships.parents,
+        'Anh Em (Huynh Đệ): ' + deepProfile.relationships.siblings,
+        'Bạn Bè & Đồng Nghiệp (Nô Bộc): ' + deepProfile.relationships.friends,
+        'Hôn Nhân & Bạn Đời (Phu Thê): ' + deepProfile.relationships.marriage
       ];
     }
-
-    // Group 5: Van han & Moc thoi gian trong yeu
-    const t0 = ms.trafficAccident.topYears[0];
-    const s0 = ms.surgeryMedical.topYears[0];
-    const e0 = ms.studyAndExam.examPeak18_19;
-    const w0 = ms.wealthAndMarriage.wealthYears[0];
-    const m0 = ms.wealthAndMarriage.marriageYears[0];
-
+    // Group 5: Van han, Dai han & Moc thoi gian nhay cam
     const bullets = [];
-    bullets.push(t0
-      ? ('Té xe / va chạm: ' + t0.year + ' (' + t0.ageAl + 't) — ' + (t0.hasRescue ? 'có cứu giải nhẹ hơn' : 'đi lại cẩn trọng') + '.')
-      : 'Té xe / va chạm: ít tổ hợp xung sát giao thông mạnh.');
-    bullets.push(s0
-      ? ('Mổ xẻ / y khoa: ' + s0.year + ' (' + s0.ageAl + 't) — ' + s0.subType + '.')
-      : 'Mổ xẻ / y khoa: ít dấu hiệu dao kéo cấp tính.');
-    bullets.push(e0 ? e0.verdict : ms.studyAndExam.verdict);
-    if (w0 || m0) {
-      bullets.push([w0 ? w0.verdict : '', m0 ? m0.verdict : ''].filter(Boolean).join(' '));
-    }
+    deepProfile.timeline.daiVans.forEach(dv => {
+      bullets.push('Đại hạn ' + dv.hang + ' (' + dv.years + ', ' + dv.status + '): ' + dv.headline + ' — ' + dv.detail);
+    });
+    deepProfile.timeline.sensitiveYears.forEach(ev => {
+      bullets.push('[' + ev.category + '] ' + ev.text);
+    });
     return bullets;
   }
 
@@ -933,14 +1936,17 @@ if (opts.kvlMode) {
         return d;
       }
       return null;
-    }).filter(Boolean);
+    });
 
-    const contrastMatrix = (diagEngine && diags.length)
-      ? diagEngine.buildSharpContrastMatrix(diags)
+    const deepProfiles = items.map((it, idx) => buildDeepProfileForChart(it, diags[idx]));
+
+    const validDiags = diags.filter(Boolean);
+    const contrastMatrix = (diagEngine && validDiags.length)
+      ? diagEngine.buildSharpContrastMatrix(validDiags)
       : { rows: [], diffCount: 0, totalCount: 0 };
 
-    const milestoneComparison = (diagEngine && diags.length)
-      ? diagEngine.compareLifeMilestones(diags)
+    const milestoneComparison = (diagEngine && validDiags.length)
+      ? diagEngine.compareLifeMilestones(validDiags)
       : { charts: [], tracks: [] };
 
     const shortLabelFor = it => {
@@ -950,7 +1956,7 @@ if (opts.kvlMode) {
       return it.slotLabel + ' (' + it.R.gioChi + ')';
     };
 
-    // 1. Khối tóm tắt nhanh (súc tích, tập trung điểm chốt giờ)
+    // 1. Khối tóm tắt phân biệt nhanh (sắc nét qua 6 mũi nhọn đối chứng)
     const quickCues = [
       {
         title: 'Mệnh & Thân',
@@ -963,10 +1969,10 @@ if (opts.kvlMode) {
         title: 'Tiêu chí phân biệt',
         text: contrastMatrix.diffCount > 0
           ? (contrastMatrix.diffCount + '/' + contrastMatrix.totalCount + ' tiêu chí khác biệt (' +
-            contrastMatrix.rows.filter(r => r.hasClearDiff).slice(0, 3).map(r => r.label).join(', ') + ').')
+            contrastMatrix.rows.filter(r => r.hasClearDiff).slice(0, 4).map(r => r.label).join(', ') + ').')
           : 'Cấu trúc chính tinh tương đồng.'
       }
-    ];
+    ].concat(buildCrossDiffHighlights(items, deepProfiles));
 
     const shiftNotes = items.filter(it => it.dateShiftNote).map(it => shortLabelFor(it) + ': ' + it.dateShiftNote);
     if (shiftNotes.length) {
@@ -976,42 +1982,42 @@ if (opts.kvlMode) {
       });
     }
 
-    // 2. Năm nhóm mục đối chiếu (giữ nguyên từ khóa T3-09: Hình dáng, Tính cách, Bệnh tật, Mối quan hệ, Vận hạn)
+    // 2. Năm nhóm mục đối chiếu chuyên sâu (giữ đúng 5 groups & từ khóa chuẩn E2E)
     const groups = [
       {
         id: 'hinh-dang',
         num: '1',
-        title: 'Hình dáng, Vóc người & Dấu vết (Sẹo)',
-        subtitle: isMode2 ? 'So sánh cao gầy – đầy đặn và vị trí sẹo trên mặt hay tay chân qua Mệnh – Phụ Mẫu – Tật Ách' : 'Vóc dáng và vị trí sẹo Mệnh – Phụ Mẫu – Tật Ách',
-        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], 'hinh-dang', isMode2))
+        title: 'Hình dáng, Diện mạo, Thần thái & Dấu vết (Sẹo)',
+        subtitle: 'Đối chiếu chiều cao – khung xương – ngũ hành, nét mặt – ánh mắt và vị trí sẹo Mệnh – Phụ Mẫu – Tật Ách',
+        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], deepProfiles[idx], 'hinh-dang'))
       },
       {
         id: 'tinh-cach',
         num: '2',
-        title: 'Tính cách, Học tập & Thói quen sống',
-        subtitle: isMode2 ? 'Phân biệt ham học – lười học, thích đi chơi xê dịch – thích ở nhà và khí chất cốt lõi' : 'Khí chất, việc học và thói quen đi lại',
-        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], 'tinh-cach', isMode2))
+        title: 'Tính cách Nội tâm – Biểu hiện, Học hành – Thi cử & Thói quen sống',
+        subtitle: 'So Mệnh (cốt lõi) với Thiên Di (bề ngoài), Phúc Đức, Thân (hậu vận), Nam Phái & Bắc Phái, tư duy – bằng cấp',
+        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], deepProfiles[idx], 'tinh-cach'))
       },
       {
         id: 'suc-khoe',
         num: '3',
-        title: 'Bệnh tật, Sức khỏe & Nguy cơ Phẫu thuật',
-        subtitle: isMode2 ? 'Khoanh vùng cơ quan yếu và dấu hiệu mổ xẻ / tiểu phẫu theo Tật Ách – Huynh Đệ' : 'Cơ quan yếu và dấu hiệu phẫu thuật',
-        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], 'suc-khoe', isMode2))
+        title: 'Bệnh tật, Cơ quan yếu & Tai ách đặc trưng',
+        subtitle: 'Khoanh vùng tạng phủ yếu (Nam Phái & Khâm Thiên), Tứ Hóa Kỵ/Ám, hội chứng nặng, lực cứu giải và nguy cơ phẫu thuật',
+        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], deepProfiles[idx], 'suc-khoe'))
       },
       {
         id: 'quan-he',
         num: '4',
-        title: 'Mối quan hệ Cha mẹ, Gia đạo & Hôn nhân',
-        subtitle: isMode2 ? 'Đối chiếu tuổi thơ xa cha mẹ – được chăm sóc ân cần, cách giữ tiền và duyên Phu Thê' : 'Tuổi thơ bên cha mẹ, tài lộc và Phu Thê',
-        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], 'quan-he', isMode2))
+        title: 'Công việc – Tài chính & Mối quan hệ Gia đạo (Ba Mẹ, Anh Em, Bạn Bè, Hôn Nhân)',
+        subtitle: 'Phân tách sắc nét từng cung Quan – Tài – Điền và 4 cung Lục Thân: Phụ Mẫu, Huynh Đệ, Nô Bộc, Phu Thê',
+        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], deepProfiles[idx], 'quan-he'))
       },
       {
         id: 'van-han',
         num: '5',
-        title: 'Vận hạn & Mốc thời gian trọng yếu (Té xe, Mổ xẻ, Thi cử)',
-        subtitle: isMode2 ? 'Quét Lưu Thái Tuế, Tiểu Hạn và Lưu Tứ Hóa cho mốc té xe, phẫu thuật, thi đại học và tài lộc – hôn nhân' : 'Mốc té xe, mổ xẻ, thi đại học, tài lộc và hôn nhân',
-        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], 'van-han', isMode2))
+        title: 'Vận hạn, Đại Hạn 10 Năm & Năm Nhạy Cảm (Đổi nghề, Kết hôn, Hao tài, Tai nạn)',
+        subtitle: 'Quét chuỗi Đại Hạn 10 năm và các năm Lưu Niên / Tiểu Hạn nổi bật để đối chiếu ngay với sự kiện quá khứ',
+        cols: items.map((it, idx) => buildGroupBulletsForChart(it, diags[idx], deepProfiles[idx], 'van-han'))
       }
     ];
 
@@ -1029,7 +2035,18 @@ if (opts.kvlMode) {
     contrastMatrix.rows.forEach(r => {
       plainLines.push('- ' + r.label + ' [' + (r.hasClearDiff ? 'KHÁC BIỆT RÕ' : 'ĐIỂM CHUNG') + ']: ' + r.diffHeadline);
     });
+
     const shortSlot = { prev: 'Giờ Trước', curr: 'Giờ Hiện Tại', next: 'Giờ Sau' };
+    plainLines.push('');
+    plainLines.push('PHÂN TẦNG BỘ SAO TỐT & XẤU TRỌNG YẾU:');
+    items.forEach((it, idx) => {
+      const sw = deepProfiles[idx].starWeights;
+      plainLines.push('[' + (shortSlot[it.slotKey] || it.slotLabel) + ' — ' + sw.balanceTag + ']');
+      sw.goodCombos.forEach(g => plainLines.push('  + [TỐT - ' + g.tier + '] ' + g.name + ' (' + g.palace + '): ' + g.impact));
+      sw.badCombos.forEach(b => plainLines.push('  - [XẤU - ' + b.tier + '] ' + b.name + ' (' + b.palace + '): ' + b.impact));
+      if (sw.transformNotes.length) plainLines.push('  * Chuyển hóa: ' + sw.transformNotes.join(' '));
+    });
+
     groups.forEach(g => {
       plainLines.push('');
       plainLines.push(g.num + '. ' + g.title.toUpperCase());
@@ -1039,13 +2056,14 @@ if (opts.kvlMode) {
       });
     });
 
-    const plainText = plainLines.join('\n');
+    const plainText = sanitizeKtlsProse(plainLines.join('\n'));
     const wordCount = plainText.trim().split(/\s+/).filter(Boolean).length;
 
     return {
       bundle: bundle,
       isMode2: isMode2,
       diags: diags,
+      deepProfiles: deepProfiles,
       contrastMatrix: contrastMatrix,
       milestoneComparison: milestoneComparison,
       quickCues: quickCues,
@@ -2113,7 +3131,7 @@ if (opts.kvlMode) {
       .replace(/([^\s.])\.\.(?!\.)/g, '$1.')
       .replace(/([\p{L}\p{N}])…+/gu, '$1.')
       .replace(/\s*…+/g, '.')
-      .replace(/\s{2,}/g, ' ')
+      .replace(/[ \t]{2,}/g, ' ')
       .trim();
   }
 
@@ -2307,11 +3325,16 @@ if (opts.kvlMode) {
         ? `<div class="ktls-dsnt-meters">${meters.map(m => `<span class="ktls-dsnt-meter-chip">${escHtml(cleanClientDisplayText(m.label || m.name || ''))}: ${Math.round(Number(m.score ?? m.value ?? m.pct ?? 0))}%</span>`).join('')}</div>`
         : '';
 
-      const yChinhText = truncateWords(yc.verdictSummary || cl.natalSummary || '', isMode2 ? 22 : 13);
-      // Keep roleText bounded for Mode 1 prose budget headroom (well below 1650 words)
-      const roleText = truncateWords(cl.ownerVsEmployee || '', 14);
+      const yChinhText = truncateWords(yc.verdictSummary || cl.natalSummary || '', isMode2 ? 26 : 18);
+      const roleText = truncateWords(cl.ownerVsEmployee || '', 16);
       const careerText = cleanClientDisplayText(cl.predictedCareerDomain || '');
-      const doHint = Array.isArray(cl.doList) && cl.doList[0] ? truncateWords(cl.doList[0], isMode2 ? 12 : 7) : '';
+      const doHint = Array.isArray(cl.doList) && cl.doList[0] ? truncateWords(cl.doList[0], isMode2 ? 14 : 10) : '';
+      const dsDeep = entry.deepSummary || {};
+      const deepProfs = dsDeep.ngheNghiep && Array.isArray(dsDeep.ngheNghiep.professions) ? dsDeep.ngheNghiep.professions.slice(0, 2).join(', ') : '';
+      const deepBds = dsDeep.nhaDat && dsDeep.nhaDat.strategyLabel ? dsDeep.nhaDat.strategyLabel : '';
+      const deepLineHtml = (deepProfs || deepBds)
+        ? `<div class="ktls-dsnt-deep"><strong>Điểm nhấn hệ thống:</strong> ${escHtml([deepProfs ? ('Hợp ngành ' + deepProfs) : '', deepBds].filter(Boolean).join(' · '))}</div>`
+        : '';
 
       return `
         <div class="ktls-dsnt-col${isCurr ? ' is-current' : ''}${isBest ? ' is-best' : ''}" data-col="${escHtml(it.slotKey)}">
@@ -2323,6 +3346,7 @@ if (opts.kvlMode) {
           ${metersHtml}
           <div class="ktls-dsnt-ychinh"><strong>Ý chính:</strong> ${escHtml(yChinhText)}</div>
           <div class="ktls-dsnt-chatloc"><strong>Chắt lọc:</strong> ${escHtml([roleText, careerText, doHint].filter(Boolean).join(' · '))}</div>
+          ${deepLineHtml}
         </div>
       `;
     }).join('');
@@ -2406,15 +3430,15 @@ if (opts.kvlMode) {
 
     const rowsHtml = (cm.rows || []).map(r => {
       const badgeCls = r.hasClearDiff ? 'is-diff' : 'is-same';
-      const badgeText = r.hasClearDiff ? (isMode2 ? 'KHÁC BIỆT RÕ' : 'KHÁC BIỆT') : (isMode2 ? 'ĐIỂM CHUNG / ÍT PHÂN BIỆT' : 'ĐIỂM CHUNG');
-      const diffNote = (isMode2 && r.diffHeadline)
+      const badgeText = r.hasClearDiff ? 'KHÁC BIỆT RÕ' : 'ĐIỂM CHUNG';
+      const diffNote = r.diffHeadline
         ? `<div class="ktls-contrast-diff-note">${escHtml(r.diffHeadline)}</div>`
         : '';
 
       const cellTds = (r.cells || []).map(cell => {
         const isCurr = cell.colKey === 'curr';
-        const starsText = (isMode2 && cell.stars && cell.stars.length) ? cell.stars.slice(0, 3).join(', ') : '';
-        const detailHtml = isMode2 ? `<div class="ktls-cell-detail">${escHtml(cell.detail || '')}</div>` : '';
+        const starsText = (cell.stars && cell.stars.length) ? cell.stars.slice(0, 3).join(', ') : '';
+        const detailHtml = cell.detail ? `<div class="ktls-cell-detail">${escHtml(cell.detail)}</div>` : '';
         return `
           <td class="${isCurr ? 'is-current' : ''}" data-col="${escHtml(cell.colKey)}">
             <div class="ktls-cell-verdict tone-${escHtml(cell.badgeTone || 'neutral')}">${escHtml(cell.shortVerdict)}</div>
@@ -2550,6 +3574,166 @@ if (opts.kvlMode) {
     return `<div class="ktls-milestones-grid${isMode2 ? ' is-2col' : ''}">${cards}</div>`;
   }
 
+  function renderSubBlocksForGroup(dp, groupId) {
+    if (!dp) return [];
+    if (groupId === 'hinh-dang') {
+      return [
+        { label: 'Vóc dáng & Ngũ hành', text: dp.appearance.bodyBuild },
+        { label: 'Diện mạo, Ánh mắt & Thần thái', text: dp.appearance.faceAndAura },
+        { label: 'Dấu vết / Sẹo đặc trưng', text: dp.appearance.scarsDetail }
+      ];
+    }
+    if (groupId === 'tinh-cach') {
+      return [
+        { label: 'Nội tâm & Biểu hiện thực tế', text: dp.character.innerVsOuter },
+        { label: 'Phản ứng áp lực & Thói quen sống', text: dp.character.pressureReaction + ' ' + dp.character.lifestyleDetail },
+        { label: 'Góc nhìn Nam Phái & Bắc Phái', text: dp.character.namPhaiSummary + ' ' + dp.character.bacPhaiSummary },
+        { label: 'Học hành, Tư duy & Thi cử', text: dp.study.detail }
+      ];
+    }
+    if (groupId === 'suc-khoe') {
+      return [
+        { label: 'Cơ quan yếu & Tạng phủ', text: dp.health.weakOrgans },
+        { label: 'Tai ách đặc trưng & Cứu giải', text: dp.health.hazardsAndRescue }
+      ];
+    }
+    if (groupId === 'quan-he') {
+      return [
+        { label: 'Công việc & Nghề nghiệp (Quan Lộc)', text: dp.careerFinance.careerStyle },
+        { label: 'Tài chính, Dòng tiền & Tích sản', text: dp.careerFinance.financeMechanism },
+        { label: 'Ba Mẹ (Cung Phụ Mẫu)', text: dp.relationships.parents },
+        { label: 'Anh Em (Cung Huynh Đệ)', text: dp.relationships.siblings },
+        { label: 'Bạn Bè & Đồng Nghiệp (Cung Nô Bộc)', text: dp.relationships.friends },
+        { label: 'Hôn Nhân & Bạn Đời (Cung Phu Thê)', text: dp.relationships.marriage }
+      ];
+    }
+    return [];
+  }
+
+  function renderStarWeightsSectionHtml(report) {
+    const items = (report.bundle && report.bundle.list) || [];
+    const dps = report.deepProfiles || [];
+    if (!dps.length) return '';
+    const isMode2 = !!report.isMode2;
+    const shortSlot = { prev: 'Giờ Trước', curr: 'Hiện Tại', next: 'Giờ Sau', chartA: 'Lá A', chartB: 'Lá B' };
+
+    const colsHtml = items.map((it, idx) => {
+      const dp = dps[idx];
+      const sw = dp && dp.starWeights;
+      if (!sw) return '';
+      const isCurr = it.slotKey === 'curr';
+
+      const goodHtml = sw.goodCombos.length
+        ? sw.goodCombos.map(g => `
+            <div class="ktls-combo-item is-good">
+              <div class="ktls-combo-head">
+                <span class="ktls-combo-tier is-good">${escHtml(g.tier)}</span>
+                <strong>${escHtml(g.name)}</strong>
+              </div>
+              <div class="ktls-combo-loc">${escHtml(g.palace)}${g.stars && g.stars.length ? (' · ' + escHtml(g.stars.join(', '))) : ''}</div>
+              <div class="ktls-combo-desc">${escHtml(g.impact)}</div>
+            </div>
+          `).join('')
+        : '<div class="ktls-combo-empty">Chưa thấy đại cách tụ cát mạnh; phát triển dựa trên thế bình hòa tự lực.</div>';
+
+      const badHtml = sw.badCombos.length
+        ? sw.badCombos.map(b => `
+            <div class="ktls-combo-item is-bad">
+              <div class="ktls-combo-head">
+                <span class="ktls-combo-tier is-bad">${escHtml(b.tier)}</span>
+                <strong>${escHtml(b.name)}</strong>
+              </div>
+              <div class="ktls-combo-loc">${escHtml(b.palace)}${b.stars && b.stars.length ? (' · ' + escHtml(b.stars.join(', '))) : ''}</div>
+              <div class="ktls-combo-desc">${escHtml(b.impact)}</div>
+            </div>
+          `).join('')
+        : '<div class="ktls-combo-empty">Không có sát tinh tụ nặng đồng cung tại các trục trọng yếu.</div>';
+
+      const transHtml = sw.transformNotes.length
+        ? `<div class="ktls-combo-transform"><strong>Chuyển hóa &amp; Cứu giải:</strong> ${escHtml(sw.transformNotes.join(' '))}</div>`
+        : '';
+
+      return `
+        <div class="ktls-cmp-cell ktls-sw-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
+          <div class="ktls-cell-head">
+            <span class="ktls-cell-tag">${escHtml(shortSlot[it.slotKey] || it.slotLabel)} (${escHtml(it.R.gioChi)})</span>
+            <span class="ktls-sw-balance">${escHtml(sw.balanceTag)}</span>
+          </div>
+          <div class="ktls-sw-group-title is-good">Bộ sao TỐT trọng yếu (Điểm cát: ${sw.goodScore})</div>
+          <div class="ktls-combo-list">${goodHtml}</div>
+          <div class="ktls-sw-group-title is-bad">Bộ sao XẤU / Sát tinh nặng (Điểm hung: ${sw.badScore})</div>
+          <div class="ktls-combo-list">${badHtml}</div>
+          ${transHtml}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <section class="ktls-group ktls-starweights-sec" id="ktls-sec-bo-sao" aria-label="Phân tầng bộ sao tốt và xấu">
+        <div class="ktls-group-head">
+          <span class="ktls-group-num">★</span>
+          <div>
+            <h3>Phân Tầng Các Bộ Sao Có Độ Nặng TỐT &amp; XẤU Giữa Các Lá Số</h3>
+            <p>Đối chiếu trực diện xem giờ sinh nào hội Cát cách trụ cột và giờ nào dồn Hung/Sát cách nặng vào Mệnh – Tài – Quan – Tật – Phối</p>
+          </div>
+        </div>
+        <div class="ktls-cmp-grid${isMode2 ? ' is-2col' : ''}">${colsHtml}</div>
+      </section>
+    `;
+  }
+
+  function renderDeepTimelineHtml(report) {
+    const items = (report.bundle && report.bundle.list) || [];
+    const dps = report.deepProfiles || [];
+    if (!dps.length) return '';
+    const isMode2 = !!report.isMode2;
+    const shortSlot = { prev: 'Giờ Trước', curr: 'Hiện Tại', next: 'Giờ Sau', chartA: 'Lá A', chartB: 'Lá B' };
+    const tenseLabel = { past: 'Đã qua', current: 'Năm nay', future: 'Dự kiến' };
+
+    const colsHtml = items.map((it, idx) => {
+      const dp = dps[idx];
+      const tl = dp && dp.timeline;
+      if (!tl) return '';
+      const isCurr = it.slotKey === 'curr';
+
+      const dvHtml = tl.daiVans.map(dv => `
+        <div class="ktls-dv-item tone-${escHtml(dv.tone)}${dv.status === 'Đang đi' ? ' is-active-dv' : ''}">
+          <div class="ktls-dv-top">
+            <span class="ktls-dv-age">ĐH ${escHtml(dv.hang)} (${escHtml(dv.years)})</span>
+            <span class="ktls-dv-status">${escHtml(dv.status)}</span>
+          </div>
+          <div class="ktls-dv-headline">${escHtml(dv.headline)}</div>
+          <div class="ktls-dv-detail">${escHtml(dv.detail)}</div>
+        </div>
+      `).join('');
+
+      const evHtml = tl.sensitiveYears.map(ev => `
+        <div class="ktls-ev-item">
+          <div class="ktls-ev-head">
+            <span class="ktls-ev-cat">${escHtml(ev.category)}</span>
+            <span class="ktls-ms-tag tense-${escHtml(ev.tense || 'past')}">${escHtml(tenseLabel[ev.tense] || 'Mốc')}</span>
+          </div>
+          <div class="ktls-ev-text">${escHtml(ev.text)}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="ktls-cmp-cell ktls-tl-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
+          <div class="ktls-cell-head">
+            <span class="ktls-cell-tag">${escHtml(shortSlot[it.slotKey] || it.slotLabel)} (${escHtml(it.R.gioChi)})</span>
+            <span class="ktls-cell-sub">Đối chiếu Đại Hạn &amp; Lưu Niên</span>
+          </div>
+          <div class="ktls-tl-subhead">Chuỗi Đại Hạn 10 Năm Trọng Yếu</div>
+          <div class="ktls-dv-list">${dvHtml}</div>
+          <div class="ktls-tl-subhead">Các Năm Nhạy Cảm Nhất Để Kiểm Chứng Quá Khứ</div>
+          <div class="ktls-ev-list">${evHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `<div class="ktls-cmp-grid ktls-timeline-grid${isMode2 ? ' is-2col' : ''}">${colsHtml}</div>`;
+  }
+
   function renderReportDOM(report, activeMobileTab) {
     const outEl = document.getElementById('ktls-output');
     if (!outEl) return;
@@ -2629,26 +3813,37 @@ if (opts.kvlMode) {
     `).join('');
 
     const shortSlotNames = { prev: 'Giờ Trước', curr: 'Giờ Hiện Tại', next: 'Giờ Sau', chartA: 'Lá A', chartB: 'Lá B' };
+    const dps = report.deepProfiles || [];
     const sectionsHtml = groups.map(g => {
       let bodyHtml = '';
       if (g.id === 'van-han') {
-        bodyHtml = renderMilestonesGroupGridHtml(report);
+        bodyHtml = renderMilestonesGroupGridHtml(report) + renderDeepTimelineHtml(report);
       } else {
         const colCells = items.map((it, idx) => {
           const isCurr = it.slotKey === 'curr';
-          const bulletsHtml = g.cols[idx].map(b => `<li>${escHtml(b)}</li>`).join('');
+          const subBlocks = renderSubBlocksForGroup(dps[idx], g.id);
+          const innerHtml = subBlocks.length
+            ? subBlocks.map(sb => `
+                <div class="ktls-sub-block">
+                  <div class="ktls-sub-label">${escHtml(sb.label)}</div>
+                  <p class="ktls-sub-text">${escHtml(sb.text)}</p>
+                </div>
+              `).join('')
+            : `<ul class="ktls-bullet-list">${g.cols[idx].map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>`;
           return `
             <div class="ktls-cmp-cell ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
               <div class="ktls-cell-head">
                 <span class="ktls-cell-tag">${shortSlotNames[it.slotKey] || escHtml(it.slotLabel)}</span>
                 <span class="ktls-cell-sub">${escHtml(it.solar.timeStr)} (${escHtml(it.R.gioChi)})</span>
               </div>
-              <ul class="ktls-bullet-list">${bulletsHtml}</ul>
+              ${innerHtml}
             </div>
           `;
         }).join('');
         bodyHtml = `<div class="ktls-cmp-grid${isMode2 ? ' is-2col' : ''}">${colCells}</div>`;
       }
+
+      const starWeightsHtml = g.id === 'quan-he' ? renderStarWeightsSectionHtml(report) : '';
 
       return `
         <section class="ktls-group" id="ktls-sec-${g.id}">
@@ -2661,6 +3856,7 @@ if (opts.kvlMode) {
           </div>
           ${bodyHtml}
         </section>
+        ${starWeightsHtml}
       `;
     }).join('');
 

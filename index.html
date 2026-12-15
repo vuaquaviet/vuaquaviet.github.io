@@ -48,6 +48,92 @@
 .tv-steps li{counter-increment:s;position:relative;padding:8px 8px 8px 46px;margin:0 0 6px}
 .tv-steps li:before{content:counter(s);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;background:#C9922E;color:#fff;font-weight:700;text-align:center;line-height:32px}
 </style>
+<style id="pa5-home-palace-pro-css">
+/* Trả lá số trang chủ về bình thường: giữ nguyên kích thước ô (không zoom che lá số), bôi màu nổi bật ô đang chọn, không nhấp từng sao lẻ */
+body.vqv-pa5-home #tv-app:not(.pa5-capturing) #tv-board .tv-cell,
+body.vqv-pa5-home #tv-app:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected,
+body.vqv-pa5-home #tv-app:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected:hover,
+body.vqv-pa5-home #tv-app:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-zoomed,
+body.vqv-pa5-home #tv-app:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected.pa5-cell-zoomed,
+body.vqv-pa5-home #tv-app.pa5-plain-board:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected,
+body.vqv-pa5-home #tv-app.pa5-plain-board:not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected:hover {
+  transform: none !important;
+  -webkit-transform: none !important;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+  cursor: pointer !important;
+}
+html body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected,
+html body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected:not(.pa5-cell-zoomed),
+html body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected:not(.pa5-cell-zoomed):hover,
+html body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.tv-hl.pa5-cell-selected,
+html body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.tv-hl-sel.pa5-cell-selected {
+  background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%) !important;
+  box-shadow: inset 0 0 0 2.5px #064E3B !important;
+  z-index: 4 !important;
+  border-radius: 0 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected,
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-home #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected:not(.pa5-cell-zoomed),
+html body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) #tv-app:not(.pa5-plain-board):not(.pa5-capturing) #tv-board .tv-cell.pa5-cell-selected {
+  background: linear-gradient(180deg, #FFF3CD 0%, #FDE68A 100%) !important;
+  box-shadow: inset 0 0 0 2.5px #B45309 !important;
+}
+/* Tắt tương tác tra sao lẻ trên lá số trang chủ */
+body.vqv-pa5-home #tv-app #tv-board .tv-sname,
+body.vqv-pa5-home #tv-app #tv-board .tv-sname:hover,
+body.vqv-pa5-home #tv-app #tv-board .tv-sname.pa5-star-selected {
+  cursor: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+body.vqv-pa5-home #pa5-star-guide-banner,
+body.vqv-pa5-home #pa5-star-detail-card,
+body.vqv-pa5-home .pa5-zoom-bar,
+body.vqv-pa5-home #pa5-mobile-zoom-overlay,
+body.vqv-pa5-home #pa5-mobile-zoom-backdrop {
+  display: none !important;
+}
+/* Thanh nút gạt Đọc suôn <-> Đọc có giải thích về sao trong khung luận giải cung */
+.pa5-palace-readmode-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 14px !important;
+  padding: 4px !important;
+  background: #F3F6F4;
+  border: 1.5px solid #B7CCC3;
+  border-radius: 999px;
+}
+.pa5-palace-readmode-bar .vqv-readmode-btn {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-palace-readmode-bar,
+body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-palace-readmode-bar {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+}
+@media (max-width: 520px) {
+  .pa5-palace-readmode-bar {
+    flex-direction: column;
+    border-radius: 14px;
+    gap: 4px;
+  }
+  .pa5-palace-readmode-bar .vqv-readmode-btn {
+    width: 100%;
+    min-height: 40px;
+    border-radius: 10px;
+    white-space: normal;
+  }
+}
+</style>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -767,9 +853,9 @@ body:not(.vqv-pa5-home) #tv-app .tv-cell {
         <div class="tv-foot-quote" id="tv-foot-quote" title="Chạm để đổi câu khác"></div>
       </div>
     </div>
-    <div id="pa5-mobile-zoom-backdrop" class="pa5-mobile-zoom-backdrop" aria-hidden="true"></div>
+    <div id="pa5-mobile-zoom-backdrop" class="pa5-mobile-zoom-backdrop" aria-hidden="true" hidden></div>
     <div id="pa5-mobile-zoom-overlay" class="pa5-mobile-zoom-overlay" role="dialog" aria-modal="true" aria-label="Ô cung phóng to để chọn sao" hidden></div>
-    <div id="pa5-star-guide-banner" class="pa5-star-guide-banner">💡 Bạn có thể nhấp vào từng sao để xem giải nghĩa cụ thể (ý nghĩa cốt lõi, đồng cung, Tam phương tứ chính, Nhị hợp/Lục hội và Cần/Kỵ gặp).</div>
+    <div id="pa5-star-guide-banner" class="pa5-star-guide-banner" hidden></div>
     <div id="pa5-mobile-palaces" class="pa5-mobile-palaces" aria-label="Danh sách 12 cung dễ chạm trên điện thoại"></div>
   </div>
 
@@ -784,6 +870,10 @@ body:not(.vqv-pa5-home) #tv-app .tv-cell {
       </div>
       <div class="pa5-detail-body" id="pa5-detail-body">
         <div id="pa5-star-detail-card" class="pa5-star-detail-card pa5-star-detail pa5-star-card" data-star-detail hidden></div>
+        <div id="pa5-palace-readmode-bar" class="vqv-readmode-bar pa5-palace-readmode-bar" role="group" aria-label="Chế độ đọc luận giải từng cung">
+          <button type="button" class="vqv-readmode-btn is-active" data-palace-readmode="plain" aria-pressed="true">📖 Đọc suôn</button>
+          <button type="button" class="vqv-readmode-btn" data-palace-readmode="stars" aria-pressed="false">🌟 Đọc có giải thích về sao</button>
+        </div>
         <p class="pa5-detail-hook" id="pa5-detail-hook"></p>
         <div id="pa5-detail-schools" class="pa5-school-pills" hidden></div>
         <div id="pa5-personality-box" class="pa5-personality-box" hidden></div>
@@ -1951,28 +2041,15 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     runIfChanged();
   });
 
+  // Trả lá số trang chủ về bình thường: click bất kỳ vị trí nào trong ô cung đều chọn cung đó, không zoom & không mở tra sao lẻ
   board.addEventListener('click', function(e) {
-    // Nút thu nhỏ ngay trên ô cung đang phóng to
-    if (e.target.closest('.pa5-zoom-close-btn')) {
-      e.stopPropagation();
-      if (typeof window.__pa5SetCellZoom === 'function') window.__pa5SetCellZoom(false);
-      return;
-    }
-    // Nhấp vào trung cung để thu nhỏ ô đang phóng to
-    if (e.target.closest('.tv-center')) {
-      if (typeof window.__pa5SetCellZoom === 'function') window.__pa5SetCellZoom(false);
-      return;
-    }
-    const snameEl = e.target.closest('.tv-sname');
     const el = e.target.closest('.tv-cell');
-    if(el) {
+    if (el) {
       const nextIdx = +el.getAttribute('data-idx');
       if (typeof window.__pa5SetCellZoom === 'function') {
-        window.__pa5SetCellZoom(true);
+        window.__pa5SetCellZoom(false);
       }
-      if (snameEl && typeof window.__pa5SelectStar === 'function') {
-        window.__pa5SelectStar(snameEl.textContent.trim(), nextIdx, currentView);
-      } else if (typeof window.__pa5ClearSelectedStar === 'function') {
+      if (typeof window.__pa5ClearSelectedStar === 'function') {
         window.__pa5ClearSelectedStar();
       }
       selectedCell = nextIdx;
@@ -12555,6 +12632,7 @@ paint();
 <script src="/js/tong_luan_kienthuc.js?v=20261211_3p" onerror="this.onerror=null;this.src='js/tong_luan_kienthuc.js?v=20261211_3p';" defer></script>
 <script src="/js/star_interactions.js?v=20261211_3p" onerror="this.onerror=null;this.src='js/star_interactions.js?v=20261211_3p';" defer></script>
 <script src="/js/tu_dien_widget.js?v=20261205_r8" onerror="this.onerror=null;this.src='js/tu_dien_widget.js?v=20261205_r8';" defer></script>
+<script src="/js/pa5_palace_pro.js?v=20261215_hp1" onerror="this.onerror=null;this.src='js/pa5_palace_pro.js?v=20261215_hp1';"></script>
 <script>
 // Unified Cross-Page Birth Chart & Profile Sync (delegated to vqv_shared.js)
 (function() {
@@ -13163,9 +13241,10 @@ paint();
   var currentSelectedIdx = null;
   var openQaIdx = 0; // Mở sẵn câu hỏi đầu tiên để người đọc thấy ngay chiều sâu luận giải
   var viewScope = 'natal'; // 'natal' (Lá số gốc) | 'yearly' (Xem từng năm theo 3 phái Mục 12)
+  var palaceReadMode = 'plain'; // 'plain' (📖 Đọc suôn - mặc định) | 'stars' (🌟 Đọc có giải thích về sao)
   var wideExpanded = true; // Tầng 2 mở rộng toàn chiều ngang mặc định hiển thị sẵn
-  var selectedStar = null; // { rawName, palaceIdx, viewMode, chartSig }
-  var isCellZoomed = false; // Trạng thái phóng to 136% (Desktop) / thẻ nổi cảm ứng (Mobile) khi nhấp ô cung
+  var selectedStar = null; // Luôn tắt tra sao lẻ trên lá số trang chủ
+  var isCellZoomed = false; // Luôn giữ ô lá số kích thước bình thường trên trang chủ
   var lastRenderedWithTongLuan = false;
   var lastRenderedChartSig = '';
   var _dvThCacheSig = '';
@@ -13190,37 +13269,23 @@ paint();
     ].join('|');
   }
 
-  window.__pa5SetCellZoom = function (flag) {
-    isCellZoomed = !!flag;
+  // Trả lá số về bình thường: không zoom ô cung và không bật tra từng sao lẻ trên bàn cờ trang chủ
+  window.__pa5SetCellZoom = function () {
+    isCellZoomed = false;
     var board = document.getElementById('tv-board');
     if (board) {
-      board.querySelectorAll('.tv-cell').forEach(function (el) {
-        var idx = +el.getAttribute('data-idx');
-        el.classList.toggle('pa5-cell-zoomed', isCellZoomed && idx === currentSelectedIdx);
+      board.querySelectorAll('.tv-cell.pa5-cell-zoomed').forEach(function (el) {
+        el.classList.remove('pa5-cell-zoomed');
       });
     }
     var mzOverlay = document.getElementById('pa5-mobile-zoom-overlay');
     var mzBackdrop = document.getElementById('pa5-mobile-zoom-backdrop');
-    if (!isCellZoomed) {
-      if (mzOverlay) { mzOverlay.classList.remove('is-open'); mzOverlay.hidden = true; }
-      if (mzBackdrop) mzBackdrop.classList.remove('is-open');
-    } else if (window.TV_R && typeof renderMobileZoomOverlay === 'function') {
-      renderMobileZoomOverlay(window.TV_R, currentSelectedIdx);
-    }
+    if (mzOverlay) { mzOverlay.classList.remove('is-open'); mzOverlay.hidden = true; }
+    if (mzBackdrop) { mzBackdrop.classList.remove('is-open'); mzBackdrop.hidden = true; }
   };
 
-  window.__pa5SelectStar = function (rawName, palaceIdx, viewMode) {
-    var nameStr = String(rawName || '').trim();
-    if (!nameStr) {
-      selectedStar = null;
-      return;
-    }
-    selectedStar = {
-      rawName: nameStr,
-      palaceIdx: M12(palaceIdx),
-      viewMode: viewMode || 'all_visual',
-      chartSig: getPa5ChartSig(window.TV_R)
-    };
+  window.__pa5SelectStar = function () {
+    selectedStar = null;
   };
   window.__pa5ClearSelectedStar = function () {
     selectedStar = null;
@@ -16733,6 +16798,25 @@ paint();
     };
   }
 
+  /* Helper đồng bộ nút gạt Đọc suôn <-> Đọc có giải thích về sao trong khung luận cung */
+  function syncPalaceReadModeUI() {
+    var bar = document.getElementById('pa5-palace-readmode-bar');
+    if (!bar) return;
+    bar.querySelectorAll('[data-palace-readmode]').forEach(function (btn) {
+      var active = btn.getAttribute('data-palace-readmode') === palaceReadMode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setPalaceReadMode(mode) {
+    palaceReadMode = (mode === 'stars') ? 'stars' : 'plain';
+    syncPalaceReadModeUI();
+    if (window.TV_R && currentSelectedIdx !== null && currentSelectedIdx !== undefined) {
+      renderDetailPanel(window.TV_R, currentSelectedIdx);
+    }
+  }
+
   function buildPalaceBulletsAndAdvice(R, c, yrEval) {
     var isYearly = (viewScope === 'yearly') && !!yrEval;
     var yearNum = R.nx || 2026;
@@ -16745,6 +16829,113 @@ paint();
     var meta = PALACE_META[c.cungKey] || { plain: c.cungKey, icon: '✨', dom: 'core', summaryDesc: c.cungKey };
     var natalPct = rich.pct;
     var pct = pEval ? pEval.pct : natalPct;
+    var tlApi = getTongLuanApi();
+    var enrichment = (tlApi && typeof tlApi.getPalaceEnrichment === 'function')
+      ? tlApi.getPalaceEnrichment(R, c.idx, sig)
+      : null;
+
+    var proApi = window.VQV_PALACE_PRO;
+    var isPlainMode = (palaceReadMode !== 'stars');
+    var advParts = buildPalaceAdviceParts(R, c, rich, sig, meta, isYearly, pEval, yearNum);
+    var plainTxtFn = (proApi && typeof proApi.toPlainRealLife === 'function')
+      ? proApi.toPlainRealLife
+      : function (s) { return cleanSentence(s); };
+    var doTextOut = isPlainMode ? plainTxtFn(advParts.doText) : advParts.doText;
+    var avoidTextOut = isPlainMode ? plainTxtFn(advParts.avoidText) : advParts.avoidText;
+    var actionTextOut = isPlainMode ? plainTxtFn(advParts.actionText) : advParts.actionText;
+    var advice =
+      '<div class="pa5-advice-part"><b>✅ Việc nên làm:</b> ' + doTextOut + '</div>' +
+      '<div class="pa5-advice-part"><b>⚠️ Điều cần tránh &amp; lưu ý:</b> ' + avoidTextOut + '</div>' +
+      '<div class="pa5-advice-part"><b>🎯 Bước hành động gợi ý:</b> ' + actionTextOut + '</div>';
+
+    // Nếu module nâng cấp pa5_palace_pro.js đã nạp, ủy quyền dựng nội dung theo 2 chế độ Đọc suôn <-> Có giải thích về sao
+    if (proApi && typeof proApi.buildPalaceProContent === 'function') {
+      var proRes = proApi.buildPalaceProContent({
+        R: R,
+        c: c,
+        ev: ev,
+        rich: rich,
+        sig: sig,
+        enrichment: enrichment,
+        yrEval: yrEval,
+        pEval: pEval,
+        isYearly: isYearly,
+        yearNum: yearNum,
+        readMode: palaceReadMode,
+        helpers: {
+          getYearChiUpper: getYearChiUpper,
+          resolveCurrentDvLabel: resolveCurrentDvLabel,
+          normalizeYearlyNotePlain: normalizeYearlyNotePlain,
+          getPalaceShortStatus: getPalaceShortStatus,
+          getPersonalityBriefRaw: function (rObj, pIdx) {
+            return (tlApi && typeof tlApi.buildPersonalityBrief === 'function')
+              ? stripLegacyWeightsAndNoise(tlApi.buildPersonalityBrief(rObj, pIdx))
+              : '';
+          },
+          buildYearlyTransitBullet: buildYearlyTransitBullet,
+          buildYearlyActionBullet: function (rObj, cellObj, metaObj, pEvalObj, yr, plainFlag) {
+            var b = buildRiskActionBullet(rObj, cellObj, metaObj, pEvalObj.pct, rich, yrEval, pEvalObj, yr, sig);
+            return plainFlag ? makeBullet(b.label, plainTxtFn(b.text)) : b;
+          },
+          buildChallengeActionText: function (rObj, cellObj, evObj, richObj, sigObj, tptcObj, bpObj, plainFlag) {
+            var riskB = buildRuleComboBullet(rObj, cellObj, richObj, global, sigObj, meta);
+            var actB = buildRiskActionBullet(rObj, cellObj, meta, natalPct, richObj, null, null, yearNum, sigObj);
+            var combined = (riskB ? riskB.text : '') + ' ' + (actB ? actB.text : '');
+            if (plainFlag) {
+              var giapWarn = (tptcObj && tptcObj.giap && tptcObj.giap.bad && tptcObj.giap.bad[0])
+                ? (' ' + tptcObj.giap.bad[0].plain + '.')
+                : '';
+              return cleanSentence(plainTxtFn(combined) + giapWarn);
+            }
+            var starWarn = (bpObj && bpObj.hasSongKyXung && bpObj.clashKy && bpObj.clashKy.length)
+              ? (' Song Kỵ xung qua ' + tptcObj.opp.cungKey + ' từ ' + bpObj.clashKy.slice(0, 2).join(', ') + '.')
+              : '';
+            return cleanSentence(combined + starWarn);
+          },
+          buildGroupAItems: function (rObj, cellObj, evObj, richObj, sigObj, enrObj, tptcObj, plainFlag) {
+            var items = buildPalaceSpecialGroup(rObj, cellObj, evObj, richObj, sigObj, enrObj);
+            if (!plainFlag) return items;
+            return items.map(function (it) {
+              return makeBullet(it.label, plainTxtFn(it.text));
+            });
+          },
+          buildCombosCardBullet: function (rObj, cellObj, tptcObj, plainFlag) {
+            var combos = (tptcObj && tptcObj.combos) ? tptcObj.combos : [];
+            if (!combos.length) return null;
+            if (!plainFlag) {
+              return buildMajorCombosBullet(rObj, cellObj, sig);
+            }
+            // Ở chế độ Đọc suôn: trình bày ngắn gọn ý nghĩa đời thực của các cục diện đang hình thành, không nhồi tên sao
+            var goodList = combos.filter(function (x) { return x.polarity === 'good'; }).slice(0, 3);
+            var badList = combos.filter(function (x) { return x.polarity === 'bad'; }).slice(0, 3);
+            var parts = [];
+            if (goodList.length) parts.push('Điểm thuận lợi: ' + goodList.map(function (x) { return plainTxtFn(x.desc); }).join(' '));
+            if (badList.length) parts.push('Điểm cần đề phòng: ' + badList.map(function (x) { return plainTxtFn(x.desc); }).join(' '));
+            if (!parts.length && combos[0]) parts.push(plainTxtFn(combos[0].desc));
+            return makeBullet('Tổng hợp Cục diện từ Hoàn cảnh xung quanh', cleanSentence(parts.join(' ')));
+          },
+          buildTuHoaBrightnessBullet: function (rObj, cellObj, evObj, sigObj, tptcObj, plainFlag) {
+            var b = buildTuHoaBrightnessBullet(rObj, cellObj, evObj, sigObj);
+            if (!plainFlag) return b;
+            return makeBullet('Sức bật nội tại & Nhịp cân bằng', plainTxtFn(b.text));
+          }
+        }
+      });
+
+      return {
+        meta: proRes.meta,
+        pct: proRes.pct,
+        rich: proRes.rich,
+        pEval: proRes.pEval,
+        isYearly: proRes.isYearly,
+        hook: proRes.hook,
+        personalityBrief: proRes.personalityBrief,
+        coreBullets: proRes.coreBullets,
+        deepGroups: proRes.deepGroups,
+        advice: advice
+      };
+    }
+
     var oppCell = R.cells[M12(c.idx + 6)];
     var isThan = !!(c.cung && c.cung.indexOf('(Thân)') !== -1);
     var stShort = getPalaceShortStatus(c.cungKey, pct, isYearly ? (rich.badLevel >= 2) : (rich.badLevel >= 2 || rich.localLucSat >= 2), rich.goodLevel >= 2);
@@ -16798,11 +16989,6 @@ paint();
         'Trục ' + c.cungKey + ' – ' + oppCell.cungKey + ' (' + describeCellStarsBrief(oppCell) + ') tạo thế đối ứng trực tiếp' + specialTail + '.'
       );
     }
-
-    var tlApi = getTongLuanApi();
-    var enrichment = (tlApi && typeof tlApi.getPalaceEnrichment === 'function')
-      ? tlApi.getPalaceEnrichment(R, c.idx, sig)
-      : null;
 
     // Đoạn "Luận tính cách" (~100 từ) đặt ngay phía trên "Điểm sáng & Bản chất" (chế độ Lá số gốc)
     var personalityBrief = '';
@@ -16887,7 +17073,6 @@ paint();
         { title: 'Nhóm B — Tam Phương, Phi Tinh & Khâm Thiên năm ' + yearNum, items: groupBItems }
       ];
     } else {
-      // Tầng 1: 4 bullets gọn sắc, tiếng Việt đời thường
       coreBullets = [
         buildMainStarBullet(R, ev, meta, c, rich, sig),
         buildSpecialHeadlineBullet(c, sig, R),
@@ -16895,7 +17080,6 @@ paint();
         buildRiskActionBullet(R, c, meta, pct, rich, yrEval, pEval, yearNum, sig)
       ].filter(Boolean);
 
-      // Tầng 2: 2 nhóm chuyên sâu (Nhóm A, Nhóm B tích hợp Phi Tinh Lương Phái & Khâm Thiên Tứ Hóa)
       groupAItems = buildPalaceSpecialGroup(R, c, ev, rich, sig, enrichment);
       groupBItems = [
         buildMajorCombosBullet(R, c, sig),
@@ -16907,12 +17091,6 @@ paint();
         { title: 'Nhóm B — Cấu trúc Tam Phương, Phi Tinh & Khâm Thiên Tứ Hóa', items: groupBItems }
       ];
     }
-
-    var advParts = buildPalaceAdviceParts(R, c, rich, sig, meta, isYearly, pEval, yearNum);
-    var advice =
-      '<div class="pa5-advice-part"><b>✅ Việc nên làm:</b> ' + advParts.doText + '</div>' +
-      '<div class="pa5-advice-part"><b>⚠️ Điều cần tránh &amp; lưu ý:</b> ' + advParts.avoidText + '</div>' +
-      '<div class="pa5-advice-part"><b>🎯 Bước hành động gợi ý:</b> ' + advParts.actionText + '</div>';
 
     return {
       meta: meta,
@@ -17058,117 +17236,12 @@ paint();
     });
   }
 
-  /* Khối giải nghĩa chi tiết từng sao khi người dùng nhấp vào .tv-sname trên lá số */
+  /* Khối giải nghĩa sao lẻ đã tắt trên trang chủ — luôn giữ ẩn #pa5-star-detail-card */
   function renderStarDetailCard(R, starState, skipBalance) {
     var card = document.getElementById('pa5-star-detail-card');
     if (!card) return;
-    if (!starState || !R || !isValidPa5Chart(R)) {
-      card.hidden = true;
-      card.innerHTML = '';
-      if (!skipBalance) balanceRightColumnOverflow();
-      return;
-    }
-    if (!window.VQV_STAR_INT || typeof window.VQV_STAR_INT.getStarDetail !== 'function') {
-      card.hidden = false;
-      card.innerHTML =
-        '<div class="pa5-star-head">' +
-          '<div class="pa5-star-title"><span>✨ ' + esc(starState.rawName) + '</span></div>' +
-          '<button type="button" id="pa5-star-close-btn" class="pa5-star-close-btn" aria-label="Đóng giải nghĩa sao">✕ Đóng</button>' +
-        '</div>' +
-        '<p class="pa5-star-core">Đang tải dữ liệu giải nghĩa sao...</p>';
-      var closeWaitBtn = document.getElementById('pa5-star-close-btn');
-      if (closeWaitBtn) {
-        closeWaitBtn.addEventListener('click', function () {
-          selectedStar = null;
-          decorateChartBoard(window.TV_R || R, currentSelectedIdx);
-          renderStarDetailCard(window.TV_R || R, null);
-        });
-      }
-      if (!skipBalance) balanceRightColumnOverflow();
-      return;
-    }
-
-    var info = window.VQV_STAR_INT.getStarDetail(starState.rawName, starState.palaceIdx, R, { viewMode: starState.viewMode || 'all_visual' });
-    if (!info) {
-      card.hidden = true;
-      card.innerHTML = '';
-      if (!skipBalance) balanceRightColumnOverflow();
-      return;
-    }
-
-    var aliasBadge = (info.name && info.normalizedName && info.name !== info.normalizedName)
-      ? (' <span class="pa5-star-badge">' + esc(info.name) + ' → ' + esc(info.normalizedName) + '</span>')
-      : '';
-    var metaBadges = [];
-    if (info.nguHanh) metaBadges.push('<span class="pa5-star-badge">Ngũ hành: ' + esc(info.nguHanh) + '</span>');
-    if (info.amDuong) metaBadges.push('<span class="pa5-star-badge">' + esc(info.amDuong) + '</span>');
-    if (info.brightness) metaBadges.push('<span class="pa5-star-badge is-bright">' + esc(info.brightness) + '</span>');
-
-    var combosHtml = '';
-    if (Array.isArray(info.detectedCombos) && info.detectedCombos.length) {
-      combosHtml = '<div class="pa5-star-combos">' +
-        info.detectedCombos.map(function (cb) {
-          var cls = cb.type === 'good' ? 'is-good' : (cb.type === 'bad' ? 'is-bad' : 'is-neutral');
-          return '<div class="pa5-star-combo-chip ' + cls + '"><b>' + esc(cb.name) + ':</b> ' + esc(cb.reason) + '</div>';
-        }).join('') +
-      '</div>';
-    } else {
-      combosHtml = '<p class="pa5-star-subnote">Chưa tạo bộ cách cục đặc biệt riêng, vận hành theo nền bản cung và Tam phương tứ chính.</p>';
-    }
-
-    function renderCanKyList(arr, emptyText) {
-      if (!Array.isArray(arr) || !arr.length) {
-        return '<p class="pa5-star-empty">' + esc(emptyText) + '</p>';
-      }
-      return '<ul class="pa5-star-ck-list">' +
-        arr.map(function (it) {
-          var statusCls = it.present ? 'is-hit' : 'is-miss';
-          var statusLbl = it.present ? ('✓ Đã hội: ' + (it.where || 'Trên lá số')) : 'Chưa hội';
-          return '<li>' +
-            '<div class="pa5-star-ck-top"><b>' + esc(it.star) + '</b><span class="pa5-star-ck-status ' + statusCls + '">' + esc(statusLbl) + '</span></div>' +
-            '<div class="pa5-star-ck-reason">' + esc(it.reason) + '</div>' +
-          '</li>';
-        }).join('') +
-      '</ul>';
-    }
-
-    var canEmpty = info.coverageNote || 'Chủ yếu xét theo tính chất đồng cung và Tam phương tứ chính.';
-    var kyEmpty = info.coverageNote || 'Không có quy tắc kỵ gặp cố định riêng; tránh tụ nhiều sát bại tinh.';
-
-    var palaceContextHtml = info.palaceContextNote
-      ? ('<div class="pa5-star-palace-note">📍 <b>Ngữ cảnh cung ' + esc(info.palaceKey || '') + ':</b> ' + esc(info.palaceContextNote) + '</div>')
-      : '';
-
-    card.hidden = false;
-    card.innerHTML =
-      '<div class="pa5-star-head">' +
-        '<div class="pa5-star-title">' +
-          '<span class="pa5-star-name">🌟 ' + esc(info.normalizedName || info.name) + '</span>' +
-          aliasBadge +
-          '<div class="pa5-star-badges">' + metaBadges.join('') + '</div>' +
-        '</div>' +
-        '<button type="button" id="pa5-star-close-btn" class="pa5-star-close-btn" aria-label="Đóng giải nghĩa sao">✕ Đóng</button>' +
-      '</div>' +
-      '<div class="pa5-star-section"><b>Ý nghĩa cốt lõi:</b> ' + esc(info.coreMeaning || '') + '</div>' +
-      '<div class="pa5-star-section"><b>Tương tác đồng cung:</b> ' + esc(info.dongCungAnalysis || '') + '</div>' +
-      '<div class="pa5-star-section"><b>Tam phương tứ chính:</b> ' + esc(info.tptcAnalysis || '') + '</div>' +
-      '<div class="pa5-star-section"><b>Nhị hợp, Lục hội &amp; Tiếp giáp:</b> ' + esc(info.nhiHopLucHoiAnalysis || '') + '</div>' +
-      '<div class="pa5-star-section"><b>Bộ sao hội tụ (Tốt / Xấu):</b>' + combosHtml + '</div>' +
-      palaceContextHtml +
-      '<div class="pa5-star-ck-grid">' +
-        '<div class="pa5-star-ck-col is-can"><div class="pa5-star-ck-title">✅ Cần gặp</div>' + renderCanKyList(info.canGap, canEmpty) + '</div>' +
-        '<div class="pa5-star-ck-col is-ky"><div class="pa5-star-ck-title">⚠️ Kỵ gặp</div>' + renderCanKyList(info.kyGap, kyEmpty) + '</div>' +
-      '</div>' +
-      (info.coverageNote ? ('<div class="pa5-star-footnote">ℹ️ ' + esc(info.coverageNote) + '</div>') : '');
-
-    var closeBtn = document.getElementById('pa5-star-close-btn');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        selectedStar = null;
-        decorateChartBoard(window.TV_R || R, currentSelectedIdx);
-        renderStarDetailCard(window.TV_R || R, null);
-      });
-    }
+    card.hidden = true;
+    card.innerHTML = '';
     if (!skipBalance) balanceRightColumnOverflow();
   }
 
@@ -17180,7 +17253,8 @@ paint();
     var isYearly = (viewScope === 'yearly');
     var yrEval = isYearly ? getYearlyEval(R) : null;
     syncScopeButtonsUI(yearNum);
-    renderStarDetailCard(R, selectedStar, true);
+    syncPalaceReadModeUI();
+    renderStarDetailCard(R, null, true);
 
     var info = buildPalaceBulletsAndAdvice(R, c, yrEval);
 
@@ -17277,22 +17351,28 @@ paint();
         ? ('Trong năm ' + yearNum + ', cung ' + c.cungKey + ' gặp tín hiệu tốt – xấu nào từ 3 phái và tháng nào cần lưu ý?')
         : ('Chặng Đại Hạn ' + c.hang + ' tuổi tại cung ' + c.cungKey + ' cần chuẩn bị gì trước?');
 
+      var fmtQaAns = function (rawAns) {
+        if (palaceReadMode === 'plain' && window.VQV_PALACE_PRO && typeof window.VQV_PALACE_PRO.toPlainRealLife === 'function') {
+          return window.VQV_PALACE_PRO.toPlainRealLife(rawAns);
+        }
+        return rawAns;
+      };
       var qas = [
         {
           q: (isYearly && yrEval ? (info.meta.icon + ' ' + q1Text) : q1Text),
-          a: buildPracticalQaAnswer(R, c, 'q1', isYearly && !!yrEval, yrEval, yearNum)
+          a: fmtQaAns(buildPracticalQaAnswer(R, c, 'q1', isYearly && !!yrEval, yrEval, yearNum))
         },
         {
           q: '🔎 ' + q2Text,
-          a: buildPracticalQaAnswer(R, c, 'q2', isYearly && !!yrEval, yrEval, yearNum)
+          a: fmtQaAns(buildPracticalQaAnswer(R, c, 'q2', isYearly && !!yrEval, yrEval, yearNum))
         },
         {
           q: '🔗 ' + q3Text,
-          a: buildPracticalQaAnswer(R, c, 'q3', isYearly && !!yrEval, yrEval, yearNum)
+          a: fmtQaAns(buildPracticalQaAnswer(R, c, 'q3', isYearly && !!yrEval, yrEval, yearNum))
         },
         {
           q: '📅 ' + q4Text,
-          a: buildPracticalQaAnswer(R, c, 'q4', isYearly && !!yrEval, yrEval, yearNum)
+          a: fmtQaAns(buildPracticalQaAnswer(R, c, 'q4', isYearly && !!yrEval, yrEval, yearNum))
         }
       ];
 
@@ -17436,12 +17516,12 @@ paint();
       statusByIdx[c.idx] = { meta: meta, pct: pct, st: st, cell: c };
     });
 
-    // Inject plain-Vietnamese pill badge + thanh thu nhỏ zoom (.pa5-zoom-bar) vào 12 ô cung
+    // Tô màu nổi bật ô đang chọn (.pa5-cell-selected) và giữ kích thước ô bình thường (không zoom, không overlay)
     board.querySelectorAll('.tv-cell').forEach(function (el) {
       var idx = +el.getAttribute('data-idx');
       var isSel = (idx === selIdx);
       el.classList.toggle('pa5-cell-selected', isSel);
-      el.classList.toggle('pa5-cell-zoomed', isSel && isCellZoomed);
+      el.classList.remove('pa5-cell-zoomed');
       var info = statusByIdx[idx];
       if (!info) return;
       var badge = el.querySelector('.pa5-plain-badge');
@@ -17452,31 +17532,11 @@ paint();
       }
       badge.className = 'pa5-plain-badge ' + info.st.tone;
       badge.textContent = info.meta.plain + ': ' + info.st.text;
-
-      var zBar = el.querySelector('.pa5-zoom-bar');
-      if (!zBar) {
-        zBar = document.createElement('div');
-        zBar.className = 'pa5-zoom-bar';
-        zBar.innerHTML =
-          '<span class="pa5-zoom-tip">Nhấp sao xem nghĩa</span>' +
-          '<button type="button" class="pa5-zoom-close-btn" title="Thu nhỏ ô cung (Esc)">✕ Thu nhỏ</button>';
-        el.appendChild(zBar);
-      }
     });
 
-    // Tô sáng sao đang được chọn trên bàn cờ lá số (giữ nguyên khi render() dựng lại DOM)
-    var curSigBoard = getPa5ChartSig(R);
-    board.querySelectorAll('.tv-sname').forEach(function (sn) {
-      var cellEl = sn.closest('.tv-cell');
-      var cIdx = cellEl ? +cellEl.getAttribute('data-idx') : -1;
-      var isHit = !!(selectedStar &&
-        selectedStar.chartSig === curSigBoard &&
-        cIdx === selectedStar.palaceIdx &&
-        sn.textContent.trim() === selectedStar.rawName);
-      sn.classList.toggle('pa5-star-selected', isHit);
+    board.querySelectorAll('.tv-sname.pa5-star-selected').forEach(function (sn) {
+      sn.classList.remove('pa5-star-selected');
     });
-
-    renderMobileZoomOverlay(R, selIdx);
 
     // Inject clean plain-language summary card into .tv-center
     var center = board.querySelector('.tv-center');
@@ -18527,6 +18587,17 @@ paint();
       });
     });
 
+    // 0a. Nút gạt [📖 Đọc suôn | 🌟 Đọc có giải thích về sao] trong khung luận cung cột phải
+    var palaceReadBar = document.getElementById('pa5-palace-readmode-bar');
+    if (palaceReadBar) {
+      palaceReadBar.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-palace-readmode]') : null;
+        if (!btn) return;
+        setPalaceReadMode(btn.getAttribute('data-palace-readmode'));
+      });
+      syncPalaceReadModeUI();
+    }
+
     // 0b. Nút thu gọn / mở rộng và liên kết cuộn xuống Tầng 2 (#pa5-detail-wide)
     var wideToggleBtn = document.getElementById('pa5-wide-toggle-btn');
     if (wideToggleBtn) {
@@ -18798,6 +18869,8 @@ paint();
     balanceRightColumnOverflow: balanceRightColumnOverflow,
     setViewScope: setViewScope,
     getViewScope: function () { return viewScope; },
+    setPalaceReadMode: setPalaceReadMode,
+    getPalaceReadMode: function () { return palaceReadMode; },
     setProMode: setProMode,
     setBoardLanguage: setBoardLanguage,
     setCalendarMode: setCalendarMode,

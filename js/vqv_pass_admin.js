@@ -22,6 +22,14 @@
     'do-so-tai-chinh': true,
     'do-so-12-cung': true,
   };
+  const DICT_MENU_ID = 'tu-dien-tu-vi';
+  const DICT_COLS = ['free', 't1', 't2', 't3'];
+  const DEFAULT_DICT_TAB_ITEMS = [
+    { id: 's', label: 'Tra Cứu 2 Chiều' },
+    { id: 't', label: 'Chọn Nhanh Theo Sao' },
+    { id: 'b', label: 'Duyệt Bửu Đình A–P' },
+    { id: 'bp', label: 'Từ Điển Bắc Phái' },
+  ];
 
   let isUnlockedMaster = false;
   let isLoadingConfig = false;
@@ -33,6 +41,7 @@
   let adminState = {
     tiers: [],
     menuItems: [],
+    dictTabItems: DEFAULT_DICT_TAB_ITEMS.slice(),
     acl: {},
     updatedAt: null,
   };
@@ -168,6 +177,7 @@
     adminState = {
       tiers: [],
       menuItems: [],
+      dictTabItems: DEFAULT_DICT_TAB_ITEMS.slice(),
       acl: {},
       updatedAt: null,
     };
@@ -203,6 +213,20 @@
     });
   }
 
+  function normalizeDictTabsFromServer(rawDictTabs) {
+    const src = rawDictTabs && typeof rawDictTabs === 'object' && !Array.isArray(rawDictTabs) ? rawDictTabs : null;
+    const out = {};
+    DICT_COLS.forEach(function (col) {
+      const colSrc = src && src[col] && typeof src[col] === 'object' ? src[col] : null;
+      const flags = {};
+      DEFAULT_DICT_TAB_ITEMS.forEach(function (tab) {
+        flags[tab.id] = colSrc && colSrc[tab.id] !== undefined ? Boolean(colSrc[tab.id]) : true;
+      });
+      out[col] = flags;
+    });
+    return out;
+  }
+
   function normalizeAclFromServer(menuItems, rawAcl) {
     const out = {};
     const src = rawAcl && typeof rawAcl === 'object' ? rawAcl : {};
@@ -210,12 +234,16 @@
       const id = String(item.id);
       const row = src[id] && typeof src[id] === 'object' ? src[id] : null;
       const defaultFree = !(item.hasBuiltInLockCard || BUILTIN_LOCKED_MENU_IDS[id]);
-      out[id] = {
+      const entry = {
         free: row ? Boolean(row.free) : defaultFree,
         t1: row ? Boolean(row.t1) : true,
         t2: row ? Boolean(row.t2) : true,
         t3: row ? Boolean(row.t3) : true,
       };
+      if (id === DICT_MENU_ID) {
+        entry.dictTabs = normalizeDictTabsFromServer(row && row.dictTabs);
+      }
+      out[id] = entry;
     });
     return out;
   }
@@ -262,11 +290,25 @@
     });
   }
 
+  function hasAnyRestrictedDictTab(entry) {
+    if (!entry || !entry.dictTabs) return false;
+    for (let c = 0; c < DICT_COLS.length; c++) {
+      const col = DICT_COLS[c];
+      const colFlags = entry.dictTabs[col];
+      if (!colFlags) continue;
+      for (let t = 0; t < DEFAULT_DICT_TAB_ITEMS.length; t++) {
+        if (colFlags[DEFAULT_DICT_TAB_ITEMS[t].id] === false) return true;
+      }
+    }
+    return false;
+  }
+
   function computeRowAccessChip(entry) {
+    const suffix = hasAnyRestrictedDictTab(entry) ? ' · Đã lọc tab' : '';
     if (entry.free) {
       return {
         cls: 'is-free',
-        text: '🌐 Mọi người đều xem được',
+        text: '🌐 Mọi người đều xem được' + suffix,
       };
     }
     const allowedTiers = [];
@@ -276,19 +318,70 @@
     if (allowedTiers.length === 3) {
       return {
         cls: 'is-locked',
-        text: '🔐 Yêu cầu mật khẩu (Cả 3 Gói + Cao Cấp)',
+        text: '🔐 Yêu cầu mật khẩu (Cả 3 Gói + Cao Cấp)' + suffix,
       };
     }
     if (allowedTiers.length > 0) {
       return {
         cls: 'is-locked',
-        text: '🔐 Mở cho: ' + allowedTiers.join(', ') + ' + Cao Cấp',
+        text: '🔐 Mở cho: ' + allowedTiers.join(', ') + ' + Cao Cấp' + suffix,
       };
     }
     return {
       cls: 'is-master-only',
-      text: '👑 Chỉ Mật khẩu Cao Cấp xem được',
+      text: '👑 Chỉ Mật khẩu Cao Cấp xem được' + suffix,
     };
+  }
+
+  function computeDictTabChip(tabId) {
+    const parent = adminState.acl[DICT_MENU_ID];
+    const dictTabs = normalizeDictTabsFromServer(parent && parent.dictTabs);
+    const enabledIn = [];
+    const colNames = { free: 'Miễn phí', t1: 'Gói 1', t2: 'Gói 2', t3: 'Gói 3' };
+    DICT_COLS.forEach(function (col) {
+      if (dictTabs[col] && dictTabs[col][tabId] !== false) {
+        enabledIn.push(colNames[col]);
+      }
+    });
+    if (enabledIn.length === 4) {
+      return { cls: 'is-all', text: 'Hiển thị ở cả 4 nhóm + Cao Cấp' };
+    }
+    if (enabledIn.length === 0) {
+      return { cls: 'is-none', text: 'Chỉ Cao Cấp xem được tab này' };
+    }
+    return { cls: 'is-partial', text: 'Mở tab cho: ' + enabledIn.join(', ') };
+  }
+
+  function updateDictSubPanelDom() {
+    const parent = adminState.acl[DICT_MENU_ID];
+    const dictTabs = normalizeDictTabsFromServer(parent && parent.dictTabs);
+    const tabItems = adminState.dictTabItems && adminState.dictTabItems.length
+      ? adminState.dictTabItems
+      : DEFAULT_DICT_TAB_ITEMS;
+
+    tabItems.forEach(function (tab) {
+      const chip = byId('pass-dicttab-chip-' + tab.id);
+      if (chip) {
+        const info = computeDictTabChip(tab.id);
+        chip.className = 'pass-subacl-chip ' + info.cls;
+        chip.textContent = info.text;
+      }
+    });
+
+    DICT_COLS.forEach(function (col) {
+      const parentOn = parent ? Boolean(parent[col]) : true;
+      document.querySelectorAll('.pass-sub-check-cell[data-dict-parent-col="' + col + '"]').forEach(function (cell) {
+        cell.classList.toggle('is-parent-off', !parentOn);
+      });
+    });
+
+    document.querySelectorAll('input.pass-sub-checkbox[data-dict-tab]').forEach(function (cb) {
+      const tabId = cb.getAttribute('data-dict-tab');
+      const col = cb.getAttribute('data-dict-col');
+      if (tabId && col && dictTabs[col] && tabId in dictTabs[col]) {
+        cb.checked = Boolean(dictTabs[col][tabId]);
+      }
+    });
   }
 
   function updateSingleRowChipDom(menuId) {
@@ -381,6 +474,62 @@
     });
   }
 
+  function buildDictTabsSubPanelHtml() {
+    const parent = adminState.acl[DICT_MENU_ID] || { free: true, t1: true, t2: true, t3: true };
+    const dictTabs = normalizeDictTabsFromServer(parent.dictTabs);
+    const tabItems = adminState.dictTabItems && adminState.dictTabItems.length
+      ? adminState.dictTabItems
+      : DEFAULT_DICT_TAB_ITEMS;
+
+    const rowsHtml = tabItems.map(function (tab) {
+      const tid = esc(tab.id);
+      const tlabel = esc(tab.label);
+      const chip = computeDictTabChip(tab.id);
+      const cellsHtml = DICT_COLS.map(function (col) {
+        const checked = dictTabs[col] && dictTabs[col][tab.id] !== false;
+        const parentOff = !parent[col];
+        const colMob = col === 'free'
+          ? '<span class="pass-check-mob-lbl">Mở Miễn Phí</span>'
+          : '<span class="pass-check-mob-lbl" data-tier-col-label="' + col + '">' + esc(TIER_DEFAULT_LABELS[col]) + '</span>';
+        const ariaCol = col === 'free' ? 'Mở Miễn Phí' : TIER_DEFAULT_LABELS[col];
+        return (
+          '<label class="pass-check-cell pass-sub-check-cell' + (parentOff ? ' is-parent-off' : '') + '" data-dict-parent-col="' + col + '">' +
+            '<input type="checkbox" class="pass-sub-checkbox" data-dict-tab="' + tid + '" data-dict-col="' + col + '"' +
+              (checked ? ' checked' : '') + ' aria-label="Hiển thị tab ' + tlabel + ' cho ' + esc(ariaCol) + '">' +
+            colMob +
+          '</label>'
+        );
+      }).join('');
+
+      return (
+        '<div class="pass-subacl-row" data-dict-tab-row="' + tid + '">' +
+          '<div class="pass-subacl-info">' +
+            '<div class="pass-subacl-title-line">' +
+              '<span class="pass-subacl-arrow" aria-hidden="true">↳</span>' +
+              '<span class="pass-subacl-label">' + tlabel + '</span>' +
+            '</div>' +
+            '<span id="pass-dicttab-chip-' + tid + '" class="pass-subacl-chip ' + chip.cls + '">' + esc(chip.text) + '</span>' +
+          '</div>' +
+          '<div class="pass-acl-checks pass-subacl-checks">' +
+            cellsHtml +
+            '<div class="pass-master-col-cell">' +
+              '<span class="pass-subacl-master-pill">👑 Luôn xem</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div id="pass-dict-tabs-subpanel" class="pass-subacl-wrap" aria-label="Phân quyền chi tiết 4 chế độ Từ Điển Tử Vi">' +
+        '<div class="pass-subacl-head">' +
+          '<span>📖 Phân quyền chi tiết 4 tab trong <b>Từ Điển Tử Vi</b> (mặc định tích đủ 4; bỏ tích tab nào sẽ ẩn tab đó với nhóm tương ứng)</span>' +
+        '</div>' +
+        rowsHtml +
+      '</div>'
+    );
+  }
+
   function buildAclRowsHtml(items) {
     if (!items.length) {
       return '<div class="pass-empty-note">Không có mục menu nào trong nhóm này.</div>';
@@ -393,7 +542,7 @@
         const chip = computeRowAccessChip(entry);
         const rowCls = 'pass-acl-row' + (!entry.free ? ' is-restricted-row' : '');
 
-        return (
+        const rowHtml = (
           '<div id="pass-acl-row-' + escId + '" class="' + rowCls + '" data-menu-id="' + escId + '">' +
             '<div class="pass-acl-item-info">' +
               '<div class="pass-acl-item-top">' +
@@ -433,6 +582,8 @@
             '</div>' +
           '</div>'
         );
+
+        return id === DICT_MENU_ID ? (rowHtml + buildDictTabsSubPanelHtml()) : rowHtml;
       })
       .join('');
   }
@@ -461,6 +612,7 @@
     adminState.menuItems.forEach(function (item) {
       updateSingleRowChipDom(item.id);
     });
+    updateDictSubPanelDom();
     updateSectionCounters();
   }
 
@@ -476,6 +628,9 @@
   function applyConfigPayload(data) {
     if (Array.isArray(data.menuItems) && data.menuItems.length > 0) {
       adminState.menuItems = data.menuItems.slice();
+    }
+    if (Array.isArray(data.dictTabItems) && data.dictTabItems.length > 0) {
+      adminState.dictTabItems = data.dictTabItems.slice();
     }
     adminState.tiers = normalizeTiersFromServer(data.tiers);
     adminState.acl = normalizeAclFromServer(adminState.menuItems, data.acl);
@@ -588,12 +743,16 @@
     adminState.menuItems.forEach(function (item) {
       const id = String(item.id);
       const cur = adminState.acl[id] || { free: false, t1: true, t2: true, t3: true };
-      aclOut[id] = {
+      const outRow = {
         free: Boolean(cur.free),
         t1: Boolean(cur.t1),
         t2: Boolean(cur.t2),
         t3: Boolean(cur.t3),
       };
+      if (id === DICT_MENU_ID) {
+        outRow.dictTabs = normalizeDictTabsFromServer(cur.dictTabs);
+      }
+      aclOut[id] = outRow;
     });
 
     return {
@@ -775,12 +934,16 @@
         adminState.menuItems.forEach(function (item) {
           const id = String(item.id);
           const isBuiltInLocked = Boolean(item.hasBuiltInLockCard || BUILTIN_LOCKED_MENU_IDS[id]);
-          adminState.acl[id] = {
+          const entry = {
             free: !isBuiltInLocked,
             t1: true,
             t2: true,
             t3: true,
           };
+          if (id === DICT_MENU_ID) {
+            entry.dictTabs = normalizeDictTabsFromServer(null);
+          }
+          adminState.acl[id] = entry;
         });
         syncCheckboxesFromState();
         setDirty(true, '⚡ Đã chọn mẫu mặc định chuẩn — Bấm "Lưu & Áp Dụng" để kích hoạt');
@@ -843,10 +1006,38 @@
       }
     });
 
-    // Checkbox ACL toggles
+    // Checkbox ACL toggles (Menu rows + 4 Từ Điển Tử Vi sub-tab checkboxes)
     ws.addEventListener('change', function (e) {
       const t = e.target;
-      if (!t || !t.classList || !t.classList.contains('pass-checkbox')) return;
+      if (!t || !t.classList) return;
+
+      if (t.classList.contains('pass-sub-checkbox')) {
+        const tabId = t.getAttribute('data-dict-tab');
+        const col = t.getAttribute('data-dict-col');
+        if (!tabId || !col) return;
+        if (!adminState.acl[DICT_MENU_ID]) {
+          adminState.acl[DICT_MENU_ID] = {
+            free: true,
+            t1: true,
+            t2: true,
+            t3: true,
+            dictTabs: normalizeDictTabsFromServer(null),
+          };
+        }
+        if (!adminState.acl[DICT_MENU_ID].dictTabs) {
+          adminState.acl[DICT_MENU_ID].dictTabs = normalizeDictTabsFromServer(null);
+        }
+        if (!adminState.acl[DICT_MENU_ID].dictTabs[col]) {
+          adminState.acl[DICT_MENU_ID].dictTabs[col] = { s: true, t: true, b: true, bp: true };
+        }
+        adminState.acl[DICT_MENU_ID].dictTabs[col][tabId] = Boolean(t.checked);
+        updateDictSubPanelDom();
+        updateSingleRowChipDom(DICT_MENU_ID);
+        setDirty(true);
+        return;
+      }
+
+      if (!t.classList.contains('pass-checkbox')) return;
       const menuId = t.getAttribute('data-acl-menu');
       const col = t.getAttribute('data-acl-col');
       if (!menuId || !col) return;
@@ -855,6 +1046,9 @@
       }
       adminState.acl[menuId][col] = Boolean(t.checked);
       updateSingleRowChipDom(menuId);
+      if (menuId === DICT_MENU_ID) {
+        updateDictSubPanelDom();
+      }
       updateSectionCounters();
       setDirty(true);
     });

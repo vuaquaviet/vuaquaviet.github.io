@@ -1552,8 +1552,30 @@
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
 }
 #tv-dict-search-box.tvdict-is-bp .tvdict-input-row,
-#tv-dict-search-box.tvdict-is-bp .tvdict-quick-wrap {
+#tv-dict-search-box.tvdict-is-bp .tvdict-quick-wrap,
+#tv-dict-search-box.tvdict-no-search .tvdict-input-row,
+#tv-dict-search-box.tvdict-no-search .tvdict-quick-wrap,
+#tv-dict-search-box.tvdict-all-disabled .tvdict-modes,
+#tv-dict-search-box.tvdict-all-disabled .tvdict-input-row,
+#tv-dict-search-box.tvdict-all-disabled .tvdict-quick-wrap {
   display: none;
+}
+#tv-dict-search-box.tvdict-acl-pending .tvdict-modes {
+  visibility: hidden;
+}
+.tvdict-mode[hidden] {
+  display: none !important;
+}
+.tvdict-acl-notice {
+  background: #FFFBEB !important;
+  border: 1.5px solid #D97706 !important;
+  color: #78350F !important;
+  font-weight: 700;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-acl-notice {
+  background: #272011 !important;
+  border-color: #F59E0B !important;
+  color: #FEF3C7 !important;
 }
 
 /* BẮC PHÁI PANEL (KHÂM THIÊN TỨ HÓA & PHI TINH LƯƠNG PHÁI) */
@@ -2424,6 +2446,10 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     if (!inp || !res || !clearBtn) return null;
     box.dataset.initialized = '1';
 
+    const ALL_DICT_MODES = ['s', 't', 'b', 'bp'];
+    let allowedDictModes = ALL_DICT_MODES.slice();
+    let aclRefreshSeq = 0;
+
     let mode = 's';
     let activeFilter = 'all';
     let curLetter = null;
@@ -2457,11 +2483,93 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       vaultAuthBound = true;
       if (typeof vApi.onAuthChange === 'function') {
         vApi.onAuthChange(function () {
+          refreshAllowedDictTabs();
           if (mode === 's' && lastSearchData && inp.value.trim()) {
             renderSearchOutputOnly();
           }
         });
       }
+    }
+
+    function isModeAllowed(m) {
+      return allowedDictModes.indexOf(m) !== -1;
+    }
+
+    function applyAllowedDictTabs(rawAllowed) {
+      let nextAllowed;
+      if (Array.isArray(rawAllowed)) {
+        const allowMap = Object.create(null);
+        rawAllowed.forEach(function (t) { allowMap[String(t)] = true; });
+        nextAllowed = ALL_DICT_MODES.filter(function (m) { return Boolean(allowMap[m]); });
+      } else {
+        nextAllowed = ALL_DICT_MODES.slice();
+      }
+
+      allowedDictModes = nextAllowed;
+      box.classList.remove('tvdict-acl-pending');
+
+      box.querySelectorAll('.tvdict-mode[data-m]').forEach(function (btn) {
+        const ok = isModeAllowed(btn.dataset.m);
+        btn.hidden = !ok;
+        btn.style.display = ok ? '' : 'none';
+        btn.disabled = !ok;
+      });
+
+      box.classList.toggle('tvdict-no-search', !isModeAllowed('s'));
+      box.classList.toggle('tvdict-all-disabled', allowedDictModes.length === 0);
+
+      if (allowedDictModes.length === 0) {
+        clearVaultSearch();
+        box.classList.remove('tvdict-is-bp');
+        res.style.display = 'block';
+        res.innerHTML =
+          '<div class="tvdict-empty-box tvdict-acl-notice">' +
+            '🔒 Toàn bộ 4 chế độ tra cứu của <b>Từ Điển Tử Vi</b> hiện đang tạm khóa theo cấu hình phân quyền trên <code>/pass</code>. Vui lòng liên hệ quản trị viên hoặc mở khóa bằng mật khẩu được cấp quyền.' +
+          '</div>';
+        return;
+      }
+
+      const oldNotice = res.querySelector('.tvdict-acl-notice');
+      if (oldNotice) {
+        res.innerHTML = '';
+        res.style.display = 'none';
+      }
+
+      if (!isModeAllowed(mode)) {
+        setMode(allowedDictModes[0]);
+      }
+    }
+
+    async function refreshAllowedDictTabs() {
+      if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') {
+        applyAllowedDictTabs(ALL_DICT_MODES);
+        return ALL_DICT_MODES.slice();
+      }
+      const seq = ++aclRefreshSeq;
+      try {
+        const resp = await fetch('/api/auth/session?page=%2Ftu-dien-tu-vi', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (seq !== aclRefreshSeq) return allowedDictModes.slice();
+        if (!resp.ok) {
+          applyAllowedDictTabs(ALL_DICT_MODES);
+          return allowedDictModes.slice();
+        }
+        const data = await resp.json();
+        if (seq !== aclRefreshSeq) return allowedDictModes.slice();
+        if (data && Array.isArray(data.dictTabs)) {
+          applyAllowedDictTabs(data.dictTabs);
+        } else {
+          applyAllowedDictTabs(ALL_DICT_MODES);
+        }
+      } catch (e) {
+        if (seq === aclRefreshSeq) {
+          applyAllowedDictTabs(ALL_DICT_MODES);
+        }
+      }
+      return allowedDictModes.slice();
     }
 
     function handleVaultUpdate() {
@@ -2499,6 +2607,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     }
 
     function setMode(m) {
+      if (!isModeAllowed(m)) return;
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
       isComposing = false;
@@ -2519,6 +2628,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     }
 
     function triggerImmediateQuery(queryText) {
+      if (!isModeAllowed('s')) return;
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       isComposing = false;
       inp.value = queryText;
@@ -3294,9 +3404,40 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       if (btn.classList.contains('tvdict-star-pill') || btn.classList.contains('tvdict-hw')) {
         const qStar = btn.dataset.star || btn.textContent.replace(/^[★⭐]\s*/, '').trim();
         if (qStar) {
-          triggerImmediateQuery(qStar);
-          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (isModeAllowed('s')) {
+            triggerImmediateQuery(qStar);
+            box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (mode === 'b') {
+            const v = document.getElementById('tvdict-view');
+            const normTarget = foldVN(qStar);
+            const items = DATA_RECORDS.filter(function (r) {
+              return r.source === 'Từ điển Bửu Đình' && foldVN(r.headword) === normTarget;
+            });
+            if (v && items.length > 0) {
+              v.innerHTML = items.map(function (r) {
+                return (
+                  '<article class="tvdict-item-card">' +
+                    '<div class="tvdict-card-head"><div class="tvdict-card-title">📘 ' + escapeHtml(r.headword) + '</div></div>' +
+                    '<div class="tvdict-card-body">' + renderParagraphListHtml(r.paragraphs, null, false) + '</div>' +
+                  '</article>'
+                );
+              }).join('');
+              v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          } else if (mode === 't' && ensureIndexed()) {
+            const sd = executeTwoWaySearch(qStar);
+            lastSearchData = sd;
+            const backBtn = '<div style="margin-bottom:12px;"><button type="button" class="tvdict-hlbtn" id="tvdict-back-to-stars">← Quay lại Chọn Nhanh Theo Sao</button></div>';
+            renderFilteredView();
+            res.insertAdjacentHTML('afterbegin', backBtn);
+            box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         }
+        return;
+      }
+
+      if (btn.id === 'tvdict-back-to-stars') {
+        if (isModeAllowed('t')) renderAllStars();
         return;
       }
 
@@ -3425,7 +3566,37 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       });
     }
 
-    activeBoxControls = { box, inp, triggerImmediateQuery };
+    global.addEventListener('vqv:auth-session', function (e) {
+      if (e && e.detail && Array.isArray(e.detail.dictTabs)) {
+        applyAllowedDictTabs(e.detail.dictTabs);
+      }
+    });
+    global.addEventListener('storage', function (e) {
+      if (e && (e.key === 'vqv_auth_sync' || e.key === 'vqv_restricted_auth_sync')) {
+        refreshAllowedDictTabs();
+      }
+    });
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && box.isConnected) {
+          refreshAllowedDictTabs();
+        }
+      });
+    }
+
+    activeBoxControls = { box, inp, triggerImmediateQuery, refreshAllowedTabs: refreshAllowedDictTabs };
+    if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:') {
+      const cachedTabs =
+        global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.getDictTabs === 'function'
+          ? global.VQV_AUTH_LOCK.getDictTabs()
+          : null;
+      if (Array.isArray(cachedTabs)) {
+        applyAllowedDictTabs(cachedTabs);
+      } else {
+        box.classList.add('tvdict-acl-pending');
+      }
+      refreshAllowedDictTabs();
+    }
     if (opts.lazyLoadData !== false) {
       ensureDataLoaded();
     } else {
@@ -3508,7 +3679,13 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     search: search,
     searchBacPhai: executeBacPhaiSearch,
     ensureDataLoaded: ensureDataLoaded,
-    ensureBacPhaiDataLoaded: ensureBacPhaiDataLoaded
+    ensureBacPhaiDataLoaded: ensureBacPhaiDataLoaded,
+    refreshAllowedTabs: function () {
+      if (activeBoxControls && typeof activeBoxControls.refreshAllowedTabs === 'function') {
+        return activeBoxControls.refreshAllowedTabs();
+      }
+      return Promise.resolve(null);
+    }
   };
 
   // Chỉ auto-init trên trang Từ Điển (/tu-dien-tu-vi*) hoặc khi có sẵn #pa5-dict-top-slot

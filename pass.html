@@ -675,6 +675,104 @@
       white-space: nowrap;
     }
 
+    /* Phân quyền chi tiết 4 tab trong Từ Điển Tử Vi */
+    .pass-subacl-wrap {
+      background: #F8FAFC;
+      border-top: 1px dashed #CBD5E1;
+      border-bottom: 1.5px solid #CBD5E1;
+      padding: 8px 0 6px;
+    }
+    .pass-subacl-head {
+      padding: 5px 16px 8px 28px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E3A8A;
+      line-height: 1.45;
+    }
+    .pass-subacl-row {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.8fr) minmax(420px, 2.2fr);
+      gap: 12px;
+      align-items: center;
+      padding: 8px 16px 8px 28px;
+      border-top: 1px solid #E2E8F0;
+      background: #FFFFFF;
+    }
+    .pass-subacl-row:hover {
+      background: #F8FAFC;
+    }
+    .pass-subacl-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .pass-subacl-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .pass-subacl-arrow {
+      font-weight: 800;
+      color: #064E3B;
+    }
+    .pass-subacl-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.35;
+    }
+    .pass-subacl-chip {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .pass-subacl-chip.is-all {
+      background: #ECFDF5;
+      border: 1px solid #10B981;
+      color: #064E3B;
+    }
+    .pass-subacl-chip.is-partial {
+      background: #FEF3C7;
+      border: 1px solid #D97706;
+      color: #78350F;
+    }
+    .pass-subacl-chip.is-none {
+      background: #FEE2E2;
+      border: 1px solid #DC2626;
+      color: #991B1B;
+    }
+    .pass-sub-checkbox {
+      width: 20px;
+      height: 20px;
+      margin: 0 !important;
+      accent-color: #064E3B;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pass-sub-check-cell.is-parent-off {
+      opacity: 0.52;
+    }
+    .pass-subacl-master-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      border: 1px solid #B45309;
+      color: #78350F;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     /* Thanh nổi Lưu & Khôi phục dưới đáy */
     .pass-sticky-bar {
       position: sticky;
@@ -927,6 +1025,40 @@
       background: #1E293B !important;
       border-color: #475569 !important;
     }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-wrap {
+      background: #0B1220 !important;
+      border-color: #334155 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-head {
+      color: #93C5FD !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-row {
+      background: #0F172A !important;
+      border-top-color: #334155 !important;
+      color: #F1F5F9 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-arrow {
+      color: #34D399 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-label {
+      color: #F8FAFC !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-chip.is-all {
+      background: #064E3B !important;
+      border-color: #10B981 !important;
+      color: #ECFDF5 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-chip.is-partial,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-master-pill {
+      background: #451A03 !important;
+      border-color: #F59E0B !important;
+      color: #FEF3C7 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-subacl-chip.is-none {
+      background: #450A0A !important;
+      border-color: #EF4444 !important;
+      color: #FECACA !important;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-sticky-bar {
       background: #1E293B !important;
       border-color: #10B981 !important;
@@ -954,6 +1086,14 @@
         grid-template-columns: 1fr;
         gap: 10px;
         padding: 13px 14px;
+      }
+      .pass-subacl-head {
+        padding: 4px 14px 8px;
+      }
+      .pass-subacl-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 11px 14px;
       }
       .pass-acl-checks {
         grid-template-columns: repeat(2, minmax(0, 1fr));

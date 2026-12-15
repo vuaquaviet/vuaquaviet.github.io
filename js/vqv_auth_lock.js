@@ -29,6 +29,7 @@
     pageAllowed: null,
     pageFree: false,
     pageRestricted: false,
+    dictTabs: null,
     serverNow: null,
     serverOffsetMs: 0,
   };
@@ -407,9 +408,17 @@
       pageAllowed: data && typeof data.pageAllowed === 'boolean' ? data.pageAllowed : null,
       pageFree: Boolean(data && data.pageFree === true),
       pageRestricted: Boolean(data && data.pageRestricted === true),
+      dictTabs: Array.isArray(data && data.dictTabs)
+        ? data.dictTabs.map(function (t) { return String(t); })
+        : sessionState.dictTabs,
       serverNow: sNow,
       serverOffsetMs: sNow - nowLocal,
     };
+    try {
+      if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('vqv:auth-session', { detail: getSession() }));
+      }
+    } catch (e) {}
   }
 
   /**
@@ -590,6 +599,9 @@
 
       if (data && typeof data.cdToken === 'string' && data.cdToken) {
         saveCdToken(data.cdToken);
+      }
+      if (Array.isArray(data && data.dictTabs)) {
+        sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
       }
 
       if (resp.ok && data && data.authenticated === true) {
@@ -829,6 +841,9 @@
       if (data && typeof data.cdToken === 'string' && data.cdToken) {
         saveCdToken(data.cdToken);
       }
+      if (Array.isArray(data && data.dictTabs)) {
+        sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
+      }
 
       if (resp.status === 401) {
         lockedWhileCookieActive = false;
@@ -971,8 +986,34 @@
     enterLockedView(msg);
   }
 
+  function getDictTabs() {
+    return Array.isArray(sessionState.dictTabs) ? sessionState.dictTabs.slice() : null;
+  }
+
   function getSession() {
-    return Object.assign({}, sessionState);
+    return Object.assign({}, sessionState, { dictTabs: getDictTabs() });
+  }
+
+  async function fetchMenuAcl() {
+    if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') {
+      return null;
+    }
+    try {
+      const resp = await fetch('/api/public/menu-acl', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (data && Array.isArray(data.dictTabs)) {
+        sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
+        return getDictTabs();
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
   }
 
   function wirePageElements(cfg) {
@@ -1065,6 +1106,7 @@
             expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : null,
             nextAvailableAt: typeof data.nextAvailableAt === 'number' ? data.nextAvailableAt : null,
             pageAllowed: true,
+            dictTabs: Array.isArray(data.dictTabs) ? data.dictTabs : sessionState.dictTabs,
             serverNow: data.serverNow,
           });
           broadcastAuthSync('login');
@@ -1160,6 +1202,8 @@
     init,
     handleUnauthorized,
     getSession,
+    getDictTabs,
+    fetchMenuAcl,
     refreshSession: refreshSessionFromServer,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

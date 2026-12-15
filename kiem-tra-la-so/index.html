@@ -1749,6 +1749,219 @@
       color: #1E3A8A;
     }
 
+    /* =====================================================================
+       KHỐI PHÂN TÍCH CHUYÊN SÂU 8 KHÍA CẠNH, BỘ SAO TỐT/XẤU & ĐẠI HẠN
+       ===================================================================== */
+    .ktls-dsnt-deep {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #064E3B;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 7px;
+      padding: 6px 9px;
+    }
+    .ktls-cmp-cell {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .ktls-sub-block {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+    .ktls-sub-block:last-child {
+      margin-bottom: 0;
+    }
+    .ktls-sub-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #064E3B;
+      margin-bottom: 4px;
+      letter-spacing: 0.01em;
+    }
+    .ktls-sub-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: #111827;
+    }
+    .ktls-starweights-sec {
+      border-top: 4px solid #064E3B;
+    }
+    .ktls-sw-balance {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #78350F;
+      border: 1px solid #D97706;
+    }
+    .ktls-sw-group-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin: 10px 0 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .ktls-sw-group-title.is-good {
+      background: #ECFDF5;
+      color: #064E3B;
+      border-left: 3px solid #059669;
+    }
+    .ktls-sw-group-title.is-bad {
+      background: #FEF2F2;
+      color: #991B1B;
+      border-left: 3px solid #DC2626;
+    }
+    .ktls-combo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ktls-combo-item {
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+    }
+    .ktls-combo-item.is-good {
+      border-left: 3px solid #059669;
+    }
+    .ktls-combo-item.is-bad {
+      border-left: 3px solid #DC2626;
+    }
+    .ktls-combo-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+      font-size: 13px;
+      color: #0F172A;
+    }
+    .ktls-combo-tier {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ktls-combo-tier.is-good {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
+    }
+    .ktls-combo-tier.is-bad {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+    }
+    .ktls-combo-loc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+    .ktls-combo-desc,
+    .ktls-combo-empty {
+      font-size: 13px;
+      line-height: 1.52;
+      color: #1F2937;
+    }
+    .ktls-combo-transform {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #FFFBEB;
+      border: 1px solid #F59E0B;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #78350F;
+    }
+    .ktls-timeline-grid {
+      border-top: 2px solid #CBD5E1;
+    }
+    .ktls-tl-subhead {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #064E3B;
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .ktls-dv-list,
+    .ktls-ev-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ktls-dv-item {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #F8FAFC;
+    }
+    .ktls-dv-item.tone-good { border-left: 3px solid #059669; }
+    .ktls-dv-item.tone-warn { border-left: 3px solid #DC2626; }
+    .ktls-dv-item.tone-mixed { border-left: 3px solid #D97706; }
+    .ktls-dv-item.is-active-dv {
+      background: #ECFDF5;
+      border-color: #0D6340;
+    }
+    .ktls-dv-top,
+    .ktls-ev-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .ktls-dv-age {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .ktls-dv-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+    .ktls-dv-item.is-active-dv .ktls-dv-status {
+      background: #064E3B;
+      color: #FEF3C7;
+    }
+    .ktls-dv-headline {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 2px;
+    }
+    .ktls-dv-detail,
+    .ktls-ev-text {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: #1F2937;
+    }
+    .ktls-ev-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: #FFFFFF;
+    }
+    .ktls-ev-cat {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1E3A8A;
+    }
+
     /* Ghi chú hướng dẫn ngắn cuối trang */
     .ktls-guide-box {
       background: #FFFFFF;
@@ -2374,6 +2587,74 @@
       background: #1E3A8A !important;
       color: #DBEAFE !important;
     }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dsnt-deep {
+      background: #064E3B !important;
+      border-color: #10B981 !important;
+      color: #ECFDF5 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sub-block,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-item,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-item,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-ev-item {
+      background: #0F172A !important;
+      border-color: #334155 !important;
+      color: #E2E8F0 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-item.is-active-dv {
+      background: #0D2820 !important;
+      border-color: #10B981 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sub-label,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-tl-subhead {
+      color: #6EE7B7 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sub-text,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-desc,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-empty,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-detail,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-ev-text {
+      color: #E2E8F0 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-head,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-age,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-headline {
+      color: #F8FAFC !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-loc {
+      color: #CBD5E1 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sw-balance,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-transform {
+      background: #451A03 !important;
+      border-color: #D97706 !important;
+      color: #FDE68A !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sw-group-title.is-good,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-tier.is-good {
+      background: #064E3B !important;
+      border-color: #10B981 !important;
+      color: #A7F3D0 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-sw-group-title.is-bad,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-combo-tier.is-bad {
+      background: #450A0A !important;
+      border-color: #EF4444 !important;
+      color: #FECACA !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-status {
+      background: #334155 !important;
+      color: #F8FAFC !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-dv-item.is-active-dv .ktls-dv-status {
+      background: #065F46 !important;
+      color: #FEF3C7 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-ev-cat {
+      color: #93C5FD !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-timeline-grid {
+      border-top-color: #334155 !important;
+    }
     /* Bảo vệ chữ mực đen trên nền giấy bạc #e8e8e8 bên trong lá số Tử Vi cổ điển khi bật Dark Mode */
     :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-tv-board-scope .tv-m-info,
     :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-tv-board-scope .tv-m-info :is(b, strong) {
@@ -2840,6 +3121,6 @@
 
   <script src="/vqv_shared.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261214_xb1';document.head.appendChild(s);"></script>
   <script src="/js/ktls_diagnostics.js?v=20261209"></script>
-  <script src="/js/kiem_tra_la_so.js?v=20261209"></script>
+  <script src="/js/kiem_tra_la_so.js?v=20261215"></script>
 </body>
 </html>
