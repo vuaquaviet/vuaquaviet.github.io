@@ -89,6 +89,72 @@
     });
   }
 
+  // Lazy loader riêng cho dữ liệu Từ Điển Bắc Phái (Khâm Thiên & Phi Tinh Lương Phái)
+  let bacPhaiLoadingPromise = null;
+  function hasBacPhaiDataReady() {
+    const d = global.TV_BAC_PHAI_DATA;
+    return Boolean(d && (Array.isArray(d.entries) || Array.isArray(d.palaces12)));
+  }
+
+  function ensureBacPhaiDataLoaded(cb) {
+    if (hasBacPhaiDataReady()) {
+      if (typeof cb === 'function') cb(true);
+      return Promise.resolve(true);
+    }
+    if (typeof document === 'undefined') {
+      if (typeof cb === 'function') cb(false);
+      return Promise.resolve(false);
+    }
+    if (!bacPhaiLoadingPromise) {
+      bacPhaiLoadingPromise = new Promise(function (resolve) {
+        const prefix = detectBasePrefix();
+        const primarySrc = prefix + 'js/tu_dien_bac_phai_data.js?v=20261215_bp1';
+        const fallbackSrc = (prefix === '/' ? 'js/tu_dien_bac_phai_data.js?v=20261215_bp1' : '../js/tu_dien_bac_phai_data.js?v=20261215_bp1');
+        let settled = false;
+        const done = function (ok) {
+          if (settled) return;
+          settled = true;
+          if (ok) {
+            try { global.dispatchEvent(new Event('tvdict:bacphai-ready')); } catch (e) {}
+          }
+          resolve(ok);
+        };
+
+        const existing = document.querySelector('script[src*="tu_dien_bac_phai_data.js"]');
+        if (existing) {
+          const checkTimer = setInterval(function () {
+            if (hasBacPhaiDataReady()) {
+              clearInterval(checkTimer);
+              done(true);
+            }
+          }, 60);
+          setTimeout(function () { clearInterval(checkTimer); done(hasBacPhaiDataReady()); }, 10000);
+          return;
+        }
+
+        const loadScript = function (src, allowFallback) {
+          const sc = document.createElement('script');
+          sc.src = src;
+          sc.async = true;
+          sc.onload = function () { done(hasBacPhaiDataReady()); };
+          sc.onerror = function () {
+            if (allowFallback && fallbackSrc !== src) {
+              loadScript(fallbackSrc, false);
+            } else {
+              done(false);
+            }
+          };
+          (document.body || document.head).appendChild(sc);
+        };
+        loadScript(primarySrc, true);
+      });
+    }
+    return bacPhaiLoadingPromise.then(function (ok) {
+      if (typeof cb === 'function') cb(ok);
+      return ok;
+    });
+  }
+
   // -------------------------------------------------------------------------
   // 1. VIETNAMESE NORMALIZATION (TONE-AWARE + FOLDED + OLD/NEW TONE EQUIVALENCE)
   // -------------------------------------------------------------------------
@@ -790,6 +856,569 @@
   global.executeSearch2Chieu = executeTwoWaySearch;
 
   // -------------------------------------------------------------------------
+  // 4B. BẮC PHÁI INDEX & SMART SEARCH (KHÂM THIÊN TỨ HÓA & PHI TINH LƯƠNG PHÁI)
+  // -------------------------------------------------------------------------
+  const BP_PALACES = [
+    { id: 'menh', name: 'Cung Mệnh', shortName: 'Mệnh', aliases: ['cung menh', 'ban menh', 'menh'] },
+    { id: 'phu_mau', name: 'Cung Phụ Mẫu', shortName: 'Phụ Mẫu', aliases: ['cung phu mau', 'phu mau', 'cha me', 'bo me'] },
+    { id: 'phuc_duc', name: 'Cung Phúc Đức', shortName: 'Phúc Đức', aliases: ['cung phuc duc', 'phuc duc'] },
+    { id: 'dien_trach', name: 'Cung Điền Trạch', shortName: 'Điền Trạch', aliases: ['cung dien trach', 'dien trach', 'nha dat'] },
+    { id: 'quan_loc', name: 'Cung Quan Lộc', shortName: 'Quan Lộc', aliases: ['cung quan loc', 'quan loc', 'su nghiep', 'cong danh'] },
+    { id: 'no_boc', name: 'Cung Nô Bộc', shortName: 'Nô Bộc', aliases: ['cung no boc', 'no boc', 'giao huu', 'ban be'] },
+    { id: 'thien_di', name: 'Cung Thiên Di', shortName: 'Thiên Di', aliases: ['cung thien di', 'thien di'] },
+    { id: 'tat_ach', name: 'Cung Tật Ách', shortName: 'Tật Ách', aliases: ['cung tat ach', 'tat ach', 'benh tat'] },
+    { id: 'tai_bach', name: 'Cung Tài Bạch', shortName: 'Tài Bạch', aliases: ['cung tai bach', 'tai bach', 'tien bac'] },
+    { id: 'tu_tuc', name: 'Cung Tử Tức', shortName: 'Tử Tức', aliases: ['cung tu tuc', 'tu tuc', 'con cai'] },
+    { id: 'phu_the', name: 'Cung Phu Thê', shortName: 'Phu Thê', aliases: ['cung phu the', 'phu the', 'vo chong', 'hon nhan'] },
+    { id: 'huynh_de', name: 'Cung Huynh Đệ', shortName: 'Huynh Đệ', aliases: ['cung huynh de', 'huynh de', 'anh em'] }
+  ];
+
+  const BP_PALACE_BY_ID = Object.create(null);
+  const BP_PALACE_ALIAS_TO_ID = Object.create(null);
+  BP_PALACES.forEach(function (p) {
+    BP_PALACE_BY_ID[p.id] = p;
+    BP_PALACE_ALIAS_TO_ID[p.id] = p.id;
+    BP_PALACE_ALIAS_TO_ID[foldVN(p.name)] = p.id;
+    BP_PALACE_ALIAS_TO_ID[foldVN(p.shortName)] = p.id;
+    p.aliases.forEach(function (al) {
+      BP_PALACE_ALIAS_TO_ID[al] = p.id;
+    });
+  });
+
+  const BP_SCHOOL_LABELS = {
+    kham_thien: 'Khâm Thiên Tứ Hóa',
+    luong_phai: 'Phi Tinh Lương Phái',
+    sach_672: 'Sách 672 (Tướng Lương Nhược Du)',
+    palace_12: 'Phi Hóa 12 Cung'
+  };
+
+  const BP_HOA_META = {
+    loc: { id: 'loc', label: 'Phi Lộc', badge: '🟢 Hóa Lộc', cls: 'loc' },
+    quyen: { id: 'quyen', label: 'Phi Quyền', badge: '🟠 Hóa Quyền', cls: 'quyen' },
+    khoa: { id: 'khoa', label: 'Phi Khoa', badge: '🔵 Hóa Khoa', cls: 'khoa' },
+    ky: { id: 'ky', label: 'Phi Kỵ', badge: '🔴 Hóa Kỵ', cls: 'ky' },
+    tu_hoa: { id: 'tu_hoa', label: 'Tự Hóa', badge: '🟣 Tự Hóa', cls: 'tu_hoa' },
+    tong_hop: { id: 'tong_hop', label: 'Tứ Hóa Tổng Hợp', badge: '🧭 Tứ Hóa', cls: 'tong_hop' }
+  };
+
+  const BP_STOP_WORDS = new Set([
+    'cung', 'vao', 'nhap', 'den', 'sang', 'toi', 'cua', 'la', 'gi', 'the', 'nao',
+    'khi', 'trong', 'o', 'tai', 'va', 'voi', 'cho', 've', 'tu', 'hoa', 'phi'
+  ]);
+
+  function canonicalizeBpPalace(raw) {
+    if (!raw) return '';
+    const rawStr = String(raw).trim();
+    if (hasOwn(BP_PALACE_BY_ID, rawStr)) return rawStr;
+    const f = foldVN(rawStr);
+    if (hasOwn(BP_PALACE_ALIAS_TO_ID, f)) return BP_PALACE_ALIAS_TO_ID[f];
+    return '';
+  }
+
+  function canonicalizeBpHoa(raw) {
+    if (!raw) return '';
+    const f = foldVN(String(raw).trim());
+    if (!f) return '';
+    if (f === 'tu hoa' || f === 'tu_hoa' || f.indexOf('tu hoa') !== -1) {
+      if (f.indexOf('loc') !== -1) return 'loc';
+      if (f.indexOf('quyen') !== -1) return 'quyen';
+      if (f.indexOf('khoa') !== -1) return 'khoa';
+      if (f.indexOf('ky') !== -1) return 'ky';
+      return 'tu_hoa';
+    }
+    if (f === 'tong hop' || f === 'tong_hop' || f === 'tu hoa tong hop' || f === 'tat ca') return 'tong_hop';
+    if (f.indexOf('loc') !== -1) return 'loc';
+    if (f.indexOf('quyen') !== -1) return 'quyen';
+    if (f.indexOf('khoa') !== -1) return 'khoa';
+    if (f.indexOf('ky') !== -1) return 'ky';
+    return '';
+  }
+
+  function parseBacPhaiIntent(qFold) {
+    const intent = {
+      from: '',
+      to: '',
+      anyPalace: '',
+      hoa: '',
+      isTuHoa: false,
+      palaceMentions: []
+    };
+    if (!qFold) return intent;
+
+    if (/\btu hoa\b/.test(qFold) || /\bly tam\b/.test(qFold) || /\bhuong tam\b/.test(qFold)) {
+      intent.isTuHoa = true;
+      intent.hoa = 'tu_hoa';
+    }
+    if (/\b(?:phi |hoa |tu hoa )?loc\b/.test(qFold)) {
+      intent.hoa = 'loc';
+    } else if (/\b(?:phi |hoa |tu hoa )?quyen\b/.test(qFold)) {
+      intent.hoa = 'quyen';
+    } else if (/\b(?:phi |hoa |tu hoa )?khoa\b/.test(qFold)) {
+      intent.hoa = 'khoa';
+    } else if (/\b(?:phi |hoa |tu hoa )?ky\b/.test(qFold)) {
+      intent.hoa = 'ky';
+    }
+
+    // Tìm tất cả các cung xuất hiện theo thứ tự trái -> phải
+    const hits = [];
+    const aliasList = Object.keys(BP_PALACE_ALIAS_TO_ID)
+      .filter(function (k) { return k.indexOf('_') === -1 && k.length >= 4; })
+      .sort(function (a, b) { return b.length - a.length; });
+
+    for (let i = 0; i < aliasList.length; i++) {
+      const al = aliasList[i];
+      let pos = 0;
+      while ((pos = qFold.indexOf(al, pos)) !== -1) {
+        const prevCh = pos > 0 ? qFold[pos - 1] : ' ';
+        const nextCh = pos + al.length < qFold.length ? qFold[pos + al.length] : ' ';
+        if (!/[a-z0-9]/.test(prevCh) && !/[a-z0-9]/.test(nextCh)) {
+          const end = pos + al.length;
+          const overlaps = hits.some(function (h) { return !(end <= h.pos || pos >= h.end); });
+          if (!overlaps) {
+            hits.push({ id: BP_PALACE_ALIAS_TO_ID[al], pos: pos, end: end });
+          }
+        }
+        pos += al.length;
+      }
+    }
+    hits.sort(function (a, b) { return a.pos - b.pos; });
+    intent.palaceMentions = hits.map(function (h) { return h.id; });
+
+    if (hits.length >= 2) {
+      intent.from = hits[0].id;
+      intent.to = hits[1].id;
+    } else if (hits.length === 1) {
+      const h = hits[0];
+      const before = qFold.slice(0, h.pos).trim();
+      const after = qFold.slice(h.end).trim();
+      if (/\b(?:vao|nhap|den|sang|toi|xung|chieu|tai|o)\s*$/.test(before)) {
+        intent.to = h.id;
+      } else if (/^(?:phi|tu hoa|hoa|chuyen|vao|nhap)\b/.test(after)) {
+        intent.from = h.id;
+      } else {
+        intent.anyPalace = h.id;
+      }
+    }
+
+    return intent;
+  }
+
+  let BP_INDEXED = false;
+  let BP_ENTRIES = [];
+  let BP_PALACES_DATA = [];
+  let BP_PALACE_VIRTUAL_RECORDS = [];
+  let BP_SCHOOL_MAP = Object.assign({}, BP_SCHOOL_LABELS);
+
+  function splitContentParas(raw) {
+    if (Array.isArray(raw)) return raw.map(function (x) { return String(x).trim(); }).filter(Boolean);
+    if (!raw) return [];
+    const byDouble = String(raw).split(/\n\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (byDouble.length > 1) return byDouble;
+    return String(raw).split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function normalizePhiTargets(rawTargets) {
+    const out = [];
+    if (Array.isArray(rawTargets)) {
+      rawTargets.forEach(function (t) {
+        if (!t) return;
+        const tid = canonicalizeBpPalace(t.targetId || t.id || t.targetName || t.name);
+        if (!tid) return;
+        const pMeta = BP_PALACE_BY_ID[tid];
+        out.push({
+          targetId: tid,
+          targetName: t.targetName || (pMeta ? pMeta.name : tid),
+          loc: t.loc || '',
+          quyen: t.quyen || '',
+          khoa: t.khoa || '',
+          ky: t.ky || '',
+          tuHoa: t.tuHoa || ''
+        });
+      });
+    } else if (rawTargets && typeof rawTargets === 'object') {
+      BP_PALACES.forEach(function (pMeta) {
+        const t = rawTargets[pMeta.id] || rawTargets[pMeta.shortName] || rawTargets[pMeta.name];
+        if (t && typeof t === 'object') {
+          out.push({
+            targetId: pMeta.id,
+            targetName: t.targetName || pMeta.name,
+            loc: t.loc || '',
+            quyen: t.quyen || '',
+            khoa: t.khoa || '',
+            ky: t.ky || '',
+            tuHoa: t.tuHoa || ''
+          });
+        }
+      });
+    }
+    return out;
+  }
+
+  function ensureBacPhaiIndexed() {
+    if (BP_INDEXED && (BP_ENTRIES.length > 0 || BP_PALACES_DATA.length > 0)) return true;
+    const raw = global.TV_BAC_PHAI_DATA;
+    if (!raw || typeof raw !== 'object') return false;
+
+    if (raw.schools && typeof raw.schools === 'object') {
+      BP_SCHOOL_MAP = Object.assign({}, BP_SCHOOL_LABELS, raw.schools);
+    }
+
+    const rawEntries = Array.isArray(raw.entries) ? raw.entries : [];
+    BP_ENTRIES = rawEntries.map(function (e, idx) {
+      const title = String(e.title || '');
+      const tags = Array.isArray(e.tags) ? e.tags.map(String) : [];
+      const paras = splitContentParas(e.content || e.text || '');
+      const content = paras.join('\n\n');
+      const source = String(e.source || '');
+      const category = String(e.category || '');
+      const school = String(e.school || 'kham_thien');
+      const cungFromId = canonicalizeBpPalace(e.cungFrom);
+      const cungToId = canonicalizeBpPalace(e.cungTo);
+      const hoaId = canonicalizeBpHoa(e.hoa);
+      const isTuHoa = foldVN(String(e.hoa || '')).indexOf('tu hoa') !== -1 ||
+        foldVN(title).indexOf('tu hoa') !== -1 ||
+        tags.some(function (t) { return foldVN(t).indexOf('tu hoa') !== -1; });
+      const tagsJoined = tags.join(' ');
+      const allJoined = [title, category, tagsJoined, source, content].filter(Boolean).join(' ');
+
+      return {
+        idx: idx,
+        id: e.id || ('bp-' + idx),
+        school: school,
+        schoolLabel: BP_SCHOOL_MAP[school] || BP_SCHOOL_LABELS[school] || school,
+        source: source,
+        category: category,
+        title: title,
+        tags: tags,
+        cungFromId: cungFromId,
+        cungFromName: cungFromId && BP_PALACE_BY_ID[cungFromId] ? BP_PALACE_BY_ID[cungFromId].shortName : String(e.cungFrom || ''),
+        cungToId: cungToId,
+        cungToName: cungToId && BP_PALACE_BY_ID[cungToId] ? BP_PALACE_BY_ID[cungToId].shortName : String(e.cungTo || ''),
+        hoaId: hoaId,
+        hoaRaw: String(e.hoa || ''),
+        isTuHoa: isTuHoa,
+        paragraphs: paras,
+        content: content,
+        isPalace12Synth: false,
+        _titleTone: normTone(title),
+        _titleFold: foldVN(title),
+        _tagsTone: normTone(tagsJoined),
+        _tagsFold: foldVN(tagsJoined),
+        _tagFolds: tags.map(foldVN),
+        _tagTones: tags.map(normTone),
+        _contentTone: normTone(content),
+        _contentFold: foldVN(content),
+        _allTone: normTone(allJoined),
+        _allFold: foldVN(allJoined),
+        _paraTones: paras.map(normTone),
+        _paraFolds: paras.map(foldVN)
+      };
+    });
+
+    const rawPalaces = Array.isArray(raw.palaces12) ? raw.palaces12 : [];
+    const pMap = Object.create(null);
+    rawPalaces.forEach(function (p) {
+      if (!p) return;
+      const pid = canonicalizeBpPalace(p.id || p.name);
+      if (!pid) return;
+      const pMeta = BP_PALACE_BY_ID[pid];
+      const tb = p.tuHoaBasics && typeof p.tuHoaBasics === 'object' ? p.tuHoaBasics : {};
+      pMap[pid] = {
+        id: pid,
+        name: p.name || (pMeta ? pMeta.name : pid),
+        shortName: pMeta ? pMeta.shortName : (p.name || pid),
+        shortDesc: p.shortDesc || '',
+        tuHoaBasics: {
+          tuHoa: tb.tuHoa || '',
+          loc: tb.loc || '',
+          quyen: tb.quyen || '',
+          khoa: tb.khoa || '',
+          ky: tb.ky || ''
+        },
+        phiHoaTargets: normalizePhiTargets(p.phiHoaTargets)
+      };
+    });
+
+    BP_PALACES_DATA = BP_PALACES.map(function (pm) {
+      return pMap[pm.id] || {
+        id: pm.id,
+        name: pm.name,
+        shortName: pm.shortName,
+        shortDesc: '',
+        tuHoaBasics: { tuHoa: '', loc: '', quyen: '', khoa: '', ky: '' },
+        phiHoaTargets: []
+      };
+    });
+
+    // Tạo chỉ mục tra cứu nhanh từ palaces12 (12 cung phi hóa) để hỗ trợ truy vấn có cấu trúc
+    BP_PALACE_VIRTUAL_RECORDS = [];
+    BP_PALACES_DATA.forEach(function (p) {
+      p.phiHoaTargets.forEach(function (tgt) {
+        const hoaPairs = [
+          { key: 'loc', label: 'Phi Lộc', text: tgt.loc },
+          { key: 'quyen', label: 'Phi Quyền', text: tgt.quyen },
+          { key: 'khoa', label: 'Phi Khoa', text: tgt.khoa },
+          { key: 'ky', label: 'Phi Kỵ', text: tgt.ky }
+        ];
+        hoaPairs.forEach(function (hp) {
+          if (!hp.text) return;
+          const targetShort = BP_PALACE_BY_ID[tgt.targetId] ? BP_PALACE_BY_ID[tgt.targetId].shortName : tgt.targetName;
+          const isSelf = p.id === tgt.targetId;
+          const title = p.shortName + ' ' + hp.label.toLowerCase() + ' vào ' + targetShort + (isSelf ? ' (Tự Hóa bản cung)' : '');
+          const paras = splitContentParas(hp.text);
+          const content = paras.join('\n\n');
+          const tags = [];
+          const allJoined = [title, content].join(' ');
+          BP_PALACE_VIRTUAL_RECORDS.push({
+            idx: 10000 + BP_PALACE_VIRTUAL_RECORDS.length,
+            id: 'p12-' + p.id + '-' + hp.key + '-' + tgt.targetId,
+            school: 'palace_12',
+            schoolLabel: 'Phi Hóa 12 Cung',
+            source: 'Kiến thức Phi Hóa Cơ Bản 12 Cung (' + p.name + ')',
+            category: 'Phi Hóa 12 Cung',
+            title: title,
+            tags: tags,
+            cungFromId: p.id,
+            cungFromName: p.shortName,
+            cungToId: tgt.targetId,
+            cungToName: targetShort,
+            hoaId: hp.key,
+            hoaRaw: hp.label,
+            isTuHoa: isSelf,
+            paragraphs: paras,
+            content: content,
+            isPalace12Synth: true,
+            _titleTone: normTone(title),
+            _titleFold: foldVN(title),
+            _tagsTone: normTone(tags.join(' ')),
+            _tagsFold: foldVN(tags.join(' ')),
+            _tagFolds: tags.map(foldVN),
+            _tagTones: tags.map(normTone),
+            _contentTone: normTone(content),
+            _contentFold: foldVN(content),
+            _allTone: normTone(allJoined),
+            _allFold: foldVN(allJoined),
+            _paraTones: paras.map(normTone),
+            _paraFolds: paras.map(foldVN)
+          });
+        });
+      });
+    });
+
+    BP_INDEXED = true;
+    return true;
+  }
+
+  function scoreBacPhaiRecord(rec, qTone, qFold, hasDiacritics, qTokensFold, qTokensTone, meaningTokensFold, intent) {
+    let score = 0;
+
+    // 1. Exact phrase & title/tag/content matching
+    if (rec._titleTone === qTone) score += 26000;
+    else if (rec._titleFold === qFold) score += hasDiacritics ? 15000 : 23000;
+    else if (hasWordMatch(rec._titleTone, qTone)) score += 16000;
+    else if (hasWordMatch(rec._titleFold, qFold)) score += hasDiacritics ? 9000 : 14000;
+
+    for (let ti = 0; ti < rec._tagTones.length; ti++) {
+      if (rec._tagTones[ti] === qTone) { score += 15000; break; }
+      if (rec._tagFolds[ti] === qFold) { score += hasDiacritics ? 8500 : 13000; break; }
+    }
+    if (hasWordMatch(rec._tagsTone, qTone)) score += 9000;
+    else if (hasWordMatch(rec._tagsFold, qFold)) score += hasDiacritics ? 4500 : 7500;
+
+    if (hasWordMatch(rec._contentTone, qTone)) score += 7000;
+    else if (hasWordMatch(rec._contentFold, qFold)) score += hasDiacritics ? 3000 : 5200;
+
+    // 2. Structured intent matching (cungFrom + hoa + cungTo)
+    let intentScore = 0;
+    const fromHit = Boolean(intent.from && rec.cungFromId === intent.from);
+    const toHit = Boolean(intent.to && rec.cungToId === intent.to);
+    const anyPalaceHit = Boolean(intent.anyPalace && (rec.cungFromId === intent.anyPalace || rec.cungToId === intent.anyPalace));
+    const hoaHit = Boolean(intent.hoa && (rec.hoaId === intent.hoa || (intent.isTuHoa && rec.isTuHoa)));
+    const hoaMismatch = Boolean(intent.hoa && rec.hoaId && !hoaHit && !(intent.hoa === 'tu_hoa' && rec.isTuHoa));
+
+    // Với card tổng hợp 12 cung: nếu truy vấn chỉ định rõ 1 Hóa (Lộc/Quyền/Khoa/Kỵ), loại bỏ các Hóa khác cùng cặp cung
+    if (rec.isPalace12Synth && hoaMismatch) {
+      return 0;
+    }
+
+    if (fromHit) intentScore += 5500;
+    if (toHit) intentScore += 5500;
+    if (fromHit && toHit) intentScore += 8000;
+    if (anyPalaceHit) intentScore += 3200;
+    if (hoaHit) intentScore += 4500;
+    if ((fromHit || toHit || anyPalaceHit) && hoaHit) intentScore += 4000;
+    if (intent.isTuHoa && rec.isTuHoa) intentScore += 4500;
+
+    score += intentScore;
+
+    // 3. Token-level fallback matching
+    if (qTokensFold.length >= 2) {
+      if (hasAllWords(rec._titleTone, qTokensTone) || hasAllWords(rec._tagsTone, qTokensTone)) {
+        score += 5500;
+      } else if (hasAllWords(rec._titleFold, qTokensFold) || hasAllWords(rec._tagsFold, qTokensFold)) {
+        score += hasDiacritics ? 3200 : 4800;
+      } else if (hasAllWords(rec._allTone, qTokensTone)) {
+        score += 3800;
+      } else if (hasAllWords(rec._allFold, qTokensFold)) {
+        score += hasDiacritics ? 2000 : 3200;
+      } else if (meaningTokensFold.length >= 2 && hasAllWords(rec._allFold, meaningTokensFold)) {
+        score += 2400;
+      } else if (meaningTokensFold.length >= 2) {
+        let mHits = 0;
+        for (let mi = 0; mi < meaningTokensFold.length; mi++) {
+          if (hasWordMatch(rec._allFold, meaningTokensFold[mi])) mHits++;
+        }
+        if (mHits >= Math.ceil(meaningTokensFold.length * 0.65) && (mHits >= 2 || intentScore > 0)) {
+          score += mHits * 700;
+        }
+      }
+    } else if (qTokensFold.length === 1 && score === 0) {
+      if (hasWordMatch(rec._allTone, qTone)) score += 3000;
+      else if (hasWordMatch(rec._allFold, qFold)) score += 1800;
+    }
+
+    // Ưu tiên tài liệu chuyên sâu (entries) hơn card tổng hợp 12 cung khi có match
+    if (score > 0 && !rec.isPalace12Synth) {
+      score += 6000;
+    }
+
+    return score;
+  }
+
+  function executeBacPhaiSearch(rawQuery, schoolFilter) {
+    const empty = {
+      query: '',
+      hasDiacritics: false,
+      highlightTerms: [],
+      intent: null,
+      counts: { all: 0, kham_thien: 0, luong_phai: 0, sach_672: 0 },
+      results: [],
+      totalMatches: 0
+    };
+    if (!ensureBacPhaiIndexed()) return empty;
+
+    const qClean = (rawQuery && typeof rawQuery === 'string') ? rawQuery.trim().replace(/\s+/g, ' ') : '';
+    const school = schoolFilter || 'all';
+
+    // Nếu ô tìm kiếm trống: hiển thị các bài nền tảng Bắc Phái theo bộ lọc trường phái
+    if (!qClean) {
+      const counts = { all: BP_ENTRIES.length, kham_thien: 0, luong_phai: 0, sach_672: 0 };
+      const list = [];
+      for (let i = 0; i < BP_ENTRIES.length; i++) {
+        const r = BP_ENTRIES[i];
+        if (hasOwn(counts, r.school)) counts[r.school]++;
+        if (school === 'all' || r.school === school) {
+          list.push({ record: r, score: 1000 - i });
+        }
+      }
+      const formatted = list.map(function (it) {
+        const r = it.record;
+        const shown = r.paragraphs.slice(0, 3);
+        return {
+          record: r,
+          score: it.score,
+          shownParagraphsHtml: shown.map(escapeHtml),
+          hiddenCount: Math.max(0, r.paragraphs.length - shown.length),
+          highlightTerms: [],
+          hasDiacritics: false
+        };
+      });
+      return {
+        query: '',
+        hasDiacritics: false,
+        highlightTerms: [],
+        intent: null,
+        counts: counts,
+        results: formatted,
+        totalMatches: formatted.length
+      };
+    }
+
+    const qTone = normTone(qClean);
+    const qFold = foldVN(qClean);
+    if (!qFold) return empty;
+    const hasDiacritics = qTone !== qFold;
+    const qTokensFold = qFold.split(' ').filter(Boolean);
+    const qTokensTone = qTone.split(' ').filter(Boolean);
+    const meaningTokensFold = qTokensFold.filter(function (t) { return t.length >= 2 && !BP_STOP_WORDS.has(t); });
+    const intent = parseBacPhaiIntent(qFold);
+
+    const highlightTerms = [qClean];
+    qTokensFold.forEach(function (tk) {
+      if (tk.length >= 2 && !BP_STOP_WORDS.has(tk) && highlightTerms.indexOf(tk) === -1) {
+        highlightTerms.push(tk);
+      }
+    });
+
+    const pool = BP_ENTRIES.concat(BP_PALACE_VIRTUAL_RECORDS);
+    const scoredAll = [];
+    for (let i = 0; i < pool.length; i++) {
+      const r = pool[i];
+      const sc = scoreBacPhaiRecord(r, qTone, qFold, hasDiacritics, qTokensFold, qTokensTone, meaningTokensFold, intent);
+      if (sc > 0) {
+        scoredAll.push({ record: r, score: sc });
+      }
+    }
+
+    scoredAll.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.record.isPalace12Synth !== b.record.isPalace12Synth) {
+        return a.record.isPalace12Synth ? 1 : -1;
+      }
+      return a.record.idx - b.record.idx;
+    });
+
+    const counts = { all: 0, kham_thien: 0, luong_phai: 0, sach_672: 0 };
+    const filtered = [];
+    for (let i = 0; i < scoredAll.length; i++) {
+      const item = scoredAll[i];
+      const r = item.record;
+      counts.all++;
+      if (hasOwn(counts, r.school)) counts[r.school]++;
+      if (school === 'all' || r.school === school) {
+        filtered.push(item);
+      }
+    }
+
+    const formatted = filtered.slice(0, 120).map(function (item) {
+      const r = item.record;
+      const paras = r.paragraphs;
+      let shown = paras.slice(0, 3);
+      if (paras.length > 3) {
+        const matchedParas = [];
+        for (let pi = 0; pi < paras.length; pi++) {
+          if (hasWordMatch(r._paraTones[pi], qTone) || (!hasDiacritics && hasWordMatch(r._paraFolds[pi], qFold)) ||
+            (meaningTokensFold.length && meaningTokensFold.some(function (t) { return hasWordMatch(r._paraFolds[pi], t); }))) {
+            matchedParas.push(paras[pi]);
+            if (matchedParas.length >= 3) break;
+          }
+        }
+        if (matchedParas.length > 0) shown = matchedParas;
+      }
+      return {
+        record: r,
+        score: item.score,
+        shownParagraphsHtml: shown.map(function (p) { return highlightTextSafe(p, highlightTerms, hasDiacritics); }),
+        hiddenCount: Math.max(0, paras.length - shown.length),
+        highlightTerms: highlightTerms,
+        hasDiacritics: hasDiacritics
+      };
+    });
+
+    return {
+      query: qClean,
+      hasDiacritics: hasDiacritics,
+      highlightTerms: highlightTerms,
+      intent: intent,
+      counts: counts,
+      results: formatted,
+      totalMatches: filtered.length
+    };
+  }
+
+  global.executeBacPhaiSearch = executeBacPhaiSearch;
+
+  // -------------------------------------------------------------------------
   // 5. CSS ĐỒNG BỘ LIGHT & DARK MODE (WCAG AA >= 4.5:1) + MODAL DRAWER
   // -------------------------------------------------------------------------
   function injectDictStyles() {
@@ -905,6 +1534,318 @@
   background: #92400E;
   color: #FFFFFF;
   border-color: #78350F;
+}
+.tvdict-mode-bp {
+  border-color: #60A5FA;
+  color: #1E3A8A;
+  background: #EFF6FF;
+}
+.tvdict-mode-bp:hover {
+  background: #DBEAFE;
+  color: #1E3A8A;
+  border-color: #3B82F6;
+}
+.tvdict-mode-bp.on {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1E40AF;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+#tv-dict-search-box.tvdict-is-bp .tvdict-input-row,
+#tv-dict-search-box.tvdict-is-bp .tvdict-quick-wrap {
+  display: none;
+}
+
+/* BẮC PHÁI PANEL (KHÂM THIÊN TỨ HÓA & PHI TINH LƯƠNG PHÁI) */
+.tvdict-bp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tvdict-bp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+  border: 1.5px solid #93C5FD;
+  border-radius: 9px;
+}
+.tvdict-bp-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #1E3A8A;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tvdict-bp-subtitle-badge {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #DBEAFE;
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
+}
+.tvdict-bp-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tvdict-bp-subtab {
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E293B;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tvdict-bp-subtab:hover {
+  background: #E2E8F0;
+  border-color: #64748B;
+}
+.tvdict-bp-subtab.on {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1E40AF;
+}
+.tvdict-bp-search-row {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+}
+#tvdict-bp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 50px !important;
+  padding: 0 15px !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  border: 2px solid #2563EB !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  outline: none;
+}
+#tvdict-bp-input:focus {
+  border-color: #1D4ED8 !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2) !important;
+}
+#tvdict-bp-input::placeholder {
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #64748B !important;
+  opacity: 1 !important;
+}
+#tvdict-bp-clear {
+  height: 50px !important;
+  padding: 0 16px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  background: #F1F5F9;
+  color: #1E293B;
+  border: 1.5px solid #94A3B8;
+  border-radius: 8px !important;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#tvdict-bp-clear:hover {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-color: #DC2626;
+}
+.tvdict-bp-chips,
+.tvdict-bp-schools,
+.tvdict-bp-palace-bar,
+.tvdict-bp-hoa-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.tvdict-bp-chip {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 16px;
+  border: 1px solid #93C5FD;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tvdict-bp-chip:hover {
+  background: #DBEAFE;
+  border-color: #2563EB;
+}
+.tvdict-bp-school-btn,
+.tvdict-bp-palace-btn,
+.tvdict-bp-hoa-btn {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 18px;
+  border: 1.5px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1E293B;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tvdict-bp-school-btn:hover,
+.tvdict-bp-palace-btn:hover,
+.tvdict-bp-hoa-btn:hover {
+  background: #E2E8F0;
+  border-color: #64748B;
+}
+.tvdict-bp-school-btn.on,
+.tvdict-bp-palace-btn.on,
+.tvdict-bp-hoa-btn.on {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1E40AF;
+}
+.tvdict-bp-card {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-left: 4px solid #2563EB;
+  border-radius: 8px;
+  padding: 15px 17px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+.tvdict-bp-card.school-kham_thien { border-left-color: #2563EB; }
+.tvdict-bp-card.school-luong_phai { border-left-color: #059669; }
+.tvdict-bp-card.school-sach_672 { border-left-color: #B45309; }
+.tvdict-bp-card.school-palace_12 { border-left-color: #7C3AED; }
+.tvdict-bp-badge-kham_thien { background: #EFF6FF; color: #1E40AF; border: 1px solid #60A5FA; }
+.tvdict-bp-badge-luong_phai { background: #ECFDF5; color: #065F46; border: 1px solid #10B981; }
+.tvdict-bp-badge-sach_672 { background: #FEF3C7; color: #78350F; border: 1px solid #D97706; }
+.tvdict-bp-badge-palace_12 { background: #F5F3FF; color: #5B21B6; border: 1px solid #A78BFA; }
+.tvdict-bp-meta-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+}
+.tvdict-bp-source-line {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 8px;
+}
+.tvdict-bp-core-card {
+  background: #F8FAFC;
+  border: 1.5px solid #93C5FD;
+  border-radius: 9px;
+  padding: 15px 17px;
+}
+.tvdict-bp-core-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tvdict-bp-core-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1E3A8A;
+}
+.tvdict-bp-jump-btn {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #60A5FA;
+  background: #EFF6FF;
+  color: #1E40AF;
+  cursor: pointer;
+}
+.tvdict-bp-jump-btn:hover { background: #DBEAFE; }
+.tvdict-bp-core-desc {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #1E293B;
+  margin-bottom: 10px;
+}
+.tvdict-bp-hoa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tvdict-bp-hoa-row {
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1E293B;
+}
+.tvdict-bp-hoa-row.hoa-loc { border-left: 3.5px solid #059669; }
+.tvdict-bp-hoa-row.hoa-quyen { border-left: 3.5px solid #D97706; }
+.tvdict-bp-hoa-row.hoa-khoa { border-left: 3.5px solid #2563EB; }
+.tvdict-bp-hoa-row.hoa-ky { border-left: 3.5px solid #DC2626; }
+.tvdict-bp-hoa-row.hoa-tu_hoa { border-left: 3.5px solid #7C3AED; }
+.tvdict-bp-hoa-pill {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+.tvdict-bp-hoa-pill.hoa-loc { background: #DCFCE7; color: #065F46; }
+.tvdict-bp-hoa-pill.hoa-quyen { background: #FEF3C7; color: #92400E; }
+.tvdict-bp-hoa-pill.hoa-khoa { background: #DBEAFE; color: #1E40AF; }
+.tvdict-bp-hoa-pill.hoa-ky { background: #FEE2E2; color: #991B1B; }
+.tvdict-bp-hoa-pill.hoa-tu_hoa { background: #EDE9FE; color: #5B21B6; }
+.tvdict-bp-targets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tvdict-bp-target-card {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tvdict-bp-target-card.is-self {
+  border-color: #8B5CF6;
+  background: #FAF5FF;
+}
+.tvdict-bp-target-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0F172A;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #CBD5E1;
 }
 .tvdict-quick-wrap {
   display: flex;
@@ -1292,6 +2233,60 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .
 body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(b, strong) {
   color: #FDE68A !important;
 }
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode-bp {
+  background: #1E293B !important;
+  color: #93C5FD !important;
+  border-color: #3B82F6 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode-bp.on {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #60A5FA !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-head {
+  background: #0F172A !important;
+  border-color: #3B82F6 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-title,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-core-title {
+  color: #93C5FD !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-subtitle-badge {
+  background: #1E3A8A !important;
+  color: #DBEAFE !important;
+  border-color: #3B82F6 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box #tvdict-bp-input {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #3B82F6 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(#tvdict-bp-clear, .tvdict-bp-subtab, .tvdict-bp-school-btn, .tvdict-bp-palace-btn, .tvdict-bp-hoa-btn, .tvdict-bp-chip, .tvdict-bp-jump-btn) {
+  background: #0F172A !important;
+  color: #E2E8F0 !important;
+  border-color: #475569 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(.tvdict-bp-subtab.on, .tvdict-bp-school-btn.on, .tvdict-bp-palace-btn.on, .tvdict-bp-hoa-btn.on) {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #60A5FA !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(.tvdict-bp-card, .tvdict-bp-core-card, .tvdict-bp-target-card, .tvdict-bp-hoa-row) {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-target-card.is-self {
+  border-color: #A78BFA !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(.tvdict-bp-core-desc, .tvdict-bp-target-head, .tvdict-bp-source-line) {
+  color: #CBD5E1 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-bp-meta-tag {
+  background: #1E293B !important;
+  color: #CBD5E1 !important;
+  border-color: #475569 !important;
+}
 
 @media (max-width: 768px) {
   #tv-dict-search-box { padding: 14px 12px; }
@@ -1302,14 +2297,19 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
   #tvdict-clear, .tvdict-clear-btn { height: 48px !important; padding: 0 12px !important; font-size: 14px !important; }
   .tvdict-item-card { padding: 13px 13px; }
   .tvdict-card-body { font-size: 15px; line-height: 1.68; }
+  .tvdict-bp-targets-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   #tv-dict-search-box { padding: 12px 10px; }
-  .tvdict-input-row { gap: 6px; }
+  .tvdict-input-row, .tvdict-bp-search-row { gap: 6px; }
+  #tvdict-bp-input { height: 46px !important; font-size: 15.5px !important; padding: 0 11px !important; }
+  #tvdict-bp-clear { height: 46px !important; padding: 0 11px !important; font-size: 13.5px !important; }
   .tvdict-mode { flex: 1 1 auto; text-align: center; font-size: 13px; padding: 7px 8px; }
   .tvdict-ftab { font-size: 12.5px; padding: 6px 10px; }
   .tvdict-qtag { font-size: 13px; padding: 4px 9px; }
   .tvdict-card-title { font-size: 15.5px; }
+  .tvdict-bp-subtab { flex: 1 1 100%; text-align: center; font-size: 13px; padding: 8px 10px; }
+  .tvdict-bp-palace-btn { flex: 1 1 calc(33.33% - 6px); text-align: center; font-size: 12.5px; padding: 6px 6px; }
 }
 `;
     document.head.appendChild(st);
@@ -1343,6 +2343,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         <button type="button" class="tvdict-mode on" data-m="s"><i class="fas fa-search" aria-hidden="true"></i> Tra Cứu 2 Chiều</button>
         <button type="button" class="tvdict-mode" data-m="t"><i class="fas fa-star" aria-hidden="true"></i> Chọn Nhanh Theo Sao</button>
         <button type="button" class="tvdict-mode" data-m="b"><i class="fas fa-book" aria-hidden="true"></i> Duyệt Bửu Đình A–P</button>
+        <button type="button" class="tvdict-mode tvdict-mode-bp" data-m="bp"><i class="fas fa-compass" aria-hidden="true"></i> Từ Điển Bắc Phái</button>
       </div>
       <div class="tvdict-quick-wrap">
         <div class="tvdict-quick-tags">
@@ -1435,6 +2436,17 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     const DEBOUNCE_DELAY = 180;
     const PAGE_SIZE = 25;
 
+    // Trạng thái riêng cho tab Từ Điển Bắc Phái
+    let bpView = 'search'; // 'search' | 'palaces12'
+    let bpQuery = '';
+    let bpSchool = 'all'; // 'all' | 'kham_thien' | 'luong_phai' | 'sach_672'
+    let bpPalaceId = 'menh';
+    let bpHoaFilter = 'all'; // 'all' | 'loc' | 'quyen' | 'khoa' | 'ky' | 'tu_hoa'
+    let bpVisibleLimit = 20;
+    let bpDebounceTimer = null;
+    let bpIsComposing = false;
+    let currentBpResults = [];
+
     function getVaultApi() {
       return enableVaultSearch && global.TU_DIEN_VAULT ? global.TU_DIEN_VAULT : null;
     }
@@ -1468,6 +2480,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
 
     function syncModeTab(m) {
       mode = m;
+      box.classList.toggle('tvdict-is-bp', m === 'bp');
       box.querySelectorAll('.tvdict-mode[data-m]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.m === m);
       });
@@ -1487,8 +2500,18 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
 
     function setMode(m) {
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+      if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
       isComposing = false;
+      bpIsComposing = false;
       syncModeTab(m);
+      if (m === 'bp') {
+        clearVaultSearch();
+        ensureBacPhaiDataLoaded().then(function () {
+          if (mode === 'bp') renderBacPhaiView();
+        });
+        renderBacPhaiView();
+        return;
+      }
       ensureDataLoaded();
       if (m === 's') { activeFilter = 'all'; visibleLimit = 20; renderSearch(); }
       else if (m === 'b') { clearVaultSearch(); renderBrowse(); }
@@ -1850,6 +2873,346 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       }).join('');
     }
 
+    // -----------------------------------------------------------------------
+    // 6B. RENDERERS CHO TỪ ĐIỂN BẮC PHÁI (TRA CỨU + 12 CUNG PHI HÓA)
+    // -----------------------------------------------------------------------
+    function renderBacPhaiCardHtml(item, idx) {
+      const r = item.record;
+      const schoolCls = 'school-' + escapeHtml(r.school);
+      const badgeCls = 'tvdict-bp-badge-' + escapeHtml(r.school);
+      const metaTags = [];
+      if (r.cungFromName && r.cungToName) {
+        metaTags.push('<span class="tvdict-bp-meta-tag">' + escapeHtml(r.cungFromName) + ' → ' + escapeHtml(r.cungToName) + '</span>');
+      } else if (r.cungFromName) {
+        metaTags.push('<span class="tvdict-bp-meta-tag">Từ: ' + escapeHtml(r.cungFromName) + '</span>');
+      } else if (r.cungToName) {
+        metaTags.push('<span class="tvdict-bp-meta-tag">Nhập: ' + escapeHtml(r.cungToName) + '</span>');
+      }
+      if (r.hoaId && hasOwn(BP_HOA_META, r.hoaId)) {
+        const hm = BP_HOA_META[r.hoaId];
+        metaTags.push('<span class="tvdict-bp-hoa-pill hoa-' + escapeHtml(hm.cls) + '">' + escapeHtml(hm.badge) + '</span>');
+      }
+      if (r.category && r.category !== 'Phi Hóa 12 Cung') {
+        metaTags.push('<span class="tvdict-bp-meta-tag">' + escapeHtml(r.category) + '</span>');
+      }
+
+      const shownHtml = item.shownParagraphsHtml.map(function (htmlStr) {
+        return '<p class="tvdict-para">' + htmlStr + '</p>';
+      }).join('');
+
+      const hasToggle = item.hiddenCount > 0;
+      const toggleHtml = hasToggle
+        ? '<div class="tvdict-card-foot">' +
+            '<button type="button" class="tvdict-toggle-btn tvdict-bp-toggle-btn" data-bp-card-idx="' + idx + '" data-expanded="0">' +
+              'Xem đầy đủ toàn văn (' + r.paragraphs.length + ' đoạn) ▾' +
+            '</button>' +
+          '</div>'
+        : '';
+
+      return (
+        '<article class="tvdict-bp-card ' + schoolCls + '">' +
+          '<div class="tvdict-card-head">' +
+            '<div class="tvdict-card-title-wrap">' +
+              '<div class="tvdict-card-title">' + highlightTextSafe(r.title, item.highlightTerms, item.hasDiacritics) + '</div>' +
+              '<span class="tvdict-badge ' + badgeCls + '">' + escapeHtml(r.schoolLabel) + '</span>' +
+              metaTags.join('') +
+            '</div>' +
+          '</div>' +
+          (r.source ? '<div class="tvdict-bp-source-line">📖 Nguồn: ' + escapeHtml(r.source) + '</div>' : '') +
+          '<div class="tvdict-card-body" id="tvdict-bp-body-' + idx + '">' + shownHtml + '</div>' +
+          toggleHtml +
+        '</article>'
+      );
+    }
+
+    function renderBacPhaiSearchResults() {
+      const container = res.querySelector('#tvdict-bp-search-output');
+      if (!container) return;
+
+      if (!ensureBacPhaiIndexed()) {
+        container.innerHTML = '<div class="tvdict-empty-box">⏳ Đang nạp dữ liệu Từ Điển Bắc Phái (Khâm Thiên Tứ Hóa &amp; Phi Tinh Lương Phái)...</div>';
+        return;
+      }
+
+      const data = executeBacPhaiSearch(bpQuery, bpSchool);
+      currentBpResults = data.results;
+
+      const schoolTabs = [
+        { id: 'all', label: 'Tất cả', count: data.counts.all },
+        { id: 'kham_thien', label: 'Khâm Thiên', count: data.counts.kham_thien },
+        { id: 'luong_phai', label: 'Phi Tinh Lương Phái', count: data.counts.luong_phai },
+        { id: 'sach_672', label: 'Sách 672', count: data.counts.sach_672 }
+      ];
+
+      let html = '<div class="tvdict-bp-schools" role="tablist" aria-label="Lọc theo trường phái Bắc Phái">' +
+        schoolTabs.map(function (st) {
+          return '<button type="button" class="tvdict-bp-school-btn' + (bpSchool === st.id ? ' on' : '') + '" data-bp-school="' + st.id + '">' +
+            escapeHtml(st.label) + ' (' + st.count + ')</button>';
+        }).join('') +
+      '</div>';
+
+      if (data.results.length === 0) {
+        html += '<div class="tvdict-empty-box" style="margin-top:10px;">' +
+          '<i class="fas fa-exclamation-circle" aria-hidden="true"></i> Không tìm thấy mục Bắc Phái nào khớp với <b>"' + escapeHtml(bpQuery) + '"</b>' +
+          (bpSchool !== 'all' ? ' trong nhóm trường phái đang chọn. Hãy thử chọn <b>Tất cả</b>.' : '.') +
+          '<div style="margin-top:6px;font-size:13.5px;">Gợi ý: thử <i>Tự hóa lộc</i>, <i>Mệnh phi lộc vào Phu Thê</i>, <i>Ly tâm tự hóa</i>, <i>Lộc chuyển Kỵ</i> hoặc chuyển sang tab <b>1 chiều nữa — Phi Hóa Cơ Bản 12 Cung</b>.</div>' +
+        '</div>';
+        container.innerHTML = html;
+        return;
+      }
+
+      const shownCount = Math.min(bpVisibleLimit, data.results.length);
+      const summaryText = bpQuery
+        ? '🧭 Tìm thấy ' + data.results.length + ' mục Bắc Phái khớp với "' + escapeHtml(bpQuery) + '" (đang hiện ' + shownCount + '):'
+        : '📚 Danh mục kiến thức nền tảng Bắc Phái (' + data.results.length + ' chuyên mục — bấm chip gợi ý hoặc nhập từ khóa để tra nhanh):';
+
+      html += '<div class="tvdict-summary-line" style="margin-top:10px;">' + summaryText + '</div>';
+
+      const slice = data.results.slice(0, bpVisibleLimit);
+      for (let i = 0; i < slice.length; i++) {
+        html += renderBacPhaiCardHtml(slice[i], i);
+      }
+
+      if (data.results.length > bpVisibleLimit) {
+        const remain = data.results.length - bpVisibleLimit;
+        html += '<div class="tvdict-load-more-wrap">' +
+          '<button type="button" class="tvdict-load-more-btn" id="tvdict-bp-load-more">Xem thêm kết quả Bắc Phái (còn ' + remain + ' mục) ▾</button>' +
+        '</div>';
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderBacPhaiPalaces12() {
+      const container = res.querySelector('#tvdict-bp-body');
+      if (!container) return;
+
+      if (!ensureBacPhaiIndexed()) {
+        container.innerHTML = '<div class="tvdict-empty-box">⏳ Đang nạp kiến thức Phi Hóa 12 Cung...</div>';
+        return;
+      }
+
+      const selected = BP_PALACES_DATA.find(function (p) { return p.id === bpPalaceId; }) || BP_PALACES_DATA[0];
+      const hoaFilters = [
+        { id: 'all', label: 'Tất cả' },
+        { id: 'loc', label: 'Phi Lộc' },
+        { id: 'quyen', label: 'Phi Quyền' },
+        { id: 'khoa', label: 'Phi Khoa' },
+        { id: 'ky', label: 'Phi Kỵ' },
+        { id: 'tu_hoa', label: 'Tự Hóa' }
+      ];
+
+      let html = '';
+      // Thanh chọn 12 cung
+      html += '<div class="tvdict-summary-line" style="margin-bottom:6px;">🏛️ 1 chiều nữa — Chọn cung gốc để xem ý nghĩa bản cung &amp; toàn bộ Phi Hóa 12 cung đích:</div>';
+      html += '<div class="tvdict-bp-palace-bar" role="tablist" aria-label="Chọn 12 cung Bắc Phái">' +
+        BP_PALACES.map(function (pm) {
+          return '<button type="button" class="tvdict-bp-palace-btn' + (selected && selected.id === pm.id ? ' on' : '') + '" data-bp-palace="' + pm.id + '">' + escapeHtml(pm.name) + '</button>';
+        }).join('') +
+      '</div>';
+
+      // Bộ lọc Tứ Hóa
+      html += '<div class="tvdict-bp-hoa-bar" style="margin:10px 0 12px;" role="tablist" aria-label="Lọc theo Tứ Hóa">' +
+        '<span class="tvdict-qlabel">Lọc Tứ Hóa:</span>' +
+        hoaFilters.map(function (hf) {
+          return '<button type="button" class="tvdict-bp-hoa-btn' + (bpHoaFilter === hf.id ? ' on' : '') + '" data-bp-hoa="' + hf.id + '">' + escapeHtml(hf.label) + '</button>';
+        }).join('') +
+      '</div>';
+
+      if (!selected) {
+        container.innerHTML = html + '<div class="tvdict-empty-box">Chưa có dữ liệu 12 cung.</div>';
+        return;
+      }
+
+      // Khối Ý nghĩa bản cung & nguyên tắc Tứ Hóa của cung đang chọn
+      const tb = selected.tuHoaBasics || {};
+      const coreRows = [];
+      if ((bpHoaFilter === 'all' || bpHoaFilter === 'tu_hoa') && tb.tuHoa) {
+        coreRows.push({ cls: 'tu_hoa', label: 'Tự Hóa', text: tb.tuHoa });
+      }
+      if ((bpHoaFilter === 'all' || bpHoaFilter === 'loc') && tb.loc) {
+        coreRows.push({ cls: 'loc', label: 'Phi Lộc / Hóa Lộc', text: tb.loc });
+      }
+      if ((bpHoaFilter === 'all' || bpHoaFilter === 'quyen') && tb.quyen) {
+        coreRows.push({ cls: 'quyen', label: 'Phi Quyền / Hóa Quyền', text: tb.quyen });
+      }
+      if ((bpHoaFilter === 'all' || bpHoaFilter === 'khoa') && tb.khoa) {
+        coreRows.push({ cls: 'khoa', label: 'Phi Khoa / Hóa Khoa', text: tb.khoa });
+      }
+      if ((bpHoaFilter === 'all' || bpHoaFilter === 'ky') && tb.ky) {
+        coreRows.push({ cls: 'ky', label: 'Phi Kỵ / Hóa Kỵ', text: tb.ky });
+      }
+
+      html += '<div class="tvdict-bp-core-card">' +
+        '<div class="tvdict-bp-core-head">' +
+          '<div class="tvdict-bp-core-title">🧭 ' + escapeHtml(selected.name) + ' — Ý nghĩa bản cung theo Bắc Phái</div>' +
+          '<button type="button" class="tvdict-bp-jump-btn" data-bp-jump-search="' + escapeHtml(selected.shortName) + '">🔍 Tra chuyên sâu ' + escapeHtml(selected.shortName) + '</button>' +
+        '</div>' +
+        (selected.shortDesc ? '<div class="tvdict-bp-core-desc">' + escapeHtml(selected.shortDesc) + '</div>' : '') +
+        (coreRows.length > 0
+          ? '<div class="tvdict-bp-hoa-list">' + coreRows.map(function (row) {
+              return '<div class="tvdict-bp-hoa-row hoa-' + row.cls + '"><span class="tvdict-bp-hoa-pill hoa-' + row.cls + '">' + escapeHtml(row.label) + '</span>' + escapeHtml(row.text) + '</div>';
+            }).join('') + '</div>'
+          : '') +
+      '</div>';
+
+      // Danh sách Phi Hóa tới 12 cung đích
+      const targets = selected.phiHoaTargets || [];
+      const visibleTargets = targets.filter(function (t) {
+        if (bpHoaFilter === 'tu_hoa') {
+          return t.targetId === selected.id || Boolean(t.tuHoa);
+        }
+        return true;
+      });
+
+      if (visibleTargets.length > 0) {
+        html += '<div class="tvdict-summary-line" style="margin:14px 0 10px;">⚡ Phi Hóa từ <b>' + escapeHtml(selected.name) + '</b> nhập 12 cung đích:</div>';
+        html += '<div class="tvdict-bp-targets-grid">';
+        visibleTargets.forEach(function (tgt) {
+          const isSelf = tgt.targetId === selected.id;
+          const rows = [];
+          if ((bpHoaFilter === 'all' || bpHoaFilter === 'loc') && tgt.loc) rows.push({ cls: 'loc', label: 'Phi Lộc', text: tgt.loc });
+          if ((bpHoaFilter === 'all' || bpHoaFilter === 'quyen') && tgt.quyen) rows.push({ cls: 'quyen', label: 'Phi Quyền', text: tgt.quyen });
+          if ((bpHoaFilter === 'all' || bpHoaFilter === 'khoa') && tgt.khoa) rows.push({ cls: 'khoa', label: 'Phi Khoa', text: tgt.khoa });
+          if ((bpHoaFilter === 'all' || bpHoaFilter === 'ky') && tgt.ky) rows.push({ cls: 'ky', label: 'Phi Kỵ', text: tgt.ky });
+          if ((bpHoaFilter === 'all' || bpHoaFilter === 'tu_hoa') && tgt.tuHoa) rows.push({ cls: 'tu_hoa', label: 'Tự Hóa', text: tgt.tuHoa });
+          if (rows.length === 0) return;
+
+          const targetShort = BP_PALACE_BY_ID[tgt.targetId] ? BP_PALACE_BY_ID[tgt.targetId].shortName : tgt.targetName;
+          const jumpQ = isSelf
+            ? (selected.shortName + ' tự hóa')
+            : (selected.shortName + ' phi ' + (bpHoaFilter === 'loc' ? 'lộc' : (bpHoaFilter === 'quyen' ? 'quyền' : (bpHoaFilter === 'khoa' ? 'khoa' : (bpHoaFilter === 'ky' ? 'kỵ' : '')))) + ' vào ' + targetShort).replace(/\s+/g, ' ').trim();
+
+          html += '<div class="tvdict-bp-target-card' + (isSelf ? ' is-self' : '') + '">' +
+            '<div class="tvdict-bp-target-head">' +
+              '<span>' + escapeHtml(selected.shortName) + ' → ' + escapeHtml(tgt.targetName) + (isSelf ? ' <span class="tvdict-bp-hoa-pill hoa-tu_hoa">Tự Hóa Bản Cung</span>' : '') + '</span>' +
+              '<button type="button" class="tvdict-bp-jump-btn" data-bp-jump-search="' + escapeHtml(jumpQ) + '">Tra sâu</button>' +
+            '</div>' +
+            '<div class="tvdict-bp-hoa-list">' +
+              rows.map(function (rw) {
+                return '<div class="tvdict-bp-hoa-row hoa-' + rw.cls + '"><span class="tvdict-bp-hoa-pill hoa-' + rw.cls + '">' + escapeHtml(rw.label) + '</span>' + escapeHtml(rw.text) + '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        });
+        html += '</div>';
+      }
+
+      container.innerHTML = html;
+    }
+
+    function bindBacPhaiInputEvents() {
+      const bpInp = res.querySelector('#tvdict-bp-input');
+      const bpClear = res.querySelector('#tvdict-bp-clear');
+      if (!bpInp || bpInp.dataset.bound === '1') return;
+      bpInp.dataset.bound = '1';
+
+      bpInp.addEventListener('compositionstart', function () {
+        bpIsComposing = true;
+        if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
+      });
+      bpInp.addEventListener('compositionupdate', function () {
+        bpIsComposing = true;
+        if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
+      });
+      bpInp.addEventListener('compositionend', function () {
+        bpIsComposing = false;
+        bpQuery = bpInp.value.trim();
+        bpVisibleLimit = 20;
+        if (bpDebounceTimer) clearTimeout(bpDebounceTimer);
+        bpDebounceTimer = setTimeout(renderBacPhaiSearchResults, 140);
+      });
+      bpInp.addEventListener('blur', function () { bpIsComposing = false; });
+      bpInp.addEventListener('input', function (e) {
+        if (e && (e.isComposing === false || e.inputType === 'insertFromPaste')) bpIsComposing = false;
+        if (bpIsComposing || (e && e.isComposing)) return;
+        bpQuery = bpInp.value.trim();
+        bpVisibleLimit = 20;
+        if (bpDebounceTimer) clearTimeout(bpDebounceTimer);
+        bpDebounceTimer = setTimeout(renderBacPhaiSearchResults, 150);
+      });
+      bpInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          if (bpIsComposing || e.isComposing) return;
+          e.preventDefault();
+          if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
+          bpQuery = bpInp.value.trim();
+          bpVisibleLimit = 20;
+          renderBacPhaiSearchResults();
+        }
+      });
+
+      if (bpClear) {
+        bpClear.addEventListener('click', function () {
+          if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
+          bpIsComposing = false;
+          bpQuery = '';
+          bpSchool = 'all';
+          bpVisibleLimit = 20;
+          bpInp.value = '';
+          renderBacPhaiSearchResults();
+          try { bpInp.focus(); } catch (e) {}
+        });
+      }
+    }
+
+    function renderBacPhaiView() {
+      res.style.display = 'block';
+      const quickChips = [
+        'Tự hóa lộc',
+        'Mệnh phi lộc vào Phu Thê',
+        'Ly tâm tự hóa',
+        'Hướng tâm tự hóa',
+        'Lộc chuyển Kỵ',
+        'Tật Ách phi Kỵ'
+      ];
+
+      // Dựng khung giao diện Bắc Phái (chỉ dựng lại khi chuyển tab con hoặc chưa có shell)
+      const existingView = res.querySelector('.tvdict-bp-panel');
+      if (!existingView || existingView.dataset.bpView !== bpView) {
+        let bodyHtml = '';
+        if (bpView === 'search') {
+          bodyHtml =
+            '<div class="tvdict-bp-search-row">' +
+              '<input type="text" id="tvdict-bp-input" autocomplete="off" spellcheck="false" ' +
+                     'aria-label="Tra cứu kiến thức Khâm Thiên Tứ Hóa và Phi Tinh Lương Phái" ' +
+                     'value="' + escapeHtml(bpQuery) + '" ' +
+                     'placeholder="Tra Khâm Thiên &amp; Phi Tinh... VD: Tự hóa lộc, Mệnh phi lộc vào phu thê, Lộc chuyển Kỵ...">' +
+              '<button type="button" id="tvdict-bp-clear" aria-label="Xóa từ khóa Bắc Phái"><i class="fas fa-times" aria-hidden="true"></i> Xóa</button>' +
+            '</div>' +
+            '<div class="tvdict-bp-chips">' +
+              '<span class="tvdict-qlabel">⚡ Tra nhanh:</span>' +
+              quickChips.map(function (ch) {
+                return '<button type="button" class="tvdict-bp-chip" data-bp-q="' + escapeHtml(ch) + '">' + escapeHtml(ch) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div id="tvdict-bp-search-output"></div>';
+        } else {
+          bodyHtml = '<div id="tvdict-bp-body"></div>';
+        }
+
+        res.innerHTML =
+          '<div class="tvdict-bp-panel" data-bp-view="' + bpView + '">' +
+            '<div class="tvdict-bp-head">' +
+              '<div class="tvdict-bp-title"><i class="fas fa-compass" aria-hidden="true"></i> TỪ ĐIỂN BẮC PHÁI</div>' +
+              '<span class="tvdict-bp-subtitle-badge">Gồm kiến thức Khâm Thiên Tứ Hóa &amp; Phi Tinh Lương Phái</span>' +
+            '</div>' +
+            '<div class="tvdict-bp-subtabs" role="tablist" aria-label="Chế độ xem Từ Điển Bắc Phái">' +
+              '<button type="button" class="tvdict-bp-subtab' + (bpView === 'search' ? ' on' : '') + '" data-bp-view="search">🔍 Tra cứu Khâm Thiên &amp; Phi Tinh Lương Phái</button>' +
+              '<button type="button" class="tvdict-bp-subtab' + (bpView === 'palaces12' ? ' on' : '') + '" data-bp-view="palaces12">🏛️ 1 chiều nữa — Phi Hóa Cơ Bản 12 Cung</button>' +
+            '</div>' +
+            bodyHtml +
+          '</div>';
+      }
+
+      if (bpView === 'search') {
+        bindBacPhaiInputEvents();
+        renderBacPhaiSearchResults();
+      } else {
+        renderBacPhaiPalaces12();
+      }
+    }
+
     res.addEventListener('click', function (e) {
       const btn = e.target.closest('button');
       if (!btn) return;
@@ -1964,6 +3327,80 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         }
         return;
       }
+
+      // Tương tác bên trong tab Từ Điển Bắc Phái
+      if (btn.dataset.bpView) {
+        bpView = btn.dataset.bpView === 'palaces12' ? 'palaces12' : 'search';
+        renderBacPhaiView();
+        return;
+      }
+
+      if (btn.dataset.bpQ !== undefined) {
+        bpView = 'search';
+        bpQuery = btn.dataset.bpQ;
+        bpVisibleLimit = 20;
+        const bpInp = res.querySelector('#tvdict-bp-input');
+        if (bpInp) bpInp.value = bpQuery;
+        renderBacPhaiSearchResults();
+        return;
+      }
+
+      if (btn.dataset.bpSchool) {
+        bpSchool = btn.dataset.bpSchool;
+        bpVisibleLimit = 20;
+        renderBacPhaiSearchResults();
+        return;
+      }
+
+      if (btn.id === 'tvdict-bp-load-more') {
+        bpVisibleLimit += PAGE_SIZE;
+        renderBacPhaiSearchResults();
+        return;
+      }
+
+      if (btn.classList.contains('tvdict-bp-toggle-btn') && btn.dataset.bpCardIdx !== undefined) {
+        const idx = parseInt(btn.dataset.bpCardIdx, 10);
+        const item = currentBpResults[idx];
+        const bodyEl = document.getElementById('tvdict-bp-body-' + idx);
+        if (item && bodyEl) {
+          const r = item.record;
+          const expanded = btn.dataset.expanded === '1';
+          if (expanded) {
+            bodyEl.innerHTML = item.shownParagraphsHtml.map(function (htmlStr) {
+              return '<p class="tvdict-para">' + htmlStr + '</p>';
+            }).join('');
+            btn.dataset.expanded = '0';
+            btn.textContent = 'Xem đầy đủ toàn văn (' + r.paragraphs.length + ' đoạn) ▾';
+          } else {
+            bodyEl.innerHTML = renderParagraphListHtml(r.paragraphs, item.highlightTerms, item.hasDiacritics);
+            btn.dataset.expanded = '1';
+            btn.textContent = 'Thu gọn ▴';
+          }
+        }
+        return;
+      }
+
+      if (btn.dataset.bpPalace) {
+        bpPalaceId = btn.dataset.bpPalace;
+        renderBacPhaiPalaces12();
+        return;
+      }
+
+      if (btn.dataset.bpHoa) {
+        bpHoaFilter = btn.dataset.bpHoa;
+        renderBacPhaiPalaces12();
+        return;
+      }
+
+      if (btn.dataset.bpJumpSearch) {
+        bpView = 'search';
+        bpQuery = btn.dataset.bpJumpSearch;
+        bpSchool = 'all';
+        bpVisibleLimit = 20;
+        renderBacPhaiView();
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
     });
 
     global.addEventListener('tvdict:data-ready', function () {
@@ -1971,6 +3408,11 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       if (mode === 's' && inp.value.trim()) renderSearch();
       else if (mode === 'b') renderBrowse();
       else if (mode === 't') renderAllStars();
+    });
+
+    global.addEventListener('tvdict:bacphai-ready', function () {
+      ensureBacPhaiIndexed();
+      if (mode === 'bp') renderBacPhaiView();
     });
 
     if (enableVaultSearch) {
@@ -2064,7 +3506,9 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     openModal: openModal,
     closeModal: closeModal,
     search: search,
-    ensureDataLoaded: ensureDataLoaded
+    searchBacPhai: executeBacPhaiSearch,
+    ensureDataLoaded: ensureDataLoaded,
+    ensureBacPhaiDataLoaded: ensureBacPhaiDataLoaded
   };
 
   // Chỉ auto-init trên trang Từ Điển (/tu-dien-tu-vi*) hoặc khi có sẵn #pa5-dict-top-slot

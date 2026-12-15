@@ -13,7 +13,7 @@
   // 1. State & Constants (Cleared completely on onLock / 401)
   // =========================================================================
   const TOTAL_SECTIONS = 12;
-  const DEFAULT_TOTAL_ARTICLES = 395;
+  const DEFAULT_TOTAL_ARTICLES = 396;
   const DEBOUNCE_MS = 180;
   const PAGE_SIZE = 25;
   const TIMESTAMP_PREFIX_RE = /^\s*\[(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\]\s*/;

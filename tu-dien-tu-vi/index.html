@@ -104,7 +104,7 @@
   ]
 }
 </script>
-</head><body data-dict-top-layout="1">
+</head><body data-dict-top-layout="1" data-study-mode="1">
 <div class="header-wrapper"><div class="ct-wrapper"><div class="header-inner-wrap">
 <div class="header col-md-3 col-sm-4 col-xs-12"><div id="header-inner"><a href="/" style="display:block"><img alt="Vuaquaviet" src="https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png" decoding="async"></a></div></div>
 <div class="col-md-9 col-sm-8 col-xs-12 noright"><a href="/lap-la-so-tu-vi"><img align="right" alt="Lập lá số tử vi miễn phí" height="150" src="https://media.loveitopcdn.com/2128/vui-11.png" decoding="async"></a></div></div></div></div>
@@ -568,6 +568,16 @@ body[data-dict-top-layout="1"]:is(.dark, [data-theme="dark"], .dark-mode) #tv-sa
 body[data-dict-top-layout="1"] #pa5-right-col.pa5-right-col {
   min-width: 0;
   width: 100%;
+}
+body[data-study-mode="1"] #pa5-detail-wide,
+body[data-study-mode="1"] #pa5-detail-panel .pa5-scope-switch--head,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-star-detail-card,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-detail-hook,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-detail-schools,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-personality-box,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-detail-bullets,
+body[data-study-mode="1"] #pa5-detail-panel #pa5-detail-more-bar {
+  display: none !important;
 }
 
 /* Chế độ Giao diện Tiếng Việt Dễ Hiểu (Plain-Language Board) đồng bộ y hệt Trang Chủ */
@@ -2373,8 +2383,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   // 1111111111111111111 Kết thúc lập lá số
 </script>
 <script src="../js/tu_dien_data.js?v=20261204_nav2" defer></script>
+<script src="/js/tu_dien_bac_phai_data.js?v=20261215_bp1" onerror="this.onerror=null;this.src='../js/tu_dien_bac_phai_data.js?v=20261215_bp1';" defer></script>
+<script src="/js/tu_dien_study_data.js?v=20261215_st1" onerror="this.onerror=null;this.src='../js/tu_dien_study_data.js?v=20261215_st1';" defer></script>
 <script src="/js/tu_dien_vault.js?v=20261214_xb1" onerror="this.onerror=null;this.src='../js/tu_dien_vault.js?v=20261214_xb1';" defer></script>
-<script src="/js/tu_dien_widget.js?v=20261214_v1" onerror="this.onerror=null;this.src='../js/tu_dien_widget.js?v=20261214_v1';" defer></script>
+<script src="/js/tu_dien_widget.js?v=20261215_bp1" onerror="this.onerror=null;this.src='../js/tu_dien_widget.js?v=20261215_bp1';" defer></script>
+<script src="/js/tu_dien_study_panel.js?v=20261215_st2" onerror="this.onerror=null;this.src='../js/tu_dien_study_panel.js?v=20261215_st2';" defer></script>
 </div>
 <div class="tv-seo">
 <h2>Từ điển tử vi gồm những gì?</h2>
@@ -6755,6 +6768,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   var lastObservedLeftH = 0;
 
   function balanceRightColumnOverflow() {
+    if (document.body && document.body.getAttribute('data-study-mode') === '1') return;
     if (isBalancingOverflow) return;
     var tvApp = document.getElementById('tv-app');
     if (tvApp && tvApp.classList.contains('pa5-capturing')) return;
@@ -6995,6 +7009,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
   function renderDetailPanel(R, selIdx) {
     if (!isValidPa5Chart(R) || typeof selIdx !== 'number' || !isFinite(selIdx)) return;
+    if (document.body && document.body.getAttribute('data-study-mode') === '1') {
+      if (window.VQV_STUDY_PANEL && typeof window.VQV_STUDY_PANEL.render === 'function') {
+        window.VQV_STUDY_PANEL.render({ R: R, palaceIdx: selIdx, selectedStar: selectedStar });
+      }
+      return;
+    }
     var c = R.cells[M12(selIdx)];
     if (!c) return;
     var yearNum = R.nx || 2026;
@@ -7218,7 +7238,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       gotoBtn.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (typeof window.__pa5SetCellZoom === 'function') window.__pa5SetCellZoom(false);
-        var card = document.getElementById('pa5-star-detail-card') || document.getElementById('pa5-detail-panel');
+        var card = document.getElementById('pa5-study-root') || document.getElementById('pa5-star-detail-card') || document.getElementById('pa5-detail-panel');
         if (card && card.scrollIntoView) {
           try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
         }

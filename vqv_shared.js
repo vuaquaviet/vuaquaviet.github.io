@@ -891,7 +891,7 @@
       '.vqv-luan-footer-menu', '.vqv-footer-label', '.vqv-footer-tabs',
       '#btn-copy-reading-top', '#btn-copy-reading-bottom', '.vqv-copy-btn',
       '.kt-tabs', '.tvud-tabs', '.lp-tabs', '.tvhd-tabs', '.tl-tabs', '.ev48-tabs', '.npm-tabs', '.tabs', '#tkt-lg .tabs',
-      '.acc-h', '.no-copy', '#vqv-restricted-topbar', '#vqv-home-guide-root', '#vqv-sec-guide-root', '.vqv-guide-root', 'script', 'style', 'noscript', 'button', 'input', 'select'
+      '.acc-h', '.no-copy', '#vqv-restricted-topbar', '#vqv-home-guide-root', '#vqv-sec-guide-root', '.vqv-guide-root', '.vqv-seo-accordion', '.tv-seo', 'script', 'style', 'noscript', 'button', 'input', 'select'
     ];
 
     excludeSelectors.forEach(sel => {
@@ -1457,13 +1457,14 @@
 
       // Insert bottomFooter at the bottom of reading content (never before #tv-sapo if #tv-sapo was moved above #tv-app)
       const seoEl = document.querySelector('.tv-seo');
+      const seoAnchor = (seoEl && seoEl.closest && seoEl.closest('.vqv-seo-accordion')) || seoEl;
       const sapo = document.getElementById('tv-sapo') || document.querySelector('.tv-sapo');
       const mainAnchor = document.getElementById('pa5-tl-reading') || document.getElementById('tv-app') || document.getElementById('pa5-dict-top-wrap');
       const sapoIsAfterContent = !!(sapo && (!mainAnchor || (mainAnchor.compareDocumentPosition(sapo) & 4)));
       if (sapoIsAfterContent && sapo.parentNode) {
         sapo.parentNode.insertBefore(bottomFooter, sapo);
-      } else if (seoEl && seoEl.parentNode) {
-        seoEl.parentNode.insertBefore(bottomFooter, seoEl);
+      } else if (seoAnchor && seoAnchor.parentNode) {
+        seoAnchor.parentNode.insertBefore(bottomFooter, seoAnchor);
       } else {
         const mainWrap = document.querySelector('.post-body') || document.querySelector('.main-wrapper') || document.body;
         mainWrap.appendChild(bottomFooter);
@@ -3569,7 +3570,7 @@
 
     // Hide main tool/article content while keeping Header/Menu and Footer intact
     const hideTargets = document.querySelectorAll(
-      'main, .pa5-hero-copy, #tv-app, #tdct-wrap, #m48-wrap, #ktls-app, #vqv-blog, .vqv-reading-header, .vqv-reading-footer, #vqv-home-guide-root, #vqv-sec-guide-root'
+      'main, .pa5-hero-copy, #tv-app, #tdct-wrap, #m48-wrap, #ktls-app, #vqv-blog, .vqv-reading-header, .vqv-reading-footer, #vqv-home-guide-root, #vqv-sec-guide-root, .vqv-seo-accordion'
     );
     hideTargets.forEach(function (el) {
       el.hidden = true;
@@ -3689,6 +3690,96 @@
     }, delayMs);
   }
 
+  // 9D. SITE-WIDE COLLAPSIBLE SEO ACCORDION (.tv-seo -> <details class="vqv-seo-accordion">)
+  const SEO_TOGGLE_LABEL = 'Đọc thêm phần Hướng dẫn không cần thiết';
+
+  function ensureSeoAccordionCss() {
+    if (typeof document === 'undefined') return;
+    const host = document.head || document.documentElement;
+    if (!host || document.getElementById('vqv-seo-accordion-css')) return;
+    const st = document.createElement('style');
+    st.id = 'vqv-seo-accordion-css';
+    st.textContent =
+      '.tv-seo:not([data-vqv-seo-wrapped="1"]){display:none !important}' +
+      'details.vqv-seo-accordion{display:block;width:100%;max-width:1200px;margin:18px auto 22px;padding:0;box-sizing:border-box;border:1px solid #D5DDD6;border-radius:12px;background:#FFFFFF;overflow:hidden;box-shadow:0 2px 8px rgba(4,57,39,.04)}' +
+      'details.vqv-seo-accordion>summary.vqv-seo-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;margin:0;padding:12px 16px;background:#FAF8F3;color:#334155;font-family:inherit;font-size:14px;font-weight:600;line-height:1.45;cursor:pointer;list-style:none;user-select:none;border:none;border-bottom:1px solid transparent;transition:background .18s ease,color .18s ease,border-color .18s ease}' +
+      'details.vqv-seo-accordion>summary.vqv-seo-summary::-webkit-details-marker,details.vqv-seo-accordion>summary.vqv-seo-summary::marker{display:none;content:""}' +
+      'details.vqv-seo-accordion>summary.vqv-seo-summary:hover{background:#F1F6F3;color:#064E3B}' +
+      'details.vqv-seo-accordion>summary.vqv-seo-summary:focus-visible{outline:2px solid #0F766E;outline-offset:-2px}' +
+      'details.vqv-seo-accordion[open]>summary.vqv-seo-summary{background:#F4FBF8;color:#064E3B;border-bottom-color:#D5DDD6}' +
+      '.vqv-seo-summary-text{min-width:0;flex:1 1 auto;text-align:left}' +
+      '.vqv-seo-chevron{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;border-radius:999px;background:rgba(6,78,59,.07);color:#064E3B;transition:transform .2s ease,background .18s ease}' +
+      'details.vqv-seo-accordion[open]>summary.vqv-seo-summary .vqv-seo-chevron{transform:rotate(180deg);background:rgba(6,78,59,.12)}' +
+      'details.vqv-seo-accordion:not([open])>.tv-seo{display:none !important}' +
+      'details.vqv-seo-accordion[open]>.tv-seo{display:block !important}' +
+      'details.vqv-seo-accordion>.tv-seo{max-width:100% !important;margin:0 !important;padding:22px 24px !important;border:none !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important}' +
+      'details.vqv-seo-accordion>.tv-seo>:first-child{margin-top:0 !important}' +
+      'details.vqv-seo-accordion>.tv-seo>:last-child{margin-bottom:0 !important}' +
+      '@media(max-width:768px){details.vqv-seo-accordion{margin:14px auto 18px;border-radius:10px}details.vqv-seo-accordion>summary.vqv-seo-summary{padding:11px 13px;font-size:13.5px;gap:10px}details.vqv-seo-accordion>.tv-seo{padding:16px 14px !important;font-size:15px}}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion{border-color:#334155 !important;background:#1E293B !important;box-shadow:0 2px 10px rgba(0,0,0,.22)}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>summary.vqv-seo-summary{background:#0F172A !important;color:#CBD5E1 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>summary.vqv-seo-summary:hover{background:#162235 !important;color:#FDE68A !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion[open]>summary.vqv-seo-summary{background:#0F172A !important;border-bottom-color:#334155 !important;color:#6EE7B7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion .vqv-seo-chevron{background:rgba(110,231,183,.12) !important;color:#6EE7B7 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo{background:#1E293B !important;color:#E2E8F0 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo :is(h2,h3){color:#FDE68A !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo :is(p,li){color:#E2E8F0 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo a{color:#5EEAD4 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo .tv-card{background:#0F172A !important;border-color:#334155 !important;color:#E2E8F0 !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo .tv-card h3{color:#FDE68A !important}' +
+      ':is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) details.vqv-seo-accordion>.tv-seo .tv-quote{background:#0F172A !important;border-left-color:#F59E0B !important;color:#FEF3C7 !important}';
+    host.appendChild(st);
+  }
+
+  // Wrap every .tv-seo block across all pages inside a collapsed <details class="vqv-seo-accordion">
+  function collapseSeoSections() {
+    if (typeof document === 'undefined' || !document.body) return;
+    ensureSeoAccordionCss();
+    const seoNodes = document.querySelectorAll('.tv-seo');
+    if (!seoNodes || !seoNodes.length) return;
+
+    // Remove legacy homepage toggle bar so only the unified accordion label appears
+    const legacyDrawerBar = document.getElementById('pa5-seo-drawer-bar');
+    if (legacyDrawerBar && legacyDrawerBar.parentNode) {
+      legacyDrawerBar.parentNode.removeChild(legacyDrawerBar);
+    }
+
+    seoNodes.forEach(function (seoEl) {
+      if (!seoEl || !seoEl.parentNode) return;
+      if (seoEl.closest && seoEl.closest('.vqv-seo-accordion')) {
+        seoEl.setAttribute('data-vqv-seo-wrapped', '1');
+        return;
+      }
+
+      // Unhide homepage #pa5-seo-section so <details> controls visibility cleanly
+      if (seoEl.hasAttribute('hidden')) {
+        seoEl.removeAttribute('hidden');
+      }
+      seoEl.hidden = false;
+
+      const details = document.createElement('details');
+      details.className = 'vqv-seo-accordion';
+
+      const summary = document.createElement('summary');
+      summary.className = 'vqv-seo-summary';
+      summary.innerHTML =
+        '<span class="vqv-seo-summary-text">' + SEO_TOGGLE_LABEL + '</span>' +
+        '<span class="vqv-seo-chevron" aria-hidden="true">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg>' +
+        '</span>';
+
+      seoEl.parentNode.insertBefore(details, seoEl);
+      details.appendChild(summary);
+      details.appendChild(seoEl);
+      seoEl.setAttribute('data-vqv-seo-wrapped', '1');
+    });
+  }
+
+  // Inject early CSS immediately on script parse to prevent flash of unwrapped .tv-seo
+  ensureSeoAccordionCss();
+
   // 10. INITIALIZATION & RE-RENDER LISTENERS
   function init() {
     isTongLuanPage = isTongLuanContext();
@@ -3700,6 +3791,7 @@
     // Restore active chart & profile state
     restoreActiveChart();
     renderUniversalUI();
+    collapseSeoSections();
     applyViewerName();
     handleInitialHashOrRouting();
     initGuideBootstrap();
@@ -3932,6 +4024,7 @@
   }
 
   if (document.body) {
+    collapseSeoSections();
     upgradeSubpageChrome();
     // Pre-hydrate #tv-form synchronously before downstream scripts (e.g. PA5 Bento) read window.TV_R
     if (hasTvChartForm() && typeof window.run === 'function') {
