@@ -304,7 +304,7 @@
   }
 
   function computeRowAccessChip(entry) {
-    const suffix = hasAnyRestrictedDictTab(entry) ? ' · Đã lọc tab' : '';
+    const suffix = hasAnyRestrictedDictTab(entry) ? ' · Có tab khóa 🔒' : '';
     if (entry.free) {
       return {
         cls: 'is-free',
@@ -344,12 +344,12 @@
       }
     });
     if (enabledIn.length === 4) {
-      return { cls: 'is-all', text: 'Hiển thị ở cả 4 nhóm + Cao Cấp' };
+      return { cls: 'is-all', text: 'Mở tự do ở cả 4 nhóm + Cao Cấp' };
     }
     if (enabledIn.length === 0) {
-      return { cls: 'is-none', text: 'Chỉ Cao Cấp xem được tab này' };
+      return { cls: 'is-none', text: '🔒 Cần Mật khẩu Cao Cấp để mở tab này' };
     }
-    return { cls: 'is-partial', text: 'Mở tab cho: ' + enabledIn.join(', ') };
+    return { cls: 'is-partial', text: 'Mở sẵn: ' + enabledIn.join(', ') + ' (nhóm khác hiện 🔒)' };
   }
 
   function updateDictSubPanelDom() {
@@ -523,7 +523,7 @@
     return (
       '<div id="pass-dict-tabs-subpanel" class="pass-subacl-wrap" aria-label="Phân quyền chi tiết 4 chế độ Từ Điển Tử Vi">' +
         '<div class="pass-subacl-head">' +
-          '<span>📖 Phân quyền chi tiết 4 tab trong <b>Từ Điển Tử Vi</b> (mặc định tích đủ 4; bỏ tích tab nào sẽ ẩn tab đó với nhóm tương ứng)</span>' +
+          '<span>📖 Phân quyền chi tiết 4 tab trong <b>Từ Điển Tử Vi</b> (mặc định tích đủ 4; bỏ tích tab nào sẽ hiển thị khóa 🔒 (yêu cầu nhập Pass) ở tab đó với nhóm tương ứng)</span>' +
         '</div>' +
         rowsHtml +
       '</div>'

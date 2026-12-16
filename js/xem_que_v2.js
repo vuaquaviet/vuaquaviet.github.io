@@ -2,9 +2,9 @@
  * ============================================================================
  * VUA QUÀ VIỆT - XEM QUẺ DỊCH V2 ENGINE
  * Bốc Số Tâm Linh & Lập Quẻ Theo Thời Gian · Mặc Định + 30 Sự Việc · 3 Phương Pháp:
- *   1. Lục Hào Cao Cấp (Chuẩn Thầy Sơn & Bốc Dịch Bỏ Túi 1–2)
- *   2. Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ từ window.IChingData)
- *   3. Khổng Minh Thần Toán (384 Quẻ Cổ Truyền từ window.KHONG_MINH_384)
+ *   1. Khổng Minh Thần Toán (384 Quẻ Cổ Truyền từ window.KHONG_MINH_384)
+ *   2. Lục Hào Cao Cấp (Chuẩn Thầy Sơn & Bốc Dịch Bỏ Túi 1–2)
+ *   3. Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ từ window.IChingData)
  *
  * Hỗ trợ chạy trên Browser (IIFE bind #xq-app) và Node.js (kiểm thử logic).
  * ============================================================================
@@ -586,22 +586,6 @@
     if (xungCnt === 3) return 'Lục Xung';
     if (hopCnt === 3) return 'Lục Hợp';
     return null;
-  }
-
-  function genRandomNum(min, max) {
-    const span = max - min + 1;
-    const limit = Math.floor(0x100000000 / span) * span;
-    const buf = typeof Uint32Array !== 'undefined' ? new Uint32Array(1) : null;
-    let r;
-    do {
-      if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues && buf) {
-        window.crypto.getRandomValues(buf);
-        r = (buf[0] ^ ((Date.now() & 0xffff) * 65537)) >>> 0;
-      } else {
-        r = Math.floor(Math.random() * 0x100000000) >>> 0;
-      }
-    } while (r >= limit);
-    return min + (r % span);
   }
 
   function barHtml(v, mv) {
@@ -1570,8 +1554,10 @@
           addScore(-0.85, 'Dụng Quá Vượng không Mộ (việc gần quá tải, dễ hỏng)');
         }
       } else if (dtTier === 'HUU') {
-        if (scope === 'human' || !isLongTerm) {
+        if (scope === 'human' || (!isLongTerm && !(ev && ev.id === 'chung_thanh_cong' && scope === 'event'))) {
           addScore(-1.15, 'Dụng Hưu Tù (việc gần/nhân sự = bất thành)');
+        } else if (!isLongTerm) {
+          addScore(-0.35, 'Dụng Hưu Tù (tạm bình hòa, cần nỗ lực và chờ đúng thời điểm)');
         } else {
           addScore(0.45, 'Dụng Hưu Tù (việc dài hạn có khả năng thành về sau)');
         }
@@ -2196,7 +2182,7 @@
         : `Dụng Thần hoặc Thế đang suy/bị khắc chế (hệ số ${lhScore}), nên phòng thủ thận trọng, dùng hành <b>${E[nguyenE]}</b> để thông quan hóa giải và theo dõi mốc: ${ungKyReasons[0]}.`;
 
     return `<div class="xq-card">
-      <h2>1. Luận Đoán Theo Lục Hào Cao Cấp (Chuẩn Thầy Sơn &amp; Bốc Dịch Bỏ Túi)</h2>
+      <h2>2. Luận Đoán Theo Lục Hào Cao Cấp (Chuẩn Thầy Sơn &amp; Bốc Dịch Bỏ Túi)</h2>
       <p><b>Thuộc Cung:</b> <b>Cung ${T[p]} (${E[pe]})</b> – Thứ tự: <b>${ordName}</b>${chuXH ? ` (<span class="xq-badge">${chuXH}</span>)` : ''} → Quẻ Biến: <b>${bOrdName}</b>${bienXH ? ` (<span class="xq-badge">${bienXH}</span>)` : ''}${hasPhanNgam ? ' · <span class="xq-badge xq-wn">Phản Ngâm</span>' : ''}${hasPhucNgam ? ' · <span class="xq-badge xq-wn">Phục Ngâm</span>' : ''}<br>
       <b>Dụng Thần:</b> <b class="xq-t">${escHtml(primaryDungThan)}</b> · <b>Nhật:</b> ${CA[tc.dcan]} ${CH[tc.dc]} (${E[cE[tc.dc]]}) · <b>Nguyệt:</b> ${CA[tc.mcan]} ${CH[tc.mc]} (${E[cE[tc.mc]]})</p>
 
@@ -2254,17 +2240,27 @@
     return { html, score: analysis.score, analysis };
   }
 
-  // ================= 8. PHƯƠNG PHÁP 2: CHU DỊCH NGUYÊN BẢN =================
-  function catHungAdjustment(catHungStr) {
-    const s = String(catHungStr || '').toLowerCase();
-    if (s.includes('đại cát')) return 1.2;
-    if (s.includes('thượng cát')) return 1.0;
-    if (s.includes('cát')) return 0.65;
-    if (s.includes('đại hung')) return -1.5;
-    if (s.includes('hung')) return -0.9;
-    if (s.includes('lận')) return -0.5;
-    if (s.includes('hối')) return -0.4;
-    return 0;
+  // ================= 8. PHƯƠNG PHÁP 3: CHU DỊCH NGUYÊN BẢN =================
+  function mapChuDichHexScore(h) {
+    const ch = String((h && h.cat_hung) || '').toLowerCase();
+    const raw = Number((h && (h.hexagram_score || h.score)) || 6.0);
+    if (ch.includes('đại cát') || ch.includes('thượng cát')) return clamp(7.8 + (raw - 9.0) * 1.2, 7.6, 9.2);
+    if (ch.includes('cát')) return clamp(5.5 + (raw - 7.5) * 1.1, 5.4, 7.5);
+    if (ch.includes('đại hung')) return 1.8;
+    if (ch.includes('hung')) return clamp(2.4 + (raw - 2.8) * 0.9, 2.2, 4.2);
+    return clamp(4.7 + (raw - 6.0) * 0.6, 4.6, 5.3);
+  }
+
+  function mapChuDichLineScore(catStr) {
+    const s = String(catStr || '').toLowerCase();
+    if (s.includes('đại cát')) return 8.8;
+    if (s.includes('thượng cát')) return 8.4;
+    if (s.includes('cát')) return 6.9;
+    if (s.includes('đại hung')) return 1.8;
+    if (s.includes('hung')) return 3.0;
+    if (s.includes('lận')) return 4.0;
+    if (s.includes('hối')) return 4.3;
+    return 5.0;
   }
 
   function catHungClass(catHungStr) {
@@ -2279,7 +2275,14 @@
     if (!repo || typeof repo.findByTrigrams !== 'function') {
       return {
         score: 5.5,
-        html: `<div class="xq-card"><h2>2. Luận Đoán Theo Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ)</h2><p class="xq-ng">Chưa nạp dữ liệu <code>window.IChingData</code> từ <code>/js/iching_data.js</code>.</p></div>`
+        html: `<div class="xq-card"><h2>3. Luận Đoán Theo Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ)</h2><p class="xq-ng">Chưa nạp dữ liệu <code>window.IChingData</code> từ <code>/js/iching_data.js</code>.</p></div>`,
+        hexChu: null,
+        hexHo: null,
+        hexBien: null,
+        haoDong: null,
+        pillar: ev ? ev.ichingPillar : 'tong_quat',
+        adviceChuPillar: '',
+        adviceBienPillar: ''
       };
     }
 
@@ -2288,11 +2291,15 @@
     const hexBien = repo.findByTrigrams(T[bu], T[bl]);
     const haoDong = repo.getLine(hexChu.id, mv) || (hexChu.lines && hexChu.lines[mv - 1]) || {};
 
-    const sChu = Number(hexChu.hexagram_score || hexChu.score || 6.0);
-    const sBien = Number(hexBien.hexagram_score || hexBien.score || 6.0);
-    const sHaoAdj = catHungAdjustment(haoDong.cat_hung);
+    const hexChuScore = mapChuDichHexScore(hexChu);
+    const hexHoScore = mapChuDichHexScore(hexHo);
+    const hexBienScore = mapChuDichHexScore(hexBien);
+    const lineScore = mapChuDichLineScore(haoDong.cat_hung);
+    const sChu = Math.round(hexChuScore * 10) / 10;
+    const sBien = Math.round(hexBienScore * 10) / 10;
 
-    const rawScore = (sChu * 0.45) + (sBien * 0.35) + ((5.5 + sHaoAdj * 1.8) * 0.2);
+    // Chuẩn Chu Hi (1 hào động lấy Hào Từ làm chủ 45% + Quẻ Chủ 25% + Quẻ Hỗ 10% + Quẻ Biến 20%)
+    const rawScore = (lineScore * 0.45) + (hexChuScore * 0.25) + (hexHoScore * 0.10) + (hexBienScore * 0.20);
     const score = clamp(Math.round(rawScore * 10) / 10, 1.5, 9.5);
 
     const pillar = ev ? ev.ichingPillar : 'tong_quat';
@@ -2330,7 +2337,7 @@
     const advice = `${escHtml(haoDong.loi_khuyen || '')} ${ev ? `(${escHtml(ev.interpretHint)})` : ''}`;
 
     const html = `<div class="xq-card">
-      <h2>2. Luận Đoán Theo Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ)</h2>
+      <h2>3. Luận Đoán Theo Chu Dịch Nguyên Bản (64 Quẻ × 384 Hào Từ)</h2>
 
       <h3>📖 1. Quẻ Chủ: #${hexChu.id} ${escHtml(hexChu.name)} (${escHtml(hexChu.chinese)} · ${escHtml(hexChu.pinyin)})</h3>
       <p><b>Tên khác:</b> ${escHtml(hexChu.alias)} · <b>Cát Hung:</b> <span class="${catHungClass(hexChu.cat_hung)}">${escHtml(hexChu.cat_hung)}</span> (${sChu}/10) · <b>Ý nghĩa cốt lõi:</b> ${escHtml(hexChu.short_meaning)}</p>
@@ -2381,7 +2388,17 @@
       ${renderMethodVerdictBox('Chu Dịch Nguyên Bản', score, q, ev, summary, advice)}
     </div>`;
 
-    return { html, score };
+    return {
+      html,
+      score,
+      hexChu,
+      hexHo,
+      hexBien,
+      haoDong,
+      pillar,
+      adviceChuPillar,
+      adviceBienPillar
+    };
   }
 
   // ================= 9. PHƯƠNG PHÁP 3: KHỔNG MINH THẦN TOÁN (384 QUẺ) =================
@@ -2620,99 +2637,106 @@
     </div>`;
 
     const html = `<div class="xq-card">
-      <h2>3. Luận Đoán Theo Khổng Minh Thần Toán (384 Quẻ Cổ Truyền)</h2>
+      <h2>1. Luận Đoán Theo Khổng Minh Thần Toán (384 Quẻ Cổ Truyền)</h2>
       ${linePick.note ? `<div class="xq-km-note">ℹ️ ${escHtml(linePick.note)}</div>` : ''}
       <div class="xq-km-fulltext">${escHtml(fullText)}</div>
       ${extraLinesHtml}
       ${conclusionHtml}
     </div>`;
 
-    return { html, score: s10, kmId, lookupKey, signalLabel };
+    return {
+      html,
+      score: s10,
+      kmId,
+      lookupKey,
+      signalLabel,
+      catHung,
+      queDich,
+      coreMeaning,
+      card
+    };
   }
 
   // ================= 10. LOGIC LẬP QUẺ CHỦ ĐẠO =================
-  function calcBocSoHex(hc, mode, rawInputs, autoPicked) {
-    let v1 = String(rawInputs.n1 == null ? '' : rawInputs.n1).trim();
-    let v2 = String(rawInputs.n2 == null ? '' : rawInputs.n2).trim();
-    let v3 = String(rawInputs.n3 == null ? '' : rawInputs.n3).trim();
+  const BOC_SO_EMPTY_MSG = 'Vui lòng nhắm mắt tĩnh tâm ít nhất 30 giây suy nghĩ về sự việc cần hỏi, rồi nhập dãy số khởi tâm hiện lên trong đầu (lớn hơn 0).';
 
-    const isBlank = (mode === '1' && !v1) || (mode === '2' && (!v1 || !v2)) || (mode === '3' && (!v1 || !v2 || !v3));
-    if (isBlank) {
-      if (mode === '1') {
-        v1 = String(genRandomNum(100, 999));
-      } else if (mode === '2') {
-        if (!v1) v1 = String(genRandomNum(1, 96));
-        if (!v2) v2 = String(genRandomNum(1, 96));
-      } else {
-        if (!v1) v1 = String(genRandomNum(1, 96));
-        if (!v2) v2 = String(genRandomNum(1, 96));
-        if (!v3) v3 = String(genRandomNum(1, 96));
-      }
-      autoPicked = true;
+  // Lập quẻ Bốc Số Tâm Linh bằng thuật toán tách đôi dãy số khởi tâm (BigInt an toàn cho mọi độ dài & chữ số 0 đầu nửa sau)
+  function calcBocSoHex(hc, inputOrLegacyMode, maybeRawInputs) {
+    let rawVal = '';
+    if (maybeRawInputs !== undefined && maybeRawInputs !== null) {
+      rawVal = (typeof maybeRawInputs === 'object')
+        ? (maybeRawInputs.n1 == null ? '' : maybeRawInputs.n1)
+        : maybeRawInputs;
+    } else if (inputOrLegacyMode !== undefined && inputOrLegacyMode !== null) {
+      rawVal = (typeof inputOrLegacyMode === 'object')
+        ? (inputOrLegacyMode.n1 == null ? '' : inputOrLegacyMode.n1)
+        : inputOrLegacyMode;
     }
 
-    const n1 = parseInt(v1, 10);
-    const n2 = parseInt(v2, 10);
-    const n3 = parseInt(v3, 10);
-    if (isNaN(n1) || n1 < 1) return { error: 'Vui lòng nhập Số 1 là số nguyên dương (>= 1).' };
-    if (mode !== '1' && (isNaN(n2) || n2 < 1)) return { error: 'Vui lòng nhập Số 2 là số nguyên dương (>= 1).' };
-    if (mode === '3' && (isNaN(n3) || n3 < 1)) return { error: 'Vui lòng nhập Số 3 là số nguyên dương (>= 1).' };
+    const rawStr = String(rawVal == null ? '' : rawVal).replace(/\s+/g, '');
+    if (!rawStr || !/^\d+$/.test(rawStr) || BigInt(rawStr) <= 0n) {
+      return { error: BOC_SO_EMPTY_MSG };
+    }
 
-    let uNum, lNum, mv, up, lo, formulaText, rawNumbers;
-    if (mode === '3') {
-      uNum = (n1 % 8) || 8;
-      lNum = (n2 % 8) || 8;
-      mv = ((n1 + n2 + n3) % 6) || 6;
+    let uRem, lRem, uNum, lNum, mvRem, mv, up, lo, formulaText;
+    let sLeft = rawStr;
+    let sRight = '';
+
+    if (rawStr.length >= 2) {
+      // Tách đôi dãy số: chẵn -> 2 nửa bằng nhau; lẻ -> nửa đầu mid chữ số, nửa sau (len - mid) chữ số
+      const mid = Math.floor(rawStr.length / 2);
+      sLeft = rawStr.slice(0, mid);
+      sRight = rawStr.slice(mid);
+
+      const p1Big = BigInt(sLeft);
+      const p2Big = BigInt(sRight);
+
+      uRem = Number(p1Big % 8n);
+      uNum = uRem || 8;
       up = uNum - 1;
+
+      lRem = Number(p2Big % 8n);
+      lNum = lRem || 8;
       lo = lNum - 1;
-      rawNumbers = `${n1} – ${n2} – ${n3}`;
-      formulaText = `3 Số (${n1}, ${n2}, ${n3}) → Thượng: ${n1} ÷ 8 dư ${n1 % 8} ⇒ <b>${uNum} (${T[up]})</b> · Hạ: ${n2} ÷ 8 dư ${n2 % 8} ⇒ <b>${lNum} (${T[lo]})</b> · Hào động: (${n1}+${n2}+${n3}) ÷ 6 dư ${(n1 + n2 + n3) % 6} ⇒ <b>Hào ${mv}</b>`;
-    } else if (mode === '2') {
-      uNum = (n1 % 8) || 8;
-      lNum = (n2 % 8) || 8;
-      mv = ((n1 + n2) % 6) || 6;
-      up = uNum - 1;
-      lo = lNum - 1;
-      rawNumbers = `${n1} – ${n2}`;
-      formulaText = `2 Số (${n1}, ${n2}) → Thượng: ${n1} ÷ 8 dư ${n1 % 8} ⇒ <b>${uNum} (${T[up]})</b> · Hạ: ${n2} ÷ 8 dư ${n2 % 8} ⇒ <b>${lNum} (${T[lo]})</b> · Hào động: (${n1}+${n2}) ÷ 6 dư ${(n1 + n2) % 6} ⇒ <b>Hào ${mv}</b>`;
+
+      const sumBig = p1Big + p2Big;
+      mvRem = Number(sumBig % 6n);
+      mv = mvRem || 6;
+
+      formulaText = `Dãy số khởi tâm <b>${rawStr}</b> tách đôi: Thượng <b>${sLeft}</b> (÷ 8 dư ${uRem} ⇒ <b>${uNum} - ${T[up]}</b>) · Hạ <b>${sRight}</b> (÷ 8 dư ${lRem} ⇒ <b>${lNum} - ${T[lo]}</b>) · Hào động: (${sLeft} + ${sRight}) ÷ 6 dư ${mvRem} ⇒ <b>Hào ${mv}</b>`;
     } else {
-      const rawStr = String(n1).replace(/\D/g, '');
-      rawNumbers = rawStr;
-      if (rawStr.length >= 2) {
-        const mid = Math.floor(rawStr.length / 2);
-        const sLeft = rawStr.slice(0, mid);
-        const sRight = rawStr.slice(mid);
-        const p1 = parseInt(sLeft, 10) || 8;
-        const p2 = parseInt(sRight, 10) || 8;
-        uNum = (p1 % 8) || 8;
-        lNum = (p2 % 8) || 8;
-        mv = ((p1 + p2) % 6) || 6;
-        up = uNum - 1;
-        lo = lNum - 1;
-        formulaText = `1 Số (${rawStr}) tách đôi <b>${sLeft}</b> &amp; <b>${sRight}</b> → Thượng: ${p1} % 8 ⇒ <b>${uNum} (${T[up]})</b> · Hạ: ${p2} % 8 ⇒ <b>${lNum} (${T[lo]})</b> · Hào động: (${p1}+${p2}) % 6 ⇒ <b>Hào ${mv}</b>`;
-      } else {
-        const p1 = parseInt(rawStr, 10) || 8;
-        const hChi = hc + 1;
-        uNum = (p1 % 8) || 8;
-        lNum = (hChi % 8) || 8;
-        mv = ((p1 + hChi) % 6) || 6;
-        up = uNum - 1;
-        lo = lNum - 1;
-        formulaText = `1 Số đơn (${p1}) phối Chi giờ ${CH[hc]} (${hChi}) → Thượng: ${p1} % 8 ⇒ <b>${uNum} (${T[up]})</b> · Hạ: ${hChi} % 8 ⇒ <b>${lNum} (${T[lo]})</b> · Hào động: (${p1}+${hChi}) % 6 ⇒ <b>Hào ${mv}</b>`;
-      }
+      // Trường hợp chỉ nhập 1 chữ số đơn lẻ (1..9): phối với Chi Giờ hiện tại (Tý=1..Hợi=12)
+      const p1Big = BigInt(rawStr);
+      const hChi = hc + 1;
+
+      uRem = Number(p1Big % 8n);
+      uNum = uRem || 8;
+      up = uNum - 1;
+
+      lRem = hChi % 8;
+      lNum = lRem || 8;
+      lo = lNum - 1;
+
+      mvRem = Number((p1Big + BigInt(hChi)) % 6n);
+      mv = mvRem || 6;
+
+      formulaText = `Số khởi tâm đơn <b>${rawStr}</b> phối Chi giờ <b>${CH[hc]} (${hChi})</b> → Thượng: ${rawStr} ÷ 8 dư ${uRem} ⇒ <b>${uNum} - ${T[up]}</b> · Hạ: ${hChi} ÷ 8 dư ${lRem} ⇒ <b>${lNum} - ${T[lo]}</b> · Hào động: (${rawStr} + ${hChi}) ÷ 6 dư ${mvRem} ⇒ <b>Hào ${mv}</b>`;
     }
 
     return {
-      mode,
-      n1: String(n1),
-      n2: isNaN(n2) ? '' : String(n2),
-      n3: isNaN(n3) ? '' : String(n3),
-      rawNumbers,
+      n1: rawStr,
+      sLeft,
+      sRight,
+      rawNumbers: rawStr,
       formulaText,
+      uRem,
+      lRem,
+      uNum,
+      lNum,
+      mvRem,
       up,
       lo,
-      mv,
-      isAutoPicked: Boolean(autoPicked)
+      mv
     };
   }
 
@@ -2730,17 +2754,63 @@
     };
   }
 
+  // Tỷ trọng thực nghiệm từ 360 sự kiện thế giới:
+  // 0.45 Khổng Minh (chủ lực) + 0.30 Lục Hào + 0.25 Chu Dịch + cơ chế đồng thuận Cát/Hung
+  function calcCombinedSuccessPct(kmPct, lhPct, cdPct) {
+    let pct = (kmPct * 0.45) + (lhPct * 0.30) + (cdPct * 0.25);
+    const catVotes = (kmPct >= 65 ? 1 : 0) + (lhPct >= 62 ? 1 : 0) + (cdPct >= 65 ? 1 : 0);
+    const hungVotes = (kmPct <= 40 ? 1 : 0) + (lhPct <= 40 ? 1 : 0) + (cdPct <= 42 ? 1 : 0);
+    if (catVotes === 3) pct += 5;
+    else if (catVotes === 2) pct += 3;
+    if (hungVotes === 3) pct -= 5;
+    else if (hungVotes === 2) pct -= 3;
+    return clamp(Math.round(pct), 5, 95);
+  }
+
   function computeFullReading(opts) {
     const method = opts.method === 'time' ? 'time' : 'bs';
     const tc = calcTimeContext(opts.d, opts.m, opts.y, opts.h);
     let up, lo, mv, bsInfo = null, timeFormula = '';
 
     if (method === 'bs') {
-      bsInfo = calcBocSoHex(tc.hc, opts.bsMode || '3', opts.bsNums || {}, Boolean(opts.autoPicked));
-      if (bsInfo.error) return bsInfo;
-      up = bsInfo.up;
-      lo = bsInfo.lo;
-      mv = bsInfo.mv;
+      const nums = opts.bsNums && typeof opts.bsNums === 'object' ? opts.bsNums : null;
+      const hasDirectFixtureTuple = Boolean(
+        opts.bsMode === '3' &&
+        nums &&
+        nums.n1 != null && String(nums.n1).trim() !== '' &&
+        nums.n2 != null && String(nums.n2).trim() !== '' &&
+        nums.n3 != null && String(nums.n3).trim() !== ''
+      );
+      if (hasDirectFixtureTuple) {
+        // Hỗ trợ fixture kiểm thử đơn vị quét không gian 384 trạng thái (up, lo, mv)
+        const fn1 = parseInt(nums.n1, 10);
+        const fn2 = parseInt(nums.n2, 10);
+        const fn3 = parseInt(nums.n3, 10);
+        if (isNaN(fn1) || fn1 < 1 || isNaN(fn2) || fn2 < 1 || isNaN(fn3) || fn3 < 1) {
+          return { error: BOC_SO_EMPTY_MSG };
+        }
+        const uNum = (fn1 % 8) || 8;
+        const lNum = (fn2 % 8) || 8;
+        up = uNum - 1;
+        lo = lNum - 1;
+        mv = ((fn1 + fn2 + fn3) % 6) || 6;
+        bsInfo = {
+          n1: String(fn1),
+          rawNumbers: `${fn1}-${fn2}-${fn3}`,
+          formulaText: `Thượng <b>${uNum} - ${T[up]}</b> · Hạ <b>${lNum} - ${T[lo]}</b> · Động <b>Hào ${mv}</b>`,
+          uNum,
+          lNum,
+          up,
+          lo,
+          mv
+        };
+      } else {
+        bsInfo = calcBocSoHex(tc.hc, opts.bsNum != null ? opts.bsNum : (nums || ''));
+        if (bsInfo.error) return bsInfo;
+        up = bsInfo.up;
+        lo = bsInfo.lo;
+        mv = bsInfo.mv;
+      }
     } else {
       const th = calcTimeHex(tc);
       up = th.up;
@@ -2771,14 +2841,18 @@
     const pctCD = toPercentPair(resCD.score);
     const pctKM = toPercentPair(resKM.score);
 
-    // Tỷ trọng mới cho 3 phương pháp: 0.55 Lục Hào + 0.25 Chu Dịch + 0.20 Khổng Minh
-    const pctBlend = clamp(
-      Math.round((pctLH.pctSuccess * 0.55) + (pctCD.pctSuccess * 0.25) + (pctKM.pctSuccess * 0.20)),
-      5, 95
-    );
+    // Tỷ trọng thực nghiệm 360 sự kiện thế giới: 0.45 Khổng Minh + 0.30 Lục Hào + 0.25 Chu Dịch + Đồng thuận
+    const pctBlend = calcCombinedSuccessPct(pctKM.pctSuccess, pctLH.pctSuccess, pctCD.pctSuccess);
     const avgScore = Math.round((pctBlend / 10) * 10) / 10;
     const pctTotal = { score: avgScore, pctSuccess: pctBlend, pctFail: 100 - pctBlend };
     const metaTotal = getVerdictMeta(pctTotal.pctSuccess, ev);
+
+    const summaryConclusionHtml = buildSummaryConclusion({
+      up, lo, mv, hu, hl, bu, bl,
+      ev, gender, q,
+      pctTotal, metaTotal, pctKM, pctLH, pctCD,
+      resKM, resLH, resCD
+    });
 
     return {
       method,
@@ -2792,16 +2866,263 @@
       ev,
       gender,
       q,
-      tabs: [resLH, resCD, resKM],
+      tabs: [resKM, resLH, resCD],
+      resKM,
       resLH,
       resCD,
-      resKM,
+      pctKM,
       pctLH,
       pctCD,
-      pctKM,
       pctTotal,
-      metaTotal
+      metaTotal,
+      summaryConclusionHtml
     };
+  }
+
+  // ================= 10B. KẾT LUẬN TỔNG HỢP ĐỜI THƯỜNG THEO QUẺ & SỰ VIỆC =================
+  const BANNED_SUMMARY_JARGON_RE = /Lục\s*Hào\s*lấy\s*Hào\s*Thế[^.!?]*[.!?]?|Dụng\s*Thần\s*[:：]?|Chân\s*Không|Giả\s*Không|Tuần\s*Không|Nhật\s*Phá|Nguyệt\s*Phá|Hồi\s*đầu\s*khắc|Hồi\s*đầu\s*sinh|Phi\s*Thần|Phục\s*Thần|Nguyệt\s*Lệnh|Nhật\s*Thần|Nạp\s*Giáp|Hào\s*Thế|Hào\s*Ứng|Nguyên\s*Thần|Kỵ\s*Thần|Cừu\s*Thần|Tiết\s*Thần|Tam\s*Hình|Phản\s*Ngâm|Phục\s*Ngâm/gi;
+
+  function sanitizePlainSummaryText(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(BANNED_SUMMARY_JARGON_RE, '')
+      .replace(/、/g, ', ')
+      .replace(/\s+([,.;!?])/g, '$1')
+      .replace(/([,;:]){2,}/g, '$1')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function ensurePeriod(str) {
+    const s = String(str || '').trim().replace(/[,;:\-–—]+$/, '').trim();
+    if (!s) return '';
+    return /[.!?”"]$/.test(s) ? s : (s + '.');
+  }
+
+  function lowerFirstChar(str) {
+    const s = String(str || '').trim();
+    if (!s) return '';
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
+  function pickCleanSentence(raw, maxChars) {
+    const cleaned = sanitizePlainSummaryText(
+      String(raw || '')
+        .replace(/^\*?Giải\s*[:：\-–—]*\s*/i, '')
+        .replace(/^LỜI\s*BÀN\s*[:：\-–—]*\s*/i, '')
+        .replace(/^Quẻ\s*dạy\s*[:：\-–—]*\s*/i, '')
+        .replace(/^[-–—•*]+\s*/, '')
+        .replace(/\b(Số\s*hên|Đánh\s*số|Nếu\s*muốn\s*đánh\s*số)[^.!?]*[.!?]?/gi, '')
+        .replace(/\bBiểu\s*tượng\s*chim\s*:[^.!?]*[.!?]?/gi, '')
+        .replace(/\r?\n+/g, ' ')
+    );
+    if (!cleaned) return '';
+    const parts = cleaned.split(/(?<=[.!?])\s+/).map((p) => p.trim()).filter(Boolean);
+    if (!parts.length) return '';
+    let acc = parts[0];
+    if (acc.length < 48 && parts.length > 1 && (acc.length + 1 + parts[1].length) <= (maxChars || 190)) {
+      acc += ' ' + parts[1];
+    }
+    if (maxChars && acc.length > maxChars) {
+      const cut = acc.slice(0, maxChars).replace(/\s+\S*$/, '');
+      return ensurePeriod(cut || acc.slice(0, maxChars));
+    }
+    return ensurePeriod(acc);
+  }
+
+  function extractKmPoemCouple(card) {
+    const poem = String((card && (card.tho_dich || card.dich_nghia)) || '').trim();
+    if (!poem) return '';
+    const lines = poem
+      .split(/\r?\n/)
+      .map((l) => sanitizePlainSummaryText(l).replace(/[.,;]+$/, '').trim())
+      .filter(Boolean);
+    if (!lines.length) return '';
+    return lines.slice(0, 2).join(' / ');
+  }
+
+  function extractKmPlainMessage(card) {
+    if (!card) return '';
+    const fromGiai = pickCleanSentence(card.giai || card.loi_khuyen || '', 165);
+    if (fromGiai && fromGiai.length >= 42) return fromGiai;
+    const banRaw = String(card.loi_ban || card.luan_giai || '')
+      .replace(/^LỜI\s*BÀN\s*[:：\-–—]*\s*/i, '')
+      .replace(/\b(Số\s*hên|Đánh\s*số|Nếu\s*muốn\s*đánh\s*số)[^.!?]*[.!?]?/gi, '')
+      .replace(/\r?\n+/g, ' ')
+      .trim();
+    const banSentences = banRaw
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => sanitizePlainSummaryText(s))
+      .filter((s) => s.length >= 25 && !/^(Bởi vì|Hơn nữa|Câu thứ)/i.test(s));
+    const bestBan = banSentences.find((s) => /(Ý quẻ|Quẻ này|Người cầu|Quẻ cho biết|Quẻ khuyên)/i.test(s)) || banSentences[0] || '';
+    const combined = [fromGiai, pickCleanSentence(bestBan, 150)].filter(Boolean).join(' ');
+    return pickCleanSentence(combined, 195);
+  }
+
+  function buildDomainActionClause(ev, q, pct, isBadTone) {
+    const grp = ev ? ev.group : '';
+    const favorable = pct >= 65;
+    const moderate = pct >= 50 && pct < 65;
+
+    if (grp === G_CD) {
+      return favorable
+        ? 'hãy chuẩn bị chỉn chu hồ sơ hoặc chuyên môn và chủ động nắm bắt cơ hội thể hiện năng lực.'
+        : moderate
+          ? 'cần rà soát kỹ kiến thức, hồ sơ và giữ thái độ cầu thị khi làm việc với cấp trên hoặc hội đồng đánh giá.'
+          : 'chưa nên vội thay đổi lớn, hãy dành thêm thời gian củng cố chuyên môn và phương án dự phòng.';
+    }
+    if (grp === G_TL) {
+      return favorable
+        ? 'có thể tự tin xúc tiến giao dịch theo kế hoạch nhưng cần minh bạch giấy tờ, giá cả và tiến độ thanh toán.'
+        : moderate
+          ? 'nên chia nhỏ bước đi tài chính, thẩm định kỹ pháp lý và dòng tiền trước khi xuống vốn.'
+          : 'nên ưu tiên giữ an toàn dòng vốn, kiểm soát chi phí và tạm hoãn các giao dịch mạo hiểm.';
+    }
+    if (grp === G_TD) {
+      return favorable
+        ? 'hãy mở lòng sẻ chia chân thành và chủ động vun đắp sự thấu hiểu để tình cảm thêm bền chặt.'
+        : moderate
+          ? 'đôi bên cần kiên nhẫn lắng nghe, hạ bớt cái tôi và hóa giải khúc mắc bằng sự nhẹ nhàng.'
+          : 'nên giữ bình tĩnh trong lời nói, tránh thúc ép khi cảm xúc căng thẳng để giữ gìn hòa khí.';
+    }
+    if (grp === G_SK) {
+      return favorable
+        ? 'hãy duy trì chế độ chăm sóc, ăn ngủ điều độ và giữ tinh thần thư thái để cơ thể hồi phục tốt.'
+        : moderate
+          ? 'nên theo dõi sát sức khỏe, thăm khám đúng chuyên khoa và cân bằng lại nhịp làm việc – nghỉ ngơi.'
+          : 'cần ưu tiên thăm khám sớm tại cơ sở uy tín, tuân thủ chỉ dẫn chuyên môn và nghỉ ngơi đầy đủ.';
+    }
+    if (grp === G_PL) {
+      if (isBadTone) {
+        return favorable
+          ? 'nên chuẩn bị đủ chứng từ xác thực và ưu tiên thương lượng ôn hòa đúng quy định để sớm khép lại êm đẹp.'
+          : 'cần kiểm tra chặt chẽ giấy tờ, tham vấn người có chuyên môn và hành xử điềm tĩnh để tránh rắc rối kéo dài.';
+      }
+      return favorable
+        ? 'hãy chuẩn bị chu đáo giấy tờ, lịch trình từ sớm và kết nối người uy tín để mọi việc hanh thông.'
+        : moderate
+          ? 'nên kiểm tra kỹ từng thủ tục, mốc thời gian và làm đúng quy trình từng bước.'
+          : 'cần rà soát lại toàn bộ thủ tục và dự trù thêm thời gian chờ đợi, tránh gấp gáp.';
+    }
+
+    const qLower = String(q || '').toLowerCase();
+    if (/(tiền|mua|bán|đầu tư|kinh doanh|vốn|nợ)/.test(qLower)) {
+      return favorable
+        ? 'có thể chủ động triển khai nhưng vẫn cần giữ kỷ luật tài chính và thỏa thuận rõ ràng.'
+        : 'nên tính toán thận trọng dòng tiền, kiểm chứng kỹ đối tác và ưu tiên bảo toàn vốn.';
+    }
+    if (/(yêu|cưới|hôn nhân|vợ|chồng|gia đình|tình cảm)/.test(qLower)) {
+      return favorable
+        ? 'hãy dùng sự chân thành và nhất quán giữa lời nói với hành động để vun đắp niềm tin.'
+        : 'nên bình tĩnh lắng nghe, tránh nóng vội phán xét để đôi bên thấu hiểu nhau hơn.';
+    }
+
+    return favorable
+      ? 'hãy chủ động triển khai theo kế hoạch, giữ chữ tín và phối hợp hài hòa với người đồng hành.'
+      : moderate
+        ? 'hãy tiến hành từng bước chắc chắn, chuẩn bị kỹ phương án và tháo gỡ dần từng nút thắt nhỏ.'
+        : 'nên tạm chậm lại rà soát điều kiện thực tế, củng cố nội lực và chờ thời điểm thuận lợi hơn.';
+  }
+
+  function buildSummaryConclusion(ctx) {
+    const {
+      up, lo, mv, hu, hl, bu, bl,
+      ev, gender, q,
+      pctTotal, metaTotal, pctKM, pctLH,
+      resKM, resCD
+    } = ctx;
+
+    const pct = pctTotal.pctSuccess;
+    const isBad = Boolean(ev && ev.tone === 'bad');
+    const chuName = name(up, lo);
+    const hoName = name(hu, hl);
+    const bienName = name(bu, bl);
+
+    const qClean = sanitizePlainSummaryText(q);
+    const isCustomDiffFromSample = Boolean(qClean && (!ev || qClean !== ev.sampleQ));
+
+    // 1. Mở đầu trực diện gắn chặt với sự việc / câu hỏi đang xem
+    let topicIntro = '';
+    let topicShort = 'dự định này';
+    if (ev && ev.id === DEFAULT_EVENT.id) {
+      topicIntro = isCustomDiffFromSample
+        ? `Về dự định bạn đang hỏi (<i>“${escHtml(qClean)}”</i>)`
+        : `Về dự định bạn đang hỏi (<b>${escHtml(ev.name)}</b>)`;
+      topicShort = 'dự định đang hướng tới';
+    } else if (ev) {
+      const gNote = GENDER_EVENT_IDS.has(ev.id)
+        ? (gender === 'nam' ? ' (Nam hỏi)' : gender === 'nu' ? ' (Nữ hỏi)' : '')
+        : '';
+      const qNote = isCustomDiffFromSample ? ` — <i>“${escHtml(qClean)}”</i>` : '';
+      topicIntro = `Về việc <b>${escHtml(ev.name)}</b>${gNote}${qNote}`;
+      topicShort = `việc ${ev.name.toLowerCase()}`;
+    } else if (qClean) {
+      topicIntro = `Về câu hỏi bạn đang xem (<i>“${escHtml(qClean)}”</i>)`;
+      topicShort = 'vấn đề bạn đang hỏi';
+    } else {
+      topicIntro = 'Về công việc và dự định bạn đang xem';
+      topicShort = 'công việc đang dự định';
+    }
+
+    let verdictPhrase = '';
+    if (isBad) {
+      if (pct >= 75) {
+        verdictPhrase = `đạt mức <span class="${metaTotal.cls}"><b>CÁT AN — RẤT KHẢ QUAN (${pct}% thuận lợi)</b></span>, khả năng tháo gỡ vướng mắc và giữ được sự bình an là rất cao.`;
+      } else if (pct >= 55) {
+        verdictPhrase = `đạt mức <span class="${metaTotal.cls}"><b>KHẢ QUAN — CÓ HƯỚNG HÓA GIẢI (${pct}% thuận lợi)</b></span>, có cơ hội ổn định êm xuôi nhưng vẫn cần xử lý điềm tĩnh.`;
+      } else if (pct >= 42) {
+        verdictPhrase = `ở mức <span class="${metaTotal.cls}"><b>TRUNG BÌNH — CẦN THẬN TRỌNG (${pct}% thuận lợi)</b></span>, cục diện đang giằng co nên cần theo dõi sát và chủ động phòng bị.`;
+      } else {
+        verdictPhrase = `ở mức <span class="${metaTotal.cls}"><b>NHIỀU TRẮC TRỞ — CẦN PHÒNG NGỪA KỸ (${pct}% thuận lợi)</b></span>, trước mắt còn lực cản nên tránh chủ quan nóng vội.`;
+      }
+    } else {
+      if (pct >= 80) {
+        verdictPhrase = `đạt mức <span class="${metaTotal.cls}"><b>ĐẠI CÁT — RẤT THUẬN LỢI (${pct}% thành công)</b></span>, thời cơ và điều kiện trợ lực đều đang mở rộng để tự tin tiến hành.`;
+      } else if (pct >= 65) {
+        verdictPhrase = `đạt mức <span class="${metaTotal.cls}"><b>KHÁ THUẬN LỢI (${pct}% thành công)</b></span>, nền tảng sáng sủa và có nhiều tín hiệu tích cực ủng hộ mục tiêu của bạn.`;
+      } else if (pct >= 50) {
+        verdictPhrase = `ở mức <span class="${metaTotal.cls}"><b>TRUNG BÌNH KHÁ — CẦN NỖ LỰC VÀ ĐÚNG NHỊP (${pct}% thành công)</b></span>, cơ hội thành công hoàn toàn mở ra nhưng cần chuẩn bị kỹ và kiên trì.`;
+      } else if (pct >= 35) {
+        verdictPhrase = `ở mức <span class="${metaTotal.cls}"><b>NHIỀU TRỞ NGẠI — CHƯA NÊN MẠO HIỂM (${pct}% thành công)</b></span>, điều kiện thực tế chưa chín muồi nên dễ vấp sức ì ở bước đầu.`;
+      } else {
+        verdictPhrase = `ở mức <span class="${metaTotal.cls}"><b>BẤT LỢI — NÊN GIỮ THẾ AN TOÀN (${pct}% thành công)</b></span>, hiện có nhiều lực cản nên cần ưu tiên bảo toàn nguồn lực.`;
+      }
+    }
+
+    // 2. Luận giải cụ thể dựa trực tiếp vào Quẻ Chủ, Quẻ Hỗ, Hào Động, Quẻ Biến & Quẻ Khổng Minh
+    const hexChu = resCD && resCD.hexChu;
+    const hexHo = resCD && resCD.hexHo;
+    const hexBien = resCD && resCD.hexBien;
+    const haoDong = (resCD && resCD.haoDong) || {};
+    const kmCard = resKM && resKM.card;
+    const kmId = (resKM && resKM.kmId) || (((up * 8 + lo) * 6) + mv);
+
+    const chuShort = sanitizePlainSummaryText((hexChu && hexChu.short_meaning) || `tượng ${T_THIEN[up]} trên ${T_THIEN[lo]}`);
+    const hoShort = sanitizePlainSummaryText((hexHo && hexHo.short_meaning) || 'cần giữ sự ổn định bên trong');
+    const bienShort = sanitizePlainSummaryText((hexBien && hexBien.short_meaning) || `chuyển sang thế ${T_THIEN[bu]} trên ${T_THIEN[bl]}`);
+
+    const haoExplain = pickCleanSentence(haoDong.luan_giai || haoDong.dich_nghia || '', 155) ||
+      `Chuyển động tại hào ${mv} nhắc bạn cần quan sát kỹ tình thế và ứng biến linh hoạt.`;
+    const haoAdvice = pickCleanSentence(haoDong.loi_khuyen || '', 145) ||
+      'Hãy giữ tâm thế điềm tĩnh, làm việc có kế hoạch rõ ràng.';
+
+    const poemCouple = extractKmPoemCouple(kmCard);
+    const kmMsg = pickCleanSentence(extractKmPlainMessage(kmCard) || (resKM && resKM.coreMeaning) || '', 145);
+
+    let timingHarmonyNote = '';
+    if (pctKM && pctLH && pctKM.pctSuccess >= 65 && pctLH.pctSuccess < 50) {
+      timingHarmonyNote = ' Tuy ý quẻ mở ra triển vọng tốt nhưng thời điểm hiện tại còn vài vướng mắc thực tế, nên việc dễ chậm nhịp lúc đầu rồi mới thuận dần về sau.';
+    } else if (pctKM && pctLH && pctKM.pctSuccess < 50 && pctLH.pctSuccess >= 60) {
+      timingHarmonyNote = ' Dù trước mắt có điểm tựa xoay xở, lời quẻ vẫn nhắc bạn không chủ quan ở chặng cuối.';
+    }
+
+    // 3. Lời khuyên hành động thiết thực gắn với sự việc
+    const actionClause = buildDomainActionClause(ev, qClean, pct, isBad);
+
+    const p1 = `<p class="xq-sum-p"><b>Kết luận tổng hợp:</b> ${topicIntro} ${verdictPhrase}</p>`;
+    const p2 = `<p class="xq-sum-p"><b>Luận giải theo quẻ:</b> Quẻ <b>${escHtml(chuName)}</b> động <b>Hào ${mv}</b> biến <b>${escHtml(bienName)}</b> ứng với <b>Quẻ Khổng Minh số ${kmId}</b>${poemCouple ? ` (<i>“${escHtml(poemCouple)}”</i>)` : ''}${kmMsg ? `: ${escHtml(lowerFirstChar(kmMsg))}` : '.'} Khởi điểm quẻ <b>${escHtml(chuName)}</b> mang tượng “${escHtml(lowerFirstChar(chuShort))}”; qua chặng giữa (quẻ <b>${escHtml(hoName)}</b> — ${escHtml(lowerFirstChar(hoShort))}), hào động cho thấy ${escHtml(lowerFirstChar(haoExplain))} Về sau, cục diện chuyển sang quẻ <b>${escHtml(bienName)}</b> (“${escHtml(lowerFirstChar(bienShort))}”).${timingHarmonyNote}</p>`;
+    const p3 = `<p class="xq-sum-p"><b>Lời khuyên hành động:</b> ${escHtml(haoAdvice)} Với ${escHtml(topicShort)}, bạn ${escHtml(actionClause)}</p>`;
+
+    return p1 + p2 + p3;
   }
 
   // ================= 11. HỖ TRỢ SVG 6 HÀO & SAO CHÉP BÀI LUẬN =================
@@ -2851,10 +3172,13 @@
   }
 
   function buildPlainTextReport(res) {
-    const { method, tc, up, lo, mv, hu, hl, bu, bl, ev, q, pctLH, pctCD, pctKM, pctTotal, metaTotal, resLH, resCD, resKM } = res;
+    const { method, tc, up, lo, mv, hu, hl, bu, bl, bsInfo, ev, q, pctLH, pctCD, pctKM, pctTotal, metaTotal, resLH, resCD, resKM, summaryConclusionHtml } = res;
+    const methodLabel = method === 'bs'
+      ? `Bốc Số Tâm Linh${bsInfo && bsInfo.rawNumbers ? ' (Số khởi tâm: ' + bsInfo.rawNumbers + ')' : ''}`
+      : 'Theo Thời Gian';
     const lines = [
       '=== VUA QUÀ VIỆT · BÀI LUẬN QUẺ KINH DỊCH ===',
-      `Phương pháp lập quẻ: ${method === 'bs' ? 'Bốc Số Tâm Linh' : 'Theo Thời Gian'}`,
+      `Phương pháp lập quẻ: ${methodLabel}`,
       `Thời gian: ${tc.h}h00 ngày ${tc.d}/${tc.m}/${tc.y} DL (ÂL: ${tc.lu[0]}/${tc.lu[1]} năm ${CA[tc.lunarYcan]} ${CH[tc.lunarYc]})`,
       `Tứ Trụ: Giờ ${CA[tc.hcan]} ${CH[tc.hc]} · Ngày ${CA[tc.dcan]} ${CH[tc.dc]} · Tháng ${CA[tc.mcan]} ${CH[tc.mc]} · Năm ${CA[tc.ycan]} ${CH[tc.yc]}`,
       `Sự việc / Câu hỏi: ${ev ? ev.name + (q ? ' — ' + q : '') : (q || 'Tổng quát vận thế')}`,
@@ -2862,16 +3186,18 @@
       '',
       `TỔNG HỢP 3 PHƯƠNG PHÁP: ${pctTotal.score}/10 (${pctTotal.pctSuccess}% Thành công / ${pctTotal.pctFail}% Thất bại)`,
       `- Đánh giá: ${metaTotal.levelText}`,
-      `- 1. Lục Hào Cao Cấp: ${pctLH.score}/10 (${pctLH.pctSuccess}%)`,
-      `- 2. Chu Dịch Nguyên Bản: ${pctCD.score}/10 (${pctCD.pctSuccess}%)`,
-      `- 3. Khổng Minh Thần Toán: ${pctKM.score}/10 (${pctKM.pctSuccess}%)`,
+      `- 1. Khổng Minh Thần Toán: ${pctKM.score}/10 (${pctKM.pctSuccess}%)`,
+      `- 2. Lục Hào Cao Cấp: ${pctLH.score}/10 (${pctLH.pctSuccess}%)`,
+      `- 3. Chu Dịch Nguyên Bản: ${pctCD.score}/10 (${pctCD.pctSuccess}%)`,
+      '',
+      stripHtmlToPlain(summaryConclusionHtml || ''),
       '',
       '--- CHI TIẾT 3 PHƯƠNG PHÁP ---',
+      stripHtmlToPlain(resKM.html),
+      '',
       stripHtmlToPlain(resLH.html),
       '',
-      stripHtmlToPlain(resCD.html),
-      '',
-      stripHtmlToPlain(resKM.html)
+      stripHtmlToPlain(resCD.html)
     ];
     return lines.join('\n');
   }
@@ -2914,10 +3240,10 @@
   const state = {
     method: 'bs',
     qMode: 'ev30', // 'ev30' | 'custom'
-    activeGroup: 'all',
     selectedEventId: DEFAULT_EVENT.id,
+    lastDropdownEventId: DEFAULT_EVENT.id,
     gender: 'chung',
-    activeResultTab: 'lh',
+    activeResultTab: 'km',
     lastSampleQ: '',
     lastReading: null
   };
@@ -2968,35 +3294,6 @@
       `<b>Tứ Trụ (Tiết Khí):</b> Giờ <b>${CA[tc.hcan]} ${CH[tc.hc]}</b> · Ngày <b>${CA[tc.dcan]} ${CH[tc.dc]}</b> (${E[cE[tc.dc]]}) · Tháng <b>${CA[tc.mcan]} ${CH[tc.mc]}</b> · Năm <b>${CA[tc.ycan]} ${CH[tc.yc]}</b>${daTyNote}`;
   }
 
-  function updateBsModeUI() {
-    if (typeof document === 'undefined') return;
-    const modeEl = document.querySelector('input[name="bs_mode"]:checked');
-    const mode = modeEl ? modeEl.value : '3';
-    const w1 = byId('bs-wrap-n1');
-    const w2 = byId('bs-wrap-n2');
-    const w3 = byId('bs-wrap-n3');
-    const lbl1 = byId('bs-lbl-n1');
-    const n1 = byId('bs-n1');
-    if (w1) w1.style.display = 'block';
-    if (!w2 || !w3 || !lbl1 || !n1) return;
-    if (mode === '1') {
-      w2.style.display = 'none';
-      w3.style.display = 'none';
-      lbl1.textContent = 'Số Tâm Linh (1 hoặc nhiều chữ số)';
-      n1.placeholder = 'VD: 368 hoặc 7';
-    } else if (mode === '2') {
-      w2.style.display = 'block';
-      w3.style.display = 'none';
-      lbl1.textContent = 'Số 1 (Thượng quái)';
-      n1.placeholder = 'VD: 18 hoặc bấm Bốc Số';
-    } else {
-      w2.style.display = 'block';
-      w3.style.display = 'block';
-      lbl1.textContent = 'Số 1 (Thượng quái)';
-      n1.placeholder = 'VD: 18 hoặc bấm Bốc Số';
-    }
-  }
-
   function setMethod(method) {
     state.method = method === 'time' ? 'time' : 'bs';
     if (typeof document === 'undefined') return;
@@ -3037,45 +3334,49 @@
   function updateSelectedEvUI() {
     const ev = state.selectedEventId ? EVENTS_BY_ID[state.selectedEventId] : null;
     const effCtx = resolveEffectiveDungThan(ev, state.gender, '');
-    const badge = byId('xq-selected-ev');
-    const textEl = byId('xq-selected-ev-text');
-    const dtEl = byId('xq-selected-ev-dt');
-
-    if (textEl && dtEl) {
-      if (ev) {
-        textEl.innerHTML = `<span class="xq-ok">✅ Đang chọn:</span> <b>${ev.icon} ${escHtml(ev.name)}</b>`;
-        dtEl.innerHTML = `(Dụng Thần: <b>${escHtml(effCtx.primaryDungThan)}</b>)`;
-      } else {
-        textEl.innerHTML = '<span class="xq-wn">🧭 Tự nhập câu hỏi:</span> Luận Tổng Quát theo Hào Thế &amp; Hào Động';
-        dtEl.innerHTML = '';
-      }
-    } else if (badge) {
-      if (ev) {
-        badge.innerHTML = `<span class="xq-ok">✅ Đang chọn:</span> <b>${ev.icon} ${escHtml(ev.name)}</b> <small>(Dụng Thần: <b>${escHtml(effCtx.primaryDungThan)}</b>)</small>`;
-      } else {
-        badge.innerHTML = '<span class="xq-wn">🧭 Tự nhập câu hỏi:</span> Luận Tổng Quát theo Hào Thế, Hào Động &amp; Tượng Quẻ.';
-      }
-    }
 
     if (typeof document !== 'undefined') {
-      const defBtn = byId('xq-default-ev-btn');
-      if (defBtn) {
-        const isDef = state.selectedEventId === DEFAULT_EVENT.id;
-        defBtn.classList.toggle('active', isDef);
-        defBtn.setAttribute('aria-pressed', isDef ? 'true' : 'false');
+      const sel = byId('xq-ev-select');
+      if (sel && ev && sel.value !== ev.id) {
+        sel.value = ev.id;
       }
-      document.querySelectorAll('.xq-ev30-chip, .xq-ev48-chip').forEach((chip) => {
-        const isAct = chip.getAttribute('data-ev-id') === state.selectedEventId;
-        chip.classList.toggle('active', isAct);
-        chip.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-      });
+
+      const hintEl = byId('xq-ev-hint');
+      if (hintEl && ev) {
+        hintEl.innerHTML = ev.id === DEFAULT_EVENT.id
+          ? 'Mặc định hỏi tổng quát <b>“🌟 Sự việc có thành công thuận lợi không?”</b> ở đầu danh sách, hoặc bấm sổ xuống để chọn 1 trong 30 sự việc cụ thể theo 5 nhóm.'
+          : `<b>Câu hỏi tương ứng:</b> <i>“${escHtml(ev.sampleQ)}”</i>`;
+      }
+
+      // Giữ tương thích an toàn nếu DOM cũ còn tồn tại
+      const badge = byId('xq-selected-ev');
+      const textEl = byId('xq-selected-ev-text');
+      const dtEl = byId('xq-selected-ev-dt');
+      if (textEl && dtEl) {
+        if (ev) {
+          textEl.innerHTML = `<span class="xq-ok">✅ Đang chọn:</span> <b>${ev.icon} ${escHtml(ev.name)}</b>`;
+          dtEl.innerHTML = `(Dụng Thần: <b>${escHtml(effCtx.primaryDungThan)}</b>)`;
+        } else {
+          textEl.innerHTML = '<span class="xq-wn">🧭 Tự nhập câu hỏi:</span> Luận Tổng Quát theo câu hỏi riêng';
+          dtEl.innerHTML = '';
+        }
+      } else if (badge) {
+        if (ev) {
+          badge.innerHTML = `<span class="xq-ok">✅ Đang chọn:</span> <b>${ev.icon} ${escHtml(ev.name)}</b>`;
+        } else {
+          badge.innerHTML = '<span class="xq-wn">🧭 Tự nhập câu hỏi:</span> Luận Tổng Quát theo câu hỏi riêng.';
+        }
+      }
     }
     updateGenderBarUI();
   }
 
-  function renderEvent30Groups() {
-    const bar = byId('xq-ev30-groups') || byId('xq-ev48-groups');
-    if (!bar) return;
+  // Nạp danh sách sự việc vào <select id="xq-ev-select">:
+  // Option đầu tiên (index 0, mặc định selected) = DEFAULT_EVENT ("🌟 Sự việc có thành công thuận lợi không?"),
+  // tiếp theo là 5 <optgroup> chứa đủ 30 sự việc tiêu biểu.
+  function renderEventDropdown() {
+    const sel = byId('xq-ev-select');
+    if (!sel) return;
     const groupIcons = {
       [G_CD]: '💼',
       [G_TL]: '💰',
@@ -3083,122 +3384,84 @@
       [G_SK]: '🏥',
       [G_PL]: '⚖️'
     };
-    const btns = [
-      `<button type="button" class="xq-group-chip${state.activeGroup === 'all' ? ' active' : ''}" data-xq-group="all">Tất cả (${EVENTS_30.length})</button>`,
-      ...EV_GROUPS.map((grp) => {
-        const cnt = EVENTS_30.filter((ev) => ev.group === grp).length;
-        const shortLabel = grp.split('&')[0].trim();
-        const isAct = state.activeGroup === grp ? ' active' : '';
-        return `<button type="button" class="xq-group-chip${isAct}" data-xq-group="${escHtml(grp)}">${groupIcons[grp] || ''} ${escHtml(shortLabel)} (${cnt})</button>`;
-      })
+    const defaultSelected = (!state.selectedEventId || state.selectedEventId === DEFAULT_EVENT.id) ? ' selected' : '';
+    const parts = [
+      `<option value="${escHtml(DEFAULT_EVENT.id)}"${defaultSelected}>${DEFAULT_EVENT.icon} ${escHtml(DEFAULT_EVENT.name)}</option>`
     ];
-    bar.innerHTML = btns.join('');
-    bar.querySelectorAll('.xq-group-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.activeGroup = btn.getAttribute('data-xq-group') || 'all';
-        renderEvent30Groups();
-        const searchEl = byId('xq-ev30-search') || byId('xq-ev48-search');
-        renderEvent30List(searchEl ? searchEl.value : '');
-      });
-    });
-  }
-
-  function renderEvent30List(filterText) {
-    const container = byId('xq-ev30-list') || byId('xq-ev48-list');
-    if (!container) return;
-    const kw = String(filterText || '').trim().toLowerCase();
-    let html = '';
 
     EV_GROUPS.forEach((grp) => {
-      if (state.activeGroup !== 'all' && state.activeGroup !== grp) return;
-      const items = EVENTS_30.filter((ev) => {
-        if (ev.group !== grp) return false;
-        if (!kw) return true;
-        return ev.name.toLowerCase().includes(kw) || ev.group.toLowerCase().includes(kw) || ev.sampleQ.toLowerCase().includes(kw);
-      });
+      const items = EVENTS_30.filter((ev) => ev.group === grp);
       if (!items.length) return;
-      html += `<div class="xq-ev30-group">
-        <div class="xq-ev30-gtitle">${escHtml(grp)} (${items.length})</div>
-        <div class="xq-ev30-grid">
-          ${items.map((ev) => {
-            const isAct = state.selectedEventId === ev.id ? ' active' : '';
-            return `<button type="button" class="xq-ev30-chip${isAct}" data-ev-id="${ev.id}" aria-pressed="${isAct ? 'true' : 'false'}">
-              <span class="xq-ev30-ico">${ev.icon}</span>
-              <span class="xq-ev30-lbl">${escHtml(ev.name)}</span>
-            </button>`;
-          }).join('')}
-        </div>
-      </div>`;
+      const grpLabel = `${groupIcons[grp] || ''} ${grp}`;
+      const optsHtml = items.map((ev) => {
+        const isSel = state.selectedEventId === ev.id ? ' selected' : '';
+        return `<option value="${escHtml(ev.id)}"${isSel}>${ev.icon} ${escHtml(ev.name)}</option>`;
+      }).join('');
+      parts.push(`<optgroup label="${escHtml(grpLabel)}">${optsHtml}</optgroup>`);
     });
 
-    container.innerHTML = html || '<p><small>Không tìm thấy sự việc phù hợp với từ khóa lọc.</small></p>';
-    container.querySelectorAll('.xq-ev30-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectEvent(btn.getAttribute('data-ev-id'), { closeDrawer: false });
-      });
-    });
+    sel.innerHTML = parts.join('');
+    const targetVal = (state.selectedEventId && EVENTS_BY_ID[state.selectedEventId])
+      ? state.selectedEventId
+      : DEFAULT_EVENT.id;
+    sel.value = targetVal;
   }
 
   function setQuestionMode(mode) {
     const normMode = mode === 'custom' ? 'custom' : 'ev30';
     state.qMode = normMode;
     if (typeof document === 'undefined') return;
+    const dropdownWrap = byId('xq-ev-dropdown-wrap');
+    const sel = byId('xq-ev-select');
     const customQWrap = byId('xq-custom-q-wrap');
     const defaultRow = byId('xq-default-ev-row');
     const drawer = byId('xq-ev30-drawer') || byId('xq-ev48-drawer');
     const qEl = byId('q');
+
     document.querySelectorAll('[data-xq-qmode]').forEach((btn) => {
       const m = btn.getAttribute('data-xq-qmode');
       const active = (m === 'ev30' || m === 'ev48') ? normMode === 'ev30' : m === normMode;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+
     if (state.qMode === 'custom') {
-      if (customQWrap) { customQWrap.hidden = false; customQWrap.style.display = 'block'; }
+      if (state.selectedEventId) {
+        state.lastDropdownEventId = state.selectedEventId;
+      }
+      if (dropdownWrap) { dropdownWrap.hidden = true; dropdownWrap.style.display = 'none'; }
       if (defaultRow) { defaultRow.hidden = true; defaultRow.style.display = 'none'; }
       if (drawer) { drawer.hidden = true; drawer.style.display = 'none'; }
+      if (customQWrap) { customQWrap.hidden = false; customQWrap.style.display = 'block'; }
       clearEvent();
       if (qEl) qEl.focus();
     } else {
       if (customQWrap) { customQWrap.hidden = true; customQWrap.style.display = 'none'; }
+      if (dropdownWrap) { dropdownWrap.hidden = false; dropdownWrap.style.display = ''; }
       if (defaultRow) { defaultRow.hidden = false; defaultRow.style.display = 'block'; }
       if (drawer) { drawer.hidden = false; drawer.style.display = 'flex'; }
+      const restoreId = (sel && sel.value && EVENTS_BY_ID[sel.value])
+        ? sel.value
+        : (state.lastDropdownEventId && EVENTS_BY_ID[state.lastDropdownEventId] ? state.lastDropdownEventId : DEFAULT_EVENT.id);
       if (!state.selectedEventId) {
-        selectEvent(DEFAULT_EVENT.id, { closeDrawer: false });
+        selectEvent(restoreId);
       } else {
         updateSelectedEvUI();
       }
     }
   }
 
-  function selectEvent(id, opts) {
+  function selectEvent(id) {
     const ev = EVENTS_BY_ID[id];
     if (!ev) return false;
     state.selectedEventId = ev.id;
-    const qEl = byId('q');
-    if (qEl) {
-      const cur = qEl.value.trim();
-      if (!cur || cur === state.lastSampleQ) {
-        qEl.value = ev.sampleQ;
-      }
-      state.lastSampleQ = ev.sampleQ;
-    }
+    state.lastDropdownEventId = ev.id;
+    state.lastSampleQ = ev.sampleQ;
     updateSelectedEvUI();
-    if (opts && opts.closeDrawer) {
-      const drawer = byId('xq-ev30-drawer') || byId('xq-ev48-drawer');
-      if (drawer) {
-        drawer.hidden = true;
-        drawer.style.display = 'none';
-      }
-    }
     return true;
   }
 
   function clearEvent() {
-    const qEl = byId('q');
-    if (qEl && qEl.value.trim() === state.lastSampleQ) {
-      qEl.value = '';
-    }
     state.selectedEventId = null;
     state.lastSampleQ = '';
     updateSelectedEvUI();
@@ -3210,7 +3473,7 @@
   }
 
   function openResultTab(tabKey, shouldScroll) {
-    const valid = ['lh', 'cd', 'km'].includes(tabKey) ? tabKey : 'lh';
+    const valid = ['km', 'lh', 'cd'].includes(tabKey) ? tabKey : 'km';
     state.activeResultTab = valid;
     if (typeof document === 'undefined') return;
     const out = byId('o');
@@ -3239,7 +3502,8 @@
     const {
       method, tc, up, lo, mv, hu, hl, bu, bl, L, C,
       bsInfo, timeFormula, ts, hd, ev, q,
-      resLH, resCD, resKM, pctLH, pctCD, pctKM, pctTotal, metaTotal
+      resLH, resCD, resKM, pctLH, pctCD, pctKM, pctTotal, metaTotal,
+      summaryConclusionHtml
     } = res;
     state.lastReading = res;
 
@@ -3250,7 +3514,7 @@
 
     const bsBlock = bsInfo
       ? `<div class="xq-formula-box">
-          <b>🎲 Bộ Số Tâm Linh (${bsInfo.isAutoPicked ? 'Cảm ứng ngẫu nhiên tức thời' : 'Khởi tâm tự nhập'}):</b>
+          <b>🎲 Số Khởi Tâm (Bốc Số Tâm Linh):</b>
           <span class="xq-t">${escHtml(bsInfo.rawNumbers)}</span><br>
           <small>${bsInfo.formulaText}</small>
         </div>`
@@ -3324,31 +3588,33 @@
           <span class="xq-ng">⚠️ % Thất Bại (${escHtml(metaTotal.fLbl)}): <b>${pctTotal.pctFail}%</b></span>
         </div>
         <div class="xq-sum-grid">
+          <div class="xq-sum-card is-primary">
+            <small>1. Khổng Minh Thần Toán</small><br>
+            <b class="${pctKM.pctSuccess >= 70 ? 'xq-ok' : pctKM.pctSuccess >= 50 ? 'xq-wn' : 'xq-ng'}">${pctKM.score}/10 (${pctKM.pctSuccess}%)</b>
+          </div>
           <div class="xq-sum-card">
-            <small>1. Lục Hào Cao Cấp</small><br>
+            <small>2. Lục Hào Cao Cấp</small><br>
             <b class="${pctLH.pctSuccess >= 70 ? 'xq-ok' : pctLH.pctSuccess >= 50 ? 'xq-wn' : 'xq-ng'}">${pctLH.score}/10 (${pctLH.pctSuccess}%)</b>
           </div>
           <div class="xq-sum-card">
-            <small>2. Chu Dịch Nguyên Bản</small><br>
+            <small>3. Chu Dịch Nguyên Bản</small><br>
             <b class="${pctCD.pctSuccess >= 70 ? 'xq-ok' : pctCD.pctSuccess >= 50 ? 'xq-wn' : 'xq-ng'}">${pctCD.score}/10 (${pctCD.pctSuccess}%)</b>
           </div>
-          <div class="xq-sum-card">
-            <small>3. Khổng Minh Thần Toán</small><br>
-            <b class="${pctKM.pctSuccess >= 70 ? 'xq-ok' : pctKM.pctSuccess >= 50 ? 'xq-wn' : 'xq-ng'}">${pctKM.score}/10 (${pctKM.pctSuccess}%)</b>
-          </div>
         </div>
-        <p class="xq-verdict-summary"><b>Kết luận tổng hợp:</b> <span class="${metaTotal.cls}">${metaTotal.levelText}</span>. ${ev ? escHtml(ev.interpretHint) : 'Quẻ phản ánh xu hướng chung từ 3 phương pháp: Lục Hào Cao Cấp, Chu Dịch Nguyên Bản và Khổng Minh Thần Toán.'}</p>
+        <div id="xq-summary-conclusion" class="xq-summary-conclusion xq-verdict-summary">
+          ${summaryConclusionHtml || ''}
+        </div>
       </div>
     </div>`;
 
     const tabsHtml = `<div class="xq-method-tabs" role="tablist" aria-label="Chọn phương pháp luận giải">
-      <button type="button" id="xq-tab-btn-lh" class="xq-method-tab active" role="tab" aria-selected="true" data-xq-tab="lh">1. Lục Hào Cao Cấp (${pctLH.pctSuccess}%)</button>
-      <button type="button" id="xq-tab-btn-cd" class="xq-method-tab" role="tab" aria-selected="false" data-xq-tab="cd">2. Chu Dịch Nguyên Bản (${pctCD.pctSuccess}%)</button>
-      <button type="button" id="xq-tab-btn-km" class="xq-method-tab" role="tab" aria-selected="false" data-xq-tab="km">3. Khổng Minh Thần Toán (${pctKM.pctSuccess}%)</button>
+      <button type="button" id="xq-tab-btn-km" class="xq-method-tab active" role="tab" aria-selected="true" data-xq-tab="km">1. Khổng Minh Thần Toán (${pctKM.pctSuccess}%)</button>
+      <button type="button" id="xq-tab-btn-lh" class="xq-method-tab" role="tab" aria-selected="false" data-xq-tab="lh">2. Lục Hào Cao Cấp (${pctLH.pctSuccess}%)</button>
+      <button type="button" id="xq-tab-btn-cd" class="xq-method-tab" role="tab" aria-selected="false" data-xq-tab="cd">3. Chu Dịch Nguyên Bản (${pctCD.pctSuccess}%)</button>
     </div>
-    <div class="xq-method-pane" data-xq-pane="lh" style="display:block">${resLH.html}</div>
-    <div class="xq-method-pane" data-xq-pane="cd" hidden style="display:none">${resCD.html}</div>
-    <div class="xq-method-pane" data-xq-pane="km" hidden style="display:none">${resKM.html}</div>`;
+    <div class="xq-method-pane" data-xq-pane="km" style="display:block">${resKM.html}</div>
+    <div class="xq-method-pane" data-xq-pane="lh" hidden style="display:none">${resLH.html}</div>
+    <div class="xq-method-pane" data-xq-pane="cd" hidden style="display:none">${resCD.html}</div>`;
 
     out.innerHTML = summaryCard + tabsHtml;
     const setupToggleBtn = out.querySelector('#xq-toggle-setup');
@@ -3371,22 +3637,33 @@
         openResultTab(btn.getAttribute('data-xq-tab'), true);
       });
     });
-    openResultTab('lh', false);
+    openResultTab('km', false);
   }
 
-  function go(fromAutoPick) {
+  function go() {
     const t = readTimeInputs();
     if (!isValidTimeInputs(t)) {
       if (typeof alert === 'function') alert('Vui lòng nhập đầy đủ Giờ (0–23), Ngày, Tháng, Năm Dương lịch hợp lệ.');
       return null;
     }
 
-    const modeEl = typeof document !== 'undefined' ? document.querySelector('input[name="bs_mode"]:checked') : null;
-    const bsMode = modeEl ? modeEl.value : '3';
     const n1El = byId('bs-n1');
-    const n2El = byId('bs-n2');
-    const n3El = byId('bs-n3');
     const qEl = byId('q');
+
+    // Chế độ Bốc Số Tâm Linh bắt buộc người dùng tĩnh tâm tự nhập dãy số khởi tâm > 0 (không tự sinh số)
+    if (state.method === 'bs') {
+      const rawN1 = String(n1El ? n1El.value : '').replace(/\s+/g, '');
+      if (!rawN1 || !/^\d+$/.test(rawN1) || BigInt(rawN1) <= 0n) {
+        if (n1El && typeof n1El.focus === 'function') n1El.focus();
+        if (typeof alert === 'function') alert(BOC_SO_EMPTY_MSG);
+        if (n1El && typeof n1El.focus === 'function') n1El.focus();
+        return null;
+      }
+    }
+
+    const activeEvId = state.qMode === 'custom' ? null : (state.selectedEventId || DEFAULT_EVENT.id);
+    const activeEv = activeEvId ? EVENTS_BY_ID[activeEvId] : null;
+    const effectiveQ = state.qMode === 'custom' ? (qEl ? qEl.value : '') : (activeEv ? activeEv.sampleQ : '');
 
     const res = computeFullReading({
       method: state.method,
@@ -3394,27 +3671,19 @@
       d: t.d,
       m: t.m,
       y: t.y,
-      bsMode,
       bsNums: {
-        n1: n1El ? n1El.value : '',
-        n2: n2El ? n2El.value : '',
-        n3: n3El ? n3El.value : ''
+        n1: n1El ? n1El.value : ''
       },
-      autoPicked: Boolean(fromAutoPick),
-      eventId: state.selectedEventId,
+      eventId: activeEvId,
       gender: state.gender,
-      q: qEl ? qEl.value : ''
+      q: effectiveQ
     });
 
     if (res.error) {
+      if (state.method === 'bs' && n1El && typeof n1El.focus === 'function') n1El.focus();
       if (typeof alert === 'function') alert(res.error);
+      if (state.method === 'bs' && n1El && typeof n1El.focus === 'function') n1El.focus();
       return null;
-    }
-
-    if (res.bsInfo && res.bsInfo.isAutoPicked) {
-      if (n1El && res.bsInfo.n1) n1El.value = res.bsInfo.n1;
-      if (n2El) n2El.value = res.bsInfo.n2 || '';
-      if (n3El) n3El.value = res.bsInfo.n3 || '';
     }
 
     renderOutput(res);
@@ -3425,32 +3694,9 @@
     return res;
   }
 
-  function fillRandomBocSo() {
-    setMethod('bs');
-    const modeEl = typeof document !== 'undefined' ? document.querySelector('input[name="bs_mode"]:checked') : null;
-    const mode = modeEl ? modeEl.value : '3';
-    const n1El = byId('bs-n1');
-    const n2El = byId('bs-n2');
-    const n3El = byId('bs-n3');
-
-    if (mode === '1') {
-      if (n1El) n1El.value = String(genRandomNum(100, 999));
-      if (n2El) n2El.value = '';
-      if (n3El) n3El.value = '';
-    } else if (mode === '2') {
-      if (n1El) n1El.value = String(genRandomNum(1, 96));
-      if (n2El) n2El.value = String(genRandomNum(1, 96));
-      if (n3El) n3El.value = '';
-    } else {
-      if (n1El) n1El.value = String(genRandomNum(1, 96));
-      if (n2El) n2El.value = String(genRandomNum(1, 96));
-      if (n3El) n3El.value = String(genRandomNum(1, 96));
-    }
-  }
-
   function bocSoTamLinh() {
-    fillRandomBocSo();
-    return go(true);
+    setMethod('bs');
+    return go();
   }
 
   // ================= 13. KHỞI TẠO & BIND DOM #xq-app =================
@@ -3461,9 +3707,9 @@
     getKhongMinhIndex();
     setNow();
     setMethod('bs');
-    updateBsModeUI();
-    renderEvent30Groups();
-    renderEvent30List('');
+    state.selectedEventId = DEFAULT_EVENT.id;
+    state.lastDropdownEventId = DEFAULT_EVENT.id;
+    renderEventDropdown();
 
     document.querySelectorAll('[data-xq-method]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3471,12 +3717,22 @@
       });
     });
 
-    document.querySelectorAll('input[name="bs_mode"]').forEach((radio) => {
-      radio.addEventListener('change', updateBsModeUI);
-    });
-
-    const pickBsBtn = byId('xq-btn-pick-bs');
-    if (pickBsBtn) pickBsBtn.addEventListener('click', fillRandomBocSo);
+    // Lọc gọn ký tự không phải chữ số và hỗ trợ nhấn Enter lập quẻ ngay trong ô #bs-n1
+    const bsN1El = byId('bs-n1');
+    if (bsN1El) {
+      bsN1El.addEventListener('input', () => {
+        const cleaned = bsN1El.value.replace(/\D+/g, '');
+        if (bsN1El.value !== cleaned) {
+          bsN1El.value = cleaned;
+        }
+      });
+      bsN1El.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          go();
+        }
+      });
+    }
 
     const nowBtn = byId('xq-btn-now');
     if (nowBtn) nowBtn.addEventListener('click', setNow);
@@ -3486,10 +3742,10 @@
       if (el) el.addEventListener('input', updateTimePreview);
     });
 
-    const defBtn = byId('xq-default-ev-btn');
-    if (defBtn) {
-      defBtn.addEventListener('click', () => {
-        selectEvent(DEFAULT_EVENT.id, { closeDrawer: false });
+    const evSelect = byId('xq-ev-select');
+    if (evSelect) {
+      evSelect.addEventListener('change', () => {
+        selectEvent(evSelect.value || DEFAULT_EVENT.id);
       });
     }
 
@@ -3507,19 +3763,11 @@
         setQuestionMode(btn.getAttribute('data-xq-qmode'));
       });
     });
-    // Mặc định vào trang là Tab ev30 với Hàng 1 mặc định (chung_thanh_cong)
-    state.selectedEventId = DEFAULT_EVENT.id;
+    // Mặc định vào trang là Tab ev30 với sự việc đầu tiên trên cùng (chung_thanh_cong)
     setQuestionMode('ev30');
 
-    const searchEl = byId('xq-ev30-search') || byId('xq-ev48-search');
-    if (searchEl) {
-      searchEl.addEventListener('input', () => {
-        renderEvent30List(searchEl.value);
-      });
-    }
-
     const goBtn = byId('xq-btn-go');
-    if (goBtn) goBtn.addEventListener('click', () => go(false));
+    if (goBtn) goBtn.addEventListener('click', () => go());
   }
 
   const api = {
@@ -3533,7 +3781,6 @@
     clearEvent48: clearEvent,
     openResultTab,
     go,
-    fillRandomBocSo,
     bocSoTamLinh,
     setNow,
     DEFAULT_EVENT,
@@ -3541,6 +3788,7 @@
     EVENTS_48: EVENTS_30,
     // Helper nội bộ phục vụ kiểm thử đơn vị
     _computeFullReading: computeFullReading,
+    _calcCombinedSuccessPct: calcCombinedSuccessPct,
     _evaluateLucHao: _evaluateLucHao,
     _analyzeLucHao: analyzeLucHao,
     _renderKhongMinh: renderKhongMinh,

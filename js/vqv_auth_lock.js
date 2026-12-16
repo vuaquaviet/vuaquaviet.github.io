@@ -30,6 +30,7 @@
     pageFree: false,
     pageRestricted: false,
     dictTabs: null,
+    dictTabTiers: null,
     serverNow: null,
     serverOffsetMs: 0,
   };
@@ -411,6 +412,9 @@
       dictTabs: Array.isArray(data && data.dictTabs)
         ? data.dictTabs.map(function (t) { return String(t); })
         : sessionState.dictTabs,
+      dictTabTiers: data && data.dictTabTiers && typeof data.dictTabTiers === 'object'
+        ? data.dictTabTiers
+        : sessionState.dictTabTiers,
       serverNow: sNow,
       serverOffsetMs: sNow - nowLocal,
     };
@@ -602,6 +606,9 @@
       }
       if (Array.isArray(data && data.dictTabs)) {
         sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
+      }
+      if (data && data.dictTabTiers && typeof data.dictTabTiers === 'object') {
+        sessionState.dictTabTiers = data.dictTabTiers;
       }
 
       if (resp.ok && data && data.authenticated === true) {
@@ -844,6 +851,9 @@
       if (Array.isArray(data && data.dictTabs)) {
         sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
       }
+      if (data && data.dictTabTiers && typeof data.dictTabTiers === 'object') {
+        sessionState.dictTabTiers = data.dictTabTiers;
+      }
 
       if (resp.status === 401) {
         lockedWhileCookieActive = false;
@@ -990,8 +1000,15 @@
     return Array.isArray(sessionState.dictTabs) ? sessionState.dictTabs.slice() : null;
   }
 
+  function getDictTabTiers() {
+    return sessionState.dictTabTiers ? Object.assign({}, sessionState.dictTabTiers) : null;
+  }
+
   function getSession() {
-    return Object.assign({}, sessionState, { dictTabs: getDictTabs() });
+    return Object.assign({}, sessionState, {
+      dictTabs: getDictTabs(),
+      dictTabTiers: getDictTabTiers(),
+    });
   }
 
   async function fetchMenuAcl() {
@@ -1008,6 +1025,9 @@
       const data = await resp.json();
       if (data && Array.isArray(data.dictTabs)) {
         sessionState.dictTabs = data.dictTabs.map(function (t) { return String(t); });
+        if (data.dictTabTiers && typeof data.dictTabTiers === 'object') {
+          sessionState.dictTabTiers = data.dictTabTiers;
+        }
         return getDictTabs();
       }
       return null;
@@ -1107,6 +1127,7 @@
             nextAvailableAt: typeof data.nextAvailableAt === 'number' ? data.nextAvailableAt : null,
             pageAllowed: true,
             dictTabs: Array.isArray(data.dictTabs) ? data.dictTabs : sessionState.dictTabs,
+            dictTabTiers: data.dictTabTiers && typeof data.dictTabTiers === 'object' ? data.dictTabTiers : sessionState.dictTabTiers,
             serverNow: data.serverNow,
           });
           broadcastAuthSync('login');
@@ -1203,6 +1224,7 @@
     handleUnauthorized,
     getSession,
     getDictTabs,
+    getDictTabTiers,
     fetchMenuAcl,
     refreshSession: refreshSessionFromServer,
   };

@@ -2099,6 +2099,9 @@ body.vqv-pa5-home .main-wrapper {
 }
 
 /* 1. TOP HEADER & COMPACT EMERALD HERO */
+html {
+  scroll-padding-top: calc(var(--vqv-fixed-nav-h, 64px) + 10px);
+}
 .pa5-hero-band {
   position: relative;
   width: 100%;
@@ -2107,7 +2110,7 @@ body.vqv-pa5-home .main-wrapper {
     radial-gradient(circle at 88% 22%, rgba(16, 185, 129, 0.16) 0%, transparent 34%),
     linear-gradient(155deg, #032D20 0%, #064E3B 58%, #0A5C46 100%);
   color: #FFFFFF;
-  padding: 0 0 68px;
+  padding: var(--vqv-fixed-nav-h, 60px) 0 68px;
   border-bottom: 3px solid rgba(212, 175, 55, 0.55);
   overflow: visible;
 }
@@ -2121,12 +2124,17 @@ body.vqv-pa5-home .main-wrapper {
   pointer-events: none;
 }
 
+/* Cố định thanh menu trên đầu màn hình ở mọi thiết bị với nền ngọc bích đặc chống xuyên nội dung */
 .pa5-nav-wrap {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 950;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(3, 45, 32, 0.45);
-  backdrop-filter: blur(8px);
+  box-sizing: border-box;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.55);
+  background: linear-gradient(155deg, #032D20 0%, #064E3B 58%, #0A5C46 100%);
+  box-shadow: 0 4px 16px rgba(3, 45, 32, 0.22);
 }
 .pa5-nav-inner {
   max-width: 1260px;
@@ -2264,6 +2272,8 @@ body.vqv-pa5-subpage .pa5-nav-links li {
   right: 0;
   width: 560px;
   max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
   background: #FFFFFF;
   border: 1.5px solid var(--pa5-gold, #D4AF37);
   border-radius: 14px;
@@ -4350,76 +4360,115 @@ body.vqv-pa5-home .tv-card {
 
 /* 5. RESPONSIVE BREAKPOINTS (Nav <= 1120px, Grid <= 980px, Mobile <= 768px) */
 @media (max-width: 1120px) {
-  .pa5-nav-links {
-    display: none;
+  /* Giữ thanh điều hướng cố định (fixed) ở đầu màn hình trên Tablet/iPad & Mobile, bù khoảng đệm tránh che tiêu đề */
+  html {
+    scroll-padding-top: calc(var(--vqv-fixed-nav-h, 84px) + 10px);
   }
-  .pa5-nav-links.is-mobile-open {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch !important;
-    position: absolute;
-    top: 100%;
+  .pa5-hero-band {
+    padding-top: var(--vqv-fixed-nav-h, 84px);
+  }
+  .pa5-nav-wrap {
+    position: fixed;
+    top: 0;
     left: 0;
     right: 0;
-    background: #043927;
-    padding: 12px 20px 16px;
-    border-bottom: 2px solid var(--pa5-gold, #D4AF37);
-    gap: 4px;
-    z-index: 960;
-    max-height: calc(100vh - 64px);
-    overflow-y: auto;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+    z-index: 950;
   }
-  .pa5-nav-links.is-mobile-open li {
-    width: 100%;
-    display: block;
+  .pa5-nav-inner {
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    padding: 5px 10px;
+    gap: 4px 8px;
   }
-  .pa5-nav-links.is-mobile-open > li > a,
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-trigger {
-    width: 100%;
-    padding: 10px 14px;
-    font-size: 14px !important;
-    justify-content: space-between !important;
-    text-align: left !important;
-    border-radius: 10px;
+  .pa5-brand {
+    order: 1;
+    font-size: 14px;
   }
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown {
-    position: static;
-    width: 100%;
-    max-width: 100%;
-    margin-top: 6px;
-    padding: 8px;
-    background: rgba(3, 32, 22, 0.92);
-    border-color: rgba(253, 230, 138, 0.35);
-    box-shadow: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+  .pa5-brand-mark,
+  .pa5-brand-logo-wrap {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
   }
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown::before,
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-item::after {
+  .pa5-nav-actions {
+    order: 2;
+  }
+  .pa5-mode-switch {
+    padding: 2px;
+  }
+  .pa5-mode-btn {
+    padding: 3px 8px;
+    font-size: 11.5px !important;
+  }
+  /* Ẩn nút hamburger vì menu chính luôn hiển thị rõ ngay ở đầu trang */
+  .pa5-mobile-menu-btn {
     display: none !important;
   }
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown a {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    color: #F1F5F9 !important;
-    padding: 8px 10px !important;
-    font-size: 13px !important;
-  }
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown a:hover {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: rgba(253, 230, 138, 0.45) !important;
-    color: #FEF3C7 !important;
-  }
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown a.active {
-    background: linear-gradient(135deg, #FDE68A, #EAB308) !important;
-    color: #043927 !important;
-    border-color: #FDE68A !important;
-  }
-  .pa5-mobile-menu-btn {
-    display: inline-flex;
+  .pa5-nav-links {
+    display: flex;
+    flex: 1 0 100%;
+    order: 3;
+    width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
+    gap: 4px 3px;
+    padding: 5px 0 0;
+    margin: 2px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .pa5-nav-links > li {
+    width: auto;
+    display: inline-flex;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .pa5-nav-links > li > a,
+  .pa5-fullmenu-trigger {
+    padding: 4px 5.5px;
+    font-size: 10.5px !important;
+    line-height: 1.25;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+  }
+  .pa5-nav-links > li > a.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(253, 230, 138, 0.48);
+  }
+  .pa5-fullmenu-trigger {
+    border-color: rgba(253, 230, 138, 0.36);
+  }
+  /* Neo dropdown theo .pa5-nav-wrap để mở rộng toàn bề ngang viewport mobile, ẩn mặc định và chỉ hiện khi bấm */
+  .pa5-fullmenu-item {
+    position: static;
+  }
+  .pa5-fullmenu-dropdown,
+  .pa5-fullmenu-item.is-hover-open:not(.is-open) > .pa5-fullmenu-dropdown {
+    display: none;
+  }
+  .pa5-fullmenu-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - var(--vqv-fixed-nav-h, 84px) - 16px);
+    overflow-y: auto;
+    z-index: 970;
+    box-sizing: border-box;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px;
+  }
+  .pa5-fullmenu-dropdown::before,
+  .pa5-fullmenu-item::after {
+    display: none !important;
+  }
+  .pa5-fullmenu-item.is-open > .pa5-fullmenu-dropdown,
+  .pa5-fullmenu-dropdown.is-open {
+    display: grid;
   }
 }
 
@@ -4438,38 +4487,19 @@ body.vqv-pa5-home .tv-card {
 }
 
 @media (max-width: 768px) {
+  html {
+    scroll-padding-top: calc(var(--vqv-fixed-nav-h, 94px) + 10px);
+  }
+  .pa5-hero-band {
+    padding-top: var(--vqv-fixed-nav-h, 94px);
+  }
   body.vqv-pa5-home .ct-wrapper,
   body.vqv-pa5-subpage .ct-wrapper {
     padding: 0 12px !important;
   }
-  .pa5-nav-inner {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-  .pa5-brand {
-    font-size: 15px;
-    gap: 7px;
-  }
-  .pa5-brand-mark,
-  .pa5-brand-logo-wrap {
-    width: 28px;
-    height: 28px;
-    font-size: 14px;
-  }
   .pa5-nav-actions {
     gap: 6px;
-    max-width: calc(100% - 125px);
-  }
-  .pa5-mode-btn {
-    padding: 4px 8px;
-    font-size: 11.5px !important;
-  }
-  .pa5-mobile-menu-btn {
-    padding: 5px 10px;
-    min-width: 38px;
-    min-height: 36px;
-    justify-content: center;
-    font-size: 16px;
+    max-width: 100%;
     flex-shrink: 0;
   }
   body.vqv-pa5-home .pa5-hero-copy {
@@ -4761,10 +4791,45 @@ body.vqv-pa5-home .tv-card {
   }
 }
 
-@media (max-width: 480px) {
-  .pa5-nav-links.is-mobile-open .pa5-fullmenu-dropdown {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  /* Tăng tỷ lệ chiều cao & cỡ chữ thêm ~20% trên điện thoại (~92-96px so với 76-79px) mà vẫn giữ đủ 9 mục trên 2 hàng gọn gàng */
+  .pa5-nav-inner {
+    padding: 4px 6px;
+    gap: 3px 6px;
   }
+  .pa5-brand {
+    font-size: 14.5px;
+    gap: 6px;
+  }
+  .pa5-brand-mark,
+  .pa5-brand-logo-wrap {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .pa5-mode-switch {
+    padding: 2px;
+  }
+  .pa5-mode-btn {
+    padding: 3px 8px;
+    font-size: 11.5px !important;
+  }
+  .pa5-nav-links {
+    gap: 3.5px 2.5px;
+    padding: 4px 0 0;
+    margin: 1px 0 0;
+  }
+  .pa5-nav-links > li > a,
+  .pa5-fullmenu-trigger {
+    padding: 3.5px 4px;
+    font-size: 10.4px !important;
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+    font-weight: 700 !important;
+  }
+}
+
+@media (max-width: 480px) {
   .pa5-dv-pill {
     width: auto;
     flex: 0 0 124px;
@@ -4772,6 +4837,15 @@ body.vqv-pa5-home .tv-card {
   }
   .pa5-dv-card-title {
     font-size: 14.5px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .pa5-fullmenu-dropdown {
+    grid-template-columns: 1fr;
+    left: 8px;
+    right: 8px;
+    padding: 9px;
   }
 }
 
@@ -4922,6 +4996,11 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-seo-toggle-btn
 }
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a:hover {
   background: #064E3B !important;
+  border-color: #D4AF37 !important;
+  color: #FEF3C7 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.active {
+  background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%) !important;
   border-color: #D4AF37 !important;
   color: #FEF3C7 !important;
 }
@@ -6406,18 +6485,34 @@ body.vqv-pa5-subpage #menu-nav {
   display: none !important;
 }
 
-.pa5-sub-header {
+/* Khối .pa5-sub-header chỉ đóng vai trò khoảng đệm (spacer) đẩy nội dung trang con xuống dưới fixed navbar */
+.pa5-sub-header,
+html body.vqv-pa5-subpage .pa5-sub-header {
   position: relative;
   width: 100%;
-  background: linear-gradient(155deg, #032D20 0%, #064E3B 58%, #0A5C46 100%);
-  border-bottom: 3px solid rgba(212, 175, 55, 0.65);
-  box-shadow: 0 4px 16px rgba(3, 45, 32, 0.16);
-  margin-bottom: 18px;
+  padding-top: var(--vqv-fixed-nav-h, 60px);
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  margin-bottom: 14px;
   z-index: 950;
 }
 .pa5-sub-header .pa5-nav-wrap {
-  background: transparent;
-  border-bottom: none;
+  background: linear-gradient(155deg, #032D20 0%, #064E3B 58%, #0A5C46 100%);
+  border-bottom: 2px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 4px 16px rgba(3, 45, 32, 0.22);
+}
+@media (max-width: 1120px) {
+  .pa5-sub-header,
+  html body.vqv-pa5-subpage .pa5-sub-header {
+    padding-top: var(--vqv-fixed-nav-h, 84px);
+  }
+}
+@media (max-width: 768px) {
+  .pa5-sub-header,
+  html body.vqv-pa5-subpage .pa5-sub-header {
+    padding-top: var(--vqv-fixed-nav-h, 94px);
+  }
 }
 
 body.vqv-pa5-subpage .ct-wrapper {
@@ -9936,5 +10031,518 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) #acc-root .pa5-acc-
     white-space: normal;
     border-radius: 10px;
     font-size: 13.5px;
+  }
+}
+
+/* ==========================================================================
+   9. UNIFIED 2-COLUMN FLOAT-WRAP LAYOUT FOR 8 SCHOOL SUBPAGES
+   Container: #vqv-split-stage > #vqv-split-chart (left float 58.68%) + panel
+   Appended at EOF so specificity + !important beats runtime-injected <style>
+   ========================================================================== */
+
+/* 9.1 Unified PA5 Stage Card (All viewports, Light + Dark Mode) */
+body.vqv-pa5-subpage #vqv-split-stage {
+  display: flow-root;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--pa5-card, #FFFFFF);
+  border: 1px solid var(--pa5-border, #E5E0D4);
+  border-top: 3px solid var(--pa5-emerald, #064E3B);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 0 0 18px 0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  overflow-wrap: anywhere;
+}
+body.vqv-pa5-subpage #vqv-split-stage > #vqv-split-chart {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+body.vqv-pa5-subpage #vqv-split-stage > #vqv-split-chart #tv-viewport {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage #vqv-split-stage,
+body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #vqv-split-stage {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  border-top-color: #10B981 !important;
+  color: #E2E8F0 !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 9.2 Native <button width:100%> Flow Wrapper + #tv-luan Open Button Compatibility (All viewports) */
+.vqv-btn-flow-wrap {
+  display: flow-root !important;
+  width: auto !important;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.vqv-btn-flow-wrap > button {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+/* Preserve open-state styling for #tv-luan .lg-btn when wrapped in .vqv-btn-flow-wrap (replaces > .lg-btn) */
+#tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn {
+  background: var(--vqv-tab-active-bg, #C9922E) !important;
+  color: var(--vqv-tab-active-text, #FFFFFF) !important;
+  border-color: var(--vqv-tab-active-border, #A67520) !important;
+  box-shadow: var(--vqv-tab-active-shadow, 0 2px 6px rgba(201, 146, 46, 0.4)) !important;
+  font-weight: 700 !important;
+}
+#tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn :is(.lg-sb, .lg-ar, .lg-tt) {
+  color: #FFFFFF !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn,
+body:is(.dark, [data-theme="dark"], .dark-mode) #tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn {
+  background: #C9922E !important;
+  color: #111111 !important;
+  border-color: #E5B84D !important;
+  box-shadow: 0 2px 8px rgba(229, 184, 77, 0.35) !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn :is(.lg-sb, .lg-ar, .lg-tt),
+body:is(.dark, [data-theme="dark"], .dark-mode) #tv-luan .lg-item.open > .vqv-btn-flow-wrap > .lg-btn :is(.lg-sb, .lg-ar, .lg-tt) {
+  color: #111111 !important;
+}
+
+/* 9.3 Desktop Split-Column Float-Wrap Layout (>= 981px ONLY, preserves mobile styling <= 980px) */
+@media (min-width: 981px) {
+  /* Floated Left Chart Column (exact 1.42fr : 1fr homepage ratio = 58.68% minus half 20px gap) */
+  body.vqv-pa5-subpage #vqv-split-stage > #vqv-split-chart {
+    float: left;
+    width: calc(58.68% - 10px);
+    margin: 0 20px 18px 0;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+  }
+
+  /* Prevent #pa5-board-controls toolbar buttons/chips from overflowing right into reading column */
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-row,
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-toggles-group,
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-modes-bar {
+    flex-wrap: wrap !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     LAYER 1A: Always-visible Root Panels & Tall Inner Wrappers -> NON-BFC
+     Transparent pass-through so reading content flows beside the floated
+     chart (~455px) and expands full-width (~1128px) directly beneath it.
+     ------------------------------------------------------------------------ */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan,
+    #m48-wrap,
+    #tv-phu,
+    #tv-luong-panel #lp-content,
+    #tv-luong-panel .lp-section,
+    #tv-luong-panel .lp-card:not(.lp-tech),
+    #tv-luong-panel .lp-essay-box,
+    #tv-luong-panel .lp-dv-grid,
+    #tv-luong-panel .lp-benh-list,
+    #tv-luong-panel .lp-ln-list,
+    #tv-khamthien-panel #kt-content,
+    #tv-khamthien-panel .kt-sec,
+    #tv-khamthien-panel .kt-card,
+    #tv-khamthien-panel .kt-dv-list,
+    #tv-tvud-panel #tvud-content,
+    #tv-tvud-panel .tvud-body,
+    #tv-tvud-panel .tvud-card,
+    #tv-tvhd-panel #tvhd-content,
+    #tv-tvhd-panel .tvhd-body,
+    #tv-tvhd-panel .tvhd-card,
+    #tkt-lg .body,
+    #tkt-lg .g2,
+    #tkt-lg .td-acc.open,
+    #tv-luan #tv-luan-list,
+    #tv-luan .lg-item,
+    #m48-wrap .m48-box,
+    #m48-wrap .m48-list
+  ) {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Restore gentle vertical separation between transparent card sections (non-BFC) */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel .lp-card:not(.lp-tech),
+    #tv-khamthien-panel .kt-card,
+    #tv-tvud-panel .tvud-card,
+    #tv-tvhd-panel .tvhd-card
+  ) {
+    margin-bottom: 14px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     LAYER 1B: Collapsible / JS-Toggled Tall Inner Shells -> NON-BFC Pass-Through
+     NEVER override `display` here so closed accordions & inactive tabs with
+     display:none / inline style="display:none" stay cleanly hidden!
+     ------------------------------------------------------------------------ */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-khamthien-panel .kt-dtl,
+    #tkt-lg .td-acc-body,
+    #tv-luan .lg-body,
+    #m48-wrap .m48-body,
+    #tv-phu .tp-body,
+    #tv-phu .tp-sec
+  ) {
+    width: auto !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luan .lg-item.open .lg-body,
+    #tkt-lg .td-acc.open > .td-acc-body
+  ) {
+    padding: 6px 0 12px 0 !important;
+  }
+
+  /* LP .lp-tech hidden guard: ensure technical blocks remain hidden when toggled OFF */
+  body.vqv-pa5-subpage #vqv-split-stage #tv-luong-panel:not(.show-tech) .lp-tech {
+    display: none !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-luong-panel.show-tech .lp-chain.lp-tech {
+    display: flow-root !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     LAYER 2A: Native Flex / Grid / Animated BFC Controls (Preserve `display`)
+     Setting width: auto ensures each block fits beside the chart (~455px)
+     and automatically widens to 100% (~1128px) once below the chart.
+     ------------------------------------------------------------------------ */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel .lp-header,
+    #tv-luong-panel .lp-tabs,
+    #tv-luong-panel .lp-ctrl,
+    #tv-luong-panel .lp-grid-2,
+    #tv-luong-panel .lp-m-grid,
+    #tv-khamthien-panel .kt-head,
+    #tv-khamthien-panel .kt-tabs,
+    #tv-khamthien-panel .kt-grid,
+    #tv-khamthien-panel .kt-quick-year-bar,
+    #tv-tvud-panel .tvud-head,
+    #tv-tvud-panel .tvud-legend,
+    #tv-tvud-panel .tvud-tabs,
+    #tv-tvud-panel .tvud-grid-2,
+    #tv-tvud-panel .tvud-accordion-header,
+    #tv-tvud-panel .tvud-accordion-body,
+    #tv-tvhd-panel .tvhd-tabs,
+    #tkt-lg .lg,
+    #tkt-lg .tabs,
+    #tkt-lg .ctl,
+    #tkt-lg .bar,
+    #tkt-lg .td-lunar-bar,
+    #tkt-lg .td-sum-grid,
+    #tkt-lg .td-sub-grid,
+    #tkt-lg .g12,
+    #tv-luan .lg-tools,
+    #tv-luan .lg-bars,
+    #m48-wrap .m48-ctrl,
+    #m48-wrap .m48-groups,
+    #tv-phu .tp-tabs
+  ) {
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  /* TVUD Accordion float-wrap fix: keep closed bodies collapsed (overflow:hidden),
+     make open body non-BFC pass-through so children wrap full-width below chart */
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvud-panel .tvud-accordion-body:not(.open) {
+    overflow: hidden !important;
+    max-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvud-panel .tvud-accordion-body.open {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 8px 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvud-panel .tvud-accordion-arrow {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    margin-left: 8px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     LAYER 2B: Atomic Block Cards, Headings, Callouts & Items -> BFC flow-root
+     Crisp backgrounds/borders beside the chart (zero bleed behind float),
+     auto-expanding full-width below the chart.
+     ------------------------------------------------------------------------ */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    .vqv-btn-flow-wrap,
+    .vqv-luan-footer-menu,
+    #tv-luong-panel .lp-card-title,
+    #tv-luong-panel .lp-essay-title,
+    #tv-luong-panel .lp-benh-item,
+    #tv-luong-panel .lp-dv-item,
+    #tv-luong-panel .lp-ln-item,
+    #tv-luong-panel .lp-chain:not(.lp-tech),
+    #tv-luong-panel div.lp-explain,
+    #tv-khamthien-panel .kt-legend,
+    #tv-khamthien-panel .kt-ct,
+    #tv-khamthien-panel .kt-warn,
+    #tv-khamthien-panel .kt-kl,
+    #tv-khamthien-panel .kt-dv-item,
+    #tv-khamthien-panel details.kt-det,
+    #tv-khamthien-panel details.kt-detc,
+    #tv-khamthien-panel .kt-foot,
+    #tv-tvud-panel .tvud-ct,
+    #tv-tvud-panel .tvud-concl,
+    #tv-tvud-panel .tvud-summary-box,
+    #tv-tvud-panel .tvud-star-box,
+    #tv-tvud-panel .tvud-sub-header,
+    #tv-tvud-panel .tvud-item,
+    #tv-tvud-panel figure,
+    #tv-tvhd-panel .tvhd-head,
+    #tv-tvhd-panel .tvhd-legend,
+    #tv-tvhd-panel .tvhd-ct,
+    #tv-tvhd-panel .tvhd-warn,
+    #tv-tvhd-panel .tvhd-sec,
+    #tv-tvhd-panel .tvhd-item,
+    #tv-tvhd-panel .tvhd-kl,
+    #tv-tvhd-panel .tvhd-sum,
+    #tkt-lg h3,
+    #tkt-lg h4,
+    #tkt-lg .cd,
+    #tkt-lg .dv-sum,
+    #tkt-lg .td-box,
+    #tkt-lg .td-meter-wrap,
+    #tkt-lg .td-acc:not(.open),
+    #tkt-lg .dv-acc-in,
+    #tv-luan .lg-head,
+    #tv-luan h4,
+    #tv-luan .lg-kl,
+    #tv-luan .lg-morebar,
+    #m48-wrap .m48-sub,
+    #tv-phu .tp-sum,
+    #tv-phu h4,
+    #tv-phu .tp-it,
+    #tv-phu .tp-note
+  ) {
+    display: flow-root !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     LAYER 2C: BFC Scroll Wrappers & Toggleable BFC Boxes (NO `display` override)
+     - .kt-yearly-breakdown-wrapper & .lg-scroll keep horizontal scroll
+     - #tv-luan .lg-data starts style="display:none" (overflow-x:auto makes it BFC when shown)
+     - .m48-item keeps overflow:hidden BFC so inner .m48-row stays width:100%
+     ------------------------------------------------------------------------ */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-khamthien-panel .kt-yearly-breakdown-wrapper,
+    #tv-luan .lg-scroll,
+    #tv-luan .lg-data
+  ) {
+    width: auto !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #m48-wrap .m48-item {
+    width: auto !important;
+    max-width: none !important;
+    overflow: hidden !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Replace flex-column / grid `gap` with bottom margin after Layer 1 stripping */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel .lp-benh-item,
+    #tv-luong-panel .lp-dv-item,
+    #tv-khamthien-panel .kt-dv-item
+  ) {
+    margin-bottom: 8px !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-luong-panel .lp-ln-item {
+    margin-bottom: 6px !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .g2 .cd {
+    margin: 8px 0 !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-luan .lg-item > .vqv-btn-flow-wrap {
+    margin-bottom: 5px !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage :is(#m48-wrap, #tv-phu) .vqv-btn-flow-wrap {
+    margin-bottom: 8px !important;
+  }
+
+  /* Tab & Multi-Column Grid Tuning: fit cleanly in ~455px right column & auto-widen below chart */
+  body.vqv-pa5-subpage #vqv-split-stage #tv-khamthien-panel .kt-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-khamthien-panel .kt-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvud-panel .tvud-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvud-panel .tvud-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-tvhd-panel .tvhd-tabs {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tv-luong-panel :is(.lp-grid-2, .lp-m-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .tabs {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .ctl {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .td-sum-grid {
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .td-sub-grid {
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)) !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage #tkt-lg .g12 {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important;
+  }
+
+  /* <ul> / <li> Bullet Fix beside float (prevents bullets hiding behind or overlapping #vqv-split-chart) */
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan
+  ) ul {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+    list-style: none !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan
+  ) ul > li {
+    display: flow-root !important;
+    width: auto !important;
+    padding-left: 16px !important;
+    position: relative !important;
+    list-style: none !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan
+  ) ul > li::before {
+    content: "•";
+    position: absolute;
+    left: 3px;
+    top: 0;
+    font-weight: 800;
+    color: #064E3B;
+  }
+  :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan
+  ) ul > li::before,
+  body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #vqv-split-stage :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan
+  ) ul > li::before {
+    color: #34D399;
+  }
+}
+
+/* 9.4 Compact #pa5-board-controls inside #vqv-split-chart at 981px-1180px (matches homepage L3191-3207) */
+@media (min-width: 981px) and (max-width: 1180px) {
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls {
+    padding: 8px 8px !important;
+  }
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-toggles-group {
+    margin-left: 0 !important;
+  }
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-btn {
+    padding: 0 5px !important;
+    font-size: 10.5px !important;
+  }
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-luu-toggle {
+    padding: 0 4px !important;
+    font-size: 10px !important;
+  }
+  body.vqv-pa5-subpage #tv-app #vqv-split-stage #pa5-board-controls .tv-chip {
+    padding: 3px 5px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+/* 9.5 Tablet & Mobile Stacking (<= 980px & <= 768px) */
+@media (max-width: 980px) {
+  body.vqv-pa5-subpage #vqv-split-stage > #vqv-split-chart {
+    float: none !important;
+    width: 100% !important;
+    margin: 0 0 16px 0 !important;
+  }
+  body.vqv-pa5-subpage #vqv-split-stage > :is(
+    #tv-luong-panel,
+    #tv-khamthien-panel,
+    #tv-tvud-panel,
+    #tv-tvhd-panel,
+    #tkt-lg,
+    #tv-luan,
+    #m48-wrap,
+    #tv-phu
+  ) {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 768px) {
+  body.vqv-pa5-subpage #vqv-split-stage {
+    padding: 12px 10px;
+    border-radius: 14px;
   }
 }

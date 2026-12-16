@@ -1553,29 +1553,210 @@
 }
 #tv-dict-search-box.tvdict-is-bp .tvdict-input-row,
 #tv-dict-search-box.tvdict-is-bp .tvdict-quick-wrap,
-#tv-dict-search-box.tvdict-no-search .tvdict-input-row,
 #tv-dict-search-box.tvdict-no-search .tvdict-quick-wrap,
-#tv-dict-search-box.tvdict-all-disabled .tvdict-modes,
-#tv-dict-search-box.tvdict-all-disabled .tvdict-input-row,
-#tv-dict-search-box.tvdict-all-disabled .tvdict-quick-wrap {
+#tv-dict-search-box.tvdict-s-locked .tvdict-quick-wrap {
   display: none;
 }
 #tv-dict-search-box.tvdict-acl-pending .tvdict-modes {
   visibility: hidden;
 }
-.tvdict-mode[hidden] {
+.tvdict-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.tvdict-mode-lock {
+  font-size: 13px;
+  line-height: 1;
+}
+.tvdict-mode-lock[hidden] {
   display: none !important;
 }
-.tvdict-acl-notice {
-  background: #FFFBEB !important;
-  border: 1.5px solid #D97706 !important;
-  color: #78350F !important;
-  font-weight: 700;
+.tvdict-mode.is-locked {
+  background: #FFFBEB;
+  color: #78350F;
+  border-color: #D97706;
 }
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-acl-notice {
+.tvdict-mode.is-locked:hover {
+  background: #FEF3C7;
+  color: #451A03;
+  border-color: #B45309;
+}
+.tvdict-mode.is-locked.on {
+  background: #B45309;
+  color: #FFFFFF;
+  border-color: #78350F;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+}
+.tvdict-tab-lock-card {
+  max-width: 600px;
+  margin: 12px auto 6px;
+  background: #FFFFFF;
+  border: 2px solid #C9922E;
+  border-radius: 12px;
+  padding: 22px 22px 20px;
+  box-shadow: 0 8px 22px rgba(4, 57, 39, 0.08);
+  color: #0F172A;
+}
+.tvdict-tab-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  border: 1px solid #D97706;
+  color: #78350F;
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.tvdict-tab-lock-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #064E3B;
+  line-height: 1.35;
+}
+.tvdict-tab-lock-desc {
+  margin: 0 0 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #FFFBEB;
+  border-left: 4px solid #B45309;
+  color: #451A03;
+  font-size: 14px;
+  line-height: 1.58;
+  font-weight: 600;
+}
+.tvdict-tab-lock-group {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.tvdict-tab-lock-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+.tvdict-tab-pass-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 42px 0 12px;
+  border: 2px solid #94A3B8;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  background: #FFFFFF;
+}
+.tvdict-tab-pass-input:focus {
+  outline: none;
+  border-color: #064E3B;
+  box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.16);
+}
+.tvdict-tab-eye-btn {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 36px;
+  border: none;
+  border-radius: 6px;
+  background: #F1F5F9;
+  color: #0F172A;
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tvdict-tab-eye-btn:hover {
+  background: #E2E8F0;
+}
+.tvdict-tab-unlock-btn {
+  height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: #064E3B;
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid #C9922E;
+}
+.tvdict-tab-unlock-btn:hover {
+  background: #043927;
+}
+.tvdict-tab-unlock-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.tvdict-tab-lock-error {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #FEF2F2;
+  border: 1px solid #EF4444;
+  color: #991B1B;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.48;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode.is-locked {
   background: #272011 !important;
+  color: #FEF3C7 !important;
+  border-color: #D97706 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode.is-locked.on {
+  background: #B45309 !important;
+  color: #FFFFFF !important;
+  border-color: #F59E0B !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-card {
+  background: #1E293B !important;
+  border-color: #C9922E !important;
+  color: #F1F5F9 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-badge {
+  background: #451A03 !important;
   border-color: #F59E0B !important;
   color: #FEF3C7 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-title {
+  color: #FDE68A !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-desc {
+  background: #272011 !important;
+  border-left-color: #F59E0B !important;
+  color: #FEF3C7 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-pass-input {
+  background: #0F172A !important;
+  border-color: #64748B !important;
+  color: #F8FAFC !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-eye-btn {
+  background: #334155 !important;
+  color: #F8FAFC !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-unlock-btn {
+  background: #047857 !important;
+  color: #FFFFFF !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-error {
+  background: #450A0A !important;
+  border-color: #EF4444 !important;
+  color: #FECACA !important;
+}
+@media (max-width: 520px) {
+  .tvdict-tab-lock-card { padding: 16px 14px; }
+  .tvdict-tab-lock-group { flex-direction: column; }
+  .tvdict-tab-unlock-btn { width: 100%; }
 }
 
 /* BẮC PHÁI PANEL (KHÂM THIÊN TỨ HÓA & PHI TINH LƯƠNG PHÁI) */
@@ -2362,10 +2543,10 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         </button>
       </div>
       <div class="tvdict-modes">
-        <button type="button" class="tvdict-mode on" data-m="s"><i class="fas fa-search" aria-hidden="true"></i> Tra Cứu 2 Chiều</button>
-        <button type="button" class="tvdict-mode" data-m="t"><i class="fas fa-star" aria-hidden="true"></i> Chọn Nhanh Theo Sao</button>
-        <button type="button" class="tvdict-mode" data-m="b"><i class="fas fa-book" aria-hidden="true"></i> Duyệt Bửu Đình A–P</button>
-        <button type="button" class="tvdict-mode tvdict-mode-bp" data-m="bp"><i class="fas fa-compass" aria-hidden="true"></i> Từ Điển Bắc Phái</button>
+        <button type="button" class="tvdict-mode on" data-m="s"><i class="fas fa-search" aria-hidden="true"></i> Tra Cứu 2 Chiều <span class="tvdict-mode-lock" aria-hidden="true" hidden>🔒</span></button>
+        <button type="button" class="tvdict-mode" data-m="t"><i class="fas fa-star" aria-hidden="true"></i> Chọn Nhanh Theo Sao <span class="tvdict-mode-lock" aria-hidden="true" hidden>🔒</span></button>
+        <button type="button" class="tvdict-mode" data-m="b"><i class="fas fa-book" aria-hidden="true"></i> Duyệt Bửu Đình A–P <span class="tvdict-mode-lock" aria-hidden="true" hidden>🔒</span></button>
+        <button type="button" class="tvdict-mode tvdict-mode-bp" data-m="bp"><i class="fas fa-compass" aria-hidden="true"></i> Từ Điển Bắc Phái <span class="tvdict-mode-lock" aria-hidden="true" hidden>🔒</span></button>
       </div>
       <div class="tvdict-quick-wrap">
         <div class="tvdict-quick-tags">
@@ -2447,7 +2628,20 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     box.dataset.initialized = '1';
 
     const ALL_DICT_MODES = ['s', 't', 'b', 'bp'];
+    const DICT_MODE_LABELS = {
+      s: 'Tra Cứu 2 Chiều',
+      t: 'Chọn Nhanh Theo Sao',
+      b: 'Duyệt Bửu Đình A–P',
+      bp: 'Từ Điển Bắc Phái',
+    };
+    const TIER_LABELS = {
+      t1: 'Gói 1',
+      t2: 'Gói 2',
+      t3: 'Gói 3',
+    };
     let allowedDictModes = ALL_DICT_MODES.slice();
+    let dictTabTiers = { s: ['t1', 't2', 't3'], t: ['t1', 't2', 't3'], b: ['t1', 't2', 't3'], bp: ['t1', 't2', 't3'] };
+    let hasInitializedAcl = false;
     let aclRefreshSeq = 0;
 
     let mode = 's';
@@ -2495,7 +2689,183 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       return allowedDictModes.indexOf(m) !== -1;
     }
 
-    function applyAllowedDictTabs(rawAllowed) {
+    function readDictCdToken() {
+      try {
+        return (global.localStorage && global.localStorage.getItem('vqv_cd_token')) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveDictCdToken(token) {
+      if (!token || typeof token !== 'string') return;
+      try {
+        if (global.localStorage) {
+          global.localStorage.setItem('vqv_cd_token', token);
+        }
+      } catch (e) {}
+    }
+
+    function broadcastDictAuthSync(kind, role, tierId) {
+      try {
+        if (!global.localStorage) return;
+        global.localStorage.setItem(
+          'vqv_auth_sync',
+          JSON.stringify({
+            kind: kind || 'login',
+            role: role || null,
+            tierId: tierId || null,
+            ts: Date.now(),
+          })
+        );
+      } catch (e) {}
+    }
+
+    function formatUnlockTierHintHtml(tabId) {
+      const tiers = Array.isArray(dictTabTiers && dictTabTiers[tabId]) ? dictTabTiers[tabId] : null;
+      if (!tiers) {
+        return 'Nhập <b>Mật khẩu gói được cấp quyền</b> hoặc <b>Mật khẩu Cao Cấp</b> để mở khóa';
+      }
+      const names = tiers
+        .map(function (tid) { return TIER_LABELS[tid] || tid; })
+        .filter(Boolean);
+      if (names.length > 0) {
+        return 'Các gói mở được tab này: <b>' + escapeHtml(names.join(' / ')) + '</b> hoặc <b>Mật khẩu Cao Cấp</b>';
+      }
+      return 'Tab này hiện yêu cầu <b>Mật khẩu Cao Cấp Nhất</b> để mở khóa';
+    }
+
+    function renderLockedTabGate(tabId, customErrMsg) {
+      const targetTab = DICT_MODE_LABELS[tabId] ? tabId : 's';
+      const label = DICT_MODE_LABELS[targetTab];
+      clearVaultSearch();
+      box.classList.toggle('tvdict-s-locked', targetTab === 's' && !isModeAllowed('s'));
+      res.style.display = 'block';
+      res.innerHTML =
+        '<div class="tvdict-tab-lock-card" data-locked-tab="' + escapeHtml(targetTab) + '" role="region" aria-label="Yêu cầu mật khẩu mở khóa ' + escapeHtml(label) + '">' +
+          '<div class="tvdict-tab-lock-badge">🔒 Chế độ yêu cầu mật khẩu</div>' +
+          '<h3 class="tvdict-tab-lock-title">Nhập Pass để mở "' + escapeHtml(label) + '"</h3>' +
+          '<p class="tvdict-tab-lock-desc">Chế độ <b>' + escapeHtml(label) + '</b> đang bị khóa ở mức quyền hiện tại. ' + formatUnlockTierHintHtml(targetTab) + '.</p>' +
+          '<form class="tvdict-tab-lock-form" id="tvdict-tab-lock-form" novalidate>' +
+            '<div class="tvdict-tab-lock-group">' +
+              '<div class="tvdict-tab-lock-input-wrap">' +
+                '<input type="password" id="tvdict-tab-pass-input" class="tvdict-tab-pass-input" ' +
+                  'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" ' +
+                  'placeholder="Nhập mật khẩu mở khóa..." aria-label="Mật khẩu mở khóa ' + escapeHtml(label) + '">' +
+                '<button type="button" id="tvdict-tab-pass-toggle" class="tvdict-tab-eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false">👁</button>' +
+              '</div>' +
+              '<button type="submit" id="tvdict-tab-unlock-btn" class="tvdict-tab-unlock-btn">Mở Khóa Ngay</button>' +
+            '</div>' +
+            '<p id="tvdict-tab-lock-error" class="tvdict-tab-lock-error" role="alert"' + (customErrMsg ? '' : ' hidden') + '>' +
+              escapeHtml(customErrMsg || '') +
+            '</p>' +
+          '</form>' +
+        '</div>';
+
+      const form = res.querySelector('#tvdict-tab-lock-form');
+      const passInp = res.querySelector('#tvdict-tab-pass-input');
+      const eyeBtn = res.querySelector('#tvdict-tab-pass-toggle');
+      const unlockBtn = res.querySelector('#tvdict-tab-unlock-btn');
+      const errEl = res.querySelector('#tvdict-tab-lock-error');
+
+      if (eyeBtn && passInp) {
+        eyeBtn.addEventListener('click', function () {
+          const show = passInp.type === 'password';
+          passInp.type = show ? 'text' : 'password';
+          eyeBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+          eyeBtn.textContent = show ? '🙈' : '👁';
+        });
+      }
+
+      if (form && passInp) {
+        let submitting = false;
+        form.addEventListener('submit', async function (ev) {
+          ev.preventDefault();
+          if (submitting) return;
+          const pw = passInp.value; // Exact string, no .trim()
+          if (!pw) {
+            if (errEl) {
+              errEl.textContent = 'Vui lòng nhập mật khẩu để mở khóa.';
+              errEl.hidden = false;
+            }
+            try { passInp.focus(); } catch (e) {}
+            return;
+          }
+          if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+            if (errEl) {
+              errEl.textContent = 'Không thể xác thực mật khẩu khi mở trực tiếp qua file://.';
+              errEl.hidden = false;
+            }
+            return;
+          }
+
+          submitting = true;
+          if (unlockBtn) unlockBtn.disabled = true;
+          if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+
+          try {
+            const resp = await fetch('/api/auth/verify', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                password: pw,
+                cdToken: readDictCdToken(),
+                page: '/tu-dien-tu-vi',
+              }),
+            });
+            let data = {};
+            try { data = await resp.json(); } catch (e) {}
+
+            if (data && typeof data.cdToken === 'string' && data.cdToken) {
+              saveDictCdToken(data.cdToken);
+            }
+
+            if (!resp.ok || !data.ok) {
+              if (errEl) {
+                errEl.textContent = (data && data.message) || 'Mật khẩu chưa chính xác hoặc không có quyền mở khóa.';
+                errEl.hidden = false;
+              }
+              try { passInp.focus(); } catch (e) {}
+              return;
+            }
+
+            broadcastDictAuthSync('login', data.role, data.tierId);
+            if (global.TU_DIEN_VAULT && typeof global.TU_DIEN_VAULT.refreshSession === 'function') {
+              try { global.TU_DIEN_VAULT.refreshSession(); } catch (e) {}
+            }
+            if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.refreshSession === 'function') {
+              try { global.VQV_AUTH_LOCK.refreshSession(); } catch (e) {}
+            }
+
+            if (Array.isArray(data.dictTabs)) {
+              applyAllowedDictTabs(data.dictTabs, data.dictTabTiers);
+            } else {
+              await refreshAllowedDictTabs();
+            }
+
+            if (isModeAllowed(targetTab)) {
+              setMode(targetTab);
+            } else {
+              renderLockedTabGate(
+                targetTab,
+                'Mật khẩu gói hiện tại không mở được "' + label + '". Vui lòng nhập mật khẩu gói có quyền cao hơn.'
+              );
+            }
+          } catch (err) {
+            if (errEl) {
+              errEl.textContent = 'Không thể kết nối máy chủ xác thực. Vui lòng thử lại.';
+              errEl.hidden = false;
+            }
+          } finally {
+            submitting = false;
+            if (unlockBtn) unlockBtn.disabled = false;
+          }
+        });
+      }
+    }
+
+    function applyAllowedDictTabs(rawAllowed, rawTiers) {
       let nextAllowed;
       if (Array.isArray(rawAllowed)) {
         const allowMap = Object.create(null);
@@ -2504,45 +2874,54 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       } else {
         nextAllowed = ALL_DICT_MODES.slice();
       }
+      if (rawTiers && typeof rawTiers === 'object') {
+        dictTabTiers = rawTiers;
+      }
 
       allowedDictModes = nextAllowed;
       box.classList.remove('tvdict-acl-pending');
 
+      // Luôn giữ cả 4 nút tab hiển thị; tab khóa thì gắn biểu tượng 🔒
       box.querySelectorAll('.tvdict-mode[data-m]').forEach(function (btn) {
-        const ok = isModeAllowed(btn.dataset.m);
-        btn.hidden = !ok;
-        btn.style.display = ok ? '' : 'none';
-        btn.disabled = !ok;
+        const m = btn.dataset.m;
+        const ok = isModeAllowed(m);
+        btn.hidden = false;
+        btn.style.display = '';
+        btn.disabled = false;
+        btn.classList.toggle('is-locked', !ok);
+        const lockEl = btn.querySelector('.tvdict-mode-lock');
+        if (lockEl) lockEl.hidden = ok;
+        const baseLbl = DICT_MODE_LABELS[m] || m;
+        btn.setAttribute('aria-label', ok ? baseLbl : (baseLbl + ' (Đang khóa — bấm để nhập Pass)'));
       });
 
       box.classList.toggle('tvdict-no-search', !isModeAllowed('s'));
-      box.classList.toggle('tvdict-all-disabled', allowedDictModes.length === 0);
+      box.classList.toggle('tvdict-s-locked', mode === 's' && !isModeAllowed('s'));
 
-      if (allowedDictModes.length === 0) {
-        clearVaultSearch();
-        box.classList.remove('tvdict-is-bp');
-        res.style.display = 'block';
-        res.innerHTML =
-          '<div class="tvdict-empty-box tvdict-acl-notice">' +
-            '🔒 Toàn bộ 4 chế độ tra cứu của <b>Từ Điển Tử Vi</b> hiện đang tạm khóa theo cấu hình phân quyền trên <code>/pass</code>. Vui lòng liên hệ quản trị viên hoặc mở khóa bằng mật khẩu được cấp quyền.' +
-          '</div>';
+      if (!hasInitializedAcl) {
+        hasInitializedAcl = true;
+        const initialMode = allowedDictModes.length > 0 ? allowedDictModes[0] : 's';
+        if (initialMode !== mode || !isModeAllowed(initialMode)) {
+          setMode(initialMode);
+        }
         return;
       }
 
-      const oldNotice = res.querySelector('.tvdict-acl-notice');
-      if (oldNotice) {
-        res.innerHTML = '';
-        res.style.display = 'none';
-      }
-
-      if (!isModeAllowed(mode)) {
-        setMode(allowedDictModes[0]);
+      const existingLockCard = res.querySelector('.tvdict-tab-lock-card');
+      if (isModeAllowed(mode)) {
+        if (existingLockCard) {
+          setMode(mode);
+        }
+      } else {
+        if (!existingLockCard || existingLockCard.getAttribute('data-locked-tab') !== mode) {
+          renderLockedTabGate(mode);
+        }
       }
     }
 
     async function refreshAllowedDictTabs() {
       if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:') {
-        applyAllowedDictTabs(ALL_DICT_MODES);
+        applyAllowedDictTabs(ALL_DICT_MODES, null);
         return ALL_DICT_MODES.slice();
       }
       const seq = ++aclRefreshSeq;
@@ -2554,19 +2933,19 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         });
         if (seq !== aclRefreshSeq) return allowedDictModes.slice();
         if (!resp.ok) {
-          applyAllowedDictTabs(ALL_DICT_MODES);
+          applyAllowedDictTabs(ALL_DICT_MODES, null);
           return allowedDictModes.slice();
         }
         const data = await resp.json();
         if (seq !== aclRefreshSeq) return allowedDictModes.slice();
         if (data && Array.isArray(data.dictTabs)) {
-          applyAllowedDictTabs(data.dictTabs);
+          applyAllowedDictTabs(data.dictTabs, data.dictTabTiers);
         } else {
-          applyAllowedDictTabs(ALL_DICT_MODES);
+          applyAllowedDictTabs(ALL_DICT_MODES, null);
         }
       } catch (e) {
         if (seq === aclRefreshSeq) {
-          applyAllowedDictTabs(ALL_DICT_MODES);
+          applyAllowedDictTabs(ALL_DICT_MODES, null);
         }
       }
       return allowedDictModes.slice();
@@ -2589,6 +2968,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     function syncModeTab(m) {
       mode = m;
       box.classList.toggle('tvdict-is-bp', m === 'bp');
+      box.classList.toggle('tvdict-s-locked', m === 's' && !isModeAllowed('s'));
       box.querySelectorAll('.tvdict-mode[data-m]').forEach(function (b) {
         b.classList.toggle('on', b.dataset.m === m);
       });
@@ -2607,16 +2987,20 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     }
 
     function setMode(m) {
-      if (!isModeAllowed(m)) return;
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       if (bpDebounceTimer) { clearTimeout(bpDebounceTimer); bpDebounceTimer = null; }
       isComposing = false;
       bpIsComposing = false;
       syncModeTab(m);
+      if (!isModeAllowed(m)) {
+        clearVaultSearch();
+        renderLockedTabGate(m);
+        return;
+      }
       if (m === 'bp') {
         clearVaultSearch();
         ensureBacPhaiDataLoaded().then(function () {
-          if (mode === 'bp') renderBacPhaiView();
+          if (mode === 'bp' && isModeAllowed('bp')) renderBacPhaiView();
         });
         renderBacPhaiView();
         return;
@@ -2628,7 +3012,10 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     }
 
     function triggerImmediateQuery(queryText) {
-      if (!isModeAllowed('s')) return;
+      if (!isModeAllowed('s')) {
+        setMode('s');
+        return;
+      }
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       isComposing = false;
       inp.value = queryText;
@@ -2653,6 +3040,11 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     });
     inp.addEventListener('compositionend', function () {
       isComposing = false;
+      if (!isModeAllowed('s')) {
+        if (mode !== 's') syncModeTab('s');
+        renderLockedTabGate('s');
+        return;
+      }
       if (mode !== 's') syncModeTab('s');
       ensureDataLoaded();
       scheduleDebouncedSearch();
@@ -2661,6 +3053,11 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     inp.addEventListener('input', function (e) {
       if (e && (e.isComposing === false || e.inputType === 'insertFromPaste')) isComposing = false;
       if (isComposing || (e && e.isComposing)) return;
+      if (!isModeAllowed('s')) {
+        if (mode !== 's') syncModeTab('s');
+        renderLockedTabGate('s');
+        return;
+      }
       if (mode !== 's') syncModeTab('s');
       ensureDataLoaded();
       scheduleDebouncedSearch();
@@ -2670,6 +3067,10 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         if (isComposing || e.isComposing) return;
         e.preventDefault();
         if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
+        if (!isModeAllowed('s')) {
+          setMode('s');
+          return;
+        }
         syncModeTab('s');
         activeFilter = 'all';
         visibleLimit = 20;
@@ -2682,10 +3083,14 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
       if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
       isComposing = false;
       inp.value = '';
-      syncModeTab('s');
       activeFilter = 'all';
       lastSearchData = null;
       clearVaultSearch();
+      if (!isModeAllowed('s')) {
+        setMode('s');
+        return;
+      }
+      syncModeTab('s');
       res.style.display = 'none';
       res.innerHTML = '';
       inp.focus();
@@ -2902,6 +3307,11 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
     }
 
     function renderSearch() {
+      if (!isModeAllowed('s')) {
+        clearVaultSearch();
+        renderLockedTabGate('s');
+        return;
+      }
       const q = inp.value.trim();
       if (!q) {
         res.style.display = 'none';
@@ -3546,21 +3956,21 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
 
     global.addEventListener('tvdict:data-ready', function () {
       ensureIndexed();
-      if (mode === 's' && inp.value.trim()) renderSearch();
-      else if (mode === 'b') renderBrowse();
-      else if (mode === 't') renderAllStars();
+      if (mode === 's' && isModeAllowed('s') && inp.value.trim()) renderSearch();
+      else if (mode === 'b' && isModeAllowed('b')) renderBrowse();
+      else if (mode === 't' && isModeAllowed('t')) renderAllStars();
     });
 
     global.addEventListener('tvdict:bacphai-ready', function () {
       ensureBacPhaiIndexed();
-      if (mode === 'bp') renderBacPhaiView();
+      if (mode === 'bp' && isModeAllowed('bp')) renderBacPhaiView();
     });
 
     if (enableVaultSearch) {
       bindVaultAuthListener();
       global.addEventListener('tvdict:vault-ready', function () {
         bindVaultAuthListener();
-        if (mode === 's' && inp.value.trim().length >= 2) {
+        if (mode === 's' && isModeAllowed('s') && inp.value.trim().length >= 2) {
           renderSearch();
         }
       });
@@ -3568,7 +3978,7 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
 
     global.addEventListener('vqv:auth-session', function (e) {
       if (e && e.detail && Array.isArray(e.detail.dictTabs)) {
-        applyAllowedDictTabs(e.detail.dictTabs);
+        applyAllowedDictTabs(e.detail.dictTabs, e.detail.dictTabTiers);
       }
     });
     global.addEventListener('storage', function (e) {
@@ -3590,8 +4000,12 @@ body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :
         global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.getDictTabs === 'function'
           ? global.VQV_AUTH_LOCK.getDictTabs()
           : null;
+      const cachedTiers =
+        global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.getDictTabTiers === 'function'
+          ? global.VQV_AUTH_LOCK.getDictTabTiers()
+          : null;
       if (Array.isArray(cachedTabs)) {
-        applyAllowedDictTabs(cachedTabs);
+        applyAllowedDictTabs(cachedTabs, cachedTiers);
       } else {
         box.classList.add('tvdict-acl-pending');
       }

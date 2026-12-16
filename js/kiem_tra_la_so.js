@@ -3223,7 +3223,7 @@ if (opts.kvlMode) {
     const colsHtml = items.map(it => {
       const isCurr = it.slotKey === 'curr';
       return `
-        <div class="ktls-dsnt-col${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
+        <div class="ktls-dsnt-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
           <div class="ktls-dsnt-col-head">
             <span>${escHtml(shortSlot[it.slotKey] || it.slotLabel)}</span>
             <span class="ktls-dsnt-doso-badge">Đang đồng bộ</span>
@@ -3310,7 +3310,7 @@ if (opts.kvlMode) {
       const isCurr = it.slotKey === 'curr';
       const isBest = bestKey && it.slotKey === bestKey;
       if (!entry) {
-        return `<div class="ktls-dsnt-col${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}"><div class="ktls-dsnt-col-head"><span>${escHtml(shortSlot[it.slotKey] || it.slotLabel)}</span></div><div class="ktls-dsnt-ychinh">Chưa có dữ liệu tổng hợp.</div></div>`;
+        return `<div class="ktls-dsnt-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}"><div class="ktls-dsnt-col-head"><span>${escHtml(shortSlot[it.slotKey] || it.slotLabel)}</span></div><div class="ktls-dsnt-ychinh">Chưa có dữ liệu tổng hợp.</div></div>`;
       }
       const ds = entry.doSo || entry.doso || entry;
       const yc = entry.yChinh || {};
@@ -3337,7 +3337,7 @@ if (opts.kvlMode) {
         : '';
 
       return `
-        <div class="ktls-dsnt-col${isCurr ? ' is-current' : ''}${isBest ? ' is-best' : ''}" data-col="${escHtml(it.slotKey)}">
+        <div class="ktls-dsnt-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}${isBest ? ' is-best' : ''}" data-col="${escHtml(it.slotKey)}">
           <div class="ktls-dsnt-col-head">
             <span>${escHtml(shortSlot[it.slotKey] || it.slotLabel)}</span>
             <span class="ktls-dsnt-doso-badge">Độ Số: ${pct}%</span>
@@ -3425,6 +3425,7 @@ if (opts.kvlMode) {
 
     const thCols = items.map(it => {
       const isCurr = it.slotKey === 'curr';
+      // Tránh gắn class chứa chuỗi "col-" lên th/td để không khớp rule Bootstrap 3 `table td[class*="col-"] { display: table-cell }`
       return `<th class="${isCurr ? 'is-current' : ''}" data-col="${escHtml(it.slotKey)}">${escHtml(shortSlot[it.slotKey] || it.slotLabel)} (${escHtml(it.R.gioChi)})</th>`;
     }).join('');
 
@@ -3860,20 +3861,31 @@ if (opts.kvlMode) {
       `;
     }).join('');
 
+    // Thanh ghi chú nổi đầu tiên + bộ lọc màu cho điện thoại (sticky trên mobile, ẩn trên desktop)
     const mobileTabsHtml = isMode2
       ? `
-        <div class="ktls-mobile-tabs is-2col" role="tablist" aria-label="Lọc cột xem trên màn hình nhỏ">
-          <button type="button" class="ktls-mtab${activeMobileTab === 'all' ? ' is-active' : ''}" data-mtab="all">Cả 2 lá</button>
-          <button type="button" class="ktls-mtab${activeMobileTab === 'chartA' ? ' is-active' : ''}" data-mtab="chartA">Lá A</button>
-          <button type="button" class="ktls-mtab${activeMobileTab === 'chartB' ? ' is-active' : ''}" data-mtab="chartB">Lá B</button>
+        <div class="ktls-mobile-sticky-stack" id="ktls-mobile-sticky-stack">
+          <div class="ktls-mobile-color-notice" id="ktls-mobile-color-notice" role="note">
+            <span class="ktls-mobile-notice-text">Nếu xem trên ĐT, hãy nhìn màu để phân biệt của lá số nào!</span>
+          </div>
+          <div class="ktls-mobile-tabs is-2col" role="tablist" aria-label="Lọc cột xem trên màn hình nhỏ">
+            <button type="button" class="ktls-mtab${activeMobileTab === 'all' ? ' is-active' : ''}" data-mtab="all">Cả 2 lá</button>
+            <button type="button" class="ktls-mtab ktls-mtab-chartA${activeMobileTab === 'chartA' ? ' is-active' : ''}" data-mtab="chartA"><span class="ktls-tab-dot" aria-hidden="true"></span>Lá A</button>
+            <button type="button" class="ktls-mtab ktls-mtab-chartB${activeMobileTab === 'chartB' ? ' is-active' : ''}" data-mtab="chartB"><span class="ktls-tab-dot" aria-hidden="true"></span>Lá B</button>
+          </div>
         </div>
       `
       : `
-        <div class="ktls-mobile-tabs" role="tablist" aria-label="Lọc cột xem trên màn hình nhỏ">
-          <button type="button" class="ktls-mtab${activeMobileTab === 'all' ? ' is-active' : ''}" data-mtab="all">Cả 3 giờ</button>
-          <button type="button" class="ktls-mtab${activeMobileTab === 'prev' ? ' is-active' : ''}" data-mtab="prev">Giờ Trước</button>
-          <button type="button" class="ktls-mtab${activeMobileTab === 'curr' ? ' is-active' : ''}" data-mtab="curr">Hiện Tại</button>
-          <button type="button" class="ktls-mtab${activeMobileTab === 'next' ? ' is-active' : ''}" data-mtab="next">Giờ Sau</button>
+        <div class="ktls-mobile-sticky-stack" id="ktls-mobile-sticky-stack">
+          <div class="ktls-mobile-color-notice" id="ktls-mobile-color-notice" role="note">
+            <span class="ktls-mobile-notice-text">Nếu xem trên ĐT, hãy nhìn màu để phân biệt của lá số nào!</span>
+          </div>
+          <div class="ktls-mobile-tabs" role="tablist" aria-label="Lọc cột xem trên màn hình nhỏ">
+            <button type="button" class="ktls-mtab${activeMobileTab === 'all' ? ' is-active' : ''}" data-mtab="all">Cả 3 giờ</button>
+            <button type="button" class="ktls-mtab ktls-mtab-prev${activeMobileTab === 'prev' ? ' is-active' : ''}" data-mtab="prev"><span class="ktls-tab-dot" aria-hidden="true"></span>Giờ Trước</button>
+            <button type="button" class="ktls-mtab ktls-mtab-curr${activeMobileTab === 'curr' ? ' is-active' : ''}" data-mtab="curr"><span class="ktls-tab-dot" aria-hidden="true"></span>Hiện Tại</button>
+            <button type="button" class="ktls-mtab ktls-mtab-next${activeMobileTab === 'next' ? ' is-active' : ''}" data-mtab="next"><span class="ktls-tab-dot" aria-hidden="true"></span>Giờ Sau</button>
+          </div>
         </div>
       `;
 
@@ -3887,6 +3899,8 @@ if (opts.kvlMode) {
     const boardsHeading = isMode2 ? '2 Lá Số Tử Vi Đầy Đủ — Lương Phái &amp; Nam Phái' : '3 Lá Số Tử Vi Đầy Đủ — Lương Phái &amp; Nam Phái';
 
     outEl.innerHTML = `
+      ${mobileTabsHtml}
+
       <div class="ktls-result-bar">
         <div class="ktls-result-info">
           <strong>${resultTitle}</strong>
@@ -3902,8 +3916,6 @@ if (opts.kvlMode) {
         </div>
         <ul class="ktls-quick-list">${cuesHtml}</ul>
       </section>
-
-      ${mobileTabsHtml}
 
       <div class="ktls-cards-grid${isMode2 ? ' is-2col' : ''}" data-mobile-filter="${activeMobileTab}">
         ${cardsHtml}

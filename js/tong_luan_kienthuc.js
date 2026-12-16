@@ -1927,182 +1927,535 @@
   }
 
   // =========================================================================
-  // HÀM CHUYÊN BIỆT 1: buildPersonalityBrief(R, idx) (~90–115 từ, tự nhiên)
+  // HÀM CHUYÊN BIỆT 1: buildPersonalityBrief(R, idx) (~150–230 từ, sát mảng cung)
+  // Dùng cho khối "Đôi dòng khái quát" chế độ Đọc có giải thích về sao
   // =========================================================================
-  var CHINH_PERSONALITY = {
-    'Tử Vi': 'có khí chất đĩnh đạc, lòng tự trọng cao và bản lĩnh gánh vác việc lớn; luôn muốn làm chủ cuộc chơi và giữ uy tín vững vàng trước mọi người',
-    'Thiên Phủ': 'điềm đạm, chắc chắn và giàu lòng bao dung; làm gì cũng cân nhắc kỹ an toàn, giỏi tích lũy và tạo cảm giác tin cậy cho người xung quanh',
-    'Vũ Khúc': 'cương nghị, quả quyết và thẳng thắn; sống thực tế, coi trọng kết quả rõ ràng hơn lời nói hoa mỹ và có ý chí tự lập rất mạnh',
-    'Liêm Trinh': 'giàu nguyên tắc, trọng danh dự và có nội tâm sâu sắc; làm việc bền bỉ, quan sát tinh tế và luôn giữ ranh giới rạch ròi giữa đúng với sai',
-    'Thiên Tướng': 'chân thành, trọng tình nghĩa và thích chăm lo, hàn gắn cho người khác; sống đàng hoàng, chỉn chu nhưng đôi lúc dễ mềm lòng trước lời nhờ vả',
-    'Phá Quân': 'dám nghĩ dám làm, mạnh mẽ và sẵn sàng phá bỏ lối mòn cũ để mở hướng mới; tính thẳng thắn, ưa trải nghiệm thực chiến và không chịu gò bó lâu dài',
-    'Thất Sát': 'độc lập, dũng cảm và quyết đoán trước thử thách; thích tự mình xoay chuyển cục diện, dám chịu trách nhiệm nhưng cũng cần tiết chế sự nóng vội',
-    'Tham Lang': 'lanh lợi, đa tài và khéo léo trong giao tiếp; nhiều hoài bão, nhạy với cơ hội mới và luôn mang sức hút sôi nổi, giàu trải nghiệm',
-    'Thiên Cơ': 'thông minh, linh hoạt và có đầu óc tính toán sắc bén; giàu ý tưởng sáng tạo, biết tùy cơ ứng biến nhưng đôi khi suy nghĩ quá nhiều khiến lòng dễ băn khoăn',
-    'Thiên Đồng': 'hiền hòa, cởi mở và dễ tạo thiện cảm với số đông; thích cuộc sống nhẹ nhàng, giàu cảm xúc và luôn mong giữ bầu không khí êm ấm xung quanh',
-    'Thiên Lương': 'chín chắn, nhân hậu và giàu tinh thần che chở; sống có đạo lý, điềm tĩnh trước biến cố và hay trở thành chỗ dựa tinh thần đáng tin cậy',
-    'Thái Âm': 'tinh tế, dịu dàng và có chiều sâu nội tâm; quan sát nhạy bén, yêu cái đẹp, thích tích lũy âm thầm nhưng đôi lúc dễ giữ suy tư trong lòng',
-    'Thái Dương': 'quang minh, hào sảng và giàu năng lượng cống hiến; sống thẳng thắn, nhiệt tình giúp đỡ người khác và luôn muốn tạo ra giá trị rõ ràng cho tập thể',
-    'Cự Môn': 'sắc sảo, tinh ý và có tài phân tích, diễn đạt thuyết phục; thẳng thắn phản biện để tìm chân lý nhưng cần mềm mỏng hơn để tránh hiểu lầm không đáng có'
+  var BRIEF_PALACE_META = {
+    'Mệnh': {
+      domain: 'cốt cách, tư duy và định hướng đường đời',
+      focus: 'bản lĩnh cá nhân và lập trường sống',
+      vcdNote: 'tính cách linh hoạt, dễ hòa nhập hoàn cảnh nhưng rất cần giữ vững chủ kiến trước tác động từ bên ngoài',
+      advGood: 'Phát huy thế sáng sẵn có kết hợp kỷ luật dài hạn sẽ giúp {subj} khẳng định vị thế vững vàng và tạo uy tín bền lâu.',
+      advMixed: 'Cần giữ sự điềm tĩnh trước biến động, biết tận dụng điểm mạnh sẵn có và tiết chế sự nóng vội để đi đường dài chắc chắn.',
+      advWarn: 'Chìa khóa quan trọng nhất là rèn bản lĩnh ổn định, tránh thay đổi hướng đi theo cảm xúc nhất thời và luôn giữ phương án dự phòng.'
+    },
+    'Phụ Mẫu': {
+      domain: 'duyên phận với cha mẹ, bậc tiền bối và nề nếp gia đình',
+      focus: 'sự gắn kết và nâng đỡ giữa các thế hệ',
+      vcdNote: 'mối liên kết với gia đình và cấp trên chịu ảnh hưởng mạnh từ hoàn cảnh sống, dễ tự lập sớm hoặc thay đổi nếp sinh hoạt',
+      advGood: 'Nền sao thuận giúp {subj} dễ nhận sự chỉ dẫn quý giá từ cha mẹ và người đi trước; duy trì đối thoại chân thành sẽ càng thêm bền chặt.',
+      advMixed: 'Trong ứng xử với cha mẹ và cấp trên, sự lắng nghe điềm đạm kết hợp thái độ tôn trọng chừng mực sẽ giúp giảm khác biệt quan điểm.',
+      advWarn: 'Cần chủ động giữ hòa khí, tránh tranh luận thẳng mặt khi bất đồng thế hệ và quan tâm chu đáo hơn tới sức khỏe của cha mẹ.'
+    },
+    'Phúc Đức': {
+      domain: 'đời sống tinh thần, chiều sâu nội tâm và phúc ấm dòng họ',
+      focus: 'sự an yên tâm lý và nền tảng phúc phần',
+      vcdNote: 'tâm lý dễ nhạy cảm với không khí xung quanh và thường tìm thấy sự cân bằng qua những trải nghiệm thực tế bên ngoài',
+      advGood: 'Nền phúc khí sáng giúp tâm thế vững vàng và hay gặp may mắn tháo gỡ lúc khó; giữ thói quen sống thiện lành sẽ càng bồi đắp hậu vận.',
+      advMixed: 'Đời sống tinh thần có lúc sâu lắng xen lẫn bận tâm; biết buông bớt suy nghĩ cầu toàn sẽ giúp tâm trí nhẹ nhõm và sáng suốt hơn.',
+      advWarn: 'Cần ưu tiên chăm sóc sức khỏe tinh thần, tránh tự dồn nén âu lo kéo dài và giữ kết nối ấm áp với gia tộc, người thân.'
+    },
+    'Điền Trạch': {
+      domain: 'nhà cửa, bất động sản và nếp giữ gìn gia đạo',
+      focus: 'khả năng tích sản cố định và sự ổn định nơi ở',
+      vcdNote: 'chỗ ở và tài sản đất đai dễ có sự dịch chuyển hoặc gắn với yếu tố gia đình bên ngoài trước khi định hình ổn định',
+      advGood: 'Nền điền sản vững tạo điều kiện an cư và tích lũy tài sản lâu dài; ưu tiên chọn bất động sản có giá trị sử dụng bền vững.',
+      advMixed: 'Chuyện nhà đất vừa có cơ hội mở rộng vừa dễ phát sinh thay đổi nơi ở hoặc sửa sang; cần kiểm tra kỹ pháp lý trước mỗi giao dịch.',
+      advWarn: 'Tránh lướt sóng bất động sản thiếu dự phòng hoặc đứng tên vay mượn rủi ro; tích lũy từng bước chắc chắn sẽ giữ yên gia đạo.'
+    },
+    'Quan Lộc': {
+      domain: 'con đường sự nghiệp, chuyên môn và phong cách làm việc',
+      focus: 'vị thế công danh và hiệu suất nghề nghiệp',
+      vcdNote: 'hướng phát triển nghề nghiệp mang tính đa nhiệm, thích nghi nhanh theo thời cuộc và dễ đảm nhận nhiều vai trò phối hợp',
+      advGood: 'Tổ hợp công danh sáng thuận lợi phát triển chuyên môn sâu lẫn vai trò điều hành; kiên trì theo đuổi mục tiêu lớn sẽ gặt quả rõ rệt.',
+      advMixed: 'Sự nghiệp có cơ hội bứt phá đi kèm áp lực cạnh tranh cao; giữ kỷ luật tiến độ và minh bạch trách nhiệm sẽ giúp tiến chắc từng bước.',
+      advWarn: 'Hạn chế ôm đồm quá nhiều đầu việc hoặc nhảy việc vội vàng; tập trung hoàn thiện năng lực lõi và quy trình chặt chẽ là ưu tiên hàng đầu.'
+    },
+    'Nô Bộc': {
+      domain: 'bạn bè, đồng nghiệp, nhân sự dưới quyền và đối tác',
+      focus: 'chất lượng mạng lưới cộng tác và giao tế',
+      vcdNote: 'vòng quan hệ xã hội biến đổi theo từng giai đoạn công việc, đòi hỏi sự chọn lọc tinh tế khi đặt niềm tin hợp tác',
+      advGood: 'Mạng lưới bạn bè và cộng sự mang lại nhiều lực đẩy tích cực; biết trân trọng chữ tín sẽ mở rộng thêm những người đồng hành đắc lực.',
+      advMixed: 'Quan hệ hợp tác vừa có người nâng đỡ vừa tiềm ẩn khác biệt lợi ích; phân định rạch ròi quyền lợi và trách nhiệm ngay từ đầu sẽ rất bền.',
+      advWarn: 'Cần thận trọng khi hùn hạp vốn liếng, bảo lãnh tài chính hay chia sẻ chuyện riêng tư; chọn ít mà tinh sẽ tránh được phiền phức về người.'
+    },
+    'Thiên Di': {
+      domain: 'môi trường xã hội bên ngoài, cơ hội đi xa và ấn tượng đối ngoại',
+      focus: 'khả năng thích nghi và phát triển khi ra ngoài',
+      vcdNote: 'khi bước ra ngoài xã hội dễ chịu ảnh hưởng trực tiếp từ hoàn cảnh và bạn đồng hành, cần chủ động chọn môi trường lành mạnh',
+      advGood: 'Khí thế đối ngoại sáng giúp {subj} dễ gặp quý nhân, thuận lợi công tác xa, mở rộng thị trường và tạo thiện cảm tốt với cộng đồng.',
+      advMixed: 'Môi trường bên ngoài mở ra nhiều cơ hội nhưng cũng đi kèm va chạm thực tế; giữ thái độ mềm mỏng và chuẩn bị kỹ trước khi đi xa sẽ rất lợi.',
+      advWarn: 'Khi di chuyển hoặc mở rộng làm ăn bên ngoài, cần đặt an toàn lên hàng đầu, tránh cả tin lời hứa chưa kiểm chứng và giữ nhịp ổn định.'
+    },
+    'Tật Ách': {
+      domain: 'thể trạng sức khỏe, sức bền thần kinh và khả năng giải ách',
+      focus: 'nhịp sinh hoạt điều độ và phòng ngừa bệnh tật',
+      vcdNote: 'sức khỏe chịu ảnh hưởng khá rõ từ nếp sinh hoạt và mức độ căng thẳng tâm lý hằng ngày',
+      advGood: 'Nền sức khỏe có sao trợ lực giúp khả năng hồi phục tốt và dễ gặp thầy hợp thuốc; duy trì vận động đều sẽ giữ thể lực dẻo dai.',
+      advMixed: 'Thể trạng nhìn chung ổn định nhưng dễ nhạy cảm khi làm việc quá sức; giữ lịch ngủ nghỉ khoa học và tầm soát định kỳ sẽ rất an tâm.',
+      advWarn: 'Cần đặc biệt chú trọng nhịp nghỉ ngơi, an toàn đi lại và khám sức khỏe định kỳ để phát hiện sớm những dấu hiệu suy giảm thể lực.'
+    },
+    'Tài Bạch': {
+      domain: 'năng lực kiếm tiền, quản trị dòng tiền và khẩu vị tích lũy',
+      focus: 'độ vững của nguồn thu và kỷ luật tài chính',
+      vcdNote: 'cách kiếm tiền linh hoạt theo thời cơ và nghề nghiệp, dòng thu tăng mạnh khi biết liên kết với chuyên môn cốt lõi',
+      advGood: 'Cục diện tài chính sáng giúp khả năng tạo thu nhập và giữ vốn song hành; kết hợp đầu tư an toàn sẽ tích tụ tài sản bền vững.',
+      advMixed: 'Dòng tiền có biên độ luân chuyển khá mạnh, kiếm được nhưng cũng dễ phát sinh khoản chi lớn; tách riêng quỹ dự phòng là nguyên tắc vàng.',
+      advWarn: 'Tuyệt đối tránh đầu cơ theo đám đông hay cho vay thiếu đảm bảo; ưu tiên giữ tiền mặt an toàn và kiếm tiền từ giá trị thực chất.'
+    },
+    'Tử Tức': {
+      domain: 'duyên con cái, cách nuôi dạy thế hệ sau và thành quả tâm huyết',
+      focus: 'sự thấu hiểu và gắn bó giữa cha mẹ với con cái',
+      vcdNote: 'chuyện con cái và việc dẫn dắt lớp trẻ chịu ảnh hưởng nhiều từ bầu không khí gia đình và cách giáo dục thực tế',
+      advGood: 'Nền sao thuận mang lại sự ấm áp trong tình cảm gia đình và niềm tự hào từ con cái; khích lệ tính tự lập sớm sẽ rất tốt cho trẻ.',
+      advMixed: 'Tình thương dành cho con cái sâu sắc nhưng đôi lúc dễ kỳ vọng cao; lắng nghe nhịp phát triển riêng của con sẽ giữ không khí nhẹ nhàng.',
+      advWarn: 'Tránh áp đặt kỳ vọng quá cứng nhắc lên thế hệ sau, đồng thời quan tâm cân bằng thời gian làm việc với việc đồng hành cùng con.'
+    },
+    'Phu Thê': {
+      domain: 'tình duyên, hôn nhân và sự đồng hành vợ chồng',
+      focus: 'hòa khí lứa đôi và độ bền vững trong gắn kết',
+      vcdNote: 'nhịp sống tình cảm chịu tác động mạnh từ cách giao tiếp hai chiều và môi trường sống chung của hai người',
+      advGood: 'Nền tình duyên hài hòa giúp dễ gặp người bạn đời chín chắn, biết sẻ chia; giữ sự trân trọng hằng ngày sẽ giúp hôn nhân càng thêm ấm êm.',
+      advMixed: 'Trong đời sống vợ chồng vừa có sự gắn bó vừa dễ nảy sinh khác biệt tính cách; đối thoại thẳng thắn nhưng dịu dàng là chìa khóa giữ lửa.',
+      advWarn: 'Cần tránh phản ứng nóng vội hay giữ im lặng kéo dài khi có hiểu lầm; tôn trọng ranh giới và học cách nhường nhịn đúng lúc sẽ hóa giải tốt.'
+    },
+    'Huynh Đệ': {
+      domain: 'tình cảm anh chị em và những người thân thiết ngang hàng',
+      focus: 'sự chia sẻ, đồng hành và hỗ trợ lẫn nhau',
+      vcdNote: 'mối quan hệ anh chị em phụ thuộc nhiều vào sự chủ động hỏi han và cách phân định rành mạch chuyện tình cảm với tiền bạc',
+      advGood: 'Nền sao sáng giúp anh chị em dễ giữ được tình nghĩa ấm áp và sẵn sàng hỗ trợ nhau lúc cần; duy trì liên lạc đều sẽ càng thêm gắn bó.',
+      advMixed: 'Tình cảm anh em nhìn chung chân thành nhưng đôi lúc khác quan điểm sống; tôn trọng sự tự lập của mỗi người sẽ giữ hòa khí bền lâu.',
+      advWarn: 'Nên tách bạch rạch ròi tài chính chung riêng với anh chị em hoặc bạn thân ngang hàng để tình cảm gia đình luôn êm đẹp, nhẹ lòng.'
+    }
   };
 
-  var PALACE_PERSONALITY_CTX = {
-    'Mệnh': 'trong cốt cách sống hằng ngày',
-    'Phụ Mẫu': 'khi ứng xử với cha mẹ, bề trên và nề nếp gia đình',
-    'Phúc Đức': 'trong đời sống tinh thần và những giá trị sâu kín bên trong',
-    'Điền Trạch': 'trong cách chăm chút tổ ấm và vun đắp tài sản bền vững',
-    'Quan Lộc': 'khi bước vào công việc và theo đuổi mục tiêu sự nghiệp',
-    'Nô Bộc': 'khi kết giao bạn bè, chọn đồng nghiệp và hợp tác làm ăn',
-    'Thiên Di': 'khi bước ra ngoài xã hội và đối diện môi trường rộng lớn',
-    'Tật Ách': 'trong cách phản ứng trước áp lực và chăm sóc sức khỏe bản thân',
-    'Tài Bạch': 'trong tư duy quản lý tiền bạc và quyết định chi tiêu đầu tư',
-    'Tử Tức': 'trong cách yêu thương, dẫn dắt thế hệ sau và các dự án tâm huyết',
-    'Phu Thê': 'trong tình yêu, sự gắn kết và cách ứng xử với người bạn đời',
-    'Huynh Đệ': 'khi đồng hành, sẻ chia cùng anh chị em và người thân ngang hàng'
+  var BRIEF_STAR_DOMAIN = {
+    'Tử Vi': {
+      core: 'có cốt cách đĩnh đạc, lòng tự trọng cao và bản lĩnh đứng mũi chịu sào',
+      tai: 'kiếm tiền từ vị thế dẫn dắt, quản trị nguồn lực lớn và giữ uy tín lâu dài',
+      quan: 'hợp vai trò quản trị tổng thể, điều hành và nắm vị trí chủ chốt',
+      people: 'giữ phong thái chững chạc, trọng thể diện và thường chủ động dẫn dắt quan hệ',
+      home: 'hướng tới cơ ngơi khang trang, gia phong nề nếp và giá trị bền vững'
+    },
+    'Thiên Phủ': {
+      core: 'mang nét điềm đạm, chắc chắn, biết tích lũy và giữ chữ tín bền bỉ',
+      tai: 'mạnh về tích lũy, bảo toàn dòng vốn và đầu tư theo hướng an toàn',
+      quan: 'giỏi quản lý nguồn lực, giữ ổn định hệ thống và phát triển đường dài',
+      people: 'tạo cảm giác tin cậy, bao dung và chín chắn khi đồng hành',
+      home: 'chủ về khả năng giữ gìn điền sản vững vàng và chăm chút tổ ấm ổn định'
+    },
+    'Vũ Khúc': {
+      core: 'thể hiện tính cương nghị, quả quyết, coi trọng kết quả và ý chí tự lập',
+      tai: 'nhạy với con số, tạo dòng tiền trực tiếp và quản lý thu chi dứt khoát',
+      quan: 'hợp tài chính, kỹ thuật, điều hành và công việc đo bằng hiệu suất rõ ràng',
+      people: 'thẳng thắn, trọng lời hứa nhưng đôi lúc hơi khô khan trong biểu đạt cảm xúc',
+      home: 'thiên về tự lực gây dựng tài sản, chú trọng giá trị sử dụng thiết thực'
+    },
+    'Liêm Trinh': {
+      core: 'nêu bật nguyên tắc rõ ràng, trọng danh dự, bền bỉ và nội tâm sâu sắc',
+      tai: 'kiếm tiền dựa trên kỷ luật, uy tín chuẩn mực và minh bạch tài chính',
+      quan: 'phù hợp lĩnh vực kỷ luật cao, pháp chế, thanh tra hoặc quản trị quy trình',
+      people: 'chung thủy, rạch ròi đúng sai nhưng dễ để tâm kỹ trước sự thiếu minh bạch',
+      home: 'coi trọng quy củ gia đạo, rõ ràng giấy tờ và trật tự trong sinh hoạt'
+    },
+    'Thiên Tướng': {
+      core: 'giàu lòng nhân hậu, trọng tình nghĩa, chỉn chu và biết điều phối hài hòa',
+      tai: 'thu nhập ổn định từ vai trò trung gian, hợp tác và giữ uy tín cam kết',
+      quan: 'mạnh về tham mưu, đại diện, đối ngoại và giữ nhịp cân bằng tập thể',
+      people: 'ân cần, biết nghĩ cho người đối diện và hay làm cầu nối hòa giải',
+      home: 'ưa không gian sống ngăn nắp, lịch sự và gia đạo giữ trọn chữ tình'
+    },
+    'Phá Quân': {
+      core: 'mang khí chất tiên phong, dám nghĩ dám làm và sẵn sàng mở lối mới',
+      tai: 'dòng tiền lên xuống mạnh theo nhịp cải tổ, cần tách riêng quỹ dự phòng',
+      quan: 'hợp đổi mới mô hình, khai phá thị trường hoặc môi trường biến chuyển nhanh',
+      people: 'thẳng tính, nhiệt tình nhưng dễ bốc đồng hoặc thay đổi nhịp gắn kết nhanh',
+      home: 'hay có xu hướng mua bán, sửa sang hoặc thay đổi nơi ở qua nhiều chặng'
+    },
+    'Thất Sát': {
+      core: 'đề cao tính độc lập, dũng cảm, quyết đoán trước thử thách lớn',
+      tai: 'tạo thu nhập nhờ bản lĩnh xông pha, dám chịu áp lực và nắm thời cơ nhanh',
+      quan: 'mạnh ở môi trường thực chiến, cạnh tranh cao và xoay chuyển cục diện khó',
+      people: 'rõ ràng, dứt khoát, không ưa vòng vo nhưng cần tiết chế sự nóng nảy',
+      home: 'tự lực gây dựng cơ ngơi từ nỗ lực cá nhân và ít dựa dẫm người khác'
+    },
+    'Tham Lang': {
+      core: 'lanh lợi, đa tài, nhiều hoài bão và nhạy bén nắm bắt cơ hội mới',
+      tai: 'nhạy với kinh doanh đa nguồn, giao thương và biết xoay chuyển cơ hội sinh lời',
+      quan: 'hợp thương mại, truyền thông, sáng tạo và mở rộng mạng lưới công việc',
+      people: 'khéo léo, giàu sức hút xã giao nhưng cần giữ ranh giới tình cảm rõ ràng',
+      home: 'thích không gian sống có gu thẩm mỹ, tiện nghi và rộng mở giao lưu'
+    },
+    'Thiên Cơ': {
+      core: 'thông minh, linh hoạt, giàu ý tưởng và tính toán chiến lược sắc bén',
+      tai: 'sinh tài nhờ mưu trí, tư vấn chuyên môn và xoay chuyển vốn linh hoạt',
+      quan: 'mạnh về lập kế hoạch, phân tích, kỹ thuật và ứng biến theo thời thế',
+      people: 'tinh ý, khéo thu xếp nhưng hay suy nghĩ nhiều khiến lòng dễ băn khoăn',
+      home: 'hay tính toán cải tạo, sắp xếp lại không gian sống hoặc đổi chỗ ở hợp lý'
+    },
+    'Thiên Đồng': {
+      core: 'hiền hòa, cởi mở, giàu cảm xúc và trân trọng sự êm ấm xung quanh',
+      tai: 'kiếm tiền theo hướng ôn hòa, hợp dịch vụ, phúc lợi và tích lũy dần',
+      quan: 'hợp giáo dục, dịch vụ, sáng tạo nhẹ nhàng và môi trường thân thiện',
+      people: 'dễ tạo thiện cảm, chuộng hòa khí nhưng cần giữ lập trường khi quyết việc',
+      home: 'chú trọng sự thoải mái, ấm áp và niềm vui sum họp trong ngôi nhà'
+    },
+    'Thiên Lương': {
+      core: 'chín chắn, nhân hậu, sống có đạo lý và hay che chở người xung quanh',
+      tai: 'tài chính thiên về ổn định bền lâu, lợi từ uy tín chuyên môn hoặc phúc ấm',
+      quan: 'vững ở ngành giáo dục, y dược, cố vấn, giám sát và chuyên môn truyền thống',
+      people: 'điềm đạm, đáng tin cậy và thường làm chỗ dựa tinh thần cho người thân',
+      home: 'ưu tiên sự bình yên, nề nếp lâu đời và tránh phô trương bề ngoài'
+    },
+    'Thái Âm': {
+      core: 'tinh tế, dịu dàng, quan sát sâu sắc và biết tích lũy âm thầm bền bỉ',
+      tai: 'có duyên tích sản, quản lý tài chính kín kẽ và hưởng lợi từ bất động sản',
+      quan: 'hợp kế toán, tài chính, nghệ thuật, nghiên cứu và việc đòi hỏi sự tỉ mỉ',
+      people: 'nhẹ nhàng, chu đáo và sâu sắc nhưng hay giữ suy tư kín trong lòng',
+      home: 'rất có duyên chăm chút tổ ấm, giữ đất giữ nhà và tích lũy điền trạch'
+    },
+    'Thái Dương': {
+      core: 'quang minh, hào sảng, giàu tinh thần cống hiến và sẵn sàng gánh việc chung',
+      tai: 'tạo nguồn thu qua uy tín cá nhân, vị thế công khai và giao thương rộng',
+      quan: 'lợi về danh tiếng, quản lý công khai, truyền thông và hoạt động cộng đồng',
+      people: 'nhiệt thành, thẳng thắn và hay giúp đỡ người khác bằng tinh thần rộng lượng',
+      home: 'ưa nhà cửa sáng sủa, thoáng đãng và không khí gia đình cởi mở, đàng hoàng'
+    },
+    'Cự Môn': {
+      core: 'sắc sảo, tinh tường, giỏi phân tích phản biện và diễn đạt thuyết phục',
+      tai: 'kiếm tiền từ tư vấn, đàm phán, giảng dạy, luật pháp hoặc chuyên môn ngôn từ',
+      quan: 'hợp giảng dạy, pháp lý, nghiên cứu, truyền thông và công việc phân tích sâu',
+      people: 'thẳng thắn, hay truy vấn đến tận gốc nên cần mềm mỏng để tránh hiểu lầm',
+      home: 'quan tâm chặt chẽ tới ranh giới, giấy tờ và sự rõ ràng trong gia đình'
+    }
   };
 
-  var MENH_PHI_LOC_BRIEF = {
-    'Mệnh': 'luôn biết tự khích lệ và giữ thái độ lạc quan với chính mình',
-    'Thiên Di': 'thích mở rộng giao lưu, muốn thể hiện nét đẹp tốt nhất khi ra ngoài xã hội',
-    'Quan Lộc': 'đặt nhiều tâm huyết vào công việc và có duyên phát triển chuyên môn',
-    'Tài Bạch': 'rất nhạy với cơ hội tài chính và chủ động tìm cách gia tăng thu nhập',
-    'Điền Trạch': 'luôn để tâm vun vén mái ấm và thích gây dựng không gian sống khang trang',
-    'Phu Thê': 'rất quan tâm, trân trọng và sẵn lòng dành nhiều tâm sức cho người bạn đời',
-    'Phúc Đức': 'coi trọng sự thư thái tinh thần và biết tìm niềm vui từ những điều giản dị',
-    'Nô Bộc': 'sống hòa nhã, có duyên kết bạn và dễ được đồng nghiệp quý mến',
-    'Tật Ách': 'chú trọng chăm chút ngoại hình, phong thái và sức khỏe cá nhân',
-    'Tử Tức': 'dành nhiều tình thương, sự quan tâm chu đáo cho con cái và lớp trẻ',
-    'Phụ Mẫu': 'hiếu thuận, để tâm chăm lo cha mẹ và tôn trọng người đi trước',
-    'Huynh Đệ': 'trọng tình thân, sẵn sàng quan tâm và đồng hành cùng anh chị em'
-  };
+  function lcFirstBrief(str) {
+    var s = String(str || '').trim();
+    if (!s) return '';
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
 
-  var MENH_PHI_KY_BRIEF = {
-    'Mệnh': 'đôi lúc hay tự suy xét khắt khe và tự nhận lỗi về phía mình',
-    'Tài Bạch': 'thỉnh thoảng vẫn mang nỗi lo ngầm về tiền bạc nên tính toán chi tiêu khá chặt',
-    'Quan Lộc': 'hay dồn hết tâm trí vào công việc nên dễ căng thẳng khi tiến độ chưa trọn vẹn',
-    'Phu Thê': 'trong tình cảm thường lo nghĩ nhiều, rất cần sự rõ ràng và an toàn từ đối phương',
-    'Thiên Di': 'sống thẳng tính, có sao nói vậy chứ ít khi khéo léo luồn cúi lấy lòng',
-    'Điền Trạch': 'thường nặng lòng lo toan cho sự bình yên và ổn định của gia đình',
-    'Phúc Đức': 'hay suy nghĩ nhiều về chuyện sâu xa nên cần học cách thả lỏng tâm trí',
-    'Tật Ách': 'đôi khi hơi bận tâm về ngoại hình hoặc sức bền thể chất của bản thân',
-    'Nô Bộc': 'hay để bụng và lo nghĩ nhiều về thái độ của bạn bè, đối tác xung quanh',
-    'Tử Tức': 'thường suy tính kỹ và lo xa cho tương lai của con cái',
-    'Phụ Mẫu': 'luôn canh cánh trách nhiệm và nỗi lo dành cho cha mẹ, gia đình',
-    'Huynh Đệ': 'dễ bận tâm và muốn gánh vác phần khó thay cho anh chị em'
-  };
+  function formatSubjectBrief(name) {
+    var s = String(name || 'Bạn').trim();
+    if (!s || s === 'Bạn') return 'Bạn';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function formatChinhBrightBrief(chinhList, cellIdx) {
+    if (!chinhList || !chinhList.length) return '';
+    if (chinhList.length === 1) {
+      var st = chinhList[0];
+      var lv = BRIGHT[st] ? BRIGHT[st][m12(cellIdx)] : 1;
+      return st + ' (' + BRIGHT_NAME[lv] + ')';
+    }
+    var lv0 = BRIGHT[chinhList[0]] ? BRIGHT[chinhList[0]][m12(cellIdx)] : 1;
+    var lv1 = BRIGHT[chinhList[1]] ? BRIGHT[chinhList[1]][m12(cellIdx)] : 1;
+    if (lv0 === lv1) {
+      return chinhList[0] + ' – ' + chinhList[1] + ' (cùng ' + BRIGHT_NAME[lv0] + ')';
+    }
+    return chinhList[0] + ' (' + BRIGHT_NAME[lv0] + ') đồng cung ' + chinhList[1] + ' (' + BRIGHT_NAME[lv1] + ')';
+  }
+
+  function getStarDomainClause(star, cungKey, isSecondaryTat) {
+    if (cungKey === 'Tật Ách') {
+      var org = STAR_ORGAN_MAP[star] ? STAR_ORGAN_MAP[star].replace(/\.$/, '') : 'sức bền thể chất và nhịp sinh hoạt';
+      return isSecondaryTat
+        ? ('để ý thêm ' + lcFirstBrief(org))
+        : ('cần lưu tâm chăm sóc ' + lcFirstBrief(org));
+    }
+    var d = BRIEF_STAR_DOMAIN[star];
+    if (!d) return 'tạo nét ổn định và chừng mực riêng';
+    if (cungKey === 'Mệnh' || cungKey === 'Phúc Đức') return d.core;
+    if (cungKey === 'Tài Bạch') return d.tai;
+    if (cungKey === 'Quan Lộc') return d.quan;
+    if (cungKey === 'Điền Trạch') return d.home;
+    return d.people;
+  }
+
+  function formatShortComboTitle(name) {
+    return String(name || '').replace(/\s*\([^)]{18,}\)\s*$/g, '').trim();
+  }
+
+  function shortenComboDesc(desc) {
+    var d = lcFirstBrief(desc);
+    var parts = d.split(';');
+    if (parts.length > 1 && countWords(d) > 16) {
+      return parts[0].trim() + '.';
+    }
+    return d;
+  }
 
   function buildPersonalityBrief(R, idx) {
     var chart = adaptR(R);
     if (!chart) return '';
-    var subjectName = getSubjectName(chart.raw);
+    var subjectName = formatSubjectBrief(getSubjectName(chart.raw));
     var mIdx = (typeof idx === 'number' && isFinite(idx)) ? m12(idx) : chart.menhIdx;
     var sc = makeScope(chart, mIdx);
-    var menhSc = makeScope(chart, chart.menhIdx);
     var c = sc.cell;
     var isMenh = (mIdx === chart.menhIdx);
+    var pMeta = BRIEF_PALACE_META[c.cungKey] || BRIEF_PALACE_META['Mệnh'];
 
-    var mainStar = sc.effChinh[0] || menhSc.effChinh[0] || 'Thiên Cơ';
+    var mainStar = sc.effChinh[0] || '';
     var secondStar = sc.effChinh[1] || '';
-    var mainTrait = CHINH_PERSONALITY[mainStar] || 'sống chừng mực, biết cân bằng giữa lý trí và cảm xúc';
+    var brightLvl = minBright(sc.effChinh, sc.effBrightIdx);
 
-    // Câu 1: Khí chất cốt lõi
-    var s1 = '';
-    if (isMenh) {
-      s1 = subjectName + ' ' + mainTrait + '.';
-    } else {
-      var ctxLabel = PALACE_PERSONALITY_CTX[c.cungKey] || ('ở phương diện ' + c.cungKey);
-      s1 = 'Xét ' + ctxLabel + ', ' + subjectName + ' bộc lộ nét tính cách ' + mainTrait + '.';
-    }
-
-    // Câu 2: Sắc thái sao thứ hai hoặc Vô Chính Diệu / Độ sáng + Bàng tinh nổi bật
-    var s2Parts = [];
+    // 1. MỞ ĐẦU: Chính tinh bản cung / Vô Chính Diệu mượn đối cung + độ sáng + sắc thái đúng mảng cung
+    var sOpen = '';
     if (sc.isVCD) {
-      s2Parts.push('Nhờ thế đứng linh hoạt mượn sáng từ đối cung, bạn thích nghi nhanh với hoàn cảnh và biết lắng nghe để điều chỉnh cách ứng xử phù hợp.');
-    } else if (secondStar && CHINH_PERSONALITY[secondStar]) {
-      var shortSecond = CHINH_PERSONALITY[secondStar].split(';')[0];
-      s2Parts.push('Sự kết hợp cùng ' + secondStar + ' giúp phong thái thêm phần ' + shortSecond + '.');
+      var oppChinhFmt = sc.oppCell.chinh && sc.oppCell.chinh.length
+        ? formatChinhBrightBrief(sc.oppCell.chinh, sc.oppCell.idx)
+        : 'các sao tại đối cung';
+      var borrowedGloss = mainStar ? getStarDomainClause(mainStar, c.cungKey, false) : 'ứng biến linh hoạt theo hoàn cảnh';
+      sOpen = 'Tại ' + c.cungKey + ' (' + c.chi + ') chủ về ' + pMeta.domain + ', thế Vô Chính Diệu mượn sáng từ ' +
+        oppChinhFmt + ' ở ' + sc.oppCell.cungKey + ' khiến ' + pMeta.vcdNote + ', đồng thời ' + borrowedGloss + '.';
     } else {
-      var brightLvl = minBright(sc.effChinh, sc.effBrightIdx);
-      s2Parts.push(brightLvl >= 2
-        ? 'Nền sao sáng vững giúp khí chất thể hiện rõ ràng, tự tin và tạo được sức ảnh hưởng tự nhiên.'
-        : 'Vì thế sao cần thêm rèn giũa theo năm tháng, sự chín chắn của bạn đến từ trải nghiệm thực tế và lòng kiên trì.');
+      var chinhFmt = formatChinhBrightBrief(c.chinh, c.idx);
+      var leadGloss = getStarDomainClause(mainStar, c.cungKey, false);
+      var brightNote = brightLvl >= 3
+        ? 'thế sáng rực giúp ưu điểm phát huy rõ nét'
+        : (brightLvl === 2
+          ? 'thế đắc địa tạo nền tảng khá vững'
+          : (brightLvl === 1
+            ? 'thế bình hòa giữ nhịp ổn định khi có kỷ luật'
+            : 'thế hãm địa cần thêm rèn giũa kiên trì'));
+      if (secondStar && BRIEF_STAR_DOMAIN[secondStar]) {
+        var secGloss = getStarDomainClause(secondStar, c.cungKey, true);
+        var joiner = (c.cungKey === 'Tật Ách') ? ', đồng thời ' : ', phối hợp thêm nét ';
+        sOpen = 'Ở ' + c.cungKey + ' (' + c.chi + ') về ' + pMeta.domain + ', ' + chinhFmt +
+          ' cho thấy ' + subjectName + ' ' + leadGloss + joiner + secGloss + ' (' + brightNote + ').';
+      } else {
+        sOpen = 'Ở ' + c.cungKey + ' (' + c.chi + ') về ' + pMeta.domain + ', chính tinh ' + chinhFmt +
+          ' cho thấy ' + subjectName + ' ' + leadGloss + '; ' + brightNote + '.';
+      }
     }
 
-    // Câu 3: Điểm nhấn Bàng tinh / Tứ Hóa nổi bật nhất tại cung hoặc Tam phương
-    var s3 = '';
-    if (sc.tptcSet['Văn Xương'] || sc.tptcSet['Văn Khúc'] || sc.tptcSet['Hóa Khoa']) {
-      s3 = 'Nét văn nhã và tư duy mạch lạc giúp bạn ăn nói có chừng mực, xử lý vấn đề tinh tế và dễ tạo thiện cảm bền lâu.';
-    } else if (sc.tptcSet['Hóa Quyền'] || sc.tptcSet['Thái Tuế']) {
-      s3 = 'Bạn có chính kiến rõ ràng, lời nói có trọng lượng và thường chủ động đứng ra bảo vệ quan điểm lẫn lợi ích chung.';
-    } else if (sc.tptcSet['Hóa Lộc'] || sc.tptcSet['Lộc Tồn'] || sc.tptcSet['Đào Hoa'] || sc.tptcSet['Hồng Loan']) {
-      s3 = 'Phong thái cởi mở, khéo ứng xử giúp bạn dễ kết nối nhân duyên tốt và thu hút cơ hội thuận lợi quanh mình.';
-    } else if (hasAny(sc.selfSet, LUC_SAT) || sc.selfSet['Thiên Hình']) {
-      s3 = 'Ẩn sau vẻ ngoài kiên cường là cá tính quyết liệt, không ngại va chạm, nhưng càng giữ được bình tĩnh thì hiệu quả càng cao.';
+    // 2. BỘ SAO TỐT / XẤU TRỌNG YẾU TỪ buildMajorCombos(R, mIdx) & TAM PHƯƠNG TỨ CHÍNH
+    var allCombos = buildMajorCombos(R, mIdx) || [];
+    var skipComboRe = /^(?:Bộ Chính Tinh Thủ Cung:|Thế Vô Chính Diệu Mượn|Tuần Trung Không Vong Thủ Cung|Triệt Lộ Không Vong Thủ Cung|Thế Xung Chiếu:|Liên Kết Nhị Hợp:|Không Vong Đối Cung|Hóa (?:Lộc|Quyền|Khoa|Kỵ) Niên Can Chiếu Trục)/i;
+    var meaningfulCombos = [];
+    for (var ci = 0; ci < allCombos.length; ci++) {
+      if (!skipComboRe.test(String(allCombos[ci].name || ''))) {
+        meaningfulCombos.push(allCombos[ci]);
+      }
+    }
+
+    var goodCombo = null;
+    var secondGoodCombo = null;
+    var badCombo = null;
+    var mixedCombo = null;
+    for (var mi = 0; mi < meaningfulCombos.length; mi++) {
+      var cb = meaningfulCombos[mi];
+      if (cb.polarity === 'good') {
+        if (!goodCombo) goodCombo = cb;
+        else if (!secondGoodCombo) secondGoodCombo = cb;
+      } else if (cb.polarity === 'bad' && !badCombo) {
+        badCombo = cb;
+      } else if (cb.polarity === 'mixed' && !mixedCombo) {
+        mixedCombo = cb;
+      }
+    }
+    var warnCombo = badCombo || mixedCombo;
+
+    var comboParts = [];
+    if (goodCombo) {
+      comboParts.push('Về cát khí, ' + formatShortComboTitle(goodCombo.name) + ' (' + goodCombo.relation.toLowerCase() + ') trợ lực cho ' +
+        pMeta.focus + ': ' + lcFirstBrief(goodCombo.desc));
     } else {
-      s3 = 'Sự điềm tĩnh và chừng mực trong cách sống giúp bạn duy trì nhịp ổn định, ít bị cuốn theo những biến động nhất thời.';
-    }
-
-    // Câu 4: Mệnh Phi Hóa (logic & tâm lý) + cung Thân
-    var menhPhi = getPhiList(chart, chart.menhIdx);
-    var mLoc = menhPhi[0] ? menhPhi[0].targetCung : 'Mệnh';
-    var mKy = menhPhi[3] ? menhPhi[3].targetCung : 'Quan Lộc';
-    var locTxt = MENH_PHI_LOC_BRIEF[mLoc] || 'luôn dành nhiều sự quan tâm chân thành cho những điều mình coi trọng';
-    var kyTxt = MENH_PHI_KY_BRIEF[mKy] || 'đôi lúc vẫn hay suy nghĩ kỹ để giữ mọi thứ trong tầm kiểm soát';
-
-    var s4 = 'Trong nếp nghĩ tự nhiên, ' + subjectName + ' ' + locTxt + ', song ' + kyTxt + '.';
-
-    // Câu 5 (dự phòng cân chỉnh độ dài chuẩn 90–115 từ)
-    var thanCung = chart.cells[chart.thanIdx] ? chart.cells[chart.thanIdx].cungKey : 'Mệnh';
-    var s5Short = 'Càng trưởng thành, bạn càng vững vàng và thấu đáo hơn trong lựa chọn.';
-    var s5Med = (chart.menhIdx === chart.thanIdx)
-      ? 'Suy nghĩ và hành động thống nhất giúp bạn giữ lập trường bền bỉ suốt chặng đường dài.'
-      : 'Bước sang trung vận, trải nghiệm gắn với ' + thanCung + ' sẽ bồi đắp thêm sự chín chắn và điềm tĩnh cho bạn.';
-    var s5Long = 'Nhờ biết cân bằng giữa sự quyết đoán bên ngoài với lòng bao dung bên trong, bạn dễ xây dựng uy tín bền vững và tìm thấy sự an tâm trên hành trình riêng.';
-
-    // Chọn tổ hợp câu hoàn chỉnh sao cho tổng số từ nằm gọn trong [92..112]
-    var candidates = [
-      cleanText([s1, s2Parts[0], s3, s4].join(' ')),
-      cleanText([s1, s2Parts[0], s3, s4, s5Short].join(' ')),
-      cleanText([s1, s2Parts[0], s3, s4, s5Med].join(' ')),
-      cleanText([s1, s2Parts[0], s3, s4, s5Long].join(' ')),
-      cleanText([s1, s2Parts[0], s4, s5Med].join(' ')),
-      cleanText([s1, s3, s4, s5Med].join(' ')),
-      cleanText([s1, s2Parts[0], s3, s5Med].join(' '))
-    ];
-
-    var best = candidates[0];
-    var bestDist = 9999;
-    for (var i = 0; i < candidates.length; i++) {
-      var w = countWords(candidates[i]);
-      if (w >= 92 && w <= 112) {
-        return candidates[i];
-      }
-      var dist = w < 92 ? (92 - w) : (w - 112);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = candidates[i];
+      var catFound = [];
+      ['Hóa Khoa', 'Ân Quang', 'Thiên Quý', 'Thiên Giải', 'Địa Giải', 'Giải Thần', 'Lộc Tồn', 'Hóa Lộc', 'Tả Phụ', 'Hữu Bật', 'Văn Xương', 'Văn Khúc', 'Thiên Khôi', 'Thiên Việt'].forEach(function (st) {
+        if (sc.tptcSet[st] && catFound.length < 3) catFound.push(st);
+      });
+      if (catFound.length) {
+        comboParts.push('Trong tam phương có ' + catFound.join(', ') +
+          ' đóng vai trò nâng đỡ và tháo gỡ bớt trở ngại cho ' + pMeta.focus + '.');
+      } else {
+        comboParts.push('Tam phương của ' + c.cungKey + ' thiên về tự lực, phát triển dựa vào nề nếp thực tế của bản thân.');
       }
     }
 
-    // Tinh chỉnh nhẹ nếu vẫn lệch nhẹ khỏi [90..115] mà không cắt giữa câu
-    var wc = countWords(best);
-    if (wc < 90) {
-      var pad = 'Giữ nhịp sống điềm tĩnh và tin vào giá trị cốt lõi của mình sẽ giúp bạn phát huy tối đa điểm sáng sẵn có.';
-      best = cleanText(best + ' ' + pad);
-      wc = countWords(best);
-    }
-    if (wc > 115) {
-      // Bỏ câu cuối hoặc rút gọn câu dài nhất theo mệnh đề dấu chấm phẩy
-      var sents = best.split(/(?<=\.)\s+/);
-      while (sents.length > 2 && countWords(sents.join(' ')) > 114) {
-        sents.pop();
+    if (warnCombo) {
+      var warnVerb = warnCombo.polarity === 'bad' ? 'Ở chiều thử thách' : 'Điểm cần lưu ý thêm';
+      comboParts.push(warnVerb + ', ' + formatShortComboTitle(warnCombo.name) + ' (' + warnCombo.relation.toLowerCase() + ') nhắc rõ: ' +
+        lcFirstBrief(warnCombo.desc));
+    } else if (secondGoodCombo) {
+      comboParts.push('Ngoài ra, ' + formatShortComboTitle(secondGoodCombo.name) + ' (' + secondGoodCombo.relation.toLowerCase() + ') tiếp tục củng cố thuận lợi: ' +
+        lcFirstBrief(secondGoodCombo.desc));
+    } else {
+      var satFound = [];
+      ['Địa Không', 'Địa Kiếp', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Hóa Kỵ', 'Thiên Hình'].forEach(function (st) {
+        if (sc.tptcSet[st] && satFound.length < 3) satFound.push(st);
+      });
+      if (satFound.length) {
+        comboParts.push('Tuy vậy, ' + satFound.join(', ') + ' trong trục chiếu nhắc ' + subjectName +
+          ' giữ kỷ luật chặt chẽ khi xử lý chuyện ' + c.cungKey + '.');
+      } else {
+        comboParts.push('Nhờ ít sát tinh nặng xung phá trực diện, cung này giữ được độ êm ổn và ít biến cố bất ngờ.');
       }
-      best = cleanText(sents.join(' '));
-      if (countWords(best) < 90) {
-        best = cleanText(best + ' ' + s5Short);
+    }
+
+    // 3. TUẦN / TRIỆT + SINH NIÊN TỨ HÓA / TỰ HÓA / HƯỚNG TÂM / PHI HÓA
+    var flowParts = [];
+    if (c.tuan && c.triet) {
+      flowParts.push('Tuần và Triệt cùng đóng tại ' + c.cungKey +
+        ' khiến chặng đầu nhiều giằng co nhưng về sau tiết chế bớt sát khí và ổn định dần.');
+    } else if (c.tuan) {
+      if (sc.isVCD || brightLvl === 0) {
+        flowParts.push('Tuần án ngữ giúp bao giữ khí thế, giảm độ chông chênh của thế sao và ổn định dần từ trung vận.');
+      } else if (hasAny(sc.selfSet, LUC_SAT) || sc.selfSet['Hóa Kỵ']) {
+        flowParts.push('Tuần thủ cung kìm chế bớt độ gắt của sát tinh tại chỗ, giúp mọi việc tiến chậm mà chắc hơn.');
+      } else {
+        flowParts.push('Tuần đóng tại đây làm nhịp khởi đầu thận trọng hơn, nhưng càng về sau càng giữ được độ bền.');
+      }
+    } else if (c.triet) {
+      if (sc.selfSet['Thiên Tướng'] || sc.selfSet['Thiên Phủ']) {
+        flowParts.push('Triệt đóng tại cung dễ tạo bước ngoặt gián đoạn ở chặng đầu, đòi hỏi chủ động dự phòng sớm.');
+      } else if (sc.isVCD || brightLvl === 0 || hasAny(sc.selfSet, LUC_SAT)) {
+        flowParts.push('Triệt tạo bước ngoặt rõ rệt trong ba mươi năm đầu, đồng thời cắt giảm bớt áp lực sát tinh hoặc thế sao tối về trung vận.');
+      } else {
+        flowParts.push('Triệt án ngữ tạo thử thách ban đầu ở tiền vận, rồi nhẹ dần khi bước sang trung và hậu vận.');
       }
     }
-    return best;
+
+    var nienSelf = [];
+    var nienOpp = [];
+    ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'].forEach(function (hs) {
+      if (sc.selfSet[hs]) nienSelf.push(hs);
+      else if (sc.oppSet[hs]) nienOpp.push(hs);
+    });
+
+    var tuHoaNotes = [];
+    if (c.tuHoa && c.tuHoa.length) {
+      for (var ti = 0; ti < c.tuHoa.length; ti++) {
+        var th = c.tuHoa[ti];
+        if (th.type === 'Kỵ' || th.code === 'D') {
+          tuHoaNotes.push('Tự Hóa Kỵ (' + th.star + ') dễ gây áp lực tự thân hoặc phân tán kết quả');
+        } else if (th.type === 'Lộc' || th.code === 'A') {
+          tuHoaNotes.push('Tự Hóa Lộc (' + th.star + ') tự mở thuận duyên nhưng cần kế hoạch giữ bền');
+        } else if (th.type === 'Quyền' || th.code === 'B') {
+          tuHoaNotes.push('Tự Hóa Quyền (' + th.star + ') thể hiện ý chí tự chủ và dồn lực cầm trịch');
+        } else {
+          tuHoaNotes.push('Tự Hóa Khoa (' + th.star + ') giúp tự điều tiết ôn hòa, có chừng mực');
+        }
+      }
+    }
+
+    var htNotes = [];
+    if (c.huongTam && c.huongTam.length) {
+      var htList = c.huongTam.map(function (x) { return 'Hóa ' + x.type + ' (' + x.star + ')'; }).join(', ');
+      var hasHtKy = c.huongTam.some(function (x) { return x.type === 'Kỵ' || x.code === 'D'; });
+      htNotes.push('Hướng tâm ' + htList + ' từ ' + sc.oppCell.cungKey +
+        (hasHtKy ? ' dồn áp lực kích hoạt khi nhập vận' : ' tiếp thêm sinh khí vào ' + c.cungKey));
+    }
+
+    var hasBacPhaiSignals = nienSelf.length || nienOpp.length || tuHoaNotes.length || htNotes.length;
+    if (hasBacPhaiSignals) {
+      var bpChunks = [];
+      if (nienSelf.length) bpChunks.push('Sinh Niên ' + nienSelf.join(', ') + ' thủ cung tạo dấu ấn bẩm sinh rõ nét');
+      else if (nienOpp.length) bpChunks.push('Sinh Niên ' + nienOpp.join(', ') + ' từ ' + sc.oppCell.cungKey + ' chiếu trực diện');
+      if (tuHoaNotes.length) bpChunks.push(tuHoaNotes[0]);
+      if (htNotes.length) bpChunks.push(htNotes[0]);
+      flowParts.push('Về Tứ Hóa, ' + bpChunks.join('; ') + '.');
+    }
+
+    var phiList = getPhiList(chart, mIdx);
+    var pLoc = phiList[0];
+    var pKy = phiList[3];
+    var sPhi = '';
+    if (pLoc && pKy) {
+      sPhi = 'Mạch Phi Hóa từ ' + c.cungKey + ' đưa Hóa Lộc (' + pLoc.star + ') về ' +
+        (pLoc.isSelf ? 'chính bản cung' : pLoc.targetCung) + ' và dồn Hóa Kỵ (' + pKy.star + ') tới ' +
+        (pKy.isSelf ? 'nội tại bản cung' : pKy.targetCung) + '.';
+      if (!hasBacPhaiSignals) {
+        flowParts.push(sPhi);
+      }
+    }
+
+    // 4. DẤU ẤN THÂN / LAI NHÂN CUNG + KẾT LUẬN THỰC TẾ THEO CUNG
+    var markParts = [];
+    var isThan = (mIdx === chart.thanIdx);
+    if (isThan) {
+      if (isMenh) {
+        markParts.push('Mệnh – Thân đồng cung giúp tư duy và hành động của ' + subjectName + ' nhất quán từ trẻ tới hậu vận.');
+      } else {
+        markParts.push('Cung Thân an tại ' + c.cungKey + ' nên từ ngoài ba mươi tuổi, trọng tâm đời sống càng quy tụ mạnh về mảng này.');
+      }
+    }
+    if (c.isLaiNhan) {
+      markParts.push('Đây cũng là Lai Nhân Cung (gốc nhân duyên toàn lá số), đặt trọng tâm ' + pMeta.focus + ' vào bài học lớn cả đời.');
+    }
+
+    var adviceRaw = (!warnCombo && goodCombo)
+      ? pMeta.advGood
+      : ((badCombo && !goodCombo) ? pMeta.advWarn : pMeta.advMixed);
+    var sAdvice = adviceRaw.replace(/\{subj\}/g, subjectName);
+
+    // Ghép câu chính và kiểm tra ngưỡng [155..225] từ (nằm gọn trong 150–230 từ)
+    var coreSentences = [sOpen].concat(comboParts, flowParts, markParts, [sAdvice]);
+    var text = cleanText(coreSentences.join(' '));
+    var wc = countWords(text);
+
+    if (wc < 155 && sPhi && hasBacPhaiSignals) {
+      coreSentences = [sOpen].concat(comboParts, flowParts, [sPhi], markParts, [sAdvice]);
+      text = cleanText(coreSentences.join(' '));
+      wc = countWords(text);
+    }
+
+    if (wc < 155) {
+      var thanCell = chart.cells[chart.thanIdx];
+      var thanName = thanCell ? thanCell.cungKey : 'Mệnh';
+      var oppLead = (sc.oppCell.chinh && sc.oppCell.chinh.length) ? sc.oppCell.chinh.join(' – ') : 'các sao đối cung';
+      var sBridge = isThan
+        ? ('Trục đối ứng ' + c.cungKey + ' – ' + sc.oppCell.cungKey + ' (' + oppLead + ') tác động trực tiếp lên ' + pMeta.focus + ' qua từng đại vận.')
+        : ('Trục ' + c.cungKey + ' – ' + sc.oppCell.cungKey + ' (' + oppLead + ') cùng nhịp vận từ Thân cư ' + thanName + ' định hình chất lượng mảng này theo năm tháng.');
+      coreSentences.splice(coreSentences.length - 1, 0, sBridge);
+      text = cleanText(coreSentences.join(' '));
+      wc = countWords(text);
+    }
+
+    if (wc < 155) {
+      var thStars = [];
+      (sc.th1Cell.chinh || []).concat(sc.th2Cell.chinh || []).forEach(function (st) {
+        if (thStars.indexOf(st) === -1 && thStars.length < 3) thStars.push(st);
+      });
+      var sTamHop = thStars.length
+        ? ('Hai cung tam hợp ' + sc.th1Cell.cungKey + ' và ' + sc.th2Cell.cungKey + ' (' + thStars.join(', ') + ') phối hợp bổ trợ dài lâu cho ' + c.cungKey + '.')
+        : ('Hai cung tam hợp ' + sc.th1Cell.cungKey + ' và ' + sc.th2Cell.cungKey + ' tạo bối cảnh nâng đỡ trực tiếp cho ' + c.cungKey + '.');
+      coreSentences.splice(coreSentences.length - 1, 0, sTamHop);
+      text = cleanText(coreSentences.join(' '));
+      wc = countWords(text);
+    }
+
+    // Nếu vượt 225 từ: ưu tiên rút ngắn mệnh đề phụ trong comboParts trước để BẢO TOÀN Tuần/Triệt, Tứ Hóa, Thân, Lai Nhân
+    if (wc > 225) {
+      var tightCombos = [];
+      if (goodCombo) {
+        tightCombos.push('Về cát khí, ' + formatShortComboTitle(goodCombo.name) + ' (' + goodCombo.relation.toLowerCase() + '): ' + shortenComboDesc(goodCombo.desc));
+      } else if (comboParts[0]) {
+        tightCombos.push(comboParts[0]);
+      }
+      if (warnCombo) {
+        tightCombos.push((warnCombo.polarity === 'bad' ? 'Ở chiều thử thách, ' : 'Điểm cần lưu ý, ') +
+          formatShortComboTitle(warnCombo.name) + ' (' + warnCombo.relation.toLowerCase() + ') — ' + shortenComboDesc(warnCombo.desc));
+      } else if (secondGoodCombo) {
+        tightCombos.push('Ngoài ra, ' + formatShortComboTitle(secondGoodCombo.name) + ' (' + secondGoodCombo.relation.toLowerCase() + '): ' + shortenComboDesc(secondGoodCombo.desc));
+      } else if (comboParts[1]) {
+        tightCombos.push(comboParts[1]);
+      }
+      text = cleanText([sOpen].concat(tightCombos, flowParts, markParts, [sAdvice]).join(' '));
+      wc = countWords(text);
+    }
+
+    if (wc > 228) {
+      // Chỉ rút bớt câu phụ thứ 2 nếu thực sự vẫn dài, giữ nguyên mở đầu, Tuần/Triệt, Tứ Hóa, Thân/Lai Nhân và kết luận
+      var sents = text.split(/(?<=\.)\s+/);
+      while (sents.length > 4 && countWords(sents.join(' ')) > 226) {
+        sents.splice(2, 1);
+      }
+      text = cleanText(sents.join(' '));
+    }
+
+    return text;
   }
 
   // =========================================================================
