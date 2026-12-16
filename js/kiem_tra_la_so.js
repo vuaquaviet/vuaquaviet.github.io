@@ -2379,7 +2379,7 @@ if (opts.kvlMode) {
 
   // =========================================================================
   // 5B. VE BAN CO 12 CUNG + MUI TEN PHI HOA (NGUYEN BAN TU index.html)
-  // Ho tro da ban co (3 la so song song + khung Zoom 2x) voi prefix ID rieng
+  // Ho tro da ban co (3 la so song song + khung Zoom 1.5x) voi prefix ID rieng
   // =========================================================================
   const BOARD_BASE_WIDTH = 920;
   let ktlsBoardsResizeObs = null;
@@ -2802,7 +2802,7 @@ if (opts.kvlMode) {
     });
   }
 
-  // Tính chiều rộng lá số trong khung Zoom sao cho luôn >= 2x so với kích thước 3 cột hiển thị
+  // Tính chiều rộng lá số trong khung Zoom sao cho phóng to vừa mắt (~1.5x so với kích thước hiển thị)
   function calcZoomTargetWidth(slotKey) {
     const outEl = document.getElementById('ktls-output');
     const thumbVp = outEl ? outEl.querySelector(`[data-board-vp="${slotKey}"]`) : null;
@@ -2810,15 +2810,15 @@ if (opts.kvlMode) {
     const thumbW = (thumbVp && thumbVp.clientWidth > 60)
       ? thumbVp.clientWidth
       : (vw >= 992 ? 380 : (vw >= 768 ? 235 : 340));
-    const doubled = Math.round(thumbW * 2);
+    const zoomed15 = Math.round(thumbW * 1.5);
 
     if (vw >= 992) {
-      return Math.max(BOARD_BASE_WIDTH, doubled);
+      return Math.max(540, Math.min(BOARD_BASE_WIDTH, zoomed15));
     }
     if (vw >= 768) {
-      return Math.max(820, Math.min(BOARD_BASE_WIDTH, Math.max(doubled, 760)));
+      return Math.max(520, Math.min(BOARD_BASE_WIDTH, zoomed15));
     }
-    return Math.max(720, Math.min(BOARD_BASE_WIDTH, doubled));
+    return Math.max(480, Math.min(720, zoomed15));
   }
 
   function syncZoomTabsForBundle(modal) {
@@ -2857,7 +2857,7 @@ if (opts.kvlMode) {
       <div class="ktls-zoom-dialog">
         <div class="ktls-zoom-header">
           <div class="ktls-zoom-title-wrap">
-            <span class="ktls-zoom-badge">Lương Phái &amp; Nam Phái • Phóng to 2x</span>
+            <span class="ktls-zoom-badge">Lương Phái &amp; Nam Phái • Phóng to 1.5x</span>
             <h2 id="ktls-zoom-title" class="ktls-zoom-title">Lá Số Phóng To</h2>
             <div id="ktls-zoom-sub" class="ktls-zoom-sub"></div>
           </div>
@@ -2901,7 +2901,7 @@ if (opts.kvlMode) {
       });
     });
 
-    // Hỗ trợ kéo chuột (drag-to-pan) mượt mà trên vùng cuộn lá số Zoom 2x
+    // Hỗ trợ kéo chuột (drag-to-pan) mượt mà trên vùng cuộn lá số Zoom 1.5x
     const scrollEl = modal.querySelector('#ktls-zoom-scroll');
     if (scrollEl) {
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
@@ -3793,9 +3793,9 @@ if (opts.kvlMode) {
               <strong class="ktls-board-card-title">${escHtml(shortLbl)}</strong>
               <span class="ktls-board-card-sub">${escHtml(it.solar.timeStr)} • Giờ ${escHtml(it.R.gioCC)} • Mệnh ${escHtml(it.R.menhChi)}</span>
             </div>
-            <button type="button" class="ktls-zoom-btn" data-zoom-open="${escHtml(it.slotKey)}" aria-label="Phóng to 2x lá số ${escHtml(it.slotLabel)}">🔍 Phóng to 2x</button>
+            <button type="button" class="ktls-zoom-btn" data-zoom-open="${escHtml(it.slotKey)}" aria-label="Phóng to 1.5x lá số ${escHtml(it.slotLabel)}">🔍 Phóng to 1.5x</button>
           </div>
-          <div class="ktls-board-stage" role="button" tabindex="0" data-zoom-open="${escHtml(it.slotKey)}" aria-label="Nhấp để phóng to 2x lá số ${escHtml(it.slotLabel)}">
+          <div class="ktls-board-stage" role="button" tabindex="0" data-zoom-open="${escHtml(it.slotKey)}" aria-label="Nhấp để phóng to 1.5x lá số ${escHtml(it.slotLabel)}">
             <div class="ktls-tv-board-scope">
               <div class="tv-viewport ktls-board-viewport" data-board-vp="${escHtml(it.slotKey)}">
                 <div class="tv-capture-wrap ktls-board-capture" data-board-cap="${escHtml(it.slotKey)}">
@@ -3803,7 +3803,7 @@ if (opts.kvlMode) {
                 </div>
               </div>
             </div>
-            <div class="ktls-board-zoom-cue" aria-hidden="true">🔍 Nhấp vào lá số để phóng to 2x</div>
+            <div class="ktls-board-zoom-cue" aria-hidden="true">🔍 Nhấp vào lá số để phóng to 1.5x</div>
           </div>
         </article>
       `;
@@ -3927,7 +3927,7 @@ if (opts.kvlMode) {
         <div class="ktls-boards-head">
           <div>
             <h2>${boardsHeading}</h2>
-            <p>Hiển thị trọn vẹn 12 cung, Trung cung, Tứ Trụ và mũi tên Phi Hóa. Nhấp vào lá số để <strong>phóng to 2x</strong>.</p>
+            <p>Hiển thị trọn vẹn 12 cung, Trung cung, Tứ Trụ và mũi tên Phi Hóa. Nhấp vào lá số để <strong>phóng to 1.5x</strong>.</p>
           </div>
           <span class="ktls-boards-mode-pill">Kiểu mặc định: Lương Phái &amp; Nam Phái</span>
         </div>
@@ -3990,7 +3990,7 @@ if (opts.kvlMode) {
       });
     }
 
-    // Gắn sự kiện mở Zoom 2x
+    // Gắn sự kiện mở Zoom 1.5x
     outEl.querySelectorAll('[data-zoom-open]').forEach(el => {
       const slot = el.getAttribute('data-zoom-open');
       el.addEventListener('click', (e) => {
