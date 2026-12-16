@@ -3665,6 +3665,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   };
 
   function buildFullTVUD(R) {
+    const sr = t => `<span class="vqv-star-ref">${t}</span>`;
+    const po = t => `<span class="vqv-plain-only">${t}</span>`;
     const cells = R.cells;
     const byKey = {};
     cells.forEach(c => { byKey[c.cungKey] = c; });
@@ -3743,19 +3745,20 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
           return `
             <div class="tvud-star-box">
-              <div style="font-weight:900; color:#b71c1c; font-size:14.5px;">★ ${info.title}</div>
-              <div class="tvud-theory" style="margin:3px 0;">• <b>Bản chất cốt lõi:</b> ${info.coreMeaning}</div>
-              ${needsRes.some(n => n.res.ok) ? `<div class="tvud-sub-header">✦ Bộ Sao Trợ Lực (Cần Gặp) Đang Có Trên Lá Số:</div>
+              <div class="vqv-star-row" style="font-weight:900; color:#b71c1c; font-size:14.5px;">★ ${info.title}</div>
+              <div class="tvud-theory vqv-star-row" style="margin:3px 0;">• <b>Bản chất cốt lõi:</b> ${info.coreMeaning}</div>
+              <div class="tvud-sub-header vqv-plain-only">✦ Điểm thuận lợi &amp; lưu ý thực tế tại mảng ${c.cungKey || item.key}:</div>
+              ${needsRes.some(n => n.res.ok) ? `<div class="tvud-sub-header vqv-star-row">✦ Bộ Sao Trợ Lực (Cần Gặp) Đang Có Trên Lá Số:</div>
               ${needsRes.filter(n => n.res.ok).map(n => `
                 <div class="tvud-check-row">
-                  <div class="tvud-theory"><span class="tvud-tag-yes">✅ LÁ SỐ CÓ GẶP</span> <b>${n.rule.label}:</b> ${n.rule.theory}</div>
-                  <div class="tvud-concl">↳ <b>Được trợ lực (${n.res.locStr}):</b> ${n.rule.conclHave}</div>
+                  <div class="tvud-theory vqv-star-row"><span class="tvud-tag-yes">✅ LÁ SỐ CÓ GẶP</span> <b>${n.rule.label}:</b> ${n.rule.theory}</div>
+                  <div class="tvud-concl">↳ <b>Được trợ lực${sr(` (${n.res.locStr})`)}:</b> ${n.rule.conclHave}</div>
                 </div>
               `).join('')}` : ''}
-              <div class="tvud-sub-header" style="margin-top:6px;">✦ Bộ Sao Gây Trở Ngại (Kỵ Gặp) & Đối Chiếu An Toàn:</div>
+              <div class="tvud-sub-header vqv-star-row" style="margin-top:6px;">✦ Bộ Sao Gây Trở Ngại (Kỵ Gặp) &amp; Đối Chiếu An Toàn:</div>
               ${taboosRes.map(t => `
                 <div class="tvud-check-row">
-                  <div class="tvud-theory">${t.res.ok ? '<span class="tvud-tag-warn">⚠️ LÁ SỐ CÓ GẶP (PHẠM KỴ)</span>' : '<span class="tvud-tag-safe">🛡️ AN TOÀN (KHÔNG PHẠM)</span>'} <b>${t.rule.label}:</b> ${t.rule.theory}</div>
+                  <div class="tvud-theory vqv-star-row">${t.res.ok ? '<span class="tvud-tag-warn">⚠️ LÁ SỐ CÓ GẶP (PHẠM KỴ)</span>' : '<span class="tvud-tag-safe">🛡️ AN TOÀN (KHÔNG PHẠM)</span>'} <b>${t.rule.label}:</b> ${t.rule.theory}</div>
                   <div class="tvud-concl">${t.res.ok ? `↳ <b>Lời khuyên hóa giải:</b> ${t.rule.conclHave}` : `↳ <b>Điểm lành:</b> ${t.rule.conclSafe}`}</div>
                 </div>
               `).join('')}
@@ -3766,9 +3769,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         const doiCungKey = (doiCung && doiCung.cungKey) ? doiCung.cungKey : 'Đối cung';
         chinhDetailHTML = `
           <div class="tvud-star-box">
-            <div style="font-weight:900; color:#b71c1c; font-size:14.5px;">★ CUNG VÔ CHÍNH DIỆU (Không có chính tinh đóng)</div>
-            <div class="tvud-theory">• <b>Bản chất TVƯD:</b> Cung Vô Chính Diệu như căn nhà trống, đón nhận trọn vẹn ánh sáng và xung lực từ đối cung (${doiCungKey} mang bộ sao ${doiChinh}) chiếu sang.</div>
-            <div class="tvud-theory">• <b>Trạng thái Không Vong:</b> ${c.tuan ? 'Được sao Tuần (sao Ẩn) bao bọc giữ gìn bên trong, giúp căn nhà có khuôn phép vững chãi.' : (c.triet ? 'Có sao Triệt (sao Lộ) án ngữ thanh lọc.' : 'Cần các sao tam hợp và đối cung chiếu sáng mạnh mẽ.')}</div>
+            <div class="vqv-star-row" style="font-weight:900; color:#b71c1c; font-size:14.5px;">★ CUNG VÔ CHÍNH DIỆU (Không có chính tinh đóng)</div>
+            <div class="tvud-theory vqv-star-row">• <b>Bản chất TVƯD:</b> Cung Vô Chính Diệu như căn nhà trống, đón nhận trọn vẹn ánh sáng và xung lực từ đối cung (${doiCungKey} mang bộ sao ${doiChinh}) chiếu sang.</div>
+            <div class="tvud-theory vqv-star-row">• <b>Trạng thái Không Vong:</b> ${c.tuan ? 'Được sao Tuần (sao Ẩn) bao bọc giữ gìn bên trong, giúp căn nhà có khuôn phép vững chãi.' : (c.triet ? 'Có sao Triệt (sao Lộ) án ngữ thanh lọc.' : 'Cần các sao tam hợp và đối cung chiếu sáng mạnh mẽ.')}</div>
             <div class="tvud-concl">💡 <b>Lời khuyên cho bạn:</b> Người có cung này cần biết linh hoạt tùy cơ ứng biến, học hỏi cái hay của đối tác và không nên bảo thủ; biến sự trống trải thành tâm trí rộng mở đón nhận tri thức mới.</div>
           </div>
         `;
@@ -3789,12 +3792,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
       const phuNotesHTML = phuNotes.length ? `
         <div class="tvud-star-box" style="margin-top:8px;">
-          <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">✦ Tác Động Của Các Bàng Tinh Trọng Yếu Đang Đóng Tại Cung ${c.cungKey || item.key}:</div>
+          <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">✦ ${sr(`Tác Động Của Các Bàng Tinh Trọng Yếu Đang Đóng Tại Cung ${c.cungKey || item.key}:`)}${po(`Điểm nhấn tính cách &amp; ứng xử tại mảng ${c.cungKey || item.key}:`)}</div>
           <ul style="padding-left:16px;">
             ${phuNotes.map(p => `
               <li>
-                <div class="tvud-theory">${p.t}</div>
-                <div class="tvud-concl">↳ ${p.c}</div>
+                <div class="tvud-theory vqv-star-row">${p.t}</div>
+                <div class="tvud-concl">${sr('↳ ')}${p.c}</div>
               </li>
             `).join('')}
           </ul>
@@ -3926,11 +3929,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
       const buuDinhPalaceHTML = bdNotes.length ? `
         <div class="tvud-star-box" style="margin-top:8px; border-left: 3.5px solid #b71c1c; background: #fffcf8;">
-          <div style="font-weight:900; color:#b71c1c; margin-bottom:6px; font-size:14px;">📘 Khảo Sát Tinh Hoa Bửu Đình Tại Cung ${c.cungKey || item.key}:</div>
+          <div style="font-weight:900; color:#b71c1c; margin-bottom:6px; font-size:14px;">📘 ${sr(`Khảo Sát Tinh Hoa Bửu Đình Tại Cung ${c.cungKey || item.key}:`)}${po(`Định Hướng Ứng Dụng Thực Tế Tại ${c.cungKey || item.key}:`)}</div>
           ${bdNotes.map(b => `
             <div style="margin-bottom:8px;">
-              <div class="tvud-theory" style="font-weight:800; color:#3e2723;">✦ ${b.title}</div>
-              <div class="tvud-theory">${b.theory}</div>
+              <div class="tvud-theory vqv-star-row" style="font-weight:800; color:#3e2723;">✦ ${b.title}</div>
+              <div class="tvud-theory vqv-star-row">${b.theory}</div>
               <div class="tvud-concl" style="margin:3px 0 6px 0;">💡 ${b.concl}</div>
             </div>
           `).join('')}
@@ -3943,19 +3946,22 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       return `
         <div class="tvud-card">
           <div class="tvud-accordion-header">
-            <span style="font-weight:800; font-size:14.5px;">${idx + 1}. ${item.name} — ${chinhTaiCung}</span>
+            <span style="font-weight:800; font-size:14.5px;">${idx + 1}. ${item.name}${sr(' — ' + chinhTaiCung)}</span>
             <span style="font-size:12.5px; color:#5d4037; font-weight:700;"><span class="tvud-accordion-arrow">▼</span> Xem chi tiết</span>
           </div>
           <div class="tvud-accordion-body">
             <div class="tvud-summary-box">
-              <div class="tvud-theory">📌 <b>Các sao CÓ MẶT tại Bản cung (${c.chi || ''}):</b> Chính tinh: <b>${chinhTaiCung}</b> | Bàng tinh: <b>${phuTaiCung}</b>.</div>
-              <div class="tvud-theory">📌 <b>Các sao HỘI CHIẾU từ Tam hợp & Xung chiếu:</b> ${hoiChieuStars}.</div>
+              <div class="tvud-theory vqv-star-row">📌 <b>Các sao CÓ MẶT tại Bản cung (${c.chi || ''}):</b> Chính tinh: <b>${chinhTaiCung}</b> | Bàng tinh: <b>${phuTaiCung}</b>.</div>
+              <div class="tvud-theory vqv-star-row">📌 <b>Các sao HỘI CHIẾU từ Tam hợp &amp; Xung chiếu:</b> ${hoiChieuStars}.</div>
               ${isMenh ? `
-              <div class="tvud-theory">📌 <b>Khung Thái Độ Hàng Chi Mệnh-Tài-Quan:</b> <span class="tvud-badge tvud-bg-${chiMenhTQ.cls}">${chiMenhTQ.name}</span> — ${chiMenhTQ.theory}</div>
+              <div class="tvud-theory vqv-star-row">📌 <b>Khung Thái Độ Hàng Chi Mệnh-Tài-Quan:</b> <span class="tvud-badge tvud-bg-${chiMenhTQ.cls}">${chiMenhTQ.name}</span> — ${chiMenhTQ.theory}</div>
               <div class="tvud-concl">💡 <b>Thái độ nền tảng tại Cung Mệnh:</b> ${chiMenhTQ.concl}</div>
               ` : (isTaiOrQuan ? `
-              <div class="tvud-theory">📌 <b>Khung Thái Độ Hàng Chi:</b> Cùng tam hợp Hàng Chi với Cung Mệnh (${chiMenhTQ.name}).</div>
-              ` : '')}
+              <div class="tvud-theory vqv-star-row">📌 <b>Khung Thái Độ Hàng Chi:</b> Cùng tam hợp Hàng Chi với Cung Mệnh (${chiMenhTQ.name}).</div>
+              <div class="tvud-concl vqv-plain-only">💡 <b>Khung định hướng ${item.key}:</b> ${chiStateCung.concl}</div>
+              ` : `
+              <div class="tvud-concl vqv-plain-only">💡 <b>Tổng quan mảng ${item.key}:</b> ${chiStateCung.concl}</div>
+              `)}
             </div>
 
             ${chinhDetailHTML}
@@ -4044,7 +4050,13 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const bag = mergeStars(getTamPhuong(cells, c.idx));
       const rows = WORK_MODS.filter(m => m.alts.some(a => bag.includes(a)));
       if (!rows.length) return '';
-      return `<div class="tvud-theory" style="margin-top:4px;">• <b>Bàng tinh quyết định phong cách làm việc:</b></div><ul style="padding-left:18px; margin:2px 0;">${rows.slice(0, 6).map(m => `<li><div class="tvud-theory">${m.text}</div></li>`).join('')}</ul>`;
+      return `<div class="tvud-theory" style="margin-top:4px;">• ${sr('<b>Bàng tinh quyết định phong cách làm việc:</b>')}${po('<b>Phong cách làm việc nổi bật:</b>')}</div><ul style="padding-left:18px; margin:2px 0;">${rows.slice(0, 6).map(m => {
+        const idx = m.text.indexOf(':');
+        const formatted = (idx > 0 && idx < 36)
+          ? `${sr(m.text.slice(0, idx + 1) + ' ')}${m.text.slice(idx + 1).trim()}`
+          : m.text;
+        return `<li><div class="tvud-theory">${formatted}</div></li>`;
+      }).join('')}</ul>`;
     };
 
     const careerPoints = [[menh, 'Cung Mệnh — tố chất gốc & nghề hợp bản tính']];
@@ -4056,17 +4068,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const stars = cb.stars;
       const head = stars.length ? stars.join(', ') : 'Vô Chính Diệu';
       const borrowNote = cb.borrowed
-        ? `<div class="tvud-theory">• Cung <b>Vô Chính Diệu</b>, mượn chính tinh đối cung ${cb.from ? cellLabel(cb.from) : ''} (<b>${head}</b>) để luận; hợp nghề linh hoạt, học hỏi nhiều lĩnh vực.</div>`
+        ? `<div class="tvud-theory vqv-star-row">• Cung <b>Vô Chính Diệu</b>, mượn chính tinh đối cung ${cb.from ? cellLabel(cb.from) : ''} (<b>${head}</b>) để luận; hợp nghề linh hoạt, học hỏi nhiều lĩnh vực.</div>`
         : '';
       const body = stars.map(s => {
         const g = NGHE_STAR_GUIDE[s];
         return g ? `
-          <div class="tvud-theory" style="margin-top:3px;">• <b>${s}:</b> hợp các nghề <b>${g.jobs}</b>.</div>
+          <div class="tvud-theory" style="margin-top:3px;">• ${sr(`<b>${s}:</b> `)}${po('<b>Nghề gợi ý:</b> ')}hợp các nghề <b>${g.jobs}</b>.</div>
           <div class="tvud-concl">💡 <b>Phong cách:</b> ${g.style}</div>` : '';
       }).join('');
       return `
         <div class="tvud-item tvud-good">
-          <div style="font-weight:900; font-size:14.5px; color:#111;">${title} (${c.chi}) — chính tinh: ${head}</div>
+          <div style="font-weight:900; font-size:14.5px; color:#111;">${title}${sr(` (${c.chi}) — chính tinh: ${head}`)}</div>
           ${borrowNote}
           ${body}
           ${workModsHTML(c)}
@@ -4078,19 +4090,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const diemChu = ['Tử Vi', 'Thiên Phủ', 'Hóa Quyền', 'Quốc Ấn', 'Tả Phụ', 'Hữu Bật', 'Thất Sát', 'Phá Quân'].filter(s => chuBag.includes(s));
     const diemThue = ['Thiên Tướng', 'Thiên Lương', 'Thiên Đồng', 'Thiên Cơ', 'Hóa Khoa', 'Tuần'].filter(s => chuBag.includes(s));
     const moHinhText = diemChu.length >= diemThue.length + 1
-      ? `Lá số có nhiều yếu tố điều hành (<b>${diemChu.join(', ')}</b>): bạn hợp <b>làm chủ hoặc giữ vị trí quản lý</b>, tự chịu trách nhiệm và tự quyết; càng sớm đứng mũi chịu sào, càng phát huy.`
+      ? `Lá số có nhiều yếu tố điều hành${sr(` (<b>${diemChu.join(', ')}</b>)`)}: bạn hợp <b>làm chủ hoặc giữ vị trí quản lý</b>, tự chịu trách nhiệm và tự quyết; càng sớm đứng mũi chịu sào, càng phát huy.`
       : (diemThue.length >= diemChu.length + 1
-        ? `Lá số nghiêng về vai trò tham mưu, chuyên môn, phụ tá (<b>${diemThue.join(', ')}</b>): bạn hợp <b>làm chuyên gia, cố vấn hoặc làm trong tổ chức vững mạnh</b>; nếu tự kinh doanh nên chọn người đồng sáng lập có thực quyền.`
+        ? `Lá số nghiêng về vai trò tham mưu, chuyên môn, phụ tá${sr(` (<b>${diemThue.join(', ')}</b>)`)}: bạn hợp <b>làm chuyên gia, cố vấn hoặc làm trong tổ chức vững mạnh</b>; nếu tự kinh doanh nên chọn người đồng sáng lập có thực quyền.`
         : `Lá số cân bằng giữa điều hành và chuyên môn: bạn <b>linh hoạt</b>, có thể bắt đầu bằng làm thuê để học nghề rồi chuyển sang làm chủ hoặc làm chuyên gia độc lập khi đủ vốn và quan hệ.`);
 
     // Nghề kiếm tiền hiệu quả nhất theo Hóa Lộc
     const locGuide = LOC_STAR_GUIDE[locStar];
     const nghePhuTienHTML = (hoaLocFound && locGuide) ? `
       <div class="tvud-item tvud-good">
-        <div style="font-weight:900; font-size:14.5px; color:#111;">🔗 Hướng nghề sinh lộc nhiều nhất (Hóa Lộc tại ${cellLabel(hoaLocCell)} đi cùng ${locStar})</div>
+        <div style="font-weight:900; font-size:14.5px; color:#111;">🔗 Hướng nghề sinh lộc nhiều nhất${sr(` (Hóa Lộc tại ${cellLabel(hoaLocCell)} đi cùng ${locStar})`)}</div>
         <div class="tvud-theory">• <b>Lĩnh vực nên ưu tiên:</b> ${CUNG_FIELD[hoaLocCell.cungKey] || ''}.</div>
         <div class="tvud-theory">• <b>Ngành cụ thể:</b> ${locGuide.jobs}</div>
-        <div class="tvud-concl">💡 <b>Kết luận ứng dụng:</b> nếu phải chọn giữa nhiều hướng nghề, hãy chọn hướng vừa đúng sở trường ở các mục trên, vừa nằm trong nhóm lĩnh vực của cung có Hóa Lộc, vì đó là nơi tiền đến tự nhiên nhất. Xem thêm tab <b>Tiền Tài & 3 Thái Cực</b> để biết cách đầu tư.</div>
+        <div class="tvud-concl">💡 <b>Kết luận ứng dụng:</b> nếu phải chọn giữa nhiều hướng nghề, hãy chọn hướng vừa đúng sở trường ở các mục trên, vừa nằm trong nhóm lĩnh vực sinh lộc tự nhiên nhất. Xem thêm tab <b>Tiền Tài &amp; 3 Thái Cực</b> để biết cách đầu tư.</div>
       </div>` : '';
 
     const careerItemsHTML = displayCareers.map(c => {
@@ -4099,9 +4111,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       return `
           <div class="tvud-item tvud-good">
             <div style="font-weight:900; font-size:15px; color:#111;">${c.title}${isRef ? ' <span style="font-size:12px; color:#555; font-weight:700;">(hướng mở rộng tham khảo)</span>' : ''}</div>
-            <div class="tvud-theory" style="margin-top:4px;">• <b>Bộ sao đặc trưng:</b> ${c.evidence}</div>
-            ${loc ? `<div class="tvud-theory">• <b>Vị trí các sao trên lá số:</b> ${loc}.</div>` : ''}
-            <div class="tvud-theory">• <b>Cơ sở lý thuyết TVƯD:</b> ${c.theory}</div>
+            <div class="tvud-theory vqv-star-row" style="margin-top:4px;">• <b>Bộ sao đặc trưng:</b> ${c.evidence}</div>
+            ${loc ? `<div class="tvud-theory vqv-star-row">• <b>Vị trí các sao trên lá số:</b> ${loc}.</div>` : ''}
+            <div class="tvud-theory vqv-star-row">• <b>Cơ sở lý thuyết TVƯD:</b> ${c.theory}</div>
             <div class="tvud-theory">• <b>Ví dụ nghề cụ thể:</b> ${c.examples}</div>
             <div class="tvud-concl">💡 <b>Kết luận ứng dụng:</b> ${c.concl}</div>
           </div>`;
@@ -4109,10 +4121,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab3HTML = `
       <div class="tvud-card">
-        <div class="tvud-ct">🧭 Luận Hướng Nghiệp & Công Việc Theo Tử Vi Ứng Dụng Bửu Đình</div>
-        <div class="tvud-theory" style="margin-bottom:8px;">Bác Bửu Đình dạy rằng một ngôi sao không quyết định nghề, mà do <b>chính tinh</b> (nghề gì) cộng với <b>bàng tinh</b> (làm theo cách nào, thuận hay trắc trở). Vì vậy phần này đi từ ba tầng: (1) nghề theo chính tinh ở Mệnh – Quan Lộc – Thân; (2) mô hình làm chủ hay làm chuyên gia; (3) các ngành nghề có bộ sao đặc trưng hội đủ trên lá số.</div>
+        <div class="tvud-ct">🧭 Luận Hướng Nghiệp &amp; Công Việc Theo Tử Vi Ứng Dụng Bửu Đình</div>
+        <div class="tvud-theory" style="margin-bottom:8px;">${sr('Bác Bửu Đình dạy rằng một ngôi sao không quyết định nghề, mà do <b>chính tinh</b> (nghề gì) cộng với <b>bàng tinh</b> (làm theo cách nào, thuận hay trắc trở). ') }Phần này đi từ ba tầng: (1) sở trường gốc ở Mệnh – Quan Lộc – Thân; (2) mô hình làm chủ hay làm chuyên gia; (3) các ngành nghề phù hợp nhất trên lá số.</div>
 
-        <div class="tvud-ct" style="font-size:14.5px;">① Nghề theo chính tinh tại các cung then chốt</div>
+        <div class="tvud-ct" style="font-size:14.5px;">① Nghề theo tố chất các cung then chốt</div>
         ${careerBase}
 
         <div class="tvud-ct" style="font-size:14.5px; margin-top:12px;">② Làm chủ, làm quản lý hay làm chuyên gia?</div>
@@ -4121,12 +4133,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         </div>
         ${nghePhuTienHTML}
 
-        <div class="tvud-ct" style="font-size:14.5px; margin-top:12px;">③ Ngành nghề có bộ sao đặc trưng trên lá số (${displayCareers.length} lĩnh vực)</div>
+        <div class="tvud-ct" style="font-size:14.5px; margin-top:12px;">③ Ngành nghề phù hợp trên lá số (${displayCareers.length} lĩnh vực)</div>
         ${careerItemsHTML}
 
         <div class="tvud-summary-box" style="margin-top:10px;">
           <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">🎯 3 bước áp dụng ngay</div>
-          <div class="tvud-concl">1️⃣ Chọn <b>nghề lõi</b> từ chính tinh ở Mệnh và Quan Lộc (phần ①), không chạy theo xu hướng trái sở trường.<br>2️⃣ Chọn <b>mô hình</b> làm việc phù hợp (phần ②) và hướng về lĩnh vực của cung có Hóa Lộc.<br>3️⃣ Dùng <b>bàng tinh</b> làm kim chỉ nam cho cách làm: có Tuần thì chuyên sâu, có Triệt thì sẵn sàng chuyển hướng, có Không Kiếp thì đi đường sáng tạo thay vì đầu cơ.</div>
+          <div class="tvud-concl">1️⃣ Chọn <b>nghề lõi</b> từ sở trường ở Mệnh và Quan Lộc (phần ①), không chạy theo xu hướng trái sở trường.<br>2️⃣ Chọn <b>mô hình</b> làm việc phù hợp (phần ②) và ưu tiên lĩnh vực sinh lộc mạnh nhất.<br>3️⃣ ${sr('Dùng <b>bàng tinh</b> làm kim chỉ nam cho cách làm: có Tuần thì chuyên sâu, có Triệt thì sẵn sàng chuyển hướng, có Không Kiếp thì đi đường sáng tạo thay vì đầu cơ.')}${po('Chọn cách làm phù hợp với bản tính: giữ kỷ luật bền bỉ nếu ưa ổn định, linh hoạt chuyển hướng khi cần đổi mới và ưu tiên sáng tạo thay vì đầu cơ rủi ro.')}</div>
         </div>
       </div>
     `;
@@ -4154,11 +4166,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const locTonHTML = `
           <li>
-            <div class="tvud-theory"><b>1. Cái Kho Tích Lũy (Sao Lộc Tồn đóng tại cung ${locTonCell.cungKey} - ${locTonCell.chi}):</b> Đi cùng chính tinh <b>${(locTonCell.chinh || []).join(', ') || 'Vô Chính Diệu'}</b> và các sao: ${getStars(locTonCell).filter(s => !(locTonCell.chinh || []).includes(s)).join(', ') || 'không có'}. Lộc Tồn luôn đồng cung Bác Sĩ, phía trước có Kình Dương, phía sau có Đà La.</div>
+            <div class="tvud-theory vqv-star-row"><b>1. Cái Kho Tích Lũy (Sao Lộc Tồn đóng tại cung ${locTonCell.cungKey} - ${locTonCell.chi}):</b> Đi cùng chính tinh <b>${(locTonCell.chinh || []).join(', ') || 'Vô Chính Diệu'}</b> và các sao: ${getStars(locTonCell).filter(s => !(locTonCell.chinh || []).includes(s)).join(', ') || 'không có'}. Lộc Tồn luôn đồng cung Bác Sĩ, phía trước có Kình Dương, phía sau có Đà La.</div>
             <div class="tvud-concl">
-              💡 <b>Giải nghĩa nơi cất giữ:</b> kho tiền của bạn gắn với <b>${CUNG_FIELD[locTonCell.cungKey] || ''}</b> (cung ${locTonCell.cungKey}). Muốn giàu phải để dành: tiền tích lũy tốt nhất khi nằm ở lĩnh vực này.
+              💡 <b>1. Nơi cất giữ tài sản${sr(` (${locTonCell.cungKey})`)}:</b> kho tiền của bạn gắn với <b>${CUNG_FIELD[locTonCell.cungKey] || ''}</b>. Muốn giàu phải để dành: tiền tích lũy tốt nhất khi nằm ở lĩnh vực này.
             </div>
-            <div class="tvud-theory" style="margin-top:4px;">• <b>Đối chiếu bộ sao quanh kho:</b></div>
+            <div class="tvud-theory vqv-star-row" style="margin-top:4px;">• <b>Đối chiếu bộ sao quanh kho:</b></div>
             <ul style="padding-left:18px; margin:2px 0;">${locTonNotes.map(n => `<li><div class="tvud-concl">${n}</div></li>`).join('')}</ul>
           </li>`;
 
@@ -4178,21 +4190,22 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const hoaLocHTML = hoaLocFound ? `
           <li>
-            <div class="tvud-theory"><b>2. Nguồn Sinh Lời Chính (Sao Hóa Lộc đóng tại cung ${hoaLocCell.cungKey} - ${hoaLocCell.chi}):</b> Hóa Lộc đi kèm sao <b>${locStar || 'Bản cung'}</b>${locOthers.length ? `, đồng cung với <b>${locOthers.join(', ')}</b>` : ''}.</div>
+            <div class="tvud-theory vqv-star-row"><b>2. Nguồn Sinh Lời Chính (Sao Hóa Lộc đóng tại cung ${hoaLocCell.cungKey} - ${hoaLocCell.chi}):</b> Hóa Lộc đi kèm sao <b>${locStar || 'Bản cung'}</b>${locOthers.length ? `, đồng cung với <b>${locOthers.join(', ')}</b>` : ''}.</div>
             <div class="tvud-concl">
-              💡 <b>Giải nghĩa nơi kiếm tiền:</b> ${CUNG_LOC_DETAIL[hoaLocCell.cungKey] || ''}
+              💡 <b>2. Nguồn sinh lời &amp; nơi kiếm tiền:</b> ${CUNG_LOC_DETAIL[hoaLocCell.cungKey] || ''}
             </div>
             ${locGuide ? `
-            <div class="tvud-concl">💡 <b>Giải nghĩa thêm Lộc ${locStar}:</b> ${locGuide.nature}</div>
+            <div class="tvud-concl">💡 <b>Đặc tính dòng tiền${sr(` Lộc ${locStar}`)}:</b> ${locGuide.nature}</div>
             ${locPairsHTML}
-            <div class="tvud-theory" style="margin-top:4px;">• <b>Kết hợp với các sao khác quanh Hóa Lộc:</b></div>
-            ${locCombosHTML}
+            <div class="tvud-theory vqv-star-row" style="margin-top:4px;">• <b>Kết hợp với các sao khác quanh Hóa Lộc:</b></div>
+            <div class="vqv-star-row">${locCombosHTML}</div>
             <div class="tvud-concl">🛠️ <b>Nên làm gì để có tiền:</b> ${locGuide.jobs}</div>
             <div class="tvud-concl">📈 <b>Nên kinh doanh – đầu tư thế nào:</b> ${locGuide.invest}</div>
             <div class="tvud-concl">⚠️ <b>Lưu ý để giữ được lộc:</b> ${locGuide.warn}</div>` : ''}
           </li>` : `
           <li>
-            <div class="tvud-theory"><b>2. Nguồn Sinh Lời Chính (Sao Hóa Lộc):</b> chưa xác định được vị trí Hóa Lộc trên lá số này.</div>
+            <div class="tvud-theory vqv-star-row"><b>2. Nguồn Sinh Lời Chính (Sao Hóa Lộc):</b> chưa xác định được vị trí Hóa Lộc trên lá số này.</div>
+            <div class="tvud-concl vqv-plain-only">💡 <b>2. Nguồn sinh lời chính:</b> Thu nhập đến bền vững khi bám sát chuyên môn cốt lõi và giữ kỷ luật tích lũy.</div>
           </li>`;
 
     // --- Song Hao ---
@@ -4207,12 +4220,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     if (['Tang Môn', 'Thiên Hư', 'Điếu Khách'].some(s => tieuBag.includes(s))) haoNotes.push('Tiểu Hao gặp Tang Hư Khách: thiên về ít, thiếu, hao lặt vặt kéo dài; hãy kiểm soát chi nhỏ định kỳ.');
     const haoHTML = `
           <li>
-            <div class="tvud-theory"><b>3. Nơi Đầu Tư & Chi Tiêu Lớn (Đại Hao tại ${daiHaoCell.cungKey} - ${daiHaoCell.chi} ↔ Tiểu Hao tại ${tieuHaoCell.cungKey} - ${tieuHaoCell.chi}):</b> Theo Bửu Đình, Đại Hao chủ to lớn, đầy đủ; Tiểu Hao chủ nhỏ bé, tỉ mỉ; hai sao luôn xung chiếu nhau nên cùng một việc, bên này cho là đắt, bên kia lại cho là rẻ.</div>
+            <div class="tvud-theory vqv-star-row"><b>3. Nơi Đầu Tư &amp; Chi Tiêu Lớn (Đại Hao tại ${daiHaoCell.cungKey} - ${daiHaoCell.chi} ↔ Tiểu Hao tại ${tieuHaoCell.cungKey} - ${tieuHaoCell.chi}):</b> Theo Bửu Đình, Đại Hao chủ to lớn, đầy đủ; Tiểu Hao chủ nhỏ bé, tỉ mỉ; hai sao luôn xung chiếu nhau nên cùng một việc, bên này cho là đắt, bên kia lại cho là rẻ.</div>
             <div class="tvud-concl">
-              💡 <b>Giải nghĩa dòng tiền ra:</b> bạn sẵn sàng chi mạnh tay hoặc bỏ vốn lớn cho <b>${CUNG_FIELD[daiHaoCell.cungKey] || ''}</b> (cung ${daiHaoCell.cungKey}), trong khi rất kỹ lưỡng, tính toán từng khoản nhỏ ở <b>${CUNG_FIELD[tieuHaoCell.cungKey] || ''}</b> (cung ${tieuHaoCell.cungKey}). ${getStars(daiHaoCell).includes('Hóa Lộc') ? 'Đặc biệt Đại Hao đi cùng Hóa Lộc tạo thành cách <b>“Đại Lộc”</b>: bỏ vốn lớn thu lời lớn!' : ''}
+              💡 <b>3. Dòng tiền đầu tư &amp; chi tiêu:</b> bạn sẵn sàng chi mạnh tay hoặc bỏ vốn lớn cho <b>${CUNG_FIELD[daiHaoCell.cungKey] || ''}</b>${sr(` (cung ${daiHaoCell.cungKey})`)}, trong khi rất kỹ lưỡng, tính toán từng khoản nhỏ ở <b>${CUNG_FIELD[tieuHaoCell.cungKey] || ''}</b>${sr(` (cung ${tieuHaoCell.cungKey})`)}. ${getStars(daiHaoCell).includes('Hóa Lộc') ? sr('Đặc biệt Đại Hao đi cùng Hóa Lộc tạo thành cách <b>“Đại Lộc”</b>: ') + 'bỏ vốn lớn có khả năng thu lời lớn!' : ''}
             </div>
-            ${haoNotes.length ? `<ul style="padding-left:18px; margin:2px 0;">${haoNotes.map(n => `<li><div class="tvud-concl">${n}</div></li>`).join('')}</ul>` : ''}
-            <div class="tvud-concl">📈 <b>Ứng dụng:</b> dồn vốn lớn vào lĩnh vực của Đại Hao khi đã có kế hoạch và quỹ dự phòng; còn ở lĩnh vực Tiểu Hao hãy chủ động thương lượng, tiết giảm các khoản chi nhỏ lặp lại.</div>
+            ${haoNotes.length ? `<ul class="vqv-star-row" style="padding-left:18px; margin:2px 0;">${haoNotes.map(n => `<li><div class="tvud-concl">${n}</div></li>`).join('')}</ul>` : ''}
+            <div class="tvud-concl">📈 <b>Ứng dụng:</b> dồn vốn lớn vào khoản đầu tư chiến lược khi đã có kế hoạch và quỹ dự phòng; còn ở các khoản chi nhỏ hãy chủ động thương lượng, tiết giảm lặp lại.</div>
           </li>`;
 
     // --- Phi Liêm ---
@@ -4222,37 +4235,37 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     if (['Thiên Không', 'Địa Kiếp'].some(s => hasStarIn(phiCell, s))) phiNotes.push('Phi Liêm gặp Không Kiếp: dễ có khoản mất bất ngờ; giữ quỹ khẩn cấp.');
     const phiHTML = `
           <li>
-            <div class="tvud-theory"><b>4. Nơi San Sẻ Lợi Ích (Sao Phi Liêm tại cung ${phiCell.cungKey} - ${phiCell.chi}):</b> Bửu Đình đặt Phi Liêm đối nghịch với Lộc Tồn (bộ “Tồn Phi”): bên này còn, bên kia tan; Lộc Tồn dành dụm thì Phi Liêm chia chác, mỗi người một ít.</div>
+            <div class="tvud-theory vqv-star-row"><b>4. Nơi San Sẻ Lợi Ích (Sao Phi Liêm tại cung ${phiCell.cungKey} - ${phiCell.chi}):</b> Bửu Đình đặt Phi Liêm đối nghịch với Lộc Tồn (bộ “Tồn Phi”): bên này còn, bên kia tan; Lộc Tồn dành dụm thì Phi Liêm chia chác, mỗi người một ít.</div>
             <div class="tvud-concl">
-              💡 <b>Giải nghĩa:</b> bạn thường xuyên chia sẻ quyền lợi, trả hoa hồng hoặc san sẻ tài chính cho <b>${CUNG_FIELD[phiCell.cungKey] || ''}</b> (cung ${phiCell.cungKey}). Đây cũng là nơi tiền “bay nhanh” hoặc đến nhanh bất ngờ.
+              💡 <b>4. Nơi san sẻ quyền lợi:</b> bạn thường xuyên chia sẻ quyền lợi, trả hoa hồng hoặc san sẻ tài chính cho <b>${CUNG_FIELD[phiCell.cungKey] || ''}</b>${sr(` (cung ${phiCell.cungKey})`)}. Đây cũng là nơi tiền luân chuyển rất nhanh.
             </div>
-            ${phiNotes.length ? `<ul style="padding-left:18px; margin:2px 0;">${phiNotes.map(n => `<li><div class="tvud-concl">${n}</div></li>`).join('')}</ul>` : ''}
-            <div class="tvud-concl">📈 <b>Ứng dụng:</b> đặt một tỷ lệ chia sẻ cố định cho cung này (hoa hồng, hỗ trợ, đóng góp) để vừa giữ quan hệ vừa không bị “xả kho” ngoài kế hoạch.</div>
+            ${phiNotes.length ? `<ul class="vqv-star-row" style="padding-left:18px; margin:2px 0;">${phiNotes.map(n => `<li><div class="tvud-concl">${n}</div></li>`).join('')}</ul>` : ''}
+            <div class="tvud-concl">📈 <b>Ứng dụng:</b> đặt một tỷ lệ chia sẻ cố định cho mảng này (hoa hồng, hỗ trợ, đóng góp) để vừa giữ quan hệ vừa không bị hụt quỹ ngoài kế hoạch.</div>
           </li>`;
 
     // --- Cung Tài Bạch theo chính tinh ---
     const taiCb = chinhOrBorrowed(tai);
     const taiStarsHTML = taiCb.stars.length
-      ? taiCb.stars.map(s => TAI_STAR_GUIDE[s] ? `<div class="tvud-theory">• <b>${s}:</b> ${TAI_STAR_GUIDE[s]}</div>` : '').join('')
-      : '<div class="tvud-theory">• Cung Tài Bạch Vô Chính Diệu và đối cung cũng không có chính tinh: tiền đến linh hoạt, nhiều nguồn nhỏ, phụ thuộc cơ hội và hoàn cảnh.</div>';
+      ? taiCb.stars.map(s => TAI_STAR_GUIDE[s] ? `<div class="tvud-theory">• ${sr(`<b>${s}:</b> `)}${TAI_STAR_GUIDE[s]}</div>` : '').join('')
+      : '<div class="tvud-theory">• Tài chính đến linh hoạt, nhiều nguồn nhỏ, phụ thuộc cơ hội và hoàn cảnh.</div>';
     const taiHTML = `
         <div class="tvud-summary-box" style="margin-top:8px;">
-          <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">💼 Cung Tài Bạch (${tai.chi}) — chính tinh: ${taiCb.stars.join(', ') || 'Vô Chính Diệu'}</div>
-          ${taiCb.borrowed && taiCb.stars.length ? `<div class="tvud-theory">• Tài Bạch Vô Chính Diệu, mượn chính tinh đối cung ${cellLabel(taiCb.from)} để luận: tiền bạc chịu ảnh hưởng nhiều từ phúc ấm và hoàn cảnh bên ngoài.</div>` : ''}
+          <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">💼 Nền tảng tài chính${sr(` (${tai.chi} — chính tinh: ${taiCb.stars.join(', ') || 'Vô Chính Diệu'})`)}</div>
+          ${taiCb.borrowed && taiCb.stars.length ? `<div class="tvud-theory vqv-star-row">• Tài Bạch Vô Chính Diệu, mượn chính tinh đối cung ${cellLabel(taiCb.from)} để luận: tiền bạc chịu ảnh hưởng nhiều từ phúc ấm và hoàn cảnh bên ngoài.</div>` : ''}
           ${taiStarsHTML}
         </div>`;
 
     // --- Tổng hợp & chiến lược ---
     const strategyLines = [];
-    if (hoaLocFound) strategyLines.push(`<b>Kiếm:</b> tập trung nguồn thu vào lĩnh vực <b>${CUNG_FIELD[hoaLocCell.cungKey] || ''}</b> (Hóa Lộc tại ${cellLabel(hoaLocCell)}${locStar ? `, đi cùng ${locStar}` : ''}).`);
-    strategyLines.push(`<b>Giữ:</b> xây kho tại <b>${CUNG_FIELD[locTonCell.cungKey] || ''}</b> (Lộc Tồn tại ${cellLabel(locTonCell)})${catXuTangHung ? '; vì có Cự/Phá nên cần cơ chế khóa tiền tự động' : ''}.`);
+    if (hoaLocFound) strategyLines.push(`<b>Kiếm:</b> tập trung nguồn thu vào lĩnh vực <b>${CUNG_FIELD[hoaLocCell.cungKey] || ''}</b>${sr(` (Hóa Lộc tại ${cellLabel(hoaLocCell)}${locStar ? `, đi cùng ${locStar}` : ''})`)}.`);
+    strategyLines.push(`<b>Giữ:</b> xây kho tại <b>${CUNG_FIELD[locTonCell.cungKey] || ''}</b>${sr(` (Lộc Tồn tại ${cellLabel(locTonCell)})`)}${catXuTangHung ? `${sr('; vì có Cự/Phá nên')}${po(' —')} cần cơ chế khóa tiền tự động` : ''}.`);
     strategyLines.push(`<b>Tiêu:</b> chi lớn có kế hoạch cho <b>${CUNG_FIELD[daiHaoCell.cungKey] || ''}</b>; siết chi nhỏ ở <b>${CUNG_FIELD[tieuHaoCell.cungKey] || ''}</b>.`);
-    strategyLines.push(`<b>Chia:</b> đặt tỷ lệ chia sẻ cho <b>${CUNG_FIELD[phiCell.cungKey] || ''}</b> để tránh “xả” ngoài ý muốn.`);
+    strategyLines.push(`<b>Chia:</b> đặt tỷ lệ chia sẻ cho <b>${CUNG_FIELD[phiCell.cungKey] || ''}</b> để tránh chi quá tay ngoài ý muốn.`);
 
     const tab4HTML = `
       <div class="tvud-card tvud-c-gold">
         <div class="tvud-ct">💰 Giải Mã 3 Thái Cực Đồng Tiền Trên Lá Số (Dành Dụm – Tiêu Pha – Phân Chia)</div>
-        <div class="tvud-theory"><b>Nguyên lý Tài chính Bác Bửu Đình:</b> Muốn biết dòng tiền của một người vận hành ra sao, phải xét đồng thời 4 vị trí: <b>Lộc Tồn (Cái kho dành dụm)</b>, <b>Hóa Lộc (Nơi bán ra sinh lời)</b>, <b>Song Hao (Nơi chi tiêu/đầu tư)</b> và <b>Phi Liêm (Nơi phân chia/san sẻ)</b>. Ba thái cực là: dành dụm (Lộc Tồn), tiêu pha (Hao) và chia chác (Phi Liêm); còn Hóa Lộc là nguồn sinh ra tiền ngay từ đầu.</div>
+        <div class="tvud-theory">${sr('<b>Nguyên lý Tài chính Bác Bửu Đình:</b> Muốn biết dòng tiền của một người vận hành ra sao, phải xét đồng thời 4 vị trí: <b>Lộc Tồn (Cái kho dành dụm)</b>, <b>Hóa Lộc (Nơi bán ra sinh lời)</b>, <b>Song Hao (Nơi chi tiêu/đầu tư)</b> và <b>Phi Liêm (Nơi phân chia/san sẻ)</b>.')}${po('<b>Bức tranh dòng tiền 4 trụ:</b> gồm nơi tạo thu nhập chính, nơi tích lũy tài sản bền vững, nơi đầu tư chi lớn và nơi cần chia sẻ quyền lợi hợp lý.')}</div>
 
         <div class="tvud-summary-box" style="margin-top:8px;">
           <div style="font-weight:800; color:#3e2723; margin-bottom:4px;">🧭 Tóm tắt dòng tiền của bạn</div>
@@ -4288,27 +4301,27 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab5HTML = `
       <div class="tvud-card">
-        <div class="tvud-ct">⭐⭐ Cách Cục Chính Yếu (từ Mệnh, Tài, Quan, Tật, Thân) (${matchedMain.length} cách cục)</div>
-        <div class="tvud-theory" style="margin-bottom:6px;">Các cách cục hội tụ trực tiếp tại 5 cung trọng yếu, quyết định trực tiếp tới nhân cách, tài vận và sự nghiệp của bạn. Mỗi cách cục đều ghi rõ <b>hình thành ở tam hợp nào, cung nào</b>:</div>
+        <div class="tvud-ct">⭐⭐ Cách Cục Chính Yếu ${sr('(từ Mệnh, Tài, Quan, Tật, Thân) ')} (${matchedMain.length} cách cục)</div>
+        <div class="tvud-theory" style="margin-bottom:6px;">Các tổ hợp nổi bật quyết định trực tiếp tới nhân cách, tài vận và sự nghiệp của bạn${sr('. Mỗi cách cục đều ghi rõ <b>hình thành ở tam hợp nào, cung nào</b>')}:</div>
         <div class="tvud-grid-2">
           ${matchedMain.length > 0 ? matchedMain.map(d => `
             <div class="tvud-item tvud-good">
               <div style="font-weight:900; color:#111; font-size:14px;">★ ${d.word}</div>
-              <div class="tvud-theory">• <b>Cấu trúc sao:</b> ${d.theory}</div>
-              ${cachCucLocationHTML(cells, d, mainIdxList)}
+              <div class="tvud-theory vqv-star-row">• <b>Cấu trúc sao:</b> ${d.theory}</div>
+              <div class="vqv-star-row">${cachCucLocationHTML(cells, d, mainIdxList)}</div>
               <div class="tvud-concl">💡 <b>Ý nghĩa dễ hiểu:</b> ${d.concl}</div>
             </div>
           `).join('') : '<div class="tvud-theory" style="padding:10px;">Đang cập nhật cách cục chính yếu...</div>'}
         </div>
 
         <div class="tvud-ct" style="margin-top:16px;">⭐ Cách Cục Bổ Sung (toàn lá số) (${matchedSupp.length} cách cục)</div>
-        <div class="tvud-theory" style="margin-bottom:6px;">Các cách cục đẹp khác xuất hiện trên các cung vị còn lại của lá số, bổ trợ thêm phúc thọ và cơ duyên may mắn; kèm vị trí tam hợp / cung hình thành:</div>
+        <div class="tvud-theory" style="margin-bottom:6px;">Các điểm sáng bổ trợ thêm phúc thọ và cơ duyên may mắn trên lá số${sr('; kèm vị trí tam hợp / cung hình thành')}:</div>
         <div class="tvud-grid-2">
           ${matchedSupp.length > 0 ? matchedSupp.map(d => `
             <div class="tvud-item" style="border-left-color:#0044cc; background:#f9fbff;">
               <div style="font-weight:900; color:#111; font-size:14px;">★ ${d.word}</div>
-              <div class="tvud-theory">• <b>Cấu trúc sao:</b> ${d.theory}</div>
-              ${cachCucLocationHTML(cells, d, [])}
+              <div class="tvud-theory vqv-star-row">• <b>Cấu trúc sao:</b> ${d.theory}</div>
+              <div class="vqv-star-row">${cachCucLocationHTML(cells, d, [])}</div>
               <div class="tvud-concl">💡 <b>Ý nghĩa dễ hiểu:</b> ${d.concl}</div>
             </div>
           `).join('') : '<div class="tvud-theory" style="padding:10px;">Không có cách cục bổ sung ngoài các cung chính.</div>'}
@@ -4347,17 +4360,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab6HTML = `
       <div class="tvud-card">
-        <div class="tvud-ct">⏳ Luận Vận Hạn: Đại Hạn 10 Năm Hiện Tại & Lưu Niên Năm ${R.nx || ''} (${R.namXemCC || ''})</div>
+        <div class="tvud-ct">⏳ Luận Vận Hạn: Đại Hạn 10 Năm Hiện Tại &amp; Lưu Niên Năm ${R.nx || ''} (${R.namXemCC || ''})</div>
         <div class="tvud-summary-box">
-          <div class="tvud-theory">📌 <b>Cung vị Đại Hạn 10 năm hiện tại:</b> Cung <b>${dhCell.cungKey}</b> (Địa chi: <b>${dhCell.chi}</b>)</div>
+          <div class="tvud-theory">📌 <b>Cung vị Đại Hạn 10 năm hiện tại:</b> Cung <b>${dhCell.cungKey}</b>${sr(` (Địa chi: <b>${dhCell.chi}</b>)`)}</div>
           <div class="tvud-theory">📌 <b>Khoảng tuổi Đại Hạn:</b> <b>${dhCell.hang || 'Hiện tại'}</b> (<span class="vqv-person-name">Bạn</span> hiện ${R.tuoi || ''} tuổi âm lịch)</div>
-          <div class="tvud-theory">📌 <b>Chính tinh chủ đạo Đại Hạn:</b> <b>${dhChinh}</b> | Bàng tinh: ${dhPhu}</div>
-          <div class="tvud-theory">📌 <b>Thế đứng Hàng Chi tại Đại Hạn:</b> <span class="tvud-badge tvud-bg-${dhChiState.cls}">${dhChiState.name}</span> — ${dhChiState.code === 'NONE' ? `Cung vị Đại Hạn (${dhCell.cungKey}) không hội bộ sao Tuế Hổ Phù hay Tang Hư Khách. Theo Bửu Đình, xét chính tinh và bàng tinh đi kèm để luận vận hạn.` : dhChiState.theory}</div>
-          <div class="tvud-concl">💡 <b>Đánh giá tổng quan 10 năm này:</b> ${dhChiState.code === 'NONE' ? `Trong 10 năm này, kết quả phụ thuộc chủ yếu vào đặc tính của chính tinh (${dhChinh}) và các bàng tinh hội tụ, không bị chi phối bởi thái độ cực đoan của Tuế Hổ Phù hay Tang Hư Khách.` : dhChiState.concl}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Chính tinh chủ đạo Đại Hạn:</b> <b>${dhChinh}</b> | Bàng tinh: ${dhPhu}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Thế đứng Hàng Chi tại Đại Hạn:</b> <span class="tvud-badge tvud-bg-${dhChiState.cls}">${dhChiState.name}</span> — ${dhChiState.code === 'NONE' ? `Cung vị Đại Hạn (${dhCell.cungKey}) không hội bộ sao Tuế Hổ Phù hay Tang Hư Khách. Theo Bửu Đình, xét chính tinh và bàng tinh đi kèm để luận vận hạn.` : dhChiState.theory}</div>
+          <div class="tvud-concl">💡 <b>Đánh giá tổng quan 10 năm này:</b> ${dhChiState.code === 'NONE' ? `Trong 10 năm này, kết quả phụ thuộc chủ yếu vào năng lực thực tế và bối cảnh của cung ${dhCell.cungKey}, giữ nhịp cân bằng ổn định.` : dhChiState.concl}</div>
         </div>
 
 
-        <div class="tvud-star-box" style="margin-top:10px;">
+        <div class="tvud-star-box vqv-star-row" style="margin-top:10px;">
           <div style="font-weight:800; color:#3e2723; margin-bottom:6px;">✦ Lưu Phi Tinh (Bản Đồ Can Chi Năm ${R.nx || ''} — ${R.namXemCC || ''}) &amp; 7 Sao Lưu Tiêu Biểu:</div>
           <div class="tvud-theory" style="margin-bottom:6px;">Theo Bửu Đình, <b>Lưu Phi Tinh</b> là toàn bộ hệ thống sao hàng Can, hàng Chi và Tứ Hóa của năm xem xếp chồng lên lá số cố định (gồm cả Lưu Phượng Các, Lưu Hóa Kỵ, Lưu Triệt...); khi sao lưu trùng tên sao cố định sẽ kích hoạt mạnh vấn đề tại cung đó. Dưới đây trích 7 sao lưu chủ lực để theo dõi nhanh:</div>
           <div class="tvud-grid-2">
@@ -4376,11 +4389,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
             `).join('')}
           </div>
         </div>
+        <div class="tvud-concl vqv-plain-only" style="margin-top:8px;">📅 <b>Điểm nhấn năm ${R.nx || ''}:</b> Chú trọng giữ ổn định dòng tiền, minh bạch giấy tờ công quyền, đi lại cẩn trọng và linh hoạt đón cơ hội dịch chuyển mới.</div>
 
         <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; color:#3e2723; margin-bottom:6px;">✦ Tiểu Hạn Năm Xem & Phối Hợp Đại - Tiểu Hạn:</div>
-          <div class="tvud-theory">• <b>Cung Tiểu Hạn:</b> Tọa lạc tại cung <b>${thCell.cungKey}</b> (${thCell.chi}), mang thế đứng <span class="tvud-badge tvud-bg-${thChiState.cls}">${thChiState.name}</span>.</div>
-          <div class="tvud-theory">• <b>Nguyên lý phối hợp TVƯD:</b> <i>"Đại Hạn là gốc, Tiểu Hạn là ngọn"</i>. Đại Hạn của bạn đang nắm nền tảng vững, do đó các biến động trong năm ${R.nx || ''} chỉ là những phép thử để bạn rèn giũa bản lĩnh và gặt hái thành công.</div>
+          <div style="font-weight:800; color:#3e2723; margin-bottom:6px;">✦ Tiểu Hạn Năm Xem &amp; Phối Hợp Đại - Tiểu Hạn:</div>
+          <div class="tvud-theory vqv-star-row">• <b>Cung Tiểu Hạn:</b> Tọa lạc tại cung <b>${thCell.cungKey}</b> (${thCell.chi}), mang thế đứng <span class="tvud-badge tvud-bg-${thChiState.cls}">${thChiState.name}</span>.</div>
+          <div class="tvud-theory">• <b>Nguyên lý phối hợp:</b> <i>"Đại Hạn là gốc, Tiểu Hạn là ngọn"</i>. Đại Hạn 10 năm là nền tảng chính, còn các biến động trong năm ${R.nx || ''} chỉ là những phép thử ngắn hạn để bạn rèn giũa bản lĩnh và gặt hái thành công.</div>
           <div class="tvud-concl">💡 <b>Lời khuyên hành động trong năm ${R.nx || ''}:</b> Giữ vững định hướng chiến lược của Đại Hạn, đón nhận cơ hội bằng sự cẩn trọng và chuẩn mực pháp lý; biến nguy thành an nhờ sự chính trực và chữ Tín.</div>
         </div>
       </div>
@@ -4416,38 +4430,38 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab7HTML = `
       <div class="tvud-card">
-        <div class="tvud-ct">💞 Luận Tình Duyên & Hôn Nhân: Phu Thê, Tử Tức & Phúc Đức Gia Đạo</div>
+        <div class="tvud-ct">💞 Luận Tình Duyên &amp; Hôn Nhân: Phu Thê, Tử Tức &amp; Phúc Đức Gia Đạo</div>
 
         <div class="tvud-summary-box">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Phân Tích Chi Tiết Cung Phu Thê (Người Bạn Đời & Duyên Nợ Lứa Đôi)</div>
-          <div class="tvud-theory">📌 <b>Cung Phu Thê tọa thủ tại:</b> Cung <b>${phuTheCell.chi}</b> | Chính tinh: <b>${ptChinh}</b></div>
-          <div class="tvud-theory">📌 <b>Thế đứng Hàng Chi tại Phu Thê:</b> <span class="tvud-badge tvud-bg-${ptChiSt.cls}">${ptChiSt.name}</span> — ${ptChiSt.code === 'NONE' ? 'Tam hợp cung Phu Thê không thuộc Tuế Hổ Phù hay Tang Hư Khách, xét nhân duyên phối ngẫu theo chính tinh và các bàng tinh trợ duyên / thử thách.' : ptChiSt.theory}</div>
-          <div class="tvud-theory">📌 <b>Các sao cát tinh trợ duyên:</b> ${ptGoodStars.join(', ') || 'Cần xây dựng từ sự hòa hợp tự thân'}</div>
-          <div class="tvud-theory">📌 <b>Các sao thử thách cần lưu tâm:</b> ${ptWarnStars.join(', ') || 'Không phạm sát tinh nặng'}</div>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Phân Tích Cung Phu Thê (Người Bạn Đời &amp; Duyên Nợ Lứa Đôi)</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Cung Phu Thê tọa thủ tại:</b> Cung <b>${phuTheCell.chi}</b> | Chính tinh: <b>${ptChinh}</b></div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Thế đứng Hàng Chi tại Phu Thê:</b> <span class="tvud-badge tvud-bg-${ptChiSt.cls}">${ptChiSt.name}</span> — ${ptChiSt.code === 'NONE' ? 'Tam hợp cung Phu Thê không thuộc Tuế Hổ Phù hay Tang Hư Khách, xét nhân duyên phối ngẫu theo chính tinh và các bàng tinh trợ duyên / thử thách.' : ptChiSt.theory}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Các sao cát tinh trợ duyên:</b> ${ptGoodStars.join(', ') || 'Cần xây dựng từ sự hòa hợp tự thân'}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Các sao thử thách cần lưu tâm:</b> ${ptWarnStars.join(', ') || 'Không phạm sát tinh nặng'}</div>
           <div class="tvud-concl">
-            💡 <b>Đặc điểm người bạn đời & Lương duyên:</b> Người bạn đời của bạn là người ${
+            💡 <b>Đặc điểm người bạn đời &amp; Lương duyên:</b> Người bạn đời của bạn là người ${
               ptChiSt.code === 'TUE_PHUONG'
                 ? 'đoan trang, chính trực, có danh giá và sống có trách nhiệm gia đình.'
                 : (ptChiSt.code === 'TUE_THUONG'
                   ? 'thẳng thắn, cương trực, có chính kiến rõ ràng và hết lòng vì gia đình.'
                   : (ptChiSt.code === 'TANG_PHUONG' || ptChiSt.code === 'TANG_HU'
                     ? 'chịu khó, đảm đang, cùng bạn đồng cam cộng khổ vượt qua nhiều thăng trầm.'
-                    : 'có tính cách được định hình bởi các sao tọa thủ, lấy sự thấu hiểu và tôn trọng làm nền tảng.'))
-            } ${phuTheCell.triet ? 'Cung Phu Thê có Triệt án ngữ, khuyên bạn nên kết hôn muộn hoặc cùng nhau trải qua thời gian thử thách chín muồi thì hôn nhân sẽ vô cùng bền vững.' : 'Vợ chồng lấy sự tôn trọng và cảm thông làm gốc thì gia đạo sẽ luôn êm ấm thuận hòa.'}
+                    : 'có tính cách hài hòa, lấy sự thấu hiểu và tôn trọng làm nền tảng.'))
+            } ${phuTheCell.triet ? `${sr('Cung Phu Thê có Triệt án ngữ, khuyên bạn ')}${po('Về thời điểm gắn bó: ')}nên kết hôn muộn hoặc cùng nhau trải qua thời gian thử thách chín muồi thì hôn nhân sẽ vô cùng bền vững.` : 'Vợ chồng lấy sự tôn trọng và cảm thông làm gốc thì gia đạo sẽ luôn êm ấm thuận hòa.'}
           </div>
         </div>
 
         <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">2. Phân Tích Cung Tử Tức (Con Cái & Thế Hệ Tiếp Nối)</div>
-          <div class="tvud-theory">📌 <b>Cung Tử Tức tọa thủ tại:</b> Cung <b>${tuTucCell.chi}</b> | Chính tinh: <b>${ttChinh}</b></div>
-          <div class="tvud-theory">• <b>Khái quát duyên con cái:</b> Con cái thông minh, có cá tính độc lập và hiếu thuận. Nếu hội các sao Khôi Việt, Xương Khúc, Thai Tọa thì con cái sau này đỗ đạt vẻ vang, làm rạng danh dòng tộc.</div>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">2. Phân Tích Cung Tử Tức (Con Cái &amp; Thế Hệ Tiếp Nối)</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Cung Tử Tức tọa thủ tại:</b> Cung <b>${tuTucCell.chi}</b> | Chính tinh: <b>${ttChinh}</b></div>
+          <div class="tvud-theory">• <b>Khái quát duyên con cái:</b> Con cái thông minh, có cá tính độc lập và hiếu thuận${sr('. Nếu hội các sao Khôi Việt, Xương Khúc, Thai Tọa thì con cái sau này đỗ đạt vẻ vang, làm rạng danh dòng tộc')}.</div>
           <div class="tvud-concl">💡 <b>Lời khuyên nuôi dạy con:</b> Hãy làm bạn cùng con, lắng nghe tâm tư nguyện vọng của con thay vì áp đặt quyền uy; sự thấu hiểu từ cha mẹ sẽ là bệ phóng vững chắc nhất cho tương lai của con cái.</div>
         </div>
 
         <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">3. Phân Tích Cung Phúc Đức (Duyên Phước Tiền Kiếp & Hậu Thuẫn Gia Tộc)</div>
-          <div class="tvud-theory">📌 <b>Cung Phúc Đức tọa thủ tại:</b> Cung <b>${phucDucCell.chi}</b> | Chính tinh: <b>${pdChinh}</b></div>
-          <div class="tvud-theory">• <b>Cội nguồn phúc ấm:</b> Phúc Đức là gốc rễ của cây đời, quyết định mức độ thanh thản trong tâm hồn và sự nâng đỡ vô hình khi gặp nạn. Cung Phúc Đức của bạn cho thấy dòng họ có nền tảng đạo đức tốt lành, mồ mả yên đẹp.</div>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">3. Phân Tích Cung Phúc Đức (Duyên Phước Tiền Kiếp &amp; Hậu Thuẫn Gia Tộc)</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Cung Phúc Đức tọa thủ tại:</b> Cung <b>${phucDucCell.chi}</b> | Chính tinh: <b>${pdChinh}</b></div>
+          <div class="tvud-theory">• <b>Cội nguồn phúc ấm:</b> Phúc Đức là gốc rễ của cây đời, quyết định mức độ thanh thản trong tâm hồn và sự nâng đỡ vô hình khi gặp nạn.</div>
           <div class="tvud-concl">💡 <b>Lời khuyên bồi đắp phúc duyên:</b> Hạnh phúc gia đình muốn bền chặt cần năng vun đắp cội phúc; việc nhớ về tổ tiên, giữ gìn hòa khí với họ hàng hai bên và năng làm việc thiện sẽ giúp ngọn lửa yêu thương trong mái ấm của bạn mãi mãi nồng đượm.</div>
         </div>
       </div>
@@ -4531,37 +4545,37 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab8HTML = `
       <div class="tvud-card">
-        <div class="tvud-ct">🏥 Luận Sức Khỏe & Bệnh Tật: Cung Tật Ách & Bảng Đối Chiếu 28 Sao Cơ Thể</div>
+        <div class="tvud-ct">🏥 Luận Sức Khỏe &amp; Bệnh Tật: Cung Tật Ách ${sr('&amp; Bảng Đối Chiếu 28 Sao Cơ Thể')}</div>
 
         <div class="tvud-summary-box">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Tổng Quan Cung Tật Ách & Bản Năng Đề Kháng</div>
-          <div class="tvud-theory">📌 <b>Cung Tật Ách tọa tại:</b> Cung <b>${tatAchCell.chi}</b> | Chính tinh: <b>${tatChinh}</b></div>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Tổng Quan Thể Chất &amp; Bản Năng Đề Kháng</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Cung Tật Ách tọa tại:</b> Cung <b>${tatAchCell.chi}</b> | Chính tinh: <b>${tatChinh}</b></div>
           <div class="tvud-theory">📌 <b>Nạp âm bản mệnh:</b> ${R.napAmMenh || 'Bản mệnh'} (Hành ${R.hanhMenhTen || 'Ngũ hành'})</div>
-          <div class="tvud-theory">📌 <b>Các sao bệnh lý xuất hiện:</b> ${benhStars.join(', ') || 'Không có sao bệnh lý nguy hiểm'}</div>
-          <div class="tvud-theory">📌 <b>Các sao giải cứu bệnh tật:</b> ${cuuGiaiStars.join(', ') || 'Sức đề kháng tự nhiên'}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Các sao bệnh lý xuất hiện:</b> ${benhStars.join(', ') || 'Không có sao bệnh lý nguy hiểm'}</div>
+          <div class="tvud-theory vqv-star-row">📌 <b>Các sao giải cứu bệnh tật:</b> ${cuuGiaiStars.join(', ') || 'Sức đề kháng tự nhiên'}</div>
           <div class="tvud-concl">
-            💡 <b>Đánh giá sức khỏe tổng thể:</b> Bản mệnh của bạn có sức sống dẻo dai. Dù trong đời khó tránh khỏi những lúc ốm đau vặt vãnh, nhưng nhờ các phúc thiện tinh che chở nên mỗi khi gặp sự cố sức khỏe đều gặp được thầy giỏi thuốc hay giúp tai qua nạn khỏi.
+            💡 <b>Đánh giá sức khỏe tổng thể:</b> Bản mệnh của bạn có sức sống dẻo dai. Dù trong đời khó tránh khỏi những lúc ốm đau vặt vãnh, nhưng nền tảng phúc thiện giúp mỗi khi gặp sự cố sức khỏe đều dễ gặp thầy giỏi thuốc hay để phục hồi.
           </div>
         </div>
 
         <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; font-size:14.5px; color:#3e2723; margin-bottom:6px;">2. Bộ Sao Bệnh Lý Toàn Lá Số (Phát Hiện Bộ Sao Bệnh Lý Trên Toàn Lá Số):</div>
-          <div class="tvud-theory" style="margin-bottom:8px;">Quét toàn bộ 12 cung (Bản cung, Tam hợp & Xung chiếu) để nhận diện các bộ sao cảnh báo bệnh lý tiềm ẩn theo Tử Vi Ứng Dụng:</div>
+          <div style="font-weight:800; font-size:14.5px; color:#3e2723; margin-bottom:6px;">2. Các Điểm Nhạy Cảm Sức Khỏe Trên Lá Số:</div>
+          <div class="tvud-theory vqv-star-row" style="margin-bottom:8px;">Quét toàn bộ 12 cung (Bản cung, Tam hợp &amp; Xung chiếu) để nhận diện các bộ sao cảnh báo bệnh lý tiềm ẩn theo Tử Vi Ứng Dụng:</div>
           ${benhFindings.length > 0 ? `
             <ul style="padding-left:16px;">
               ${benhFindings.map(f => `
                 <li style="margin-bottom:6px;">
-                  <div class="tvud-theory">Cung ${f.cungKey || f.chi || 'vị'} tại ${f.chi || 'bản cung'}: Phát hiện bộ <b>${f.name}</b> → ${f.warn}</div>
+                  <div class="tvud-theory">Mảng <b>${f.cungKey || f.chi || 'vị'}</b>${sr(` (${f.chi || 'bản cung'}) — bộ <b>${f.name}</b>`)}: ${f.warn}</div>
                 </li>
               `).join('')}
             </ul>
           ` : `
-            <div class="tvud-theory" style="padding:6px 0;">🛡️ Không phát hiện bộ sao bệnh lý nguy hiểm nào trên toàn lá số; các cung đều ở trạng thái an toàn.</div>
+            <div class="tvud-theory" style="padding:6px 0;">🛡️ Không phát hiện bộ nguy cơ bệnh lý nặng nào trên toàn lá số; nền sức khỏe ở trạng thái tương đối an toàn.</div>
           `}
         </div>
 
-        <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; font-size:14.5px; color:#3e2723; margin-bottom:6px;">3. Bảng Đối Chiếu 28 Sao Tương Ứng Bộ Phận Cơ Thể & Bệnh Lý (Chuẩn TVƯD Bửu Đình):</div>
+        <div class="tvud-star-box vqv-star-row" style="margin-top:10px;">
+          <div style="font-weight:800; color:#3e2723; margin-bottom:6px;">3. Bảng Đối Chiếu 28 Sao Tương Ứng Bộ Phận Cơ Thể &amp; Bệnh Lý (Chuẩn TVƯD Bửu Đình):</div>
           <div class="tvud-theory" style="margin-bottom:8px;">Bảng tra cứu trực quan theo tài liệu Tự Điển Việt Tử Vi của Bác Bửu Đình, giúp bạn chủ động nhận diện và phòng ngừa các nguy cơ sức khỏe tiềm ẩn:</div>
 
           <div style="overflow-x:auto;">
@@ -4685,28 +4699,30 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
         <!-- F10: Tuần vs Triệt (Ẩn vs Lộ — không dùng mốc 30 tuổi) -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #b71c1c;">
-          <div style="font-weight:900; color:#b71c1c; font-size:15px; margin-bottom:4px;">1. Học Thuyết Tuần vs Triệt: Người Trong Cuộc vs Kẻ Bên Lề (Ẩn vs Lộ)</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#b71c1c; font-size:15px; margin-bottom:4px;">1. ${sr('Học Thuyết Tuần vs Triệt: Người Trong Cuộc vs Kẻ Bên Lề (Ẩn vs Lộ)')}${po('Nguyên tắc Cân Bằng: Giữ Bên Trong &amp; Sàng Lọc Bên Ngoài')}</div>
+          <div class="tvud-theory vqv-plain-only">Trong đời sống, luôn có những mảng bạn cần giữ kín và bảo vệ nội lực từ bên trong, song song với những mảng cần mạnh dạn sàng lọc, cắt bỏ điều không phù hợp từ bên ngoài.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Tuần (Tuần Trung Không Vong — sao Ẩn):</b> Tuần là <b>người trong cuộc</b>, chủ về gìn giữ bên trong, trọn vẹn / trung thành, quan trọng / trọng vọng, đúng / trúng, ngoan, giáo dục, tuần hoàn / hấp thu. Gặp cát tinh thì Tuần giữ lộc bên trong; gặp hung tinh thì ôm nạn vào lòng khó giải, cần tự nhẫn nại chuyển hóa.<br>
             • <b>Triệt (Triệt Lộ Không Vong — sao Lộ):</b> Triệt là <b>kẻ bên lề</b> (người ngoài cuộc), chủ về loại trừ / xóa bỏ, nửa chừng, kiến thức / quán triệt, miễn trừ ngoại lệ hoặc bị phế, sai / trật, bỏ ngoài tai, đào thải. Gặp cát tinh thì ngăn cản không cho vào; gặp hung tinh thì Triệt chặn đứng, xóa bỏ hung họa ngay cửa ngõ.<br>
             • <b>Tuần + Triệt đi chung = "Triệt để tuân thủ":</b> Khi đồng cung tạo kỷ luật giữ gìn trọn vẹn từ trong ra ngoài. Bửu Đình <b>bác bỏ thẳng</b> thuyết <i>"Tam thập niên tiền khán Triệt, hậu thập niên khán Thân"</i> — Tuần và Triệt đều tác động xuyên suốt bản chất cung, không chia mốc 30 tuổi hay đầu năm/cuối năm.
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Tuần Không tọa thủ tại: ${tuanPosStr} → Gìn giữ nội lực, bảo lưu sự trọn vẹn bên trong tại các cung này.<br>
-            - Triệt Lộ án ngữ tại: ${trietPosStr} → Cơ chế sàng lọc, loại trừ, cắt bỏ cái không phù hợp tại các cung này.
+            - ${sr(`Tuần Không tọa thủ tại: ${tuanPosStr} → `)}${po('<b>Mảng cần gìn giữ nội lực:</b> ')}Gìn giữ nội lực, bảo lưu sự trọn vẹn bên trong tại ${tuanPosStr}.<br>
+            - ${sr(`Triệt Lộ án ngữ tại: ${trietPosStr} → `)}${po('<b>Mảng cần sàng lọc dứt khoát:</b> ')}Cơ chế sàng lọc, loại trừ, cắt bỏ cái không phù hợp tại ${trietPosStr}.
           </div>
         </div>
 
         <!-- F11: Hỏa Tinh - Linh Tinh -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #e65100;">
-          <div style="font-weight:900; color:#e65100; font-size:15px; margin-bottom:4px;">2. Học Thuyết Hỏa Tinh – Linh Tinh: Giận & Hờn, Lửa & Điện (Kết Hợp 14 Chính Tinh)</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#e65100; font-size:15px; margin-bottom:4px;">2. ${sr('Học Thuyết Hỏa Tinh – Linh Tinh: Giận &amp; Hờn, Lửa &amp; Điện (Kết Hợp 14 Chính Tinh)')}${po('Quản Trị Cảm Xúc Nóng Nảy &amp; Nhiệt Huyết Hành Động')}</div>
+          <div class="tvud-theory vqv-plain-only">Hiểu rõ điểm dễ bùng phát nóng nảy và những ấm ức thầm lặng giúp bạn chuyển hóa áp lực thành sự quyết đoán sắc bén trong công việc.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Hỏa Tinh (Dương Hỏa):</b> Đại diện cho <b>Cơn Giận</b>, bốc đồng, nồng nhiệt, hăng say, cộc cằn, ngọn lửa cháy bùng, điện năng, mệnh lệnh khẩn cấp. Phản ứng bộc phát ngay tức thì, cháy rụi rồi thôi.<br>
             • <b>Linh Tinh (Âm Hỏa đới Kim):</b> Đại diện cho <b>Nỗi Hờn</b>, lạnh lùng, sắc lẻm, tinh nhuệ, mật lệnh, tiếng chuông chùa trong đêm tĩnh lặng, dằn vặt nội tâm, trực giác tâm linh linh ứng ngấm ngầm.<br>
             • <b>Bảng Tra Cứu 14 Chính Tinh Kết Hợp Hỏa Linh (Chuẩn Bửu Đình):</b>
           </div>
-          <div style="overflow-x:auto; margin-top:6px;">
+          <div class="vqv-star-row" style="overflow-x:auto; margin-top:6px;">
             <table style="width:100%; border-collapse:collapse; font-size:13px;">
               <thead>
                 <tr style="background:#5d4037; color:#fff;">
@@ -4728,15 +4744,16 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Hỏa Tinh đóng tại cung <b>${hoaCell ? hoaCell.cungKey : 'Chưa rõ'}</b> (${hoaCell ? hoaCell.chi : ''})${hoaChinh.length ? ` đi cùng <b>${hoaChinh.join(', ')}</b>` : ''}: ${hoaStarDetails || 'Bộc phát năng lượng khẩn cấp, cần kiềm chế cơn giận nhất thời.'}<br>
-            - Linh Tinh đóng tại cung <b>${linhCell ? linhCell.cungKey : 'Chưa rõ'}</b> (${linhCell ? linhCell.chi : ''})${linhChinh.length ? ` đi cùng <b>${linhChinh.join(', ')}</b>` : ''}: ${linhStarDetails || 'Trực giác nhạy bén, sâu sắc, cẩn trọng nỗi hờn giận âm ỉ làm hao tâm tổn trí.'}
+            - ${sr(`Hỏa Tinh đóng tại cung <b>${hoaCell ? hoaCell.cungKey : 'Chưa rõ'}</b> (${hoaCell ? hoaCell.chi : ''})${hoaChinh.length ? ` đi cùng <b>${hoaChinh.join(', ')}</b>` : ''}: `)}${po(`<b>Mảng ${hoaCell ? hoaCell.cungKey : 'năng lượng nhanh'}:</b> `)}${hoaStarDetails || 'Bộc phát năng lượng khẩn cấp, cần kiềm chế cơn giận nhất thời.'}<br>
+            - ${sr(`Linh Tinh đóng tại cung <b>${linhCell ? linhCell.cungKey : 'Chưa rõ'}</b> (${linhCell ? linhCell.chi : ''})${linhChinh.length ? ` đi cùng <b>${linhChinh.join(', ')}</b>` : ''}: `)}${po(`<b>Mảng ${linhCell ? linhCell.cungKey : 'trực giác sâu'}:</b> `)}${linhStarDetails || 'Trực giác nhạy bén, sâu sắc, cẩn trọng nỗi hờn giận âm ỉ làm hao tâm tổn trí.'}
           </div>
         </div>
 
         <!-- F12: Kình Dương vs Đà La -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #2e7d32;">
-          <div style="font-weight:900; color:#2e7d32; font-size:15px; margin-bottom:4px;">3. Học Thuyết Kình Dương vs Đà La: Cái Bẫy Giương Ra (Kình Chống Đà Theo)</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#2e7d32; font-size:15px; margin-bottom:4px;">3. ${sr('Học Thuyết Kình Dương vs Đà La: Cái Bẫy Giương Ra (Kình Chống Đà Theo)')}${po('Thế Trận Tiến – Lùi &amp; Phòng Tránh Cạm Bẫy')}</div>
+          <div class="tvud-theory vqv-plain-only">Biết rõ lúc nào nên chủ động tiến công đón đầu cơ hội và lúc nào cần phòng thủ, minh bạch giấy tờ để tránh sa bẫy.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Kình Dương (Dương Kim - Dương Nhẫn):</b> Chủ về <b>"Chống, phản kháng, đứng mũi chịu sào, công, tiến, xây dựng, tán dốc, nhanh, sớm, núi cao, mũi thương nhọn hoắt"</b>. Bản tính cương quyết, công khai đối đầu, bộc trực ngang ngược.<br>
             • <b>Đà La (Âm Kim - Ám Tinh):</b> Chủ về <b>"Theo, ngăn trở, rào đón, thủ, lùi, ngầm, chìm, dựa dẫm, muộn màng, đầm lầy biển sâu, cái bẫy ngầm dưới nước"</b>. Bản tính lầm lì, dằn vặt, trì hoãn, phục kích phía sau.<br>
             • <b>Tổ hợp kinh điển Bửu Đình:</b> <i>"Kình chống, Đà theo; Kình ngang ngược, Đà cản trở; Kình công, Đà thủ."</i><br>
@@ -4747,16 +4764,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Kình Dương đóng tại cung <b>${kinhCell ? kinhCell.cungKey : 'Chưa rõ'}</b> (${kinhCell ? kinhCell.chi : ''}) ↔ Đà La đóng tại cung <b>${daCell ? daCell.cungKey : 'Chưa rõ'}</b> (${daCell ? daCell.chi : ''}).<br>
-            - Đánh giá thế trận: ${kinhDaHasCat ? 'Hội nhiều cát tinh trợ lực: <span class="vqv-person-name">Bạn</span> nắm thế chủ động giương bẫy bắt trọn cơ hội kinh doanh và sự nghiệp!' : 'Cần tỉnh táo cẩn trọng cạm bẫy tiểu nhân, làm gì cũng giữ giấy tờ pháp lý chuẩn mực.'}<br>
-            ${kinhDaHasDaoHong ? '⚠️ Lưu ý Kình Đà có hội Đào Hồng: Cẩn trọng sa vào bẫy lưới tình cảm ngang trái; hãy dứt khoát và lý trí trong các mối quan hệ.' : '🛡️ Không bị sa lưới tình ái do Kình Đà không hội Đào Hồng nặng.'}
+            <span class="vqv-star-row">- Kình Dương đóng tại cung <b>${kinhCell ? kinhCell.cungKey : 'Chưa rõ'}</b> (${kinhCell ? kinhCell.chi : ''}) ↔ Đà La đóng tại cung <b>${daCell ? daCell.cungKey : 'Chưa rõ'}</b> (${daCell ? daCell.chi : ''}).<br></span>
+            - Đánh giá thế trận: ${kinhDaHasCat ? 'Lá số có nhiều yếu tố trợ lực: <span class="vqv-person-name">Bạn</span> nắm thế chủ động đón đầu cơ hội kinh doanh và sự nghiệp!' : 'Cần tỉnh táo cẩn trọng cạm bẫy xung quanh, làm gì cũng giữ giấy tờ pháp lý chuẩn mực.'}<br>
+            ${kinhDaHasDaoHong ? '⚠️ Lưu ý chuyện tình cảm dễ vướng lưới tình phức tạp; hãy dứt khoát và lý trí trong các mối quan hệ.' : '🛡️ Tình cảm giữ được sự tỉnh táo, không dễ sa vào cạm bẫy tình ái ngang trái.'}
           </div>
         </div>
 
         <!-- F13: Thiên Không & Địa Kiếp (cả 2 an theo giờ sinh) & Tam Không -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #4527a0;">
-          <div style="font-weight:900; color:#4527a0; font-size:15px; margin-bottom:4px;">4. Thiên Không vs Địa Kiếp (Đều An Theo Giờ Sinh), Tam Không &amp; "Ai Chơi Được Với Không Kiếp"</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#4527a0; font-size:15px; margin-bottom:4px;">4. ${sr('Thiên Không vs Địa Kiếp (Đều An Theo Giờ Sinh), Tam Không &amp; "Ai Chơi Được Với Không Kiếp"')}${po('Biến Động Bất Ngờ &amp; Sức Bật Sáng Tạo Độc Lập')}</div>
+          <div class="tvud-theory vqv-plain-only">Nhận diện khả năng ứng phó trước các biến cố bất ngờ và phân biệt khi nào nên mạo hiểm đột phá, khi nào nên đi đường sáng tạo an toàn.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Chuẩn Bửu Đình (Trần Đoàn / Đông A):</b> TVƯD <b>chỉ dùng Thiên Không (Âm Hỏa) + Địa Kiếp (Dương Hỏa) cùng an theo giờ sinh</b> — <b>không dùng sao Địa Không</b> và <b>không có Thiên Không đứng trước Thái Tuế</b> <i>(ghi chú: trên lá số phổ thông, sao giờ Thiên Không hay được ký hiệu là Địa Không)</i>. Bộ <b>Tam Không = Tuần – Triệt – Thiên Không</b>.<br>
             • <b>Thiên Không (Âm Hỏa — sao giờ sinh):</b> Chủ con số Không (Zero), trống rỗng, bất ngờ không ngờ tới, ảo ảnh, bài học buông bỏ giác ngộ; đem của cải san sẻ cho đời thì giữ được phước báu lâu dài.<br>
             • <b>Địa Kiếp (Dương Hỏa — sao giờ sinh):</b> Chủ tai nạn, kiếp nạn, cướp bóc, áp lực ngàn cân, <i>"Địa Kiếp đứt không tha"</i> đánh sập sự nghiệp và tiền bạc trong chớp mắt.<br>
@@ -4766,45 +4784,48 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Thiên Không (sao giờ sinh) tại cung <b>${thienKhongCell ? thienKhongCell.cungKey : 'Chưa rõ'}</b> (${thienKhongCell ? thienKhongCell.chi : ''}) ↔ Địa Kiếp (sao giờ sinh) tại cung <b>${diaKiepCell ? diaKiepCell.cungKey : 'Chưa rõ'}</b> (${diaKiepCell ? diaKiepCell.chi : ''}).<br>
-            - Đánh giá khả năng "Chơi được với Không Kiếp": ${aiChoiDuoc ? '⭐ <b>Chúc mừng:</b> Lá số có cách cục hợp chuẩn (Phá Quân + Tuần Triệt / Khoa Hình Xương Khúc / Tuế Hổ Phù Phượng, Tứ Hung + Sát Phá Tham + Tướng, Khoa/Quyền Tứ Linh, hoặc Âm Lương) đủ bản lĩnh và trí tuệ để <b>"chơi được với Không Kiếp"</b>!' : '🛡️ Lá số không thuộc cách chơi liều với Không Kiếp: Lời khuyên vàng là tuyệt đối không tham gia cờ bạc, đầu cơ rủi ro lớn; tập trung vào chuyên môn nghiên cứu, sáng tạo và làm việc thiện.'}
+            <span class="vqv-star-row">- Thiên Không (sao giờ sinh) tại cung <b>${thienKhongCell ? thienKhongCell.cungKey : 'Chưa rõ'}</b> (${thienKhongCell ? thienKhongCell.chi : ''}) ↔ Địa Kiếp (sao giờ sinh) tại cung <b>${diaKiepCell ? diaKiepCell.cungKey : 'Chưa rõ'}</b> (${diaKiepCell ? diaKiepCell.chi : ''}).<br></span>
+            - Đánh giá khả năng vượt biến cố bất ngờ: ${aiChoiDuoc ? `⭐ <b>Chúc mừng:</b> Lá số có nền tảng bản lĩnh và trí tuệ vững${sr(' (Phá Quân + Tuần Triệt / Khoa Hình Xương Khúc / Tuế Hổ Phù Phượng, Tứ Hung + Sát Phá Tham + Tướng, Khoa/Quyền Tứ Linh, hoặc Âm Lương)')} đủ sức biến áp lực bất ngờ thành đột phá!` : '🛡️ Lời khuyên vàng cho lá số này là tuyệt đối không tham gia cờ bạc hay đầu cơ rủi ro lớn; hãy tập trung vào chuyên môn nghiên cứu, sáng tạo và làm việc thiện.'}
           </div>
         </div>
 
         <!-- F14: Song Hao & 14 Chính Tinh -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #00838f;">
-          <div style="font-weight:900; color:#00838f; font-size:15px; margin-bottom:4px;">5. Học Thuyết Song Hao (Đại Hao &amp; Tiểu Hao) &amp; 14 Chính Tinh</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#00838f; font-size:15px; margin-bottom:4px;">5. ${sr('Học Thuyết Song Hao (Đại Hao &amp; Tiểu Hao) &amp; 14 Chính Tinh')}${po('Quy Luật Lưu Thông &amp; Luân Chuyển Nguồn Tiền')}</div>
+          <div class="tvud-theory vqv-plain-only">Tiền bạc chỉ phát huy giá trị khi biết phân biệt rạch ròi giữa khoản đầu tư lớn đáng giá và các khoản chi nhỏ lặp lại.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Bản chất Song Hao:</b> Không đơn thuần là mất tiền. <b>Đại Hao (Dương Hỏa)</b> chủ lớn, nhiều, tiêu xài mạnh, thay đổi lớn; <b>Tiểu Hao (Âm Hỏa)</b> chủ nhỏ, ít, thiếu, vay mượn, luân chuyển chi tiết. Bửu Đình <b>không dùng Đắc Địa / Hãm Địa</b>.<br>
             • <b>Câu phú "Chúng thủy triều Đông" — Song Hao tại Mão Dậu:</b> Theo chuẩn Bửu Đình: <i>"Song Hao Mão Dậu chúng thủy triều Đông, tối hiềm Hóa Lộc, ái ngộ Cự Cơ"</i> — đóng ở <b>Mão (hướng Đông)</b> tốt hơn Dậu, ví như trăm sông đổ về biển lớn.<br>
             • <b>Song Hao kết hợp 14 Chính Tinh:</b> Tử Vi ngộ Hao (chí lớn làm đại sự); Thiên Phủ ngộ Hao (kho mở cửa xuất hàng, buôn bán lớn); Vũ Khúc ngộ Hao (tiền ra vào mạnh, xuất nhập khẩu); Thiên Tướng ngộ Hao (hào phóng cứu người); Liêm Trinh ngộ Hao (phá rào cản quy định); Sát Phá Tham ngộ Hao (dám cược lớn, đổi mới toàn diện); Cơ Nguyệt Đồng Lương ngộ Hao (tư duy vượt biên giới, thích ngao du); Cự Cơ ngộ Hao (rất hợp Mão Dậu).
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Đại Hao đóng tại cung <b>${daiHaoCell ? daiHaoCell.cungKey : 'Chưa rõ'}</b> (${daiHaoCell ? daiHaoCell.chi : ''}) ↔ Tiểu Hao đóng tại cung <b>${tieuHaoCell ? tieuHaoCell.cungKey : 'Chưa rõ'}</b> (${tieuHaoCell ? tieuHaoCell.chi : ''}).<br>
-            - Thế Song Hao Mão Dậu ("Chúng thủy triều Đông"): ${isSongHaoMaoDau ? '⭐ <b>Đóng tại trục Mão – Dậu:</b> Ứng cách "Chúng thủy triều Đông" (đặc biệt Mão hướng Đông thuận lợi hơn Dậu), cần tránh Hóa Lộc xen vào làm tán lộc, rất hợp gặp Cự Môn – Thiên Cơ!' : 'Dòng tiền luân chuyển đều đặn theo trục cung; chi lớn có kế hoạch tại cung Đại Hao và kiểm soát chi nhỏ, vay mượn tại cung Tiểu Hao.'}<br>
-            ${songHaoInteractions.length ? `• Tương tác chính tinh: ${songHaoInteractions.join(' ')}` : ''}
+            <span class="vqv-star-row">- Đại Hao đóng tại cung <b>${daiHaoCell ? daiHaoCell.cungKey : 'Chưa rõ'}</b> (${daiHaoCell ? daiHaoCell.chi : ''}) ↔ Tiểu Hao đóng tại cung <b>${tieuHaoCell ? tieuHaoCell.cungKey : 'Chưa rõ'}</b> (${tieuHaoCell ? tieuHaoCell.chi : ''}).<br></span>
+            - Thế luân chuyển dòng tiền: ${isSongHaoMaoDau ? `⭐ <b>Cách cục thuận lợi để luân chuyển vốn lớn${sr(' (Song Hao Mão – Dậu)')}:</b> dòng tiền có sức hút mở rộng quy mô rõ rệt, hợp phát triển thương mại quy mô rộng.` : 'Dòng tiền luân chuyển đều đặn; hãy chi lớn có kế hoạch cho mảng đầu tư chính và kiểm soát các khoản chi nhỏ, vay mượn.'}<br>
+            ${songHaoInteractions.length ? `<span class="vqv-star-row">• Tương tác chính tinh: ${songHaoInteractions.join(' ')}</span>` : ''}
           </div>
         </div>
 
         <!-- F15: Phi Liêm & Hà Phi Phục -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #c2185b;">
-          <div style="font-weight:900; color:#c2185b; font-size:15px; margin-bottom:4px;">6. Học Thuyết Phi Liêm & Bộ Tam Ám Hà Phi Phục</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#c2185b; font-size:15px; margin-bottom:4px;">6. ${sr('Học Thuyết Phi Liêm &amp; Bộ Tam Ám Hà Phi Phục')}${po('Tốc Độ Xử Lý Thời Cơ &amp; Phòng Tránh Thất Lạc Giấy Tờ')}</div>
+          <div class="tvud-theory vqv-plain-only">Phát huy tốc độ nhạy bén để chớp thời cơ nhưng luôn lưu trữ chứng từ, sổ sách cẩn thận để tránh thất lạc.</div>
+          <div class="tvud-theory vqv-star-row">
             • <b>Phi Liêm:</b> Tượng hình mũi tên bay, máy bay, tên lửa, <b>tốc độ vũ bão</b>, hành động chạy đua với thời gian, chớp thời cơ chớp nhoáng, phân chia quyền lợi thần tốc.<br>
             • <b>Bộ Tam Ám Hà Phi Phục (Lưu Hà – Phi Liêm – Phục Binh):</b> Chủ về <b>"Mất mát, rơi rụng, lãng quên, trôi dạt theo dòng nước, bị chôn vùi trong quá khứ"</b>. Lưu Hà là dòng nước cuốn trôi; Phi Liêm là bay mất nhanh chóng; Phục Binh là mai phục ngấm ngầm. Khi ba sao hội họp tạo cơ chế hao hụt ngầm, đồ đạc giấy tờ dễ thất lạc hoặc bị lãng quên ngoài ý muốn.
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Phi Liêm đóng tại cung <b>${phiCell ? phiCell.cungKey : 'Chưa rõ'}</b> (${phiCell ? phiCell.chi : ''}) → Nơi công việc và tiền bạc xử lý với tốc độ thần tốc, chia sẻ lợi ích nhanh chóng.<br>
-            - Cảnh báo bộ Hà Phi Phục: ${haPhiPhucPalaces.length ? `⚠️ Phát hiện hội tụ bộ Hà Phi Phục tại cung <b>${haPhiPhucPalaces.map(c => c.cungKey).join(', ')}</b>: Cần cẩn trọng bảo quản giấy tờ, chứng từ tài chính và tài sản, tránh để thất lạc hoặc bị lãng quên.` : '🛡️ Bộ Hà Phi Phục phân tán an toàn, không tạo thành điểm nghẽn rơi rụng nghiêm trọng.'}
+            - ${sr(`Phi Liêm đóng tại cung <b>${phiCell ? phiCell.cungKey : 'Chưa rõ'}</b> (${phiCell ? phiCell.chi : ''}) → `)}${po(`<b>Mảng ${phiCell ? phiCell.cungKey : 'hành động nhanh'}:</b> `)}Nơi công việc và tiền bạc xử lý với tốc độ thần tốc, chia sẻ lợi ích nhanh chóng.<br>
+            - Cảnh báo thất lạc giấy tờ: ${haPhiPhucPalaces.length ? `⚠️ Cần đặc biệt lưu tâm tại mảng <b>${haPhiPhucPalaces.map(c => c.cungKey).join(', ')}</b>: hãy bảo quản kỹ giấy tờ, chứng từ tài chính và tài sản, tránh để thất lạc hoặc bị lãng quên.` : '🛡️ Khả năng thất thoát ngầm phân tán an toàn, chỉ cần giữ thói quen lưu trữ hồ sơ gọn gàng.'}
           </div>
         </div>
 
         <!-- F16.1: Vòng Thái Tuế 6 Sao (2 Nhóm Tam Hợp) & Nhóm Tam Minh / Thiên Hỉ / Nhị Đức -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #1565c0;">
-          <div style="font-weight:900; color:#1565c0; font-size:15px; margin-bottom:4px;">7. Vòng Thái Tuế 6 Sao (2 Nhóm Tam Hợp: Tuế Hổ Phù &amp; Tang Hư Khách) &amp; Nhóm Tam Minh / Thiên Hỉ / Nhị Đức</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#1565c0; font-size:15px; margin-bottom:4px;">7. ${sr('Vòng Thái Tuế 6 Sao (2 Nhóm Tam Hợp: Tuế Hổ Phù &amp; Tang Hư Khách) &amp; Nhóm Tam Minh / Thiên Hỉ / Nhị Đức')}${po('Thái Độ Sống Cốt Lõi Trên Các Mảng Đời Sống')}</div>
+          <div class="tvud-theory vqv-plain-only">Cách bạn phản ứng trước thuận lợi hay nghịch cảnh tại Mệnh, Quan Lộc, Tài Bạch và giai đoạn Đại Hạn hiện tại.</div>
+          <div class="tvud-theory vqv-star-row">
             Chuẩn Bửu Đình chỉ dùng <b>Vòng Thái Tuế 6 sao</b> chia thành <b>2 nhóm tam hợp đối nhau</b>, còn 6 cung còn lại luận theo Nhóm Tam Minh / Thiên Hỉ &amp; Nhị Đức:<br>
             1. <b>Tuế Hổ Phù (Thái Tuế – Quan Phù – Bạch Hổ):</b> Nhóm chính phái, có lập trường kiên định, lý lẽ đanh thép, trọng danh dự và công lý. Lưu ý: Long Trì luôn đồng cung Quan Phù, Hoa Cái đồng cung Tuế/Hổ/Phù; tuổi Âm có Phượng Các / Tứ Linh trợ giải rất tốt.<br>
             2. <b>Tang Hư Khách (Tang Môn – Tuế Phá/Thiên Hư – Điếu Khách + Thiên Mã):</b> Nhóm năng động không chịu an phận, tự lực cánh sinh, bôn ba nghị lực vượt nghịch cảnh (dương cung có Phượng Các giảm vất vả; gặp Thiên Đồng hóa giải Tứ Hung).<br>
@@ -4812,24 +4833,25 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            - Cung Mệnh: Thế đứng <span class="tvud-badge tvud-bg-${menhChiState.cls}">${menhChiState.name}</span> → ${menhChiState.concl}<br>
-            - Cung Quan Lộc: Thế đứng <span class="tvud-badge tvud-bg-${quanChiState.cls}">${quanChiState.name}</span>.<br>
-            - Cung Tài Bạch: Thế đứng <span class="tvud-badge tvud-bg-${taiChiState.cls}">${taiChiState.name}</span>.<br>
-            - Đại Hạn 10 năm hiện tại (${dhCell.hang || ''}): Thế đứng <span class="tvud-badge tvud-bg-${dhChiState.cls}">${dhChiState.name}</span>.
+            - Cung Mệnh: ${sr(`<span class="tvud-badge tvud-bg-${menhChiState.cls}">${menhChiState.name}</span> → `)}${menhChiState.concl}<br>
+            - Cung Quan Lộc: <span class="tvud-badge tvud-bg-${quanChiState.cls}">${quanChiState.name}</span>.<br>
+            - Cung Tài Bạch: <span class="tvud-badge tvud-bg-${taiChiState.cls}">${taiChiState.name}</span>.<br>
+            - Đại Hạn 10 năm hiện tại (${dhCell.hang || ''}): <span class="tvud-badge tvud-bg-${dhChiState.cls}">${dhChiState.name}</span>.
           </div>
         </div>
 
         <!-- F16.2: Toàn Bộ 12 Sao Vòng Bác Sĩ -->
         <div class="tvud-star-box" style="margin-bottom:12px; border-left:4px solid #6a1b9a;">
-          <div style="font-weight:900; color:#6a1b9a; font-size:15px; margin-bottom:4px;">8. Toàn Bộ 12 Sao Vòng Bác Sĩ &amp; 4 Cụm Tam Hợp / Xung Chiếu (Vòng Lộc Tồn)</div>
-          <div class="tvud-theory">
+          <div style="font-weight:900; color:#6a1b9a; font-size:15px; margin-bottom:4px;">8. ${sr('Toàn Bộ 12 Sao Vòng Bác Sĩ &amp; 4 Cụm Tam Hợp / Xung Chiếu (Vòng Lộc Tồn)')}${po('Trạng Thái Tích Lũy, Công Việc &amp; Đời Sống Tại Bản Mệnh')}</div>
+          <div class="tvud-theory vqv-plain-only">Tổng kết trạng thái nền tảng ảnh hưởng tới phong cách kiếm tiền, giữ gìn thành quả và ứng xử tại cung Mệnh.</div>
+          <div class="tvud-theory vqv-star-row">
             Vòng Bác Sĩ khởi từ Lộc Tồn, chủ tình trạng, nghề nghiệp, tồn vong, gồm đủ 12 sao: <b>Bác Sĩ, Lực Sĩ, Thanh Long, Tiểu Hao, Tướng Quân, Tấu Thư, Phi Liêm, Hỷ Thần, Bệnh Phù, Đại Hao, Phục Binh, Quan Phủ</b> (Bửu Đình không gán Ngũ Hành cho từng sao Bác Sĩ). Bốn cụm tam hợp chuẩn:<br>
             • <b>Tồn Tướng Phù (Bác Sĩ/Lộc Tồn – Tướng Quân – Bệnh Phù):</b> Có tài sản tích lũy và học vấn (Lộc Tồn + Bác Sĩ), uy phong xông pha (Tướng Quân), chú ý dưỡng sinh tránh kiệt sức (Bệnh Phù).<br>
             • <b>Lực Tấu Đại / Đại Tấu Lực (Lực Sĩ – Tấu Thư – Đại Hao):</b> Sức mạnh gánh vác (Lực Sĩ), văn chương đơn từ khéo léo (Tấu Thư), đầu tư luân chuyển quy mô lớn (Đại Hao).<br>
             • <b>Phi Phục Thanh (Thanh Long – Phi Liêm – Phục Binh):</b> May mắn đắc thời (Thanh Long), tốc độ chớp thời cơ (Phi Liêm), mưu lược ẩn phục kín kẽ (Phục Binh).<br>
             • <b>Tiểu Hỉ Phủ (Tiểu Hao – Hỷ Thần – Quan Phủ):</b> Chi tiêu nhỏ gọn/vay mượn (Tiểu Hao), niềm vui hỷ sự (Hỷ Thần), và kỷ cương pháp luật công đường (Quan Phủ).
           </div>
-          <div style="overflow-x:auto; margin-top:6px;">
+          <div class="vqv-star-row" style="overflow-x:auto; margin-top:6px;">
             <table style="width:100%; border-collapse:collapse; font-size:13px;">
               <thead>
                 <tr style="background:#4a148c; color:#fff;">
@@ -4857,7 +4879,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            Cung Mệnh của bạn tọa thủ sao <b>${vbsMenhStar ? vbsMenhStar.star : 'Bác Sĩ'}</b> trong Vòng Bác Sĩ → ${vbsMenhStar ? vbsMenhStar.nature : 'Đem lại phúc thọ và sự hanh thông bền vững.'}
+            ${sr(`Cung Mệnh của bạn tọa thủ sao <b>${vbsMenhStar ? vbsMenhStar.star : 'Bác Sĩ'}</b> trong Vòng Bác Sĩ → `)}${po('<b>Điểm nhấn bản mệnh:</b> ')}${vbsMenhStar ? vbsMenhStar.nature : 'Đem lại phúc thọ và sự hanh thông bền vững.'}
           </div>
         </div>
       </div>
@@ -4874,24 +4896,29 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         <div class="tvud-ct">💎 Bí Quyết Ứng Dụng Thực Tế: Tinh Hoa Bửu Đình & Đạo Sống Làm Chủ Số Mệnh</div>
 
         <div class="tvud-summary-box">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Nghệ Thuật Biến Không Vong (Tuần/Triệt) Thành Lợi Thế Bứt Phá</div>
-          <div class="tvud-theory">Theo quan điểm đột phá của Bác Bửu Đình, <b>Tuần và Triệt</b> không phải là sát tinh hủy diệt số phận mà là hai bộ lọc trí tuệ diệu kỳ của tạo hóa (bác bỏ thuyết <i>"Tam thập niên tiền khán Triệt"</i>):</div>
-          <div class="tvud-theory" style="margin-top:4px;">• <b>Bản chất của Tuần (Tuần Trung Không Vong — sao Ẩn):</b> Tuần là <b>người trong cuộc</b>, chủ về gìn giữ bên trong, trọn vẹn, trung thành, quan trọng / trọng vọng, đúng / trúng, ngoan, giáo dục, tuần hoàn / hấp thu. Tuần đóng ở đâu thì bảo bọc cung đó; ở cung Vô Chính Diệu biến "Không thành Có", bảo lưu năng lực tự thân không bị tiêu tán ra ngoài. Gặp cát tinh thì giữ lộc bên trong; gặp hung tinh thì ôm nạn vào lòng, tự nhẫn nại vượt qua.</div>
-          <div class="tvud-theory">• <b>Bản chất của Triệt (Triệt Lộ Không Vong — sao Lộ):</b> Triệt là <b>kẻ bên lề</b> (người ngoài cuộc), chủ về loại trừ / xóa bỏ, nửa chừng, kiến thức / quán triệt, miễn trừ ngoại lệ hoặc bị phế, sai / trật, bỏ ngoài tai, đào thải. Triệt đi cùng Tuần mới là bộ <i>"Triệt để tuân thủ"</i>. Gặp cát tinh thì ngăn cản từ bên ngoài; gặp hung tinh thì Triệt chặn đứng, xóa bỏ hung họa ngay cửa ngõ.</div>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">1. Nghệ Thuật Giữ Cái Đúng &amp; Loại Bỏ Cái Sai ${sr('(Không Vong Tuần/Triệt)')}</div>
+          <div class="tvud-theory vqv-star-row">Theo quan điểm đột phá của Bác Bửu Đình, <b>Tuần và Triệt</b> không phải là sát tinh hủy diệt số phận mà là hai bộ lọc trí tuệ diệu kỳ của tạo hóa (bác bỏ thuyết <i>"Tam thập niên tiền khán Triệt"</i>):</div>
+          <div class="tvud-theory vqv-star-row" style="margin-top:4px;">• <b>Bản chất của Tuần (Tuần Trung Không Vong — sao Ẩn):</b> Tuần là <b>người trong cuộc</b>, chủ về gìn giữ bên trong, trọn vẹn, trung thành, quan trọng / trọng vọng, đúng / trúng, ngoan, giáo dục, tuần hoàn / hấp thu. Tuần đóng ở đâu thì bảo bọc cung đó; ở cung Vô Chính Diệu biến "Không thành Có", bảo lưu năng lực tự thân không bị tiêu tán ra ngoài. Gặp cát tinh thì giữ lộc bên trong; gặp hung tinh thì ôm nạn vào lòng, tự nhẫn nại vượt qua.</div>
+          <div class="tvud-theory vqv-star-row">• <b>Bản chất của Triệt (Triệt Lộ Không Vong — sao Lộ):</b> Triệt là <b>kẻ bên lề</b> (người ngoài cuộc), chủ về loại trừ / xóa bỏ, nửa chừng, kiến thức / quán triệt, miễn trừ ngoại lệ hoặc bị phế, sai / trật, bỏ ngoài tai, đào thải. Triệt đi cùng Tuần mới là bộ <i>"Triệt để tuân thủ"</i>. Gặp cát tinh thì ngăn cản từ bên ngoài; gặp hung tinh thì Triệt chặn đứng, xóa bỏ hung họa ngay cửa ngõ.</div>
           <div class="tvud-concl">
-            💡 <b>Bài học TVƯD cho bạn:</b> Lá số của bạn có Tuần tại (${hasTuan ? R.tuan.join(', ') : 'Cung định'}) và Triệt tại (${hasTriet ? R.triet.join(', ') : 'Cung định'}). Hãy nhớ: <i>"Tuần chủ giữ cái đúng, Triệt chủ trừ cái sai"</i>. Người biết giữ điều đáng giữ và buông bỏ điều nên buông chính là bậc trí giả làm chủ cuộc đời!
+            💡 <b>Bài học thực tế cho bạn:</b> ${sr(`Lá số của bạn có Tuần tại (${hasTuan ? R.tuan.join(', ') : 'Cung định'}) và Triệt tại (${hasTriet ? R.triet.join(', ') : 'Cung định'}). `)}Hãy nhớ: <i>"Giữ chặt điều đáng giữ bên trong, và dứt khoát buông bỏ điều không phù hợp từ bên ngoài"</i>${sr(' ("Tuần chủ giữ cái đúng, Triệt chủ trừ cái sai")')} — đó chính là bản lĩnh làm chủ cuộc đời!
           </div>
         </div>
 
         <div class="tvud-star-box" style="margin-top:10px;">
-          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">2. Bí Quyết Chuyển Hóa Bộ Tứ Hung (Không Kiếp, Kình Đà, Hỏa Linh) & Học Thuyết Bửu Đình</div>
-          <div class="tvud-theory" style="margin-bottom:6px;">Bác Bửu Đình luôn căn dặn: <i>"Không có hung tinh tuyệt đối, chỉ có người không biết dùng năng lượng của hung tinh"</i>:</div>
-          <ul>
+          <div style="font-weight:800; font-size:14.5px; color:#111; margin-bottom:4px;">2. Bí Quyết Chuyển Hóa Áp Lực Thành Sức Mạnh ${sr('(Bộ Tứ Hung Bửu Đình)')}</div>
+          <div class="tvud-theory" style="margin-bottom:6px;">Bác Bửu Đình luôn căn dặn: <i>"Không có yếu tố xấu tuyệt đối, chỉ có người chưa biết dùng đúng năng lượng của nó"</i>:</div>
+          <ul class="vqv-star-row">
             <li><div class="tvud-theory"><b>Chuyển hóa Kình Đà:</b> <i>"Kình chống, Đà theo; Kình ngang ngược, Đà cản trở; Kình công, Đà thủ."</i> <b>Kình Đà là cái bẫy giương ra</b>: biến tính chất va chạm thành nghị lực thép, kỷ luật tự giác; giương bẫy bắt đối thủ đón đầu cơ hội lớn. Tránh để sa vào cạm bẫy tiểu nhân hoặc sa vào cái bẫy lưới tình khi hội Đào Hồng.</div></li>
             <li><div class="tvud-theory"><b>Chuyển hóa Hỏa Linh:</b> Hỏa Tinh đại diện cho <b>Cơn Giận</b>, ngọn lửa cháy bùng, điện năng; Linh Tinh đại diện cho <b>Nỗi Hờn</b>, lạnh lùng, sắc lẻm, mật lệnh, tiếng chuông chùa tĩnh lặng. Biến ngọn lửa bốc đồng thành tốc độ quyết đoán và ngọn lửa nhiệt huyết cống hiến cho công việc.</div></li>
             <li><div class="tvud-theory"><b>Thiên Không &amp; Địa Kiếp (đều an theo giờ sinh), Tam Không &amp; "Ai chơi được với Không Kiếp":</b> Bác Bửu Đình không dùng Địa Không và không dùng Thiên Không trước Thái Tuế; <b>Thiên Không (Âm Hỏa)</b> &amp; <b>Địa Kiếp (Dương Hỏa)</b> cùng an theo giờ sinh (hợp Tuần – Triệt thành <b>Tam Không</b>). Ai chơi được với Không Kiếp? Phá Quân + Tuần Triệt; Phá Quân + Khoa Hình Xương Khúc; Phá Quân + Tuế Hổ Phù + Phượng; Tứ Hung + Sát Phá Tham + Thiên Tướng; Khoa/Quyền + Tứ Linh; hoặc Âm Lương tốt đẹp.</div></li>
             <li><div class="tvud-theory"><b>Học Thuyết Song Hao (Đại Hao &amp; Tiểu Hao):</b> Đại Hao chủ lớn/nhiều/tiêu xài/thay đổi lớn; Tiểu Hao chủ nhỏ/ít/thiếu/vay mượn. Tại trục <b>Mão Dậu</b> ứng câu <i>"Chúng thủy triều Đông"</i> (Mão hướng Đông tốt hơn Dậu; tối hiềm Hóa Lộc, ái ngộ Cự Cơ).</div></li>
-            <li><div class="tvud-theory"><b>Học Thuyết Phi Liêm & Bộ Tam Ám Hà Phi Phục:</b> Phi Liêm tốc độ vũ bão cướp thời cơ. Hà Phi Phục (Lưu Hà – Phi Liêm – Phục Binh) chủ mất mát, rơi rụng, lãng quên, trôi dạt theo dòng nước.</div></li>
+            <li><div class="tvud-theory"><b>Học Thuyết Phi Liêm &amp; Bộ Tam Ám Hà Phi Phục:</b> Phi Liêm tốc độ vũ bão cướp thời cơ. Hà Phi Phục (Lưu Hà – Phi Liêm – Phục Binh) chủ mất mát, rơi rụng, lãng quên, trôi dạt theo dòng nước.</div></li>
+          </ul>
+          <ul class="vqv-plain-only">
+            <li><div class="tvud-theory"><b>Biến va chạm thành kỷ luật:</b> Giữ giấy tờ minh bạch, tỉnh táo trước cạm bẫy tình cảm và lợi ích ngắn hạn.</div></li>
+            <li><div class="tvud-theory"><b>Chuyển hóa nóng nảy thành nhiệt huyết:</b> Kiềm chế bốc đồng tức thời để dồn sức cho quyết đoán công việc.</div></li>
+            <li><div class="tvud-theory"><b>Quản trị rủi ro tài chính:</b> Tránh đầu cơ may rủi; phân biệt chi lớn đầu tư dài hạn với chi nhỏ hằng ngày và giữ hồ sơ cẩn thận.</div></li>
           </ul>
         </div>
 
@@ -5264,6 +5291,13 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           .tvud-grid-2 { grid-template-columns: 1fr; }
           #tv-tvud-panel ul { padding-left: 15px; }
         }
+        html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-tvud-panel .vqv-star-ref,
+        html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-tvud-panel .vqv-star-row,
+        html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-tvud-panel ul > li.vqv-star-row,
+        body:not(.vqv-mode-stars) #tv-tvud-panel .vqv-star-ref,
+        body:not(.vqv-mode-stars) #tv-tvud-panel .vqv-star-row { display: none !important; }
+        html body.vqv-mode-stars #tv-app #vqv-split-stage #tv-tvud-panel .vqv-plain-only,
+        body.vqv-mode-stars #tv-tvud-panel .vqv-plain-only { display: none !important; }
       `;
       document.head.appendChild(style);
     }
@@ -5275,35 +5309,88 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       (document.getElementById('vqv-split-stage') || app).appendChild(panel);
     }
 
-    panel.innerHTML = `
+    if (!panel.querySelector('#tvud-content')) {
+      panel.innerHTML = `
       <div class="tvud-head">
         <div class="tvud-title">📘 LUẬN GIẢI TỬ VI ỨNG DỤNG (9 CHUYÊN ĐỀ TRỌNG TÂM - BỬU ĐÌNH)</div>
         <div class="tvud-sub" id="tvud-sub-info"></div>
       </div>
-      <div class="tvud-legend">
-        <span style="color:#111111; font-weight:800;">⬛ Chữ màu Đen: Lý thuyết, Cấu trúc sao &amp; Đối chiếu Có/Không trên lá số. Lưu ý: Bửu Đình chỉ dùng Vòng Thái Tuế 6 sao (2 nhóm Tuế Hổ Phù &amp; Tang Hư Khách), cách an Thiên Khôi, Thiên Việt và Lưu Hà hoàn toàn khác! Bác Bửu Đình gọi là bàng tinh (không gọi bàng tinh) vì bàng tinh quyết định hầu như mọi thứ, và không dùng Đắc/Hãm địa!</span>
-        <span style="color:#0044cc; font-weight:800;">🟦 Chữ màu Xanh Blue: Kết luận & Lời khuyên thực tế theo tinh thần Tử Vi Ứng Dụng Bửu Đình.</span>
+      <div class="tvud-legend vqv-star-ref">
+        <span style="color:#111111; font-weight:800;">⬛ Chữ màu Đen: Lý thuyết, Cấu trúc sao &amp; Đối chiếu Có/Không trên lá số. Lưu ý: Bửu Đình chỉ dùng Vòng Thái Tuế 6 sao (2 nhóm Tuế Hổ Phù &amp; Tang Hư Khách), cách an Thiên Khôi, Thiên Việt và Lưu Hà hoàn toàn khác và không dùng Đắc/Hãm địa!</span>
+        <span style="color:#0044cc; font-weight:800;">🟦 Chữ màu Xanh Blue: Kết luận &amp; Lời khuyên thực tế theo tinh thần Tử Vi Ứng Dụng Bửu Đình.</span>
+      </div>
+      <div class="tvud-legend vqv-plain-only">
+        <span style="color:#0044cc; font-weight:800;">📘 Chế độ Đọc suôn: Ưu tiên kết luận &amp; lời khuyên ứng dụng dễ hiểu · Bật <b>"🌟 Đọc có giải thích về sao"</b> để xem đầy đủ cấu trúc sao &amp; 8 đại học thuyết Bửu Đình.</span>
       </div>
       <div class="tvud-tabs" id="tvud-tabs">
         ${TABS.map(t => `<button type="button" class="tvud-tab${t[2] === 'hot' ? ' tvud-tab-hot' : ''}${t[0] === activeTab ? ' active' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}
       </div>
-      <div id="tvud-content"><div class="tvud-body">Đang tải dữ liệu Tử Vi Ứng Dụng...</div></div>
+      <div id="tvud-content"><div class="tvud-body">Đang tải dữ liệu Tử Vi Ứng Dụng...<div id="tvud-glossary-host"></div></div></div>
       <div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${TABS.map(t => `<button type="button" class="vqv-footer-tab-btn${t[0] === activeTab ? ' active' : ''}" data-t="${t[0]}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>
     `;
 
-    panel.querySelectorAll('.tvud-tab, .vqv-footer-tab-btn').forEach(btn => {
-      btn.addEventListener('click', function () {
-        activeTab = this.getAttribute('data-tab') || this.getAttribute('data-t');
-        panel.querySelectorAll('.tvud-tab, .vqv-footer-tab-btn').forEach(b => b.classList.toggle('active', (b.getAttribute('data-tab') || b.getAttribute('data-t')) === activeTab));
-        renderTab();
+      panel.querySelectorAll('.tvud-tab, .vqv-footer-tab-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          activeTab = this.getAttribute('data-tab') || this.getAttribute('data-t');
+          panel.querySelectorAll('.tvud-tab, .vqv-footer-tab-btn').forEach(b => b.classList.toggle('active', (b.getAttribute('data-tab') || b.getAttribute('data-t')) === activeTab));
+          renderTab();
+        });
       });
-    });
+    }
+
+    if (!window._tvud_readmode_wired) {
+      window._tvud_readmode_wired = true;
+      document.addEventListener('vqv:readmodechange', function (e) {
+        const mode = (e && e.detail && e.detail.mode) || ((window.VQV && window.VQV.getReadMode) ? window.VQV.getReadMode() : 'plain');
+        if (mode === 'stars') updateTvudGlossary();
+      });
+    }
+  }
+
+  const TVUD_FALLBACK_GLOSSARY = {
+    'Lộc Tồn': ['Tài tinh', 'Kho tích lũy tiền tài, sự bền vững và học thức đi kèm Bác Sĩ.'],
+    'Hóa Lộc': ['Tứ Hóa', 'Nguồn sinh lời tự nhiên, duyên may tài lộc và cơ hội khởi phát.'],
+    'Hóa Quyền': ['Tứ Hóa', 'Uy tín, năng lực tự quyết và khả năng làm chủ tình huống.'],
+    'Hóa Khoa': ['Tứ Hóa', 'Đệ nhất giải thần, chuyên môn bài bản và phương pháp hóa giải.'],
+    'Hóa Kỵ': ['Tứ Hóa', 'Sự kỹ tính, áp lực hoặc điểm đòi hỏi rèn giũa chuyên môn sâu.'],
+    'Tuần': ['Không Vong', 'Sao Ẩn: gìn giữ bên trong, bảo toàn nội lực và sự trọn vẹn.'],
+    'Triệt': ['Không Vong', 'Sao Lộ: cơ chế sàng lọc, cắt bỏ cái không phù hợp từ bên ngoài.']
+  };
+
+  function buildTvudFallbackGlossary(srcEl) {
+    const txt = (srcEl && srcEl.textContent) ? srcEl.textContent : '';
+    const keys = Object.keys(TVUD_FALLBACK_GLOSSARY).filter(k => txt.indexOf(k) !== -1);
+    const useKeys = keys.length ? keys.slice(0, 6) : ['Lộc Tồn', 'Hóa Lộc', 'Tuần', 'Triệt'];
+    const items = useKeys.map(k =>
+      `<div class="vqv-star-glossary-item">` +
+        `<div class="vqv-star-glossary-name"><b>${k}</b><span class="vqv-star-glossary-tag">${TVUD_FALLBACK_GLOSSARY[k][0]}</span></div>` +
+        `<div class="vqv-star-glossary-desc">${TVUD_FALLBACK_GLOSSARY[k][1]}</div>` +
+      `</div>`
+    ).join('');
+    return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>🌟 Giải nghĩa các sao nổi bật trong chuyên đề đang xem</span><span class="vqv-star-glossary-count">${useKeys.length} sao</span></div><div class="vqv-star-glossary-grid">${items}</div></div></div>`;
+  }
+
+  function updateTvudGlossary(customSourceEl) {
+    const host = document.getElementById('tvud-glossary-host');
+    const bodyEl = document.querySelector('#tvud-content .tvud-body');
+    const openAcc = document.querySelector('#tvud-content .tvud-accordion-body.open');
+    const srcEl = customSourceEl || openAcc || bodyEl;
+    if (!host || !srcEl) return;
+    let html = '';
+    if (window.VQV && typeof window.VQV.buildStarGlossaryBox === 'function') {
+      try {
+        html = window.VQV.buildStarGlossaryBox(srcEl, {
+          title: '🌟 Giải nghĩa các sao nổi bật trong chuyên đề đang xem'
+        }) || '';
+      } catch (e) { html = ''; }
+    }
+    host.innerHTML = html || buildTvudFallbackGlossary(srcEl);
   }
 
   function renderTab() {
     const box = document.getElementById('tvud-content');
     if (box) {
-      box.innerHTML = `<div class="tvud-body">${currentReports[activeTab] || 'Đang cập nhật...'}</div>`;
+      box.innerHTML = `<div class="tvud-body">${currentReports[activeTab] || 'Đang cập nhật dữ liệu lá số cho chuyên đề này...'}<div id="tvud-glossary-host"></div></div>`;
       box.querySelectorAll('.tvud-accordion-header').forEach(header => {
         header.addEventListener('click', function () {
           const body = this.nextElementSibling;
@@ -5313,12 +5400,15 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
             this.classList.toggle('open', !isOpen);
             if (!isOpen) {
               body.style.maxHeight = body.scrollHeight ? (body.scrollHeight + 50) + 'px' : '';
+              updateTvudGlossary(body);
             } else {
               body.style.maxHeight = '0px';
+              updateTvudGlossary();
             }
           }
         });
       });
+      updateTvudGlossary();
     }
   }
 

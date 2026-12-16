@@ -2063,6 +2063,102 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   const kl = t => `<div class="tvhd-kl">👉 ${t}</div>`;
   const ul = arr => arr.length ? `<ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
   const card = (title, body, cls) => `<div class="tvhd-card ${cls || ''}"><div class="tvhd-ct">${title}</div>${body}</div>`;
+  const sr = t => `<span class="vqv-star-ref">${t}</span>`;
+  const po = t => `<span class="vqv-plain-only">${t}</span>`;
+
+  // Nhãn đời thường cho các bộ sao TVHĐ ở chế độ Đọc suôn
+  const COMBO_PLAIN_TITLES = {
+    'Bộ Lộc – Tướng – Ấn': 'Tài chính vững, có quyền điều hành và danh vị',
+    'Bộ Binh – Hình – Tướng – Ấn': 'Năng lực kỷ luật, tổ chức và điều hành hệ thống',
+    'Bộ Quyền – Phượng + Hổ – Long – Cái': 'Khí chất dẫn dắt, uy tín và vị thế xã hội',
+    'Bộ Lục Vinh (Cáo – Phụ – Thai – Tọa – Quang – Quý)': 'Dễ được nâng đỡ, ghi nhận và nổi bật danh tiếng',
+    'Bộ Tuế – Hổ – Phù + Xương – Khúc': 'Tư duy lý luận sắc bén và khả năng thuyết phục',
+    'Hóa Lộc + Đại Hao (Đại Lộc)': 'Dòng tiền lưu chuyển lớn, nhạy bén đầu tư',
+    'Hóa Quyền + Phượng Các + Đại Hao': 'Vai trò đại diện, ngoại giao và mở rộng hợp tác',
+    'Hóa Quyền + Phượng Các + Tấu Thư + Đường Phù': 'Vị thế thẩm định, giám sát và kiểm soát chất lượng',
+    'Khoa – Quyền – Lộc hội chiếu': 'Hội đủ danh tiếng, thực quyền và tài lộc thuận lợi',
+    'Bộ ngành Y – Dược (Lộc + Bác Sĩ + Quan/Phúc/Đức)': 'Có duyên với lĩnh vực y tế, chăm sóc sức khỏe',
+    'Bộ học rộng tài cao (Xương/Khúc + Khoa + Khôi/Việt)': 'Tư chất học thuật sâu, thuận đường bằng cấp và nghiên cứu',
+    'Bộ Cự Môn + Xương/Khúc + Tấu Thư + Đường Phù': 'Khả năng diễn đạt, truyền đạt và thuyết phục cao',
+    'Bộ cứu giải Đại Hồng Ân (Quang – Quý – Quan – Phúc)': 'Quý nhân che chở mạnh, gặp khó thường hóa giải kịp thời',
+    'Bộ người mẫu / nghệ sĩ (Đào/Hồng + Hình + Tấu/Hỏa/Ấn)': 'Sức hút thẩm mỹ, hợp nghệ thuật và truyền thông',
+    'Bộ xuất ngoại (Đào/Phi Liêm + Thiên Việt + Lưu Hà)': 'Cơ duyên đi xa, làm việc hoặc gắn bó yếu tố quốc tế',
+    'Bộ Âm – Linh – Kỵ (giác quan thứ 6)': 'Nhạy cảm tinh tế, trực giác tốt nhưng cần giữ tâm vững',
+    'Bộ Linh – Kỵ + Phúc Đức/Long Trì/Phượng Các': 'Trực giác sâu, hợp nghiên cứu tâm linh và triết lý',
+    'Tiếng sét ái tình (Tướng + Đào + Hỏa + Không/Phi)': 'Cảm xúc tình cảm mạnh mẽ, dễ rung động bất ngờ',
+    'Yêu đơn phương / yêu thầm': 'Tình cảm sâu lắng nhưng thiên về giữ kín trong lòng',
+    'Bộ Sát trai / Sát gái (Thất Sát + Đào/Hồng + Hình + Ấn)': 'Sức hút tự nhiên nổi bật trong giao tiếp tình cảm',
+    'Bộ Khôi – Phục (khôi phục)': 'Xu hướng quay lại chuyện cũ hoặc tái khởi động việc cũ',
+    'Bộ Kình – Hình – Kỵ': 'Lưu ý giấy tờ, pháp lý và can thiệp y khoa đúng lúc',
+    'Bộ Phi – Kỵ': 'Cẩn trọng lời nói, thị phi và hiểu lầm không rõ ràng',
+    'Bộ Cự – Kỵ': 'Giữ bình tĩnh trong tranh luận, tránh vướng khẩu thiệt',
+    'Bộ Đào Hoa + Địa Kiếp': 'Cẩn thận rắc rối phát sinh từ chuyện tình cảm',
+    'Bộ Tuế Phá + Thiên Hư': 'Tránh hao tán lặt vặt, nên sửa mới thay cho giữ cũ',
+    'Bộ Kiếp – Binh – Phi – Kỵ': 'Thận trọng khi hợp tác, giữ ranh giới rõ với bạn bè',
+    'Bộ Việt – Hỏa – Hình – Kỵ': 'Chú ý an toàn điện, lửa và giữ bình tĩnh khi di chuyển'
+  };
+
+  function plainComboTitle(m) {
+    if (COMBO_PLAIN_TITLES[m.name]) return COMBO_PLAIN_TITLES[m.name];
+    const clean = String(m.plain || '').split('.')[0].trim();
+    return clean || 'Điểm nhấn nổi bật trên lá số';
+  }
+
+  // Tạo tiêu đề đời thường cho từng cách cục TVHĐ ở chế độ Đọc suôn
+  function plainCucTitle(r) {
+    const desc = String(r[3] || '').trim();
+    const firstPart = desc.split(/[.;]/)[0].trim();
+    if (firstPart) {
+      return firstPart.charAt(0).toUpperCase() + firstPart.slice(1);
+    }
+    return 'Xu hướng đáng lưu ý';
+  }
+
+  // Gọi window.VQV.buildStarGlossaryBox với fallback an toàn cho 2 chế độ đọc
+  function buildGlossaryHtml(rawContent, titleText) {
+    if (window.VQV && typeof window.VQV.buildStarGlossaryBox === 'function') {
+      const box = window.VQV.buildStarGlossaryBox(rawContent, { title: titleText });
+      if (box) return box;
+    }
+    const fallbackEntries = [
+      ['Tử Vi', 'Chính tinh', 'Chủ quyền uy, khí chất lãnh đạo, tự trọng cao và năng lực điều hành.'],
+      ['Thiên Cơ', 'Chính tinh', 'Chủ trí tuệ, mưu lược, linh hoạt xoay chuyển và giỏi hoạch định.'],
+      ['Thái Dương', 'Chính tinh', 'Chủ ánh sáng, danh tiếng, nhiệt huyết cống hiến và uy tín xã hội.'],
+      ['Vũ Khúc', 'Chính tinh', 'Tài tinh cương nghị, thực tế, quyết đoán và quản lý tài chính chặt chẽ.'],
+      ['Thiên Đồng', 'Chính tinh', 'Phúc tinh hiền hòa, dễ chịu, giàu cảm xúc và hay gặp may mắn.'],
+      ['Liêm Trinh', 'Chính tinh', 'Chủ nguyên tắc, kỷ luật và sức hút cá nhân (cần tiết chế nóng vội).'],
+      ['Thiên Phủ', 'Chính tinh', 'Kho tàng tài lộc, chủ sự ổn định, giữ của và nền tảng bền vững.'],
+      ['Thái Âm', 'Chính tinh', 'Tài tinh điền sản, tinh tế, giàu cảm xúc và tích lũy âm thầm.'],
+      ['Tham Lang', 'Chính tinh', 'Chủ đa tài, giao tế rộng, ham học hỏi và khát vọng vươn lên.'],
+      ['Cự Môn', 'Chính tinh', 'Chủ ngôn ngữ, phản biện và phân tích sâu (tránh tranh cãi vô ích).'],
+      ['Thiên Tướng', 'Chính tinh', 'Ấn tinh trung hậu, trọng chữ tín, giỏi hỗ trợ và điều phối việc chung.'],
+      ['Thiên Lương', 'Chính tinh', 'Ấm tinh che chở, đạo nghĩa, kinh nghiệm và khả năng hóa giải hiểm nguy.'],
+      ['Thất Sát', 'Chính tinh', 'Tướng tinh quyết liệt, độc lập, dám xông pha vượt qua thử thách.'],
+      ['Phá Quân', 'Chính tinh', 'Chủ đổi mới, cải cách, dám phá cũ lập mới để tạo bước ngoặt.'],
+      ['Hóa Lộc', 'Tứ Hóa', 'Tín hiệu hanh thông, tăng cơ hội tài lộc, duyên lành và thuận lợi.'],
+      ['Hóa Quyền', 'Tứ Hóa', 'Tăng chủ động, uy quyền, tự quyết và năng lực gánh vác trọng trách.'],
+      ['Hóa Khoa', 'Tứ Hóa', 'Mang lại sáng suốt, bằng cấp, danh tiếng sạch và quý nhân cứu giải.'],
+      ['Hóa Kỵ', 'Tứ Hóa', 'Điểm dễ lo âu, vướng mắc hoặc thị phi — nhắc nhở kiểm tra kỹ chi tiết.'],
+      ['Lộc Tồn', 'Lộc Mã', 'Lộc tích lũy bền vững, giúp giữ của và ổn định nguồn lực lâu dài.'],
+      ['Kình Dương', 'Sát Tinh', 'Cương quyết, tốc độ nhanh nhưng dễ va chạm khi nóng vội.'],
+      ['Đà La', 'Sát Tinh', 'Kiên trì âm thầm nhưng dễ kéo dài, trì trệ nếu thiếu chủ động.'],
+      ['Hỏa Tinh', 'Sát Tinh', 'Bùng nổ nhiệt huyết, hành động nhanh (cần kiểm soát nóng nảy).'],
+      ['Linh Tinh', 'Sát Tinh', 'Sắc bén, trực giác mạnh, dễ dồn nén căng thẳng tinh thần.'],
+      ['Địa Không', 'Sát Tinh', 'Tư duy đột phá, phi truyền thống (dễ biến động khi thiếu chế hóa).'],
+      ['Địa Kiếp', 'Sát Tinh', 'Biến cố nhanh, bước ngoặt bất ngờ — đòi hỏi dự phòng rủi ro.'],
+      ['Thiên Hình', 'Sát Tinh', 'Kỷ luật thép, nguyên tắc, pháp lý hoặc can thiệp kỹ thuật y khoa.'],
+      ['Đào Hoa', 'Quý Tinh', 'Sức hút tự nhiên, duyên giao tiếp và năng khiếu thẩm mỹ.'],
+      ['Hồng Loan', 'Quý Tinh', 'Chủ nhân duyên, hỷ sự, sự khéo léo mềm mỏng và niềm vui gia đạo.'],
+      ['Ân Quang', 'Quý Tinh', 'Quý nhân nâng đỡ âm thầm, giúp hóa giải khó khăn đúng lúc.'],
+      ['Thiên Quý', 'Quý Tinh', 'May mắn và sự che chở kịp thời khi gặp trở ngại.'],
+      ['Tuần', 'Tuần - Triệt', 'Làm chậm nhịp khởi đầu, kìm bớt hung tinh và rèn sự chín chắn.'],
+      ['Triệt', 'Tuần - Triệt', 'Cắt giảm bớt lực sao tại cung hoặc tạo bước ngoặt thay đổi hướng đi.']
+    ];
+    const plainTxt = String(rawContent || '').replace(/<[^>]+>/g, ' ');
+    const hits = fallbackEntries.filter(([name]) => plainTxt.indexOf(name) !== -1).slice(0, 12);
+    if (!hits.length) return '';
+    return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>${titleText || '🌟 Giải nghĩa các sao xuất hiện'}</span><span class="vqv-star-glossary-count">${hits.length} sao</span></div><div class="vqv-star-glossary-grid">${hits.map(([n, g, d]) => `<div class="vqv-star-glossary-item"><div class="vqv-star-glossary-name"><b>${n}</b><span class="vqv-star-glossary-tag">${g}</span></div><div class="vqv-star-glossary-desc">${d}</div></div>`).join('')}</div></div></div>`;
+  }
 
   function getAllStars(cell) {
     if (!cell) return [];
@@ -2181,7 +2277,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     };
 
     const renderCuc = (r, sol) => {
-      const [, n, s, d, sc] = r;
+      const [, n, s, d] = r;
       const stars = s.map((req, k) => {
         const c = cells[sol[k]];
         const hit = req.split('|').find(a => getAllStars(c).includes(a));
@@ -2194,9 +2290,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const where = uniq.length === 1
         ? `Cùng cung ${lab(uniq[0])} (${cells[uniq[0]].can} ${cells[uniq[0]].chi})`
         : rels.join('; ');
-      return `<div class="tvhd-item tvhd-neutral"><div class="tvhd-ih">${n}</div>
-        <div class="tvhd-meta"><b>Sao:</b> ${stars}</div>
-        <div class="tvhd-meta"><b>Liên hệ giữa các cung:</b> ${where}</div>
+      return `<div class="tvhd-item tvhd-neutral"><div class="tvhd-ih">${sr(n)}${po(plainCucTitle(r))}</div>
+        <div class="tvhd-meta vqv-star-row"><b>Sao:</b> ${stars}</div>
+        <div class="tvhd-meta vqv-star-row"><b>Liên hệ giữa các cung:</b> ${where}</div>
         <div class="tvhd-meta">${d}</div></div>`;
     };
 
@@ -2235,7 +2331,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       if (R.amduong.includes('Nữ') && hasStarsInCells(mt, ['Kình Dương']) && mt.some(c => c.chinh.includes('Thái Dương') && isHam('Thái Dương', c.idx))) extra.push('Nữ có Thái Dương hãm + Kình Dương: dạng Tomboy.');
       if (R.amduong.includes('Nam') && hasStarsInCells(mt, ['Đà La', 'Thiên Không|Thiên Hư'])) extra.push('Nam có Đà La + Thiên Không/Hư tại Mệnh/Thân: dạng chuyển giới nam sang nữ.');
       if (hasStarsInCells(mt, ['Thiên Đồng', 'Đại Hao|Tiểu Hao']) || hasStarsInCells(mt, ['Thiên Hình'])) extra.push('Có Thiên Đồng (thay đổi), Song Hao hoặc Thiên Hình (phẫu thuật) tại Mệnh/Thân: lưu ý yếu tố chuyển giới.');
-      addTo(res1, 'VII. Cách Cục Cộng Đồng LGBT Và Chuyển Giới', `<div class="tvhd-item tvhd-neutral"><div class="tvhd-ih">Chính tinh hãm địa (CNĐL/Cự Nhật) tại Mệnh/Thân</div><div class="tvhd-meta"><b>Sao:</b> ${hamList.join(', ')}</div><div class="tvhd-meta">Dấu hiệu của đồng tính theo TVHĐ (xét thêm hành sao không tương sinh với hành bản mệnh).</div>${extra.map(e => `<div class="tvhd-meta">• ${e}</div>`).join('')}</div>`);
+      addTo(res1, 'VII. Cách Cục Cộng Đồng LGBT Và Chuyển Giới', `<div class="tvhd-item tvhd-neutral"><div class="tvhd-ih">${sr('Chính tinh hãm địa (CNĐL/Cự Nhật) tại Mệnh/Thân')}${po('Nét tính cách &amp; bản sắc cá nhân nổi bật')}</div><div class="tvhd-meta vqv-star-row"><b>Sao:</b> ${hamList.join(', ')}</div><div class="tvhd-meta">Dấu hiệu của bản sắc giới đa dạng theo TVHĐ${sr(' (xét thêm hành sao không tương sinh với hành bản mệnh)')}.</div>${extra.map(e => `<div class="tvhd-meta vqv-star-row">• ${e}</div>`).join('')}</div>`);
     }
 
     const order = [G1, G2, G3, G4, G5, G6, 'VII. Cách Cục Cộng Đồng LGBT Và Chuyển Giới'];
@@ -2246,13 +2342,15 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     };
     const s1 = buildSection(res1), s2 = buildSection(res2);
 
-    const tabCachCuc =
-      `<div class="tvhd-warn">Phần Này Là Ghi Chú Cho Những Người Có Học Tử Vi, Hiểu Biết Cặn Kẽ, Không Dành Cho Người Không Hiểu, Dễ Gây Hiểu Lầm. Mục Này Chỉ Liệt Kê Máy Móc Theo Trình An Sao Để Người Học Tử Vi Chú Ý Mà Thôi. Không Phải Là Kết Luận</div>` +
-      `<div class="tvhd-meta" style="margin-bottom:8px">Một bộ sao chỉ được tính khi các sao nằm cùng cung hoặc ở các cung thấy nhau: tam hợp, xung chiếu, nhị hợp, lục hội (và giáp hai bên cung Mệnh/Thân). Sao nằm ở các cung không liên quan thì không thành cách cục.</div>` +
-      card(`Mục 1: Các bộ sao quanh ta – Mệnh, Tài, Quan, Phúc, Tật, Thiên Di và cung an Thân (${s1.total} mục)`,
+    const tabCachCucCore =
+      `<div class="vqv-star-row"><div class="tvhd-warn">Phần Này Là Ghi Chú Cho Những Người Có Học Tử Vi, Hiểu Biết Cặn Kẽ, Không Dành Cho Người Không Hiểu, Dễ Gây Hiểu Lầm. Mục Này Chỉ Liệt Kê Máy Móc Theo Trình An Sao Để Người Học Tử Vi Chú Ý Mà Thôi. Không Phải Là Kết Luận</div></div>` +
+      `<div class="tvhd-meta vqv-star-ref" style="margin-bottom:8px">Một bộ sao chỉ được tính khi các sao nằm cùng cung hoặc ở các cung thấy nhau: tam hợp, xung chiếu, nhị hợp, lục hội (và giáp hai bên cung Mệnh/Thân). Sao nằm ở các cung không liên quan thì không thành cách cục.</div>` +
+      `<div class="tvhd-meta vqv-plain-only" style="margin-bottom:8px">Tổng hợp các xu hướng đời sống nổi bật rút ra từ cấu trúc lá số (bật <i>"Đọc có giải thích về sao"</i> nếu bạn muốn xem chi tiết tên sao, cung chiếu và ghi chú học thuật).</div>` +
+      card(`${sr('Mục 1: Các bộ sao quanh ta – Mệnh, Tài, Quan, Phúc, Tật, Thiên Di và cung an Thân (' + s1.total + ' mục)')}${po('Mục 1: Các xu hướng tác động trực tiếp tới bản thân, sự nghiệp &amp; tài chính (' + s1.total + ' mục)')}`,
         s1.html || '<div class="tvhd-meta">Không có cách cục nào hình thành trong nhóm cung này.</div>', 'tvhd-c-green') +
-      card(`Mục 2: Các bộ sao hình thành ở những cung còn lại – Phụ Mẫu, Nô Bộc, Phu Thê, Điền, Tử Tức, Huynh Đệ... (${s2.total} mục)`,
+      card(`${sr('Mục 2: Các bộ sao hình thành ở những cung còn lại – Phụ Mẫu, Nô Bộc, Phu Thê, Điền, Tử Tức, Huynh Đệ... (' + s2.total + ' mục)')}${po('Mục 2: Các xu hướng ở gia đạo, bạn bè, hôn nhân &amp; nhà cửa (' + s2.total + ' mục)')}`,
         s2.html || '<div class="tvhd-meta">Không có cách cục nào hình thành ở nhóm cung này.</div>', 'tvhd-c-purple');
+    const tabCachCuc = tabCachCucCore + buildGlossaryHtml(tabCachCucCore, '🌟 Giải thích các sao trong mục Cách Cục');
 
     /* ---------- Sức khỏe ---------- */
     const lm = R.lunar.m, gioChi = R.gioChi;
@@ -2286,47 +2384,62 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         if (!st.includes(gq.star)) return;
         const sup = st.includes('Hỏa Tinh') || st.includes('Thiên Việt');
         const bad = isHam(gq.star, c.idx) || st.includes('Thiên Hư') || st.includes('Địa Kiếp') || st.includes('Hóa Kỵ') || st.includes('Triệt');
-        organNotes.push(`${gq.star} tại ${c.cungKey}: liên quan <b>${gq.organ}</b>.` + kl((sup ? '✅ Đi cùng Hỏa Tinh/Thiên Việt nên giác quan này nhạy bén hơn người. ' : '') + (bad ? '⚠ Đi cùng sao hãm/Hư/Kiếp/Kỵ/Triệt nên cần chăm sóc bộ phận này.' : '✅ Hoạt động ổn định.')));
+        organNotes.push(`${sr(gq.star + ' tại ' + c.cungKey + ': ')}${po('Cơ quan cần chú ý — ')}liên quan <b>${gq.organ}</b>.` + kl((sup ? `✅ ${sr('Đi cùng Hỏa Tinh/Thiên Việt nên ') }giác quan này nhạy bén hơn người. ` : '') + (bad ? `⚠ ${sr('Đi cùng sao hãm/Hư/Kiếp/Kỵ/Triệt nên ') }cần chăm sóc kỹ bộ phận này.` : '✅ Hoạt động ổn định.')));
       });
     });
 
     /* ================== TAB: KẾT LUẬN ================== */
     const sum = [];
-    const sumItem = (t, fact, plain) => sum.push(`<div class="tvhd-sum"><div class="tvhd-sh">${t}</div><div>${fact}</div>${plain ? kl(plain) : ''}</div>`);
-    sumItem('1. Mệnh – Thân', `Bản mệnh <b>${R.napAmMenh} (${R.hanhMenhTen})</b>. Mệnh tại ${menh.chi} (${menh.chinh.join(', ') || 'Vô chính diệu'}), Thân cư <b>${R.thanCung}</b> tại ${than.chi} (${than.chinh.join(', ') || 'Vô chính diệu'}). Nhóm sao: ${group.name}.`, group.plain);
-    if (om) sumItem('2. Điểm nhấn cấu trúc', om.fact, om.plain);
-    if (mGood.length) sumItem('3. Bộ sao tốt', mGood.map(m => `<b>${m.name}</b>`).join('; ') + '.', 'Nền tảng thuận lợi cho sự nghiệp, danh tiếng và tài chính.');
-    if (mBad.length) sumItem('4. Bộ sao cần lưu ý', mBad.map(m => `<b>${m.name}</b>`).join('; ') + '.', 'Nên cẩn trọng giấy tờ, pháp lý và giữ hòa khí trong các mối quan hệ.');
-    sumItem('5. Sức khỏe', `Sao Tử Vi (tượng trưng trái tim) tại ${tvCell.cungKey}${tvBad.length ? ', gặp ' + tvBad.join(', ') : ''}. Bộ cứu giải: ${hasDaiHongAn ? 'có' : 'không'}.`,
-      (tvBad.length ? '⚠ Cần chú ý tim mạch, huyết áp. ' : '✅ Nền tảng sinh lực vững. ') + (hasDaiHongAn ? 'Có bộ cứu giải che chở. ' : '') + (hasQSHT && kkMenhThan ? '⚠ Nên giữ gìn sức khỏe kỹ khi vào hạn xấu.' : ''));
-    const tabKetLuan = card('📌 Tổng kết ngắn gọn theo Tử Vi Hiện Đại', sum.join(''), 'tvhd-c-green');
+    const sumItem = (t, fact, plain, plainFact) => sum.push(
+      `<div class="tvhd-sum"><div class="tvhd-sh">${t}</div>` +
+      `<div class="vqv-star-ref">${fact}</div>` +
+      (plainFact ? `<div class="vqv-plain-only">${plainFact}</div>` : '') +
+      `${plain ? kl(plain) : ''}</div>`
+    );
+    sumItem('1. Mệnh – Thân',
+      `Bản mệnh <b>${R.napAmMenh} (${R.hanhMenhTen})</b>. Mệnh tại ${menh.chi} (${menh.chinh.join(', ') || 'Vô chính diệu'}), Thân cư <b>${R.thanCung}</b> tại ${than.chi} (${than.chinh.join(', ') || 'Vô chính diệu'}). Nhóm sao: ${group.name}.`,
+      group.plain,
+      `Bản mệnh <b>${R.napAmMenh} (${R.hanhMenhTen})</b>; trọng tâm hậu vận và môi trường trưởng thành gắn với <b>${R.thanCung}</b>.`);
+    if (om) sumItem('2. Điểm nhấn cấu trúc', om.fact, om.plain, 'Sự gắn kết tự nhiên giữa tính cách đầu đời và hướng phát triển hậu vận.');
+    if (mGood.length) sumItem('3. Bộ sao tốt', mGood.map(m => `<b>${m.name}</b>`).join('; ') + '.', 'Nền tảng thuận lợi cho sự nghiệp, danh tiếng và tài chính.', `Có <b>${mGood.length}</b> điểm sáng nổi bật giúp nâng đỡ công danh và tài vận.`);
+    if (mBad.length) sumItem('4. Bộ sao cần lưu ý', mBad.map(m => `<b>${m.name}</b>`).join('; ') + '.', 'Nên cẩn trọng giấy tờ, pháp lý và giữ hòa khí trong các mối quan hệ.', `Có <b>${mBad.length}</b> điểm lưu ý để chủ động phòng ngừa rủi ro.`);
+    sumItem('5. Sức khỏe',
+      `Sao Tử Vi (tượng trưng trái tim) tại ${tvCell.cungKey}${tvBad.length ? ', gặp ' + tvBad.join(', ') : ''}. Bộ cứu giải: ${hasDaiHongAn ? 'có' : 'không'}.`,
+      (tvBad.length ? '⚠ Cần chú ý tim mạch, huyết áp. ' : '✅ Nền tảng sinh lực vững. ') + (hasDaiHongAn ? 'Có quý nhân/bộ cứu giải che chở. ' : '') + (hasQSHT && kkMenhThan ? '⚠ Nên giữ gìn sức khỏe kỹ khi vào hạn xấu.' : ''),
+      `Đánh giá nền tảng thể lực, tim mạch và khả năng nâng đỡ sức khỏe: ${hasDaiHongAn ? 'có yếu tố bảo vệ tốt' : 'nên chủ động giữ nếp sinh hoạt điều độ'}.`);
+    const tabKetLuanCore = card('📌 Tổng kết ngắn gọn theo Tử Vi Hiện Đại', sum.join(''), 'tvhd-c-green');
+    const tabKetLuan = tabKetLuanCore + buildGlossaryHtml(tabKetLuanCore, '🌟 Giải thích các sao trong Kết Luận');
 
     /* ================== TAB: BỘ SAO ================== */
     const secHtml = (title, arr) => arr.length ? `<div class="tvhd-sec">${title} (${arr.length})</div>` + arr.map(m => `
       <div class="tvhd-item tvhd-${m.cat}">
-        <div class="tvhd-ih">${m.name}</div>
-        <div class="tvhd-meta"><b>Sao:</b> ${m.where}</div>
-        <div class="tvhd-meta"><b>Xuất hiện ở:</b> ${m.scope}</div>
-        <div class="tvhd-meta"><b>Nguồn:</b> ${m.ref}</div>
+        <div class="tvhd-ih">${sr(m.name)}${po(plainComboTitle(m))}</div>
+        <div class="tvhd-meta vqv-star-row"><b>Sao:</b> ${m.where}</div>
+        <div class="tvhd-meta vqv-star-row"><b>Xuất hiện ở:</b> ${m.scope}</div>
+        <div class="tvhd-meta vqv-star-row"><b>Nguồn:</b> ${m.ref}</div>
         ${kl(m.plain)}
       </div>`).join('') : '';
-    const tabBoSao = card(`Các bộ sao TVHĐ có trên lá số (${matched.length} bộ)`,
-      `<div class="tvhd-meta">Quét tại: Mệnh, Tài Bạch, Quan Lộc, Thiên Di, nhị hợp (${nhiHopMenh.cungKey}), 2 cung giáp (${giapTrai.cungKey}, ${giapPhai.cungKey}) và cung Thân (${than.cungKey}).</div>` +
-      (matched.length ? kl(`Tìm thấy <b>${mGood.length}</b> bộ tốt, <b>${mNeu.length}</b> đặc điểm nổi bật, <b>${mBad.length}</b> bộ cần lưu ý.`) : kl('Không có bộ sao đặc biệt nào trùng khớp.')) +
-      secHtml('✅ Bộ sao tốt', mGood) + secHtml('🔹 Đặc điểm nổi bật', mNeu) + secHtml('⚠ Bộ sao cần lưu ý', mBad));
+    const tabBoSaoCore = card(`${sr('Các bộ sao TVHĐ có trên lá số (' + matched.length + ' bộ)')}${po('Các đặc điểm nổi bật trên lá số (' + matched.length + ' điểm)')}`,
+      `<div class="tvhd-meta vqv-star-ref">Quét tại: Mệnh, Tài Bạch, Quan Lộc, Thiên Di, nhị hợp (${nhiHopMenh.cungKey}), 2 cung giáp (${giapTrai.cungKey}, ${giapPhai.cungKey}) và cung Thân (${than.cungKey}).</div>` +
+      `<div class="tvhd-meta vqv-plain-only">Tổng hợp những thế mạnh, nét tính cách và lưu ý thực tế xuất hiện trên lá số của bạn.</div>` +
+      (matched.length ? kl(`Tìm thấy <b>${mGood.length}</b> điểm thuận lợi, <b>${mNeu.length}</b> nét đặc trưng nổi bật, <b>${mBad.length}</b> điểm cần lưu ý.`) : kl('Không có tổ hợp đặc biệt nào trùng khớp.')) +
+      secHtml('✅ Điểm thuận lợi', mGood) + secHtml('🔹 Đặc điểm nổi bật', mNeu) + secHtml('⚠ Điểm cần lưu ý', mBad));
+    const tabBoSao = tabBoSaoCore + buildGlossaryHtml(tabBoSaoCore, '🌟 Giải thích các Bộ Sao TVHĐ');
 
     /* ================== TAB: SỨC KHỎE ================== */
-    const tabSucKhoe =
-      card('1. Sao Tử Vi – "trái tim" của lá số', ul([`Sao Tử Vi tại <b>${tvCell.cungKey} (${tvCell.chi})</b>, đi cùng: ${tvStars.join(', ')}.`]) +
-        kl(tvBad.length ? `⚠ Tử Vi gặp <b>${tvBad.join(', ')}</b>: cần chú ý tim mạch, huyết áp; tránh làm việc quá sức khi vào hạn xấu.` : '✅ Tử Vi sáng sủa, không bị Kiếp/Triệt/Hình/Kỵ xâm phạm: nền tảng sinh lực vững.')) +
-      card('2. Kiểm tra các cách cục thọ yểu & cứu giải', `<ul>
-          <li>Bộ cứu giải (Đại Hồng Ân / Quan Phúc): ${kl(hasDaiHongAn ? '✅ Có hội chiếu Mệnh/Thân: giúp hóa giải cách cục xấu và bệnh nặng.' : 'Chưa hội trực tiếp; nên làm việc thiện, tích phúc.')}</li>
-          <li>Quế Sứ Hoa Thương (tháng ${lm} ÂL, giờ ${gioChi}): ${kl(hasQSHT ? '⚠ Có dấu hiệu; nên giữ gìn sức khỏe, thận trọng khi vào hạn xấu.' : '✅ Không phạm cách này.')}</li>
-          <li>Linh Xương Đà Vũ / Kỵ Binh Xương Khúc: ${kl((hasLXDV ? '⚠ Có hội bộ Linh Xương Đà Vũ. ' : '') + (hasKBXK ? '⚠ Có hội bộ Kỵ Binh Xương Khúc. ' : '') + (!hasLXDV && !hasKBXK ? '✅ Không phạm cả hai cách.' : ''))}</li>
-          <li>Không – Kiếp tại Mệnh/Thân/Ách/Di: ${kl(kkMenhThan ? '⚠ Có Không/Kiếp: nên giữ sức khỏe khi qua vận Hỏa/Mộc hoặc vận có Kiếp/Sát.' : '✅ Không bị Không Kiếp ở các cung này: khá an toàn.')}</li>
-        </ul>` + kl('Các cách cục trên chỉ thật sự đáng ngại khi Mệnh, Thân, Ách bị Không Kiếp chiếu kèm chính tinh yếu và đi vào vận xấu.'), 'tvhd-c-blue') +
-      card('3. Giác quan & bộ phận cơ thể tại Mệnh – Thân – Tật Ách', organNotes.length ? ul([...new Set(organNotes)]) : kl('Không có dấu hiệu bất thường tại các sao giác quan.')) +
-      (getAllStars(tat).includes('Lộc Tồn') ? card('Lưu ý riêng', ul(['Lộc Tồn đóng tại Tật Ách.']) + kl('Dễ có bệnh mãn tính kéo dài cần kiên trì điều trị; nếu có thêm Bác Sĩ + Tứ Đức thì có duyên gặp thầy thuốc giỏi.')) : '');
+    const tabSucKhoeCore =
+      card(`${sr('1. Sao Tử Vi – "trái tim" của lá số')}${po('1. Nền tảng tim mạch &amp; sinh lực cốt lõi')}`,
+        `<ul><li class="vqv-star-ref">Sao Tử Vi tại <b>${tvCell.cungKey} (${tvCell.chi})</b>, đi cùng: ${tvStars.join(', ')}.</li></ul>` +
+        kl(tvBad.length ? `⚠ ${sr('Tử Vi gặp <b>' + tvBad.join(', ') + '</b>: ')}${po('<b>Lưu ý tim mạch &amp; huyết áp:</b> ')}cần chú ý nhịp tim, huyết áp; tránh làm việc quá sức khi vào hạn xấu.` : '✅ Nền tảng sinh lực vững, không bị xung kích bất lợi.'), '') +
+      card('2. Kiểm tra các yếu tố thọ yểu &amp; hóa giải', `<ul>
+          <li>${sr('Bộ cứu giải (Đại Hồng Ân / Quan Phúc): ')}${po('Quý nhân &amp; khả năng vượt qua bệnh tật: ')}${kl(hasDaiHongAn ? '✅ Có hội chiếu nâng đỡ: giúp hóa giải phần nào cách cục xấu và bệnh nặng.' : 'Chưa hội trực tiếp; nên làm việc thiện, tích phúc và khám sức khỏe định kỳ.')}</li>
+          <li>${sr(`Quế Sứ Hoa Thương (tháng ${lm} ÂL, giờ ${gioChi}): `)}${po('Nhịp biến cố sức khỏe đột ngột: ')}${kl(hasQSHT ? '⚠ Có dấu hiệu cần để tâm; nên giữ gìn sức khỏe, thận trọng khi vào hạn xấu.' : '✅ Không phạm cách này.')}</li>
+          <li>${sr('Linh Xương Đà Vũ / Kỵ Binh Xương Khúc: ')}${po('Độ bền tim mạch &amp; thể chất: ')}${kl((hasLXDV ? `⚠ Có dấu hiệu lưu ý về tim mạch và sức bền${sr(' (hội bộ Linh Xương Đà Vũ)')}. ` : '') + (hasKBXK ? `⚠ Cần phòng thay đổi thể trạng đột ngột${sr(' (hội bộ Kỵ Binh Xương Khúc)')}. ` : '') + (!hasLXDV && !hasKBXK ? '✅ Không phạm cả hai cách.' : ''))}</li>
+          <li>${sr('Không – Kiếp tại Mệnh/Thân/Ách/Di: ')}${po('Độ ổn định thể chất &amp; tinh thần: ')}${kl(kkMenhThan ? `⚠ ${sr('Có Không/Kiếp: ')}nên giữ gìn sức khỏe khi bước vào giai đoạn áp lực cao.` : '✅ Nền tảng khá an toàn.')}</li>
+        </ul>` + kl(`Các dấu hiệu trên chỉ đáng ngại khi thể trạng gốc yếu và đi vào hạn xấu${sr(' (Mệnh, Thân, Ách bị Không Kiếp chiếu kèm chính tinh yếu)')}.`), 'tvhd-c-blue') +
+      card('3. Giác quan &amp; bộ phận cơ thể cần chăm sóc', organNotes.length ? ul([...new Set(organNotes)]) : kl('Không có dấu hiệu bất thường tại các giác quan trọng yếu.')) +
+      (getAllStars(tat).includes('Lộc Tồn') ? card('Lưu ý riêng', ul([`<span class="vqv-star-ref">Lộc Tồn đóng tại Tật Ách.</span><span class="vqv-plain-only">Xu hướng bệnh mãn tính cần theo dõi đều đặn.</span>`]) + kl(`Dễ có bệnh mãn tính kéo dài cần kiên trì điều trị${sr('; nếu có thêm Bác Sĩ + Tứ Đức thì có duyên gặp thầy thuốc giỏi')}.`)) : '');
+    const tabSucKhoe = tabSucKhoeCore + buildGlossaryHtml(tabSucKhoeCore, '🌟 Giải thích các sao về Sức Khỏe');
 
     /* ================== TAB: HÔN NHÂN ================== */
     const rawOrder = ['Phu Thê', 'Quan Lộc', 'Tài Bạch', 'Phúc Đức', 'Thiên Di'];
@@ -2334,7 +2447,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     let doi = 1;
     rawOrder.forEach(cName => {
       if (menh.idx !== than.idx && R.thanCung === cName) {
-        spouse.push(`Cung <b>${cName}</b> là cung Thân của bạn nên bỏ qua, chuyển sang cung kế tiếp.`);
+        spouse.push(`${sr('Cung <b>' + cName + '</b> là cung Thân của bạn nên bỏ qua, chuyển sang cung kế tiếp.')}${po('Giai đoạn gắn với bản thân (' + cName + ') được xét chuyển tiếp sang nhịp kế.')}`);
         return;
       }
       const cObj = byKey[cName], st = getAllStars(cObj);
@@ -2342,22 +2455,23 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const taHuu = hasStarsInCells(tpc, ['Tả Phụ|Hữu Bật']);
       const bad = st.filter(s => ['Triệt','Cô Thần','Quả Tú','Đà La','Địa Kiếp','Địa Không','Hóa Kỵ','Phi Liêm','Phục Binh'].includes(s));
       const good = st.filter(s => ['Lộc Tồn','Hóa Lộc','Hóa Quyền','Thiên Tướng','Thiên Phủ','Tử Vi','Thái Âm','Thái Dương','Thiên Đồng','Thiên Lương'].includes(s));
-      const label = taHuu ? `Đời ${doi} và ${doi + 1} (nhân đôi do có Tả/Hữu)` : `Đời ${doi}`;
+      const label = taHuu ? `Đời ${doi} và ${doi + 1}${sr(' (nhân đôi do có Tả/Hữu)')}` : `Đời ${doi}`;
       doi += taHuu ? 2 : 1;
       const concl = [];
-      concl.push(bad.length ? `⚠ Có ${bad.join(', ')}: ${bad.includes('Cô Thần') || bad.includes('Quả Tú') ? 'nên chọn người hay đi xa vì công việc hoặc chênh lệch tuổi để hóa giải' : 'dễ biến động nếu kết hôn sớm'}.` : '✅ Cung ổn định, duyên bền.');
-      if (good.length) concl.push(`✅ Có sao tốt: ${good.join(', ')}.`);
-      if (hasStarsInCells(tpc, ['Thiên Khôi','Phục Binh'])) concl.push('Có Khôi + Phục: dễ chia tay rồi quay lại với người cũ.');
-      spouse.push(`<b>${label} – cung ${cName} (${cObj.can} ${cObj.chi}):</b> chính tinh ${cObj.chinh.join(', ') || 'Vô chính diệu'}.` + kl(concl.join(' ')));
+      concl.push(bad.length ? `⚠ ${sr('Có ' + bad.join(', ') + ': ')}${bad.includes('Cô Thần') || bad.includes('Quả Tú') ? 'nên chọn người hay đi xa vì công việc hoặc chênh lệch tuổi để hóa giải' : 'dễ biến động nếu kết hôn sớm'}.` : '✅ Cung ổn định, duyên bền.');
+      if (good.length) concl.push(`✅ ${sr('Có sao tốt: ' + good.join(', ') + '.')}${po('Có yếu tố nâng đỡ giúp quan hệ thêm bền vững.')}`);
+      if (hasStarsInCells(tpc, ['Thiên Khôi','Phục Binh'])) concl.push(`${sr('Có Khôi + Phục: ')}${po('Dễ có duyên quay lại: ')}dễ chia tay rồi quay lại với người cũ.`);
+      spouse.push(`<b>${label}</b> ${sr('– cung ' + cName + ' (' + cObj.can + ' ' + cObj.chi + '): chính tinh ' + (cObj.chinh.join(', ') || 'Vô chính diệu') + '.')}` + kl(concl.join(' ')));
     });
-    const tabHonNhan =
-      card('1. Xét các cung Phu Thê theo thứ tự', `<div class="tvhd-meta">Thứ tự: Phu Thê → Quan Lộc → Tài Bạch → Phúc Đức → Thiên Di. Cung đầu tốt thì gắn bó lâu dài; cung trước xấu dẫn đến chia lìa mới xét cung kế. Cung trùng cung Thân thì bỏ qua; cung có Tả/Hữu thì tính thêm một đời.</div>` + ul(spouse)) +
+    const tabHonNhanCore =
+      card('1. Diễn biến nhân duyên &amp; các chặng hôn nhân', `<div class="tvhd-meta vqv-star-ref">Thứ tự: Phu Thê → Quan Lộc → Tài Bạch → Phúc Đức → Thiên Di. Cung đầu tốt thì gắn bó lâu dài; cung trước xấu dẫn đến chia lìa mới xét cung kế. Cung trùng cung Thân thì bỏ qua; cung có Tả/Hữu thì tính thêm một đời.</div><div class="tvhd-meta vqv-plain-only">Nếu nhịp đầu ổn định thì gắn bó lâu dài; chỉ khi có biến cố chia ly mới xét tiếp sang các chặng sau.</div>` + ul(spouse)) +
       card('2. Đặc điểm tình cảm', ul([
-        `Cung Phu Thê tại ${phuThe.chi} (hành ${HANH_CUNG[phuThe.idx]}).` + kl(['Thìn','Tuất','Sửu','Mùi'].includes(phuThe.chi) ? 'Duyên đến chậm, nhưng đã lấy nhau thì rất khó bỏ nhau.' : 'Nhân duyên đến nhanh và năng động.'),
-        hasStarsInCells([menh, than, tat], ['Kình Dương|Đà La', 'Đại Hao']) ? 'Có Kình/Đà + Đại Hao tại Mệnh/Thân/Tật.' + kl('Nhu cầu tình cảm và sinh lực rất mạnh.') : '',
-        hasStarsInCells([menh, than, phuThe], ['Đào Hoa', 'Kình Dương']) ? 'Có Đào Hoa + Kình Dương.' + kl('Sức hút giới tính cao, ngoại hình dễ gây chú ý.') : '',
-        hasStarsInCells(bayCungTrongDiem, ['Thiên Tướng|Tướng Quân', 'Đào Hoa', 'Hỏa Tinh']) ? 'Có Tướng + Đào + Hỏa.' + kl('Giàu cảm xúc, dễ rung động bởi tiếng sét ái tình.') : ''
+        `${sr('Cung Phu Thê tại ' + phuThe.chi + ' (hành ' + HANH_CUNG[phuThe.idx] + ').')}${po('<b>Nhịp nhân duyên:</b>')}` + kl(['Thìn','Tuất','Sửu','Mùi'].includes(phuThe.chi) ? 'Duyên đến chậm, nhưng đã lấy nhau thì rất khó bỏ nhau.' : 'Nhân duyên đến nhanh và năng động.'),
+        hasStarsInCells([menh, than, tat], ['Kình Dương|Đà La', 'Đại Hao']) ? `${sr('Có Kình/Đà + Đại Hao tại Mệnh/Thân/Tật.')}${po('<b>Sinh lực &amp; cảm xúc:</b>')}` + kl('Nhu cầu tình cảm và sinh lực rất mạnh.') : '',
+        hasStarsInCells([menh, than, phuThe], ['Đào Hoa', 'Kình Dương']) ? `${sr('Có Đào Hoa + Kình Dương.')}${po('<b>Sức hút cá nhân:</b>')}` + kl('Sức hút giới tính cao, ngoại hình dễ gây chú ý.') : '',
+        hasStarsInCells(bayCungTrongDiem, ['Thiên Tướng|Tướng Quân', 'Đào Hoa', 'Hỏa Tinh']) ? `${sr('Có Tướng + Đào + Hỏa.')}${po('<b>Tình cảm bất ngờ:</b>')}` + kl('Giàu cảm xúc, dễ rung động bởi tiếng sét ái tình.') : ''
       ].filter(Boolean)), 'tvhd-c-purple');
+    const tabHonNhan = tabHonNhanCore + buildGlossaryHtml(tabHonNhanCore, '🌟 Giải thích các sao về Hôn Nhân');
 
     return { cachcuc: tabCachCuc, ketluan: tabKetLuan, bosao: tabBoSao, suckhoe: tabSucKhoe, honnhan: tabHonNhan };
   }
@@ -2431,7 +2545,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         <div class="tvhd-title">🌟 Luận Giải Tử Vi Hiện Đại</div>
         <div class="tvhd-sub" id="tvhd-sub-info"></div>
       </div>
-      <div class="tvhd-legend">Chữ đen: lý thuyết &amp; số liệu · <b>Chữ xanh: kết luận, giải nghĩa dễ hiểu</b></div>
+      <div class="tvhd-legend vqv-star-ref">Chữ đen: lý thuyết &amp; số liệu sao · <b>Chữ xanh: kết luận, giải nghĩa dễ hiểu</b></div>
+      <div class="tvhd-legend vqv-plain-only"><b>Chế độ Đọc suôn:</b> Tập trung vào diễn giải thực tế; bật <i>"Đọc có giải thích về sao"</i> phía trên để xem đầy đủ tên sao &amp; chú giải.</div>
       <div class="tvhd-tabs" id="tvhd-tabs">
         ${TABS.map(t => `<button type="button" class="tvhd-tab${t[0] === activeTab ? ' active' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}
       </div>
@@ -2452,6 +2567,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   function renderTab() {
     const box = document.getElementById('tvhd-content');
     if (box) box.innerHTML = `<div class="tvhd-body">${currentData[activeTab] || 'Đang cập nhật...'}</div>`;
+    if (window.VQV && typeof window.VQV.ensureReadModeBar === 'function') {
+      window.VQV.ensureReadModeBar();
+    }
   }
 
   function refreshTVHD() {
@@ -2475,6 +2593,13 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
   window.__TVHD_build = buildTVHD;
   document.addEventListener('tv:render', refreshTVHD);
+  // Đồng bộ lại khối chú giải sao khi vqv_shared.js phát sự kiện đổi chế độ đọc
+  document.addEventListener('vqv:readmodechange', function () {
+    if (window.TV_R && window.TV_R.cells) {
+      currentData = buildTVHD(window.TV_R);
+      renderTab();
+    }
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(refreshTVHD, 150));
   else setTimeout(refreshTVHD, 150);
 })();

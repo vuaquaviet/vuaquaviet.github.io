@@ -36,6 +36,8 @@
     ['Thiên Lương', 'Tử Vi', 'Tả Phụ', 'Vũ Khúc'],
     ['Phá Quân', 'Cự Môn', 'Thái Âm', 'Tham Lang']
   ];
+  var TUHOA_PHO = TUHOA_LUONG.slice();
+  TUHOA_PHO[6] = ['Thái Dương', 'Vũ Khúc', 'Thái Âm', 'Thiên Đồng'];
   var HOA_LABELS = ['Lộc', 'Quyền', 'Khoa', 'Kỵ'];
   var HOA_CODES = ['A', 'B', 'C', 'D'];
 
@@ -101,6 +103,10 @@
 
   function m12(n) {
     return ((n % 12) + 12) % 12;
+  }
+
+  function m10(n) {
+    return ((n % 10) + 10) % 10;
   }
 
   function getNhiHopIdx(idx) {
@@ -1664,7 +1670,110 @@
       ? +chart.raw.lunar.y
       : ((chart.nx && chart.tuoi) ? (chart.nx - chart.tuoi + 1) : null);
     var curY = +(chart.nx || 2026);
+    var effBirthY = birthY || (curY - 30);
     var hasSongHaoMenh = (getCellStars(menhCell).indexOf('Đại Hao') !== -1 || getCellStars(menhCell).indexOf('Tiểu Hao') !== -1);
+
+    // Chắt lọc điểm nền Cung Phu Thê (tham chiếu doso_engine.js & doso_12_cung_engine.js)
+    function clamp598(v) {
+      return Math.max(5, Math.min(98, Math.round(v)));
+    }
+    function hasTuHoaCode(cell, code) {
+      return !!(cell && Array.isArray(cell.tuHoa) && cell.tuHoa.some(function (t) { return t.code === code; }));
+    }
+    function hasCellStar(cell, st) {
+      return !!(cell && getCellStars(cell).indexOf(st) !== -1);
+    }
+    function hasCellAny(cell, arr) {
+      for (var ai = 0; ai < arr.length; ai++) {
+        if (hasCellStar(cell, arr[ai])) return true;
+      }
+      return false;
+    }
+
+    var thanCell = chart.cells[chart.thanIdx] || menhCell;
+    var dienCell = chart.keyMap['Điền Trạch'] || menhCell;
+    var noCell = chart.keyMap['Nô Bộc'] || menhCell;
+    var phoiIdx = phoiCell.idx;
+    var phoiOppIdx = m12(phoiIdx + 6);
+    var menhIdx = menhCell.idx;
+    var menhOppIdx = m12(menhIdx + 6);
+    var dienIdx = dienCell.idx;
+    var phucIdx = phucCell ? phucCell.idx : menhIdx;
+    var nhiHopPhuIdx = getNhiHopIdx(phoiIdx);
+
+    var starIdx = {};
+    for (var si = 0; si < 12; si++) {
+      var scCell = chart.cells[si];
+      (scCell.chinh || []).forEach(function (st) { starIdx[st] = scCell.idx; });
+      (scCell.phu || []).forEach(function (st) { starIdx[st] = scCell.idx; });
+    }
+
+    var nienTH = (chart.nienTH && chart.nienTH.length === 4) ? chart.nienTH : [];
+    var nLocIdx = nienTH[0] ? starIdx[nienTH[0]] : undefined;
+    var nKhoaIdx = nienTH[2] ? starIdx[nienTH[2]] : undefined;
+    var nKyIdx = nienTH[3] ? starIdx[nienTH[3]] : undefined;
+
+    var phoiPhi = getPhiList(chart, phoiIdx);
+    var menhPhi = getPhiList(chart, menhIdx);
+    var noPhi = getPhiList(chart, noCell.idx);
+    var dienPhi = getPhiList(chart, dienIdx);
+    var phoiTuKy = hasTuHoaCode(phoiCell, 'D');
+
+    var hasTaPhuPh = !!phoiSc.selfSet['Tả Phụ'];
+    var hasHuuBatPh = !!phoiSc.selfSet['Hữu Bật'];
+    var taHuuTptcPh = !!(phoiSc.tptcSet['Tả Phụ'] && phoiSc.tptcSet['Hữu Bật']);
+    var huuBatDonPhu = hasHuuBatPh && !hasTaPhuPh && !taHuuTptcPh && !phoiCell.triet;
+    var trietHuuBat = hasHuuBatPh && !!phoiCell.triet;
+    var phuSatTuanChe = !!(phoiCell.tuan && hasCellAny(phoiCell, ['Thất Sát', 'Phá Quân']));
+    var phuVcd = !phoiCell.chinh || phoiCell.chinh.length === 0;
+    var phuBrokenHeavy = phoiTuKy ||
+      (nKyIdx === phoiIdx && !phoiSc.selfSet['Lộc Tồn'] && !phuSatTuanChe) ||
+      !!phoiSc.selfSet['Địa Không'] || !!phoiSc.selfSet['Địa Kiếp'] ||
+      (!!phoiCell.triet && !phuVcd && !trietHuuBat) || huuBatDonPhu ||
+      countInSet(phoiSc.selfSet, ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Thiên Hình', 'Phi Liêm']) >= 2;
+
+    var ruleScore = 64;
+    if (!phuBrokenHeavy && hasAny(phoiSc.selfSet, ['Thiên Phủ', 'Thiên Lương', 'Thiên Đồng', 'Thái Dương', 'Thái Âm', 'Tử Vi'])) {
+      ruleScore += 7;
+    }
+    if (!phuVcd && hasAny(phoiSc.selfSet, ['Phá Quân', 'Thất Sát', 'Vũ Khúc']) &&
+        !hasAny(phoiSc.selfSet, ['Lộc Tồn', 'Hóa Khoa', 'Hóa Lộc']) && !phuSatTuanChe) {
+      ruleScore -= 6;
+    }
+    if (phoiSc.selfSet['Văn Xương'] && phoiSc.selfSet['Văn Khúc']) ruleScore += 9;
+    else if (phoiSc.tptcSet['Văn Xương'] || phoiSc.tptcSet['Văn Khúc']) ruleScore += 5;
+    if (phoiSc.tptcSet['Ân Quang'] || phoiSc.tptcSet['Thiên Quý'] || phoiSc.tptcSet['Hóa Khoa']) ruleScore += 5;
+    if (phoiSc.tptcSet['Hóa Lộc'] || phoiSc.tptcSet['Lộc Tồn']) ruleScore += 4;
+
+    if (phoiTuKy) ruleScore -= 8;
+    if (nKyIdx === phoiIdx && !phoiSc.selfSet['Lộc Tồn'] && !phuSatTuanChe) ruleScore -= 8;
+    if (phoiPhi.length === 4 && (phoiPhi[0].to === menhIdx || phoiPhi[0].to === dienIdx || phoiPhi[2].to === menhIdx)) ruleScore += 5;
+    if (phoiPhi.length === 4 && (phoiPhi[3].to === menhOppIdx || phoiPhi[3].to === dienIdx)) ruleScore -= 6;
+    // Trục 1-6 Phu–Điền phát Kỵ xung chiếu trục Mệnh–Phu (trừ khi Mệnh Đế Lộc giải)
+    if (dienPhi.length === 4 && (dienPhi[3].to === menhOppIdx || dienPhi[3].to === phoiOppIdx) &&
+        !(hasCellStar(menhCell, 'Tử Vi') && hasCellStar(menhCell, 'Lộc Tồn'))) {
+      ruleScore -= 6;
+    }
+    if (menhPhi.length === 4 && menhPhi[3].to === phoiOppIdx) ruleScore -= 7;
+    if (noPhi.length === 4 && (noPhi[3].to === phoiIdx || noPhi[3].to === phoiOppIdx)) ruleScore -= 6;
+    if (nLocIdx === phoiIdx || nLocIdx === dienIdx || nKhoaIdx === phoiIdx) ruleScore += 5;
+
+    if (huuBatDonPhu) ruleScore -= 11;
+    else if (phoiCell.triet && !phuVcd && !trietHuuBat) ruleScore -= 7;
+    else if (phoiCell.tuan && !(phoiSc.selfSet['Thiên Tướng'] && !phuBrokenHeavy) && !phuSatTuanChe) ruleScore -= 4;
+    if (menhCell.triet) ruleScore -= 5;
+    if (phoiSc.selfSet['Thiên Tướng'] && (phoiCell.triet || phoiSc.selfSet['Địa Không'] || phoiSc.selfSet['Thiên Không'])) ruleScore -= 8;
+    if (phoiSc.selfSet['Địa Không'] || phoiSc.selfSet['Địa Kiếp']) ruleScore -= 7;
+    if (phoiSc.selfSet['Cô Thần'] || phoiSc.selfSet['Quả Tú'] || menhCell.idx === phoiIdx) {
+      ruleScore -= (phoiSc.selfSet['Vũ Khúc'] || hasSoAiGia) ? 8 : 3;
+    } else if (hasSoAiGia) {
+      ruleScore -= 7;
+    }
+    if (phoiSc.selfSet['Phi Liêm'] || (menhCell.phu && menhCell.phu.indexOf('Phi Liêm') !== -1)) ruleScore -= 5;
+    if (phoiSc.selfSet['Đà La'] && (phoiSc.tptcSet['Hóa Kỵ'] || phoiSc.tptcSet['Thiên Hình'])) ruleScore -= 7;
+    if (chart.thanIdx === phoiIdx) ruleScore += (phuBrokenHeavy ? -7 : 4);
+    if (phucCell && (hasCellStar(phucCell, 'Địa Kiếp') || hasCellStar(phucCell, 'Hóa Kỵ') || phucCell.triet)) ruleScore -= 5;
+    var ruleLoveScore = clamp598(ruleScore);
 
     function findChiIdx(chiStr) {
       var s = String(chiStr || '').trim().toLowerCase();
@@ -1676,108 +1785,718 @@
       return -1;
     }
 
-    function pickTieuHanYears(thIdx) {
-      if (thIdx < 0) return [];
-      var hits = [];
-      var minY = birthY ? Math.max(curY - 1, birthY + 17) : (curY - 1);
-      var maxY = birthY ? Math.min(curY + 35, birthY + 74) : (curY + 35);
-      for (var y = minY; y <= maxY; y++) {
-        if (m12(y - 4) === thIdx) hits.push(y);
+    function findTieuHanIdx(lyz) {
+      var targetChi = CHI[lyz].toUpperCase();
+      for (var ti = 0; ti < chart.cells.length; ti++) {
+        var cChi = String(chart.cells[ti].tieuHanChi || '').trim().toUpperCase().replace(/Ị/g, 'Ỵ');
+        if (cChi === targetChi || (targetChi === 'TỴ' && cChi === 'TỊ')) return chart.cells[ti].idx;
       }
-      if (hits.length < 2) {
-        hits = [];
-        for (var y2 = curY - 1; y2 <= curY + 35; y2++) {
-          if (m12(y2 - 4) === thIdx) hits.push(y2);
-        }
-      }
-      return hits.slice(0, 2);
+      return lyz;
     }
 
-    function formatYearAgeList(years) {
-      return years.map(function (y, idxY) {
-        var agePart = birthY ? (' (' + (y - birthY + 1) + ' tuổi)') : '';
-        return (idxY === 0 ? 'Năm ' : '') + y + agePart;
+    // Hiển thị rõ năm, tuổi âm lịch và % riêng của từng năm
+    function formatYearAgeList(recs) {
+      return recs.map(function (r, idxY) {
+        var agePart = birthY ? (r.tuoiAl + ' tuổi · ' + r.yrScore + '%') : (r.yrScore + '%');
+        return (idxY === 0 ? 'Năm ' : '') + r.year + ' (' + agePart + ')';
       }).join(', ');
     }
 
-    // Sắp xếp cung theo đại vận tăng dần, ưu tiên giai đoạn thực tế <= 85 tuổi
+    // 1. Chấm điểm từng Đại vận thực tế (aStart > 0 && aStart <= 85, sắp tăng dần)
     var sortedCells = chart.cells.slice().sort(function (a, b) {
       return (+a.aStart || 0) - (+b.aStart || 0);
     });
-    var practicalDvCells = sortedCells.filter(function (dc) {
+    var practicalAll = sortedCells.filter(function (dc) {
       return typeof dc.aStart === 'number' && dc.aStart > 0 && dc.aStart <= 85;
     });
-    var dvPool = practicalDvCells.length ? practicalDvCells : sortedCells;
+    var practicalAdult = practicalAll.filter(function (dc) {
+      return (dc.aStart + 9) >= 17;
+    });
+    var dvPool = practicalAdult.length >= 4 ? practicalAdult : (practicalAll.length ? practicalAll : sortedCells);
 
-    var keyDaiVan = [];
-    var seenDv = {};
-    var hasPhiLiemDv = false;
-    for (var j = 0; j < dvPool.length; j++) {
-      var dc = dvPool[j];
+    var catDvStars = ['Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Thanh Long', 'Long Trì', 'Phượng Các', 'Ân Quang', 'Thiên Quý', 'Hóa Lộc', 'Hóa Khoa', 'Lộc Tồn'];
+    var tuoiXem = +(chart.tuoi || (curY - effBirthY + 1));
+
+    var dvScoredList = dvPool.map(function (dc) {
       var dSc = makeScope(chart, dc.idx);
-      if (dc.idx === phoiCell.idx || dSc.selfSet['Phi Liêm'] || dSc.selfSet['Cô Thần'] || dSc.selfSet['Quả Tú'] || dSc.selfSet['Đà La']) {
-        if (seenDv[dc.cungKey]) continue;
-        seenDv[dc.cungKey] = true;
-        var hangStr = dc.hang || (dc.aStart + '–' + (dc.aStart + 9));
-        var dvReason = 'lưu ý giữ gìn hòa khí tình cảm.';
-        if (hasSongHaoMenh && dSc.selfSet['Phi Liêm']) {
-          hasPhiLiemDv = true;
-          dvReason = 'Mệnh có Song Hao gặp Phi Liêm, cần chủ động giao tiếp cởi mở để giữ hòa khí tình cảm.';
+      var dPhi = getPhiList(chart, dc.idx);
+      var baseScore = 60 + 0.35 * (ruleLoveScore - 60);
+      var delta = 0;
+      var goodTags = [];
+      var warnTags = [];
+
+      var isSensitive = (dc.idx === phoiIdx || dc.idx === phucIdx || dc.idx === dienIdx || dc.idx === menhIdx || dc.idx === thanCell.idx);
+      var catHits = catDvStars.filter(function (s) { return !!dSc.tptcSet[s]; });
+      if (catHits.length >= 2) {
+        delta += Math.min(14, 3 + catHits.length * 2.2);
+        goodTags.push('hội ' + catHits.slice(0, 3).join(', '));
+      }
+      if (hasAny(dSc.selfSet, ['Tử Vi', 'Thiên Phủ', 'Thiên Tướng']) && !dc.triet && !dSc.tptcSet['Địa Không'] && !dSc.tptcSet['Địa Kiếp']) {
+        delta += 5;
+        goodTags.push('Tử/Phủ/Tướng vững');
+      }
+
+      if (dSc.tptcSet['Cô Thần'] || dSc.tptcSet['Quả Tú']) {
+        delta -= (dSc.selfSet['Vũ Khúc'] ? 13 : 8);
+        warnTags.push(dSc.selfSet['Vũ Khúc'] ? 'Vũ Khúc Cô Quả' : 'Cô Quả');
+      }
+      if (dSc.selfSet['Phi Liêm'] || dSc.tptcSet['Phi Liêm']) {
+        delta -= (dSc.selfSet['Phi Liêm'] ? 9 : 5);
+        warnTags.push('Phi Liêm');
+      }
+      if ((dSc.tptcSet['Phá Quân'] || dSc.tptcSet['Thất Sát']) && (dSc.tptcSet['Địa Không'] || dSc.tptcSet['Địa Kiếp'])) {
+        delta -= 12;
+        warnTags.push('Sát Phá gặp Không Kiếp');
+      }
+      if ((dSc.tptcSet['Cự Môn'] || dSc.tptcSet['Thái Âm']) && dSc.tptcSet['Hóa Kỵ'] && (dSc.tptcSet['Thai Phụ'] || dSc.tptcSet['Phong Cáo'])) {
+        delta -= 11;
+        warnTags.push('Cáo Phụ Kỵ dễ bất đồng');
+      }
+      if (dSc.selfSet['Thiên Tướng'] && (dc.triet || dSc.tptcSet['Địa Không'] || dSc.tptcSet['Thiên Không'])) {
+        delta -= 11;
+        warnTags.push('Thiên Tướng ngộ Triệt/Không');
+      }
+      if (dSc.tptcSet['Đại Hao'] && (dSc.tptcSet['Tuế Phá'] || dSc.tptcSet['Thiên Hư'])) {
+        delta -= 7;
+        warnTags.push('Hao Hư Tuế');
+      }
+      if (dSc.tptcSet['Đà La'] && dSc.tptcSet['Hóa Kỵ'] && dSc.tptcSet['Thiên Hình']) {
+        delta -= 10;
+        warnTags.push('Đà Kỵ Hình');
+      }
+
+      if (dPhi.length === 4) {
+        if ([phoiIdx, menhIdx, dienIdx].indexOf(dPhi[0].to) !== -1 || [phoiIdx, menhIdx, dienIdx].indexOf(dPhi[2].to) !== -1) {
+          delta += 7;
+          goodTags.push('phi Lộc/Khoa về trục Phu–Mệnh–Điền');
         }
-        if (birthY && typeof dc.aStart === 'number' && dc.aStart > 0) {
-          var yStart = birthY + dc.aStart - 1;
-          var yEnd = yStart + 9;
-          keyDaiVan.push('Năm ' + yStart + '–' + yEnd + ' (' + hangStr + ' tuổi) tại ' + dc.cungKey + ': ' + dvReason);
-        } else {
-          keyDaiVan.push('Đại vận ' + hangStr + ' tuổi tại ' + dc.cungKey + ' (' + dc.chi + '): ' + dvReason);
+        if ([phoiIdx, phoiOppIdx, dienIdx, menhIdx, phucIdx].indexOf(dPhi[3].to) !== -1) {
+          delta -= 10;
+          warnTags.push('phi Kỵ chạm ' + chart.cells[dPhi[3].to].cungKey);
         }
       }
+      if (hasTuHoaCode(dc, 'D')) {
+        delta -= 8;
+        warnTags.push('Tự Hóa Kỵ');
+      }
+      if (isSensitive) {
+        delta *= 1.25;
+      }
+
+      // Phối hợp 60% dsLove + 40% ntLoveEst (khớp /do-so-12-cung & tuvi_unified_core domains.love.netBias)
+      var dsLove = clamp598(baseScore + delta);
+      var dvKkCount = countInSet(dSc.tptcSet, ['Địa Không', 'Địa Kiếp']);
+      var hasDaoHongHyDv = !!(dSc.tptcSet['Đào Hoa'] || dSc.tptcSet['Hồng Loan'] || dSc.tptcSet['Thiên Hỷ']);
+      var hasCoQuaDv = !!(dSc.tptcSet['Cô Thần'] || dSc.tptcSet['Quả Tú']);
+      var hasSatPhaKinhHinhDv = (!!dSc.selfSet['Phá Quân'] || !!dSc.selfSet['Thất Sát']) &&
+        (!!dSc.selfSet['Kình Dương'] || !!dSc.selfSet['Đà La'] || !!dSc.selfSet['Thiên Hình'] || dvKkCount > 0);
+      var hasCuAmKyDv = (!!dSc.tptcSet['Cự Môn'] || !!dSc.tptcSet['Thái Âm']) && !!dSc.tptcSet['Hóa Kỵ'];
+      var hasTuongTrietDv = !!dSc.selfSet['Thiên Tướng'] && (!!dc.triet || !!dSc.tptcSet['Địa Không'] || !!dSc.tptcSet['Thiên Không']);
+      var dvPhiLocTo = dPhi.length === 4 ? dPhi[0].to : -1;
+      var dvPhiKyTo = dPhi.length === 4 ? dPhi[3].to : -1;
+      var loveGoodCnt = (hasDaoHongHyDv ? 1 : 0) +
+        ([phoiIdx, menhIdx, phucIdx].indexOf(dvPhiLocTo) !== -1 ? 1 : 0) +
+        (dSc.tptcSet['Hóa Khoa'] ? 1 : 0);
+      var loveBadCnt = (hasCoQuaDv ? 1 : 0) +
+        (hasSatPhaKinhHinhDv ? 1 : 0) +
+        (hasCuAmKyDv ? 1 : 0) +
+        (hasTuongTrietDv ? 1 : 0) +
+        ((dvPhiKyTo === phoiIdx || dvPhiKyTo === phoiOppIdx) ? 1 : 0);
+      var loveNetBias = loveGoodCnt - loveBadCnt;
+      var ntLoveEst = clamp598(60 + 0.30 * (ruleLoveScore - 58) + loveNetBias * 6);
+      var dvScore = clamp598(Math.round(0.60 * dsLove + 0.40 * ntLoveEst));
+      var dvRisk = clamp598(100 - dvScore);
+      var aStart = +dc.aStart || 1;
+      var aEnd = aStart + 9;
+      var yStart = effBirthY + aStart - 1;
+      var yEnd = yStart + 9;
+      var hangStr = dc.hang || (aStart + '–' + aEnd);
+      var isCurrentDv = !!(dc.isDH || (tuoiXem >= aStart && tuoiXem <= aEnd));
+
+      return {
+        dc: dc,
+        idx: dc.idx,
+        cungKey: dc.cungKey,
+        chi: dc.chi,
+        aStart: aStart,
+        aEnd: aEnd,
+        yStart: yStart,
+        yEnd: yEnd,
+        hang: hangStr,
+        dvScore: dvScore,
+        dvRisk: dvRisk,
+        isOver65: dvScore > 65,
+        isCurrentDv: isCurrentDv,
+        isPhoi: dc.idx === phoiIdx || dc.idx === phoiOppIdx,
+        goodTags: goodTags,
+        warnTags: warnTags
+      };
+    });
+
+    // Bộ lọc NGHIÊM NGẶT: lấy TẤT CẢ ĐV trong dvPool có dvScore > 65 (Tốt) hoặc dvScore < 45 (Xấu) — không giới hạn cứng < 4
+    var selectedDvs = dvScoredList.filter(function (d) { return d.dvScore > 65 || d.dvScore < 45; });
+    if (!selectedDvs.length && dvScoredList.length) {
+      // Fallback chỉ kích hoạt khi cả lá số không có ĐV nào > 65% hay < 45%
+      var byHighDv = dvScoredList.slice().sort(function (a, b) { return (b.dvScore - a.dvScore) || (a.aStart - b.aStart); });
+      var byLowDv = dvScoredList.slice().sort(function (a, b) { return (a.dvScore - b.dvScore) || (a.aStart - b.aStart); });
+      selectedDvs.push(byHighDv[0]);
+      if (byLowDv[0] && byLowDv[0].idx !== byHighDv[0].idx) {
+        selectedDvs.push(byLowDv[0]);
+      }
     }
+    selectedDvs.sort(function (a, b) { return a.aStart - b.aStart; });
+
+    var keyDaiVanItems = [];
+    var keyDaiVan = [];
+    var hasPhiLiemDv = false;
+    selectedDvs.forEach(function (d) {
+      var tone = d.dvScore > 65 ? 'good' : (d.dvScore < 45 ? 'warn' : (d.dvScore >= 55 ? 'good' : 'warn'));
+      d.tone = tone;
+      if (d.dc.phu && d.dc.phu.indexOf('Phi Liêm') !== -1) hasPhiLiemDv = true;
+
+      var reason = '';
+      if (tone === 'good') {
+        if (d.dvScore > 65) {
+          if (d.aStart <= 36) {
+            reason = 'Vượng duyên' + (d.goodTags.length ? ' (' + d.goodTags[0] + ')' : '') + ', dễ nảy sinh tình cảm và cưới hỏi.';
+          } else if (d.aStart <= 62) {
+            reason = 'Tình cảm ấm êm' + (d.goodTags.length ? ' (' + d.goodTags[0] + ')' : '') + ', dễ có hỷ sự gia đạo.';
+          } else {
+            reason = 'Gia đạo thuận hòa' + (d.goodTags.length ? ' (' + d.goodTags[0] + ')' : '') + ', tình nghĩa bền lâu.';
+          }
+        } else {
+          reason = 'Nhịp vận khá hài hòa, thuận lợi chủ động vun đắp gắn kết.';
+        }
+      } else {
+        if (hasSongHaoMenh && d.warnTags.indexOf('Phi Liêm') !== -1) {
+          reason = 'Mệnh Song Hao gặp Phi Liêm, cần giữ hòa khí và tránh hiểu lầm.';
+        } else if (d.warnTags.length) {
+          reason = 'Lưu ý ' + d.warnTags.slice(0, 2).join(', ') + ' — giữ đối thoại ôn hòa, tránh nóng vội.';
+        } else {
+          reason = 'Vận tình cảm nhiều thử thách, nên nhường nhịn để giữ bền.';
+        }
+      }
+
+      var label = birthY
+        ? ('Năm ' + d.yStart + '–' + d.yEnd + ' (' + d.hang + ' tuổi) · Cung ' + d.cungKey)
+        : ('Đại vận ' + d.hang + ' tuổi · Cung ' + d.cungKey + ' (' + d.chi + ')');
+
+      keyDaiVanItems.push({
+        tone: tone,
+        yStart: d.yStart,
+        yEnd: d.yEnd,
+        hang: d.hang,
+        cungKey: d.cungKey,
+        chi: d.chi,
+        scorePct: d.dvScore,
+        riskPct: d.dvRisk,
+        isOver65: (tone === 'good' && d.dvScore > 65),
+        label: label,
+        reason: reason
+      });
+      keyDaiVan.push(label + ' (' + (tone === 'good' ? 'Tốt ' + d.dvScore + '%' : 'Xấu ' + d.dvScore + '%') + '): ' + reason);
+    });
+
     if (hasSongHaoMenh && !hasPhiLiemDv) {
       advice.push('Mệnh có Song Hao: khi bước vào vận có Phi Liêm cần chủ động giao tiếp cởi mở để tránh rạn nứt.');
     }
 
-    var keyTieuHanRaw = [];
-    var seenTh = {};
-    for (var k = 0; k < chart.cells.length; k++) {
-      var tc = chart.cells[k];
-      var tSc = makeScope(chart, tc.idx);
-      var hasGoodTh = !!(tSc.selfSet['Đào Hoa'] || tSc.selfSet['Hồng Loan'] || tSc.selfSet['Thiên Hỷ']);
-      var hasWarnTh = !!(tSc.selfSet['Phi Liêm'] || (tSc.selfSet['Thiên Tướng'] && tc.triet));
-      if (!hasGoodTh && !hasWarnTh) continue;
-      var thIdx = findChiIdx(tc.tieuHanChi || tc.chi);
-      var thYears = pickTieuHanYears(thIdx);
-      if (!thYears.length) continue;
-      var yrPrefix = formatYearAgeList(thYears);
-      if (hasGoodTh && !seenTh[tc.cungKey + '_good']) {
-        seenTh[tc.cungKey + '_good'] = true;
-        keyTieuHanRaw.push({
-          firstYear: thYears[0],
-          text: yrPrefix + ' — hạn tại ' + tc.cungKey + ': dễ kích hoạt tin vui nhân duyên hoặc hỉ sự.'
-        });
+    // 2. Chấm điểm từng năm (17..75 tuổi + toàn bộ 10 năm bên trong mọi Đại vận thuộc dvPool)
+    var nam = chart.gender === 0 ? 0 : 1;
+    var yc = m10(effBirthY - 4);
+    var dir = ((yc % 2 === 0) === (nam === 1)) ? 1 : -1;
+    var isPhoBang = !!(chart.raw && chart.raw.opts && chart.raw.opts.bang === 'pho');
+    var kvlMode = !!(chart.raw && chart.raw.opts && (chart.raw.opts.kvlMode || chart.raw.opts.kvlTvvn || chart.raw.opts.kvl));
+    var TB = isPhoBang ? TUHOA_PHO : TUHOA_LUONG;
+    var LT_TBL = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+    var KV_DEF = [[1, 7], [0, 8], [11, 9], [9, 11], [1, 7], [0, 8], [1, 7], [6, 2], [3, 5], [3, 5]];
+    var KV_TVVN = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [6, 2], [6, 2], [5, 3], [5, 3]];
+
+    var scanMinY = Math.min(effBirthY + 16, curY - 1);
+    var scanMaxY = Math.max(effBirthY + 74, curY + 35);
+    dvScoredList.forEach(function (d) {
+      if (d.yStart < scanMinY) scanMinY = d.yStart;
+      if (d.yEnd > scanMaxY) scanMaxY = d.yEnd;
+    });
+    if (scanMinY < effBirthY) scanMinY = effBirthY;
+
+    var dvAllForYear = dvScoredList.map(function (d) {
+      return { idx: d.idx, aStart: d.aStart, aEnd: d.aEnd, yStart: d.yStart, yEnd: d.yEnd, cungKey: d.cungKey, dvScore: d.dvScore, isCurrentDv: d.isCurrentDv };
+    });
+
+    var natalHongIdx = starIdx['Hồng Loan'];
+    var natalDaoIdx = starIdx['Đào Hoa'];
+    var natalHyIdx = starIdx['Thiên Hỷ'];
+    var natalKyIdx = starIdx['Hóa Kỵ'];
+    var natalPhiIdx = starIdx['Phi Liêm'];
+    var birthYz = m12(effBirthY - 4);
+    var coreLoveClock = {};
+    coreLoveClock[phoiIdx] = true;
+    coreLoveClock[phoiOppIdx] = true;
+    coreLoveClock[menhIdx] = true;
+    coreLoveClock[dienIdx] = true;
+    coreLoveClock[phucIdx] = true;
+
+    var phoiTptc = {};
+    [phoiIdx, phoiOppIdx, m12(phoiIdx + 4), m12(phoiIdx + 8)].forEach(function (x) { phoiTptc[x] = true; });
+
+    var yearRecs = [];
+    var yearMap = {};
+
+    for (var yr = scanMinY; yr <= scanMaxY; yr++) {
+      var tuoiAl = yr - effBirthY + 1;
+      var lyc = m10(yr - 4);
+      var lyz = m12(yr - 4);
+
+      var dvMatch = null;
+      for (var di = 0; di < dvAllForYear.length; di++) {
+        if (yr >= dvAllForYear[di].yStart && yr <= dvAllForYear[di].yEnd) {
+          dvMatch = dvAllForYear[di];
+          break;
+        }
       }
-      if (hasWarnTh && !seenTh[tc.cungKey + '_warn']) {
-        seenTh[tc.cungKey + '_warn'] = true;
-        keyTieuHanRaw.push({
-          firstYear: thYears[0],
-          text: yrPrefix + ' — hạn tại ' + tc.cungKey + ': tránh quyết định nóng vội trong chuyện tình cảm.'
-        });
+      if (!dvMatch && dvAllForYear.length) {
+        dvMatch = yr < dvAllForYear[0].yStart ? dvAllForYear[0] : dvAllForYear[dvAllForYear.length - 1];
+      }
+      var dvIdxY = dvMatch ? dvMatch.idx : menhIdx;
+      var dvOppY = m12(dvIdxY + 6);
+      var dvScoreRef = dvMatch ? dvMatch.dvScore : 58;
+      var thIdx = findTieuHanIdx(lyz);
+      var thOpp = m12(thIdx + 6);
+      var thTptc = {};
+      [thIdx, thOpp, m12(thIdx + 4), m12(thIdx + 8)].forEach(function (x) { thTptc[x] = true; });
+      var dvTptc = {};
+      [dvIdxY, dvOppY, m12(dvIdxY + 4), m12(dvIdxY + 8)].forEach(function (x) { dvTptc[x] = true; });
+
+      var lLt = LT_TBL[lyc];
+      var lKinh = m12(lLt + 1);
+      var lDa = m12(lLt - 1);
+      var lThanhLong = m12(lLt + dir * 2);
+      var lTauThu = m12(lLt + dir * 5);
+      var lPhiLiem = m12(lLt + dir * 6);
+      var lHyThan = m12(lLt + dir * 7);
+      var lDaiHao = m12(lLt + dir * 9);
+      var lTuongQuan = m12(lLt + dir * 4);
+      var lPhucBinh = m12(lLt + dir * 10);
+      var lDaoHoa = [9, 6, 3, 0][lyz % 4];
+      var lHongLoan = m12(3 - lyz);
+      var lThienHy = m12(9 - lyz);
+      var lTangMon = m12(lyz + 2);
+      var lBachHo = m12(lyz + 8);
+      var lThienKhoc = m12(6 - lyz);
+      var lThienHu = m12(6 + lyz);
+      var lCoThan = [2, 5, 8, 11][Math.floor(((lyz + 1) % 12) / 3)];
+      var lQuaTu = [10, 1, 4, 7][Math.floor(((lyz + 1) % 12) / 3)];
+      var lKhoiViet = (kvlMode ? KV_TVVN : KV_DEF)[lyc];
+      var lTriet = [[8, 9], [6, 7], [4, 5], [2, 3], [0, 1]][lyc % 5];
+      var lTuan0 = m12(lyz - lyc);
+      var lTuan = [m12(lTuan0 - 2), m12(lTuan0 - 1)];
+
+      var luuTH = TB[lyc];
+      var lLocIdx = starIdx[luuTH[0]];
+      var lQuyenIdx = starIdx[luuTH[1]];
+      var lKhoaIdx = starIdx[luuTH[2]];
+      var lKyIdx = starIdx[luuTH[3]];
+
+      var hitPhuAx = function (ix) { return ix !== undefined && (ix === phoiIdx || ix === phoiOppIdx); };
+      var hitMenhDien = function (ix) { return ix !== undefined && (ix === menhIdx || ix === menhOppIdx || ix === dienIdx); };
+      var hitThAx = function (ix) { return ix !== undefined && (ix === thIdx || ix === thOpp); };
+      var hitDvAx = function (ix) { return ix !== undefined && (ix === dvIdxY || ix === dvOppY); };
+      var hitPhuThTptc = function (ix) { return ix !== undefined && (phoiTptc[ix] || thTptc[ix]); };
+      var hitAnyLoveTptc = function (ix) { return ix !== undefined && (phoiTptc[ix] || thTptc[ix] || dvTptc[ix]); };
+
+      var lyCell = chart.cells[lyz];
+      var lyPhi = getPhiList(chart, lyz);
+      var dvPhi = getPhiList(chart, dvIdxY);
+      var lyPhiLoc = lyPhi.length === 4 ? lyPhi[0].to : -1;
+      var lyPhiKhoa = lyPhi.length === 4 ? lyPhi[2].to : -1;
+      var lyPhiKy = lyPhi.length === 4 ? lyPhi[3].to : -1;
+      var dvPhiKy = dvPhi.length === 4 ? dvPhi[3].to : -1;
+
+      // A. Điểm Tốt tình cảm / hỷ sự
+      var goodPts = 20;
+      var hasDaoHongTrigger = false;
+      var hasPhiLocTrigger = false;
+
+      var clockHits = (coreLoveClock[dvIdxY] ? 1 : 0) + (coreLoveClock[thIdx] ? 1 : 0) + (coreLoveClock[lyz] ? 1 : 0);
+      if (clockHits >= 2) goodPts += clockHits >= 3 ? 8 : 4.5;
+
+      if (dvIdxY === phoiIdx || dvIdxY === phoiOppIdx) goodPts += 7;
+      else if (dvIdxY === dienIdx) goodPts += 4.5;
+      else if (dvIdxY === nhiHopPhuIdx) goodPts += 4;
+
+      if (thIdx === phoiIdx || thIdx === phoiOppIdx) goodPts += 7;
+      else if (thIdx === menhIdx || thIdx === dienIdx || thIdx === phucIdx || thIdx === nhiHopPhuIdx) goodPts += 4;
+
+      if (lyz === phoiIdx || lyz === phoiOppIdx) goodPts += 6;
+      else if (lyz === dienIdx || lyz === menhIdx || phoiTptc[lyz] || lyz === nhiHopPhuIdx) goodPts += 3.5;
+
+      if ((natalHongIdx !== undefined && (lyz === natalHongIdx || thIdx === natalHongIdx)) ||
+          (natalDaoIdx !== undefined && (lyz === natalDaoIdx || thIdx === natalDaoIdx)) ||
+          (natalHyIdx !== undefined && (lyz === natalHyIdx || thIdx === natalHyIdx))) {
+        goodPts += 4.5;
+        hasDaoHongTrigger = true;
+      }
+
+      var hongPts = (hitPhuAx(lHongLoan) || hitThAx(lHongLoan)) ? 6 : (hitMenhDien(lHongLoan) || hitAnyLoveTptc(lHongLoan) || lHongLoan === nhiHopPhuIdx ? 4 : 0);
+      var daoPts = (hitPhuAx(lDaoHoa) || hitThAx(lDaoHoa)) ? 5 : (hitMenhDien(lDaoHoa) || hitAnyLoveTptc(lDaoHoa) || lDaoHoa === nhiHopPhuIdx ? 3.5 : 0);
+      var hyPts = (hitPhuAx(lThienHy) || hitThAx(lThienHy)) ? 5 : (hitMenhDien(lThienHy) || hitAnyLoveTptc(lThienHy) || lThienHy === nhiHopPhuIdx ? 3.5 : 0);
+      if (hongPts + daoPts + hyPts > 0) {
+        goodPts += Math.min(15, hongPts + daoPts + hyPts);
+        hasDaoHongTrigger = true;
+      }
+
+      var songHong = natalHongIdx !== undefined && (lHongLoan === natalHongIdx || m12(lHongLoan + 6) === natalHongIdx) && (hitPhuThTptc(lHongLoan) || hitMenhDien(lHongLoan));
+      var songDao = natalDaoIdx !== undefined && (lDaoHoa === natalDaoIdx || m12(lDaoHoa + 6) === natalDaoIdx) && (hitPhuThTptc(lDaoHoa) || hitMenhDien(lDaoHoa));
+      var songHy = natalHyIdx !== undefined && (lThienHy === natalHyIdx || lHyThan === natalHyIdx) && (hitPhuThTptc(lThienHy) || hitMenhDien(lThienHy));
+      if (songHong || songDao || songHy) {
+        goodPts += 8.5 + ((lHongLoan === 6 || lDaoHoa === 6 || lHongLoan === 2 || lDaoHoa === 2) ? 2 : 0);
+        hasDaoHongTrigger = true;
+      }
+
+      var thiepHongCnt = (hitPhuThTptc(lThanhLong) ? 1 : 0) + (hitPhuThTptc(lTauThu) ? 1 : 0) + (hitPhuThTptc(lHyThan) ? 1 : 0);
+      if (thiepHongCnt >= 2) {
+        goodPts += 3 + thiepHongCnt * 1.5;
+        hasDaoHongTrigger = true;
+      }
+      if ((hitPhuAx(lTuongQuan) && thTptc[lPhucBinh]) || (hitThAx(lTuongQuan) && phoiTptc[lPhucBinh])) goodPts += 3;
+
+      if (lLocIdx !== undefined && (hitPhuAx(lLocIdx) || hitThAx(lLocIdx) || hitDvAx(lLocIdx))) {
+        goodPts += 6.5;
+        hasPhiLocTrigger = true;
+      } else if (lLocIdx !== undefined && (hitPhuThTptc(lLocIdx) || hitMenhDien(lLocIdx))) {
+        goodPts += 3.5;
+      }
+      if (lQuyenIdx !== undefined && (hitPhuAx(lQuyenIdx) || hitThAx(lQuyenIdx))) goodPts += 3;
+      if (lKhoaIdx !== undefined && (hitPhuAx(lKhoaIdx) || hitThAx(lKhoaIdx) || hitDvAx(lKhoaIdx) || hitMenhDien(lKhoaIdx))) goodPts += 5;
+      if (hitPhuAx(lLt) || hitThAx(lLt) || lLt === dienIdx) {
+        goodPts += 4 + (lLt === 6 && (lHongLoan === 6 || lDaoHoa === 6 || lThienHy === 6) ? 3 : 0);
+      }
+      if (hitPhuAx(lKhoiViet[0]) || hitPhuAx(lKhoiViet[1]) || hitThAx(lKhoiViet[0]) || hitThAx(lKhoiViet[1])) {
+        var hitTuong = starIdx['Thiên Tướng'] !== undefined && (lKhoiViet[0] === starIdx['Thiên Tướng'] || lKhoiViet[1] === starIdx['Thiên Tướng']);
+        goodPts += hitTuong ? 5.5 : 3;
+      }
+      if ([phoiIdx, menhIdx, dienIdx, phucIdx].indexOf(lyPhiLoc) !== -1 || [phoiIdx, menhIdx, dienIdx].indexOf(lyPhiKhoa) !== -1) {
+        goodPts += 5;
+        hasPhiLocTrigger = true;
+      }
+
+      if (tuoiAl >= 17 && tuoiAl <= 35) goodPts += 7.5;
+      else if (tuoiAl >= 36 && tuoiAl <= 42) goodPts += 3;
+      else if (tuoiAl >= 43 && tuoiAl <= 50) goodPts += 0.5;
+      else if (tuoiAl >= 54) goodPts -= 4.5;
+      else if (tuoiAl < 17) goodPts -= 5;
+      if (dvIdxY !== phoiIdx && dvIdxY !== phoiOppIdx) goodPts += 0.10 * (dvScoreRef - 58);
+
+      var hasStrongMarClock = (dvIdxY === phoiIdx || dvIdxY === phoiOppIdx || dvIdxY === dienIdx) &&
+        (thIdx === phoiIdx || thIdx === menhIdx || thIdx === dienIdx || lyz === phoiIdx || lyz === phoiOppIdx);
+      if (lKyIdx !== undefined && hitPhuAx(lKyIdx)) goodPts -= (hasStrongMarClock ? 2 : 5);
+      if (lTriet.indexOf(phoiIdx) !== -1) goodPts -= (hasStrongMarClock ? 1.5 : 3.5);
+
+      var dvAtPhuBroken = (dvIdxY === phoiIdx || dvIdxY === phoiOppIdx) &&
+        (phoiTuKy || phoiCell.triet || phoiCell.tuan || hasCellAny(phoiCell, ['Hóa Kỵ', 'Địa Không', 'Địa Kiếp', 'Đà La', 'Kình Dương', 'Thiên Hình']));
+      var thHitDienMenhSat = (thIdx === dienIdx || thIdx === menhIdx || thIdx === phoiIdx) &&
+        hasCellAny(chart.cells[thIdx], ['Địa Không', 'Địa Kiếp', 'Thiên Hình', 'Hóa Kỵ', 'Đà La', 'Kình Dương']);
+      var luuKyHitLoveCore = lKyIdx !== undefined && (hitPhuAx(lKyIdx) || lKyIdx === menhIdx || lKyIdx === dienIdx || lKyIdx === phucIdx);
+      if (ruleLoveScore < 60 && dvAtPhuBroken && thHitDienMenhSat && luuKyHitLoveCore) goodPts -= 11;
+
+      // B. Điểm Lưu ý / Rủi ro tình cảm
+      var riskPts = 18;
+      var hasKyRisk = false;
+      var hasPhiTrietRisk = false;
+
+      if (lyz === phoiIdx || lyz === phoiOppIdx) riskPts += 8;
+      else if (lyz === menhIdx || lyz === menhOppIdx || lyz === dienIdx) riskPts += 4.5;
+      if (m12(lyz + 6) === birthYz) riskPts += 3;
+      else if (tuoiAl >= 25 && lyz === birthYz) riskPts += (lyz === phoiIdx || lyz === phoiOppIdx) ? 9.5 : 3.5;
+      if (thIdx === dvIdxY || thIdx === phoiIdx || thIdx === phoiOppIdx || thIdx === menhIdx) riskPts += 4;
+      if ((dvIdxY === phoiIdx || dvIdxY === phoiOppIdx) && ruleLoveScore < 64) riskPts += (dvAtPhuBroken ? 7 : 5);
+      if (dvAtPhuBroken && thHitDienMenhSat && luuKyHitLoveCore) {
+        riskPts += 11;
+        hasKyRisk = true;
+      }
+
+      if (lKyIdx !== undefined && (hitPhuAx(lKyIdx) || hitThAx(lKyIdx) || hitDvAx(lKyIdx) || hitAnyLoveTptc(lKyIdx) || lKyIdx === menhIdx || lKyIdx === dienIdx || lKyIdx === phucIdx)) {
+        var directK = hitPhuAx(lKyIdx) || lKyIdx === menhIdx || lKyIdx === dienIdx || hitThAx(lKyIdx) || lKyIdx === phucIdx;
+        var kPts = directK ? 11 : 5.5;
+        var songKy = (natalKyIdx !== undefined && (lKyIdx === natalKyIdx || m12(lKyIdx + 6) === natalKyIdx)) || (dvPhiKy === lKyIdx);
+        if (songKy) kPts += 4.5;
+        var kyCell = chart.cells[lKyIdx];
+        if (hasCellAny(kyCell, ['Cự Môn', 'Thái Âm', 'Vũ Khúc', 'Thiên Đồng'])) kPts += 2.5;
+        if (lKyIdx === phoiIdx && hasCellAny(phoiCell, ['Liêm Trinh', 'Thất Sát', 'Vũ Khúc', 'Phá Quân', 'Cự Môn'])) kPts += 4;
+        riskPts += Math.min(20, kPts);
+        hasKyRisk = true;
+      }
+      if ([phoiIdx, phoiOppIdx, menhIdx, dienIdx, phucIdx, thIdx].indexOf(lyPhiKy) !== -1) {
+        riskPts += 6.5;
+        hasKyRisk = true;
+      }
+      if ((lyz === phoiIdx || lyz === phoiOppIdx) && lyPhiKy === menhIdx) riskPts += 6.5;
+      if ([phoiIdx, phoiOppIdx, dienIdx, menhIdx].indexOf(dvPhiKy) !== -1) riskPts += 5;
+      if (luuKyHitLoveCore && (lyz === phoiIdx || lyz === phoiOppIdx || [phoiIdx, phoiOppIdx, menhIdx, dienIdx, phucIdx].indexOf(lyPhiKy) !== -1)) riskPts += 6;
+      if ((lyz === phoiIdx || lyz === phoiOppIdx) && [phoiIdx, phoiOppIdx, menhIdx, dienIdx, phucIdx].indexOf(lyPhiKy) !== -1) riskPts += 7;
+
+      var natalRiskHit = [lyz, thIdx].some(function (idxC) {
+        if (idxC !== phoiIdx && idxC !== menhIdx && idxC !== dienIdx && idxC !== phucIdx && idxC !== phoiOppIdx) return false;
+        return hasCellAny(chart.cells[idxC], ['Hóa Kỵ', 'Địa Không', 'Địa Kiếp', 'Thiên Hình', 'Cô Thần', 'Quả Tú', 'Phi Liêm']);
+      });
+      if (natalRiskHit) riskPts += 5;
+
+      if (hitPhuAx(lPhiLiem) || hitThAx(lPhiLiem) || hitDvAx(lPhiLiem) || lPhiLiem === menhIdx || lPhiLiem === dienIdx) {
+        var directPhi = hitPhuAx(lPhiLiem) || hitThAx(lPhiLiem);
+        var luongPhi = natalPhiIdx !== undefined && (lPhiLiem === natalPhiIdx || m12(lPhiLiem + 6) === natalPhiIdx);
+        riskPts += (directPhi ? 7 : 4.5) + (luongPhi ? 4.5 : 0) + (luuKyHitLoveCore ? 3.5 : 0);
+        hasPhiTrietRisk = true;
+      }
+
+      var trietHits = lTriet.filter(function (ix) {
+        return ix === phoiIdx || ix === phoiOppIdx || ix === menhIdx || ix === dienIdx || ix === phucIdx || ix === dvIdxY || ix === thIdx;
+      });
+      var tuanHits = lTuan.filter(function (ix) {
+        return ix === phoiIdx || ix === menhIdx || ix === dvIdxY || ix === thIdx;
+      });
+      if (trietHits.length) {
+        var hitMajorT = trietHits.some(function (ix) { return hasCellAny(chart.cells[ix], ['Thiên Tướng', 'Thái Âm', 'Tử Vi', 'Thiên Phủ']); });
+        var luongTriet = trietHits.some(function (ix) { return !!chart.cells[ix].triet; });
+        var trietSongKy = (lKyIdx !== undefined && ((natalKyIdx !== undefined && (lKyIdx === natalKyIdx || m12(lKyIdx + 6) === natalKyIdx)) || dvPhiKy === lKyIdx)) ? 4 : 0;
+        riskPts += (hitMajorT ? 7 : 4.5) + (luongTriet ? 3 : 0) + trietSongKy;
+        hasPhiTrietRisk = true;
+      } else if (tuanHits.length && hasCellAny(chart.cells[tuanHits[0]], ['Thiên Tướng', 'Thái Âm'])) {
+        riskPts += 3.5;
+      }
+
+      var thkhHits = [lTangMon, lBachHo, lThienKhoc, lThienHu].filter(function (ix) {
+        return hitPhuAx(ix) || hitThAx(ix) || hitDvAx(ix) || hitMenhDien(ix);
+      }).length;
+      var lCoQuaHit = hitPhuAx(lCoThan) || hitPhuAx(lQuaTu) || hitThAx(lCoThan) || hitThAx(lQuaTu) || hitMenhDien(lCoThan) || hitMenhDien(lQuaTu);
+      if (thkhHits >= 2 || lCoQuaHit) riskPts += Math.min(6, thkhHits * 1.5 + (lCoQuaHit ? 3 : 0));
+
+      var kdHaoHit = [lKinh, lDa, lDaiHao].filter(function (ix) {
+        if (!hitPhuAx(ix) && !hitThAx(ix) && !hitDvAx(ix) && ix !== menhIdx && ix !== dienIdx) return false;
+        return hasCellAny(chart.cells[ix], ['Phá Quân', 'Hóa Kỵ', 'Thiên Hình', 'Địa Không', 'Địa Kiếp', 'Thai Phụ', 'Phong Cáo', 'Thiên Tướng', 'Đào Hoa', 'Hồng Loan']);
+      }).length;
+      if (kdHaoHit >= 1) riskPts += Math.min(6, 2.5 + kdHaoHit * 1.5);
+
+      if ((hitPhuAx(lBachHo) || hitThAx(lBachHo) || hitPhuAx(lTangMon) || hitThAx(lTangMon)) &&
+          hasCellAny(chart.cells[lBachHo], ['Tang Môn', 'Bạch Hổ', 'Thiên Khốc', 'Thiên Hư', 'Phá Quân', 'Cự Môn', 'Liêm Trinh'])) {
+        riskPts += 3.5;
+      }
+      if (lKyIdx !== undefined && (lKyIdx === phoiIdx || lKyIdx === phoiOppIdx) && (lyz === phoiIdx || lyz === phoiOppIdx)) {
+        riskPts += 3.5;
+      }
+
+      if (tuoiAl >= 24 && tuoiAl <= 52) riskPts += 5;
+      else if (tuoiAl >= 53 && tuoiAl <= 66) riskPts += (ruleLoveScore < 60 ? 3.5 : 2);
+      else if (tuoiAl < 20 || tuoiAl > 72) riskPts -= 5;
+      if (dvIdxY !== phoiIdx && dvIdxY !== phoiOppIdx && lyz !== phoiIdx && lyz !== phoiOppIdx) {
+        riskPts += 0.10 * (60 - dvScoreRef);
+      }
+      if (lKhoaIdx !== undefined && (hitPhuAx(lKhoaIdx) || hitThAx(lKhoaIdx))) riskPts -= 3;
+
+      if (goodPts > 68) goodPts = 68 + (goodPts - 68) * 0.55;
+      if (riskPts > 68) riskPts = 68 + (riskPts - 68) * 0.55;
+
+      var dsLY = Math.max(25, Math.min(96, Math.round(goodPts)));
+      var yrRiskRaw = Math.max(25, Math.min(96, Math.round(riskPts)));
+
+      // Phối hợp 60% dsLY + 40% ntLYEst (khớp /do-so-12-cung & tuvi_unified_core year netBias)
+      var lLocCellY = lLocIdx !== undefined ? chart.cells[lLocIdx] : null;
+      var lKhoaCellY = lKhoaIdx !== undefined ? chart.cells[lKhoaIdx] : null;
+      var lLocBlockedY = !lLocCellY || !!lLocCellY.triet || ((lLocCellY.chinh || []).indexOf('Phá Quân') !== -1) || hasCellAny(lLocCellY, ['Địa Kiếp', 'Địa Không']);
+      var lKhoaBlockedY = !lKhoaCellY || !!lKhoaCellY.triet || hasCellAny(lKhoaCellY, ['Địa Kiếp', 'Địa Không']);
+      var isLoveCoreYr = function (ix) { return ix !== undefined && (ix === phoiIdx || ix === phoiOppIdx || ix === thIdx); };
+      var yrLoveGood = (isLoveCoreYr(lLocIdx) && !lLocBlockedY ? 1 : 0) + (isLoveCoreYr(lKhoaIdx) && !lKhoaBlockedY ? 1 : 0);
+      var yrLoveBad = (isLoveCoreYr(lKyIdx) ? 1 : 0) + ((isLoveCoreYr(lTangMon) || isLoveCoreYr(lBachHo)) ? 1 : 0);
+      var yrLoveBias = yrLoveGood - yrLoveBad;
+      var ntLYEst = clamp598(0.30 * dvScoreRef + 0.70 * (56 + yrLoveBias * 6));
+      var rawYr = Math.round(0.60 * dsLY + 0.40 * ntLYEst);
+      // Năm thực sự nặng rủi ro (Lưu Kỵ/Song Kỵ/Phi Liêm/Triệt nặng) và rawYr chưa cao thì phản ánh cân bằng để đạt < 45%
+      if (yrRiskRaw >= 72 && rawYr < 56) {
+        rawYr = Math.round(0.70 * rawYr + 0.30 * (100 - yrRiskRaw));
+      }
+      var yrScore = clamp598(rawYr);
+      var yrRisk = clamp598(100 - yrScore);
+
+      var rec = {
+        year: yr,
+        tuoiAl: tuoiAl,
+        dvIdx: dvIdxY,
+        dvRange: dvMatch ? (dvMatch.yStart + '–' + dvMatch.yEnd) : '',
+        inCurrentDv: !!(dvMatch && dvMatch.isCurrentDv),
+        yrScore: yrScore,
+        yrLovePct: yrScore,
+        yrRiskPct: yrRisk,
+        hasDaoHongTrigger: hasDaoHongTrigger,
+        hasPhiLocTrigger: hasPhiLocTrigger,
+        hasKyRisk: hasKyRisk,
+        hasPhiTrietRisk: hasPhiTrietRisk
+      };
+      yearRecs.push(rec);
+      yearMap[yr] = rec;
+    }
+
+    // 3. Lọc & gom Tiểu hạn theo từng Đại vận: CHỈ hiển thị năm > 65% (Tốt) và < 45% (Xấu)
+    var keyTieuHanItems = [];
+    var usedGoodYear = {};
+    var usedWarnYear = {};
+
+    function buildGoodReason(recs) {
+      var top = recs[0];
+      var maxScore = 0;
+      var hasDH = false;
+      recs.forEach(function (r) {
+        if (r.yrScore > maxScore) maxScore = r.yrScore;
+        if (r.hasDaoHongTrigger) hasDH = true;
+      });
+      var age = top.tuoiAl;
+      if (maxScore > 65) {
+        if (age < 19) {
+          return 'Vận tình cảm khởi sắc — dễ gặp nhân duyên mới, ưu tiên tìm hiểu chín chắn.';
+        }
+        if (age <= 42) {
+          return hasDH
+            ? 'Đào Hồng Hỷ kích phát — dễ nảy sinh tình cảm, cưới hỏi hoặc đón hỷ sự.'
+            : 'Vượng khí trục Phu–Điền — thuận lợi nên duyên, bàn chuyện cưới hỏi.';
+        }
+        if (age <= 65) {
+          return 'Độ số ' + maxScore + '% — gia đạo ấm êm, dễ có tin vui hỷ sự.';
+        }
+        return 'Độ số ' + maxScore + '% — gia đạo thuận hòa, tình nghĩa bền lâu.';
+      }
+      return (age >= 19 && age <= 42)
+        ? 'Thuận duyên gắn kết — dễ mở lòng đón tình cảm hoặc tiến triển bền vững.'
+        : 'Nhịp tình cảm ôn hòa — thuận lợi sẻ chia và giữ gắn bó ấm áp.';
+    }
+
+    function buildWarnReason(rec) {
+      if (rec.hasKyRisk) return 'Lưu Kỵ xung trục Phu–Điền — tránh nóng vội, giữ lời nói ôn hòa.';
+      if (rec.hasPhiTrietRisk) return 'Gặp Lưu Phi Liêm/Triệt — tránh quyết định vội, chủ động giữ hòa khí.';
+      return 'Áp lực lưu niên tăng — cần bình tĩnh đối thoại và nhường nhịn để giữ hòa khí.';
+    }
+
+    function pushThItem(tone, dvRange, recs) {
+      if (!recs || !recs.length) return;
+      var yrs = recs.map(function (r) { return r.year; });
+      var yearLabel = formatYearAgeList(recs);
+      var maxLove = 0;
+      var minLove = 100;
+      var maxRisk = 0;
+      recs.forEach(function (r) {
+        if (r.yrScore > maxLove) maxLove = r.yrScore;
+        if (r.yrScore < minLove) minLove = r.yrScore;
+        if (r.yrRiskPct > maxRisk) maxRisk = r.yrRiskPct;
+      });
+      var pillScore = tone === 'good' ? maxLove : minLove;
+      var reason = (tone === 'good') ? buildGoodReason(recs) : buildWarnReason(recs[0]);
+      keyTieuHanItems.push({
+        tone: tone,
+        dvRange: dvRange,
+        years: yrs,
+        yearLabel: yearLabel,
+        reason: reason,
+        text: yearLabel + ': ' + reason,
+        scorePct: pillScore,
+        riskPct: maxRisk,
+        isOver65: (tone === 'good' && maxLove > 65)
+      });
+    }
+
+    var selectedRangeMap = {};
+    selectedDvs.forEach(function (d) {
+      var dvRange = d.yStart + '–' + d.yEnd;
+      selectedRangeMap[dvRange] = true;
+      var yrsInDv = yearRecs.filter(function (r) { return r.year >= d.yStart && r.year <= d.yEnd; });
+      if (!yrsInDv.length) return;
+
+      var goodSorted = yrsInDv.slice().sort(function (a, b) { return (b.yrScore - a.yrScore) || (a.year - b.year); });
+      var warnSorted = yrsInDv.slice().sort(function (a, b) { return (a.yrScore - b.yrScore) || (a.year - b.year); });
+
+      var over65InDv = goodSorted.filter(function (r) { return r.yrScore > 65; }).slice(0, 4);
+      over65InDv.sort(function (a, b) { return a.year - b.year; });
+
+      var under45InDv = warnSorted.filter(function (r) { return r.yrScore < 45; }).slice(0, 3);
+      under45InDv.sort(function (a, b) { return a.year - b.year; });
+
+      if (over65InDv.length) {
+        over65InDv.forEach(function (r) { usedGoodYear[r.year] = true; });
+        pushThItem('good', dvRange, over65InDv);
+      }
+      if (under45InDv.length) {
+        under45InDv.forEach(function (r) { usedWarnYear[r.year] = true; });
+        pushThItem('warn', dvRange, under45InDv);
+      }
+    });
+
+    // Bổ sung các năm > 65% và < 45% thuộc ĐV đang hành vận hoặc tương lai gần dù ĐV cha ở ngưỡng trung bình 45..65%
+    var extraRecs = yearRecs.filter(function (r) {
+      var inScope = r.inCurrentDv || (r.year >= (curY - 1) && r.year <= (curY + 35));
+      return inScope && r.tuoiAl >= 17 && !selectedRangeMap[r.dvRange] && (r.yrScore > 65 || r.yrScore < 45);
+    });
+    if (extraRecs.length) {
+      var extraGoodByRng = {};
+      var extraWarnByRng = {};
+      var extraGoodOrder = [];
+      var extraWarnOrder = [];
+      extraRecs.forEach(function (r) {
+        var rng = r.dvRange || (r.year + '–' + r.year);
+        if (r.yrScore > 65 && !usedGoodYear[r.year]) {
+          if (!extraGoodByRng[rng]) { extraGoodByRng[rng] = []; extraGoodOrder.push(rng); }
+          extraGoodByRng[rng].push(r);
+        } else if (r.yrScore < 45 && !usedWarnYear[r.year]) {
+          if (!extraWarnByRng[rng]) { extraWarnByRng[rng] = []; extraWarnOrder.push(rng); }
+          extraWarnByRng[rng].push(r);
+        }
+      });
+      extraGoodOrder.forEach(function (rngKey) {
+        var grp = extraGoodByRng[rngKey].slice().sort(function (a, b) { return (b.yrScore - a.yrScore) || (a.year - b.year); }).slice(0, 4);
+        grp.sort(function (a, b) { return a.year - b.year; });
+        grp.forEach(function (r) { usedGoodYear[r.year] = true; });
+        pushThItem('good', rngKey, grp);
+      });
+      extraWarnOrder.forEach(function (rngKey) {
+        var grp = extraWarnByRng[rngKey].slice().sort(function (a, b) { return (a.yrScore - b.yrScore) || (a.year - b.year); }).slice(0, 3);
+        grp.sort(function (a, b) { return a.year - b.year; });
+        grp.forEach(function (r) { usedWarnYear[r.year] = true; });
+        pushThItem('warn', rngKey, grp);
+      });
+    }
+
+    // Fallback toàn lá số nếu vẫn chưa có mục Tiểu hạn nào (quét rộng toàn bộ năm > 65% / < 45% trước, nếu vẫn 0 mới lấy 1 năm sáng nhất)
+    if (!keyTieuHanItems.length && yearRecs.length) {
+      var anyExtreme = yearRecs.filter(function (r) { return r.tuoiAl >= 17 && (r.yrScore > 65 || r.yrScore < 45); });
+      if (anyExtreme.length) {
+        var exGood = anyExtreme.filter(function (r) { return r.yrScore > 65; }).sort(function (a, b) { return (b.yrScore - a.yrScore) || (a.year - b.year); });
+        var exWarn = anyExtreme.filter(function (r) { return r.yrScore < 45; }).sort(function (a, b) { return (a.yrScore - b.yrScore) || (a.year - b.year); });
+        if (exGood.length) {
+          var rngG = exGood[0].dvRange || (exGood[0].year + '–' + exGood[0].year);
+          var grpG = exGood.filter(function (r) { return (r.dvRange || (r.year + '–' + r.year)) === rngG; }).slice(0, 4).sort(function (a, b) { return a.year - b.year; });
+          pushThItem('good', rngG, grpG);
+        }
+        if (exWarn.length) {
+          var rngW = exWarn[0].dvRange || (exWarn[0].year + '–' + exWarn[0].year);
+          var grpW = exWarn.filter(function (r) { return (r.dvRange || (r.year + '–' + r.year)) === rngW; }).slice(0, 3).sort(function (a, b) { return a.year - b.year; });
+          pushThItem('warn', rngW, grpW);
+        }
+      } else {
+        var bestYrFb = yearRecs.slice().sort(function (a, b) { return (b.yrScore - a.yrScore) || (a.year - b.year); })[0];
+        var worstYrFb = yearRecs.slice().sort(function (a, b) { return (a.yrScore - b.yrScore) || (a.year - b.year); })[0];
+        if (bestYrFb) pushThItem(bestYrFb.yrScore >= 55 ? 'good' : 'warn', bestYrFb.dvRange || (bestYrFb.year + '–' + bestYrFb.year), [bestYrFb]);
+        if (worstYrFb && (!bestYrFb || worstYrFb.year !== bestYrFb.year)) pushThItem('warn', worstYrFb.dvRange || (worstYrFb.year + '–' + worstYrFb.year), [worstYrFb]);
       }
     }
-    keyTieuHanRaw.sort(function (a, b) { return a.firstYear - b.firstYear; });
-    var keyTieuHan = keyTieuHanRaw.map(function (x) { return x.text; });
-    if (!keyTieuHan.length) {
-      var fbThIdx = findChiIdx(phoiCell.tieuHanChi || phoiCell.chi);
-      var fbYears = pickTieuHanYears(fbThIdx);
-      var fbPrefix = fbYears.length ? formatYearAgeList(fbYears) : ('Năm ' + curY + (birthY ? (' (' + (curY - birthY + 1) + ' tuổi)') : ''));
-      keyTieuHan.push(fbPrefix + ' — hạn tại ' + phoiCell.cungKey + ': chú trọng đối thoại thẳng thắn và giữ hòa khí.');
-    }
+
+    keyTieuHanItems.sort(function (a, b) { return (a.years[0] || 0) - (b.years[0] || 0); });
+    var keyTieuHan = keyTieuHanItems.map(function (it) {
+      return '[' + it.dvRange + '] ' + it.text + ' (' + (it.tone === 'good' ? ('Tốt ' + it.scorePct + '%') : ('Xấu ' + it.scorePct + '%')) + ')';
+    });
 
     return {
       harmony: harmonyLevel + ' (' + subjectName + ' nên lấy sự thấu hiểu làm gốc).',
       marryChain: marryChain,
-      keyDaiVan: keyDaiVan.slice(0, 5),
-      keyTieuHan: keyTieuHan.slice(0, 5),
+      keyDaiVan: keyDaiVan,
+      keyDaiVanItems: keyDaiVanItems,
+      keyTieuHan: keyTieuHan,
+      keyTieuHanItems: keyTieuHanItems,
       advice: advice
     };
   }

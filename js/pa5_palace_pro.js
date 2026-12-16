@@ -1625,14 +1625,12 @@
     var rawTlBrief = (helpers.getPersonalityBriefRaw) ? helpers.getPersonalityBriefRaw(R, c.idx) : '';
     var personalityBrief = buildPersonalityBriefPro(R, c, ev, sig, tptc, bacPhai, isPlain, rawTlBrief);
 
-    // 2 Bullets cốt lõi Tầng 1 (#pa5-detail-bullets)
-    var domainCoreTxt = buildDomainCoreText(R, c, ev, sig, tptc, isPlain);
+    // Tầng 1 (#pa5-detail-bullets): đã có "Đôi dòng khái quát" phía trên nên bỏ "Đặc trưng mảng..." để tránh lặp, chỉ giữ Lưu ý & Hướng đi thực tế
     var challengeActionBullet = helpers.buildChallengeActionText
       ? helpers.buildChallengeActionText(R, c, ev, rich, sig, tptc, bacPhai, isPlain)
       : '';
 
     var coreBullets = [
-      makeBullet(isPlain ? ('Đặc trưng mảng ' + meta.plain) : ('Bản chất & Trọng tâm Cung ' + c.cungKey), domainCoreTxt),
       makeBullet(isPlain ? 'Lưu ý & Hướng đi thực tế' : 'Thử thách cần phòng & Hành động', challengeActionBullet)
     ];
 

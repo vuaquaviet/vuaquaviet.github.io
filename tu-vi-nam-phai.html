@@ -2221,9 +2221,63 @@ const ic=t=>t==='g'?'✔ ':t==='b'?'✖ ':'• ';
 const ochi=c=>{const n=c.phu.filter(s=>SAT.includes(s)).length+c.chinh.filter(s=>SAT.includes(s)).length;const t=tz(c);return(n>=3||t<-2)?'xấu':t>=1?'đẹp':'tạm'};
 const chip=s=>`<span class="ch">${s}</span>`;
 const chinhStr=c=>c.chinh.length?c.chinh.map(s=>`<b>${s}</b> (${BT[br(s,c.idx)]})`).join(', '):'<b>Vô chính diệu</b>';
-const cellLine=c=>`${chinhStr(c)}<br>${c.phu.map(chip).join('')}${c.ts?chip(c.ts==='Trường Sinh'?'Tràng Sinh':c.ts):''}${c.tuan?chip('Tuần'):''}${c.triet?chip('Triệt'):''}`;
+const sr=t=>`<span class="vqv-star-ref">${t}</span>`;
+const po=t=>`<span class="vqv-plain-only">${t}</span>`;
+// Bọc danh sách sao và độ sáng vào .vqv-star-row để ẩn ở chế độ Đọc suôn
+const cellLine=c=>`<div class="vqv-star-row">${chinhStr(c)}<br>${c.phu.map(chip).join('')}${c.ts?chip(c.ts==='Trường Sinh'?'Tràng Sinh':c.ts):''}${c.tuan?chip('Tuần'):''}${c.triet?chip('Triệt'):''}</div>`;
 const hasAll=(st,spec)=>spec.split('+').every(p=>p.split('|').some(a=>st.includes(a)));
-const crList=c=>{const st=stars(c);return CR.filter(r=>r[0]===c.cungKey&&hasAll(st,r[1])).map(r=>`<div class="cd t${r[3]}"><div class="kl">${ic(r[3])}${r[2]}</div></div>`).join('')};
+// Tạo tiêu đề đời thường cho bộ sao TK ở chế độ Đọc suôn
+function plainRuleName(r){
+ const paren=r.n.match(/\(([^)]+)\)/);
+ if(paren&&paren[1])return paren[1].trim();
+ const first=String(r.m||'').split(/[.;:]/)[0].trim();
+ return first?(first.charAt(0).toUpperCase()+first.slice(1)):'Xu hướng đáng chú ý';
+}
+// Gọi window.VQV.buildStarGlossaryBox với fallback an toàn cho chế độ Đọc có giải thích về sao
+function buildGlossaryHtml(rawHtml,titleText){
+ if(window.VQV&&typeof window.VQV.buildStarGlossaryBox==='function'){
+  const box=window.VQV.buildStarGlossaryBox(rawHtml,{title:titleText});
+  if(box)return box;
+ }
+ const fb=[
+  ['Tử Vi','Chính tinh','Chủ quyền uy, lãnh đạo, tự trọng và khả năng cứu giải.'],
+  ['Thiên Cơ','Chính tinh','Chủ trí tuệ, mưu lược, linh hoạt xoay chuyển.'],
+  ['Thái Dương','Chính tinh','Chủ ánh sáng, danh tiếng, cống hiến và uy tín.'],
+  ['Vũ Khúc','Chính tinh','Tài tinh cương nghị, thực tế, quyết đoán tài chính.'],
+  ['Thiên Đồng','Chính tinh','Phúc tinh ôn hòa, giàu cảm xúc, dễ gặp quý nhân.'],
+  ['Liêm Trinh','Chính tinh','Chủ nguyên tắc, kỷ luật và sức hút cá nhân.'],
+  ['Thiên Phủ','Chính tinh','Kho tàng tài lộc, ổn định, giữ của vững vàng.'],
+  ['Thái Âm','Chính tinh','Tài tinh điền sản, tinh tế, tích lũy bền bỉ.'],
+  ['Tham Lang','Chính tinh','Đa tài, giao tế khéo, nhạy bén cơ hội mới.'],
+  ['Cự Môn','Chính tinh','Chủ ngôn ngữ, phân tích sâu (tránh tranh cãi).'],
+  ['Thiên Tướng','Chính tinh','Ấn tinh trung hậu, trọng chữ tín, giỏi hỗ trợ.'],
+  ['Thiên Lương','Chính tinh','Ấm tinh che chở, đạo nghĩa và hóa giải tai ách.'],
+  ['Thất Sát','Chính tinh','Tướng tinh quyết liệt, độc lập, dám xông pha.'],
+  ['Phá Quân','Chính tinh','Chủ đổi mới, cải cách, dám phá cũ lập mới.'],
+  ['Hóa Lộc','Tứ Hóa','Tài lộc, cơ hội thuận lợi và dòng tiền hanh thông.'],
+  ['Hóa Quyền','Tứ Hóa','Chủ thực quyền, tự quyết và năng lực kiểm soát.'],
+  ['Hóa Khoa','Tứ Hóa','Trí tuệ, danh tiếng sạch và quý nhân cứu giải.'],
+  ['Hóa Kỵ','Tứ Hóa','Áp lực, vướng mắc hoặc thị phi — nhắc thận trọng.'],
+  ['Lộc Tồn','Lộc Mã','Lộc tích lũy bền vững, giữ gìn tài sản lâu dài.'],
+  ['Thiên Mã','Lộc Mã','Dịch chuyển, bứt tốc và cơ hội qua hành động.'],
+  ['Kình Dương','Sát Tinh','Quyết liệt, mạnh mẽ nhưng dễ nóng nảy va chạm.'],
+  ['Đà La','Sát Tinh','Kiên trì âm thầm, dễ giằng co trì trệ.'],
+  ['Hỏa Tinh','Sát Tinh','Nhanh nhạy, bùng nổ nhiệt huyết (tránh nóng vội).'],
+  ['Linh Tinh','Sát Tinh','Sắc bén, sâu sắc nhưng dễ căng thẳng tinh thần.'],
+  ['Địa Không','Sát Tinh','Tư duy đột phá, tránh đầu tư mạo hiểm bất ngờ.'],
+  ['Địa Kiếp','Sát Tinh','Thử thách đột ngột, rèn bản lĩnh đứng dậy nhanh.'],
+  ['Thiên Hình','Sát Tinh','Kỷ luật, nguyên tắc, pháp lý hoặc kỹ thuật y khoa.'],
+  ['Đại Hao','Bại Tinh','Chi tiêu, luân chuyển dòng tiền lớn.'],
+  ['Tiểu Hao','Bại Tinh','Chi tiêu lặt vặt, thay đổi kế hoạch ngắn hạn.'],
+  ['Tuần','Tuần - Triệt','Làm chậm nhịp đầu, kìm bớt sát tinh trong cung.'],
+  ['Triệt','Tuần - Triệt','Cắt giảm ảnh hưởng sao tiền vận, đòi hỏi tự lực.']
+ ];
+ const txt=String(rawHtml||'').replace(/<[^>]+>/g,' ');
+ const hits=fb.filter(([n])=>txt.indexOf(n)!==-1).slice(0,12);
+ if(!hits.length)return '';
+ return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>${titleText||'🌟 Giải nghĩa các sao nổi bật'}</span><span class="vqv-star-glossary-count">${hits.length} sao</span></div><div class="vqv-star-glossary-grid">${hits.map(([n,g,d])=>`<div class="vqv-star-glossary-item"><div class="vqv-star-glossary-name"><b>${n}</b><span class="vqv-star-glossary-tag">${g}</span></div><div class="vqv-star-glossary-desc">${d}</div></div>`).join('')}</div></div></div>`;
+}
+const crList=c=>{const st=stars(c);return CR.filter(r=>r[0]===c.cungKey&&hasAll(st,r[1])).map(r=>{const parts=r[2].split(':');const hasPre=parts.length>1;const body=hasPre?(sr(parts[0]+':')+po('Điểm đáng chú ý:')+parts.slice(1).join(':')):r[2];return `<div class="cd t${r[3]}"><div class="kl">${ic(r[3])}${body}</div></div>`;}).join('')};
 
 // Sợi tơ: gom sao theo nguồn (src) và mức ảnh hưởng
 function addOcc(occ,src,j,l){const c=R.cells[j];stars(c).forEach(s=>{(occ[s]=occ[s]||[]).push({src,l,cung:c.cungKey,chi:c.chi})})}
@@ -2246,7 +2300,7 @@ function match(occ,target,maxL){
  });
  return out.sort((a,b)=>a.l-b.l);
 }
-const ruleList=m=>m.length?m.map(x=>`<div class="cd t${x.r.t}"><div><b>${x.r.n}</b><br><span class="mu">Gồm: ${x.used.map(u=>u.st+' ('+u.chi+(u.src!=='x'?', lớp '+u.src:'')+')').join(' · ')} — ${x.l<=3?'ảnh hưởng mạnh (Tọa/Xung/Tam hợp)':'ảnh hưởng bổ trợ (Nhị hợp)'}</span></div><div class="kl">${ic(x.r.t)}${x.r.m}</div></div>`).join(''):'<p class="mu">Chưa có bộ sao đặc biệt nào hội tụ.</p>';
+const ruleList=m=>m.length?m.map(x=>`<div class="cd t${x.r.t}"><div><b>${sr(x.r.n)}${po(plainRuleName(x.r))}</b><span class="mu vqv-star-row"><br>Gồm: ${x.used.map(u=>u.st+' ('+u.chi+(u.src!=='x'?', lớp '+u.src:'')+')').join(' · ')} — ${x.l<=3?'ảnh hưởng mạnh (Tọa/Xung/Tam hợp)':'ảnh hưởng bổ trợ (Nhị hợp)'}</span></div><div class="kl">${ic(x.r.t)}${x.r.m}</div></div>`).join(''):'<p class="mu">Chưa có bộ sao đặc biệt nào hội tụ.</p>';
 
 // Liệt kê thêm các sự việc thường ngày từ sao đơn ở cung E/F
 function singleEvents(c,label){
@@ -2314,21 +2368,21 @@ function t2(){
  // Bọc các thẻ .cd điều kiện và 6 cung Sơ đồ Gốc trong lưới 2 cột .g2
  let topCards='';
  if(tvCell){
-  topCards+=`<div class="cd ${isVuaNoi?'tg':'tn'}"><div><b>Thế đứng sao Tử Vi tại cung ${tvCell.chi}</b></div><div class="kl">${isVuaNoi?'✔ Thuộc nhóm "7 ông vua sáng sủa" (từ Thìn qua Tuất): Nhật Nguyệt sáng sủa, có trí huệ và phúc đức nền tảng tốt.':'• Thuộc nhóm "5 ông vua chìm" (dưới La Võng): cần rèn luyện trí huệ và dựa vào các cát tinh hội hợp để vượt lên.'}</div></div>`;
+  topCards+=`<div class="cd ${isVuaNoi?'tg':'tn'}"><div><b>${sr('Thế đứng sao Tử Vi tại cung '+tvCell.chi)}${po('Nền tảng trí huệ &amp; phúc đức')}</b></div><div class="kl">${isVuaNoi?`✔ ${sr('Thuộc nhóm "7 ông vua sáng sủa" (từ Thìn qua Tuất): ')}Nhật Nguyệt sáng sủa, có trí huệ và phúc đức nền tảng tốt.`:`• ${sr('Thuộc nhóm "5 ông vua chìm" (dưới La Võng): ')}cần rèn luyện trí huệ và dựa vào các nguồn lực nâng đỡ để vượt lên.`}</div></div>`;
  }
  if(th){
-  topCards+=`<div class="cd"><div><b>Cung an Thân tại ${th.cungKey} (${th.chi})</b> · Cục: <b>${R.cucTen}</b></div><div class="kl">• Nhất Mệnh nhì Thân thứ ba Đại vận: Cung Thân bắt đầu phát huy ảnh hưởng mạnh mẽ nhất từ năm <b>${thanAge} tuổi</b> trở đi (chi phối môi trường phát triển và hậu vận).</div></div>`;
+  topCards+=`<div class="cd"><div><b>${sr('Cung an Thân tại '+th.cungKey+' ('+th.chi+') · Cục: '+R.cucTen)}${po('Giai đoạn chuyển biến hậu vận')}</b></div><div class="kl">• ${sr('Nhất Mệnh nhì Thân thứ ba Đại vận: ')}Trọng tâm hậu vận gắn với <b>${th.cungKey}</b>, phát huy ảnh hưởng mạnh mẽ nhất từ năm <b>${thanAge} tuổi</b> trở đi.</div></div>`;
  }
  if(me.tuan && byCung('Thiên Di').triet){
-  topCards+=`<div class="cd tb"><b>Mệnh Tuần - Thiên Di Triệt</b><div class="kl">✖ Như cái cây bị bó đầu bó chân: đầu (Mệnh) bị Tuần, chân (Thiên Di) bị Triệt nên tự thân lập nghiệp khá vất vả, cần phát triển nghề tay trái hoặc chờ đại vận có Vượng Lộc mở đường.</div></div>`;
+  topCards+=`<div class="cd tb"><b>${sr('Mệnh Tuần - Thiên Di Triệt')}${po('Thử thách tự lập giai đoạn đầu')}</b><div class="kl">✖ Như cái cây bị bó đầu bó chân: giai đoạn đầu tự thân lập nghiệp khá vất vả, cần phát triển nghề tay trái hoặc chờ đại vận mở đường.</div></div>`;
  }
- if(th&&me.phu.includes('Địa Không')&&th.phu.includes('Địa Kiếp'))topCards+='<div class="cd tb"><b>Mệnh Không Thân Kiếp</b><div class="kl">✖ Địa Không ở Mệnh, Địa Kiếp ở cung an Thân: nền móng dễ bị gò bó, khó tự mình gây dựng.</div></div>';
+ if(th&&me.phu.includes('Địa Không')&&th.phu.includes('Địa Kiếp'))topCards+=`<div class="cd tb"><b>${sr('Mệnh Không Thân Kiếp')}${po('Nền tảng dễ biến động')}</b><div class="kl">✖ ${sr('Địa Không ở Mệnh, Địa Kiếp ở cung an Thân: ')}nền móng dễ bị gò bó, khó tự mình gây dựng một cách bằng phẳng.</div></div>`;
  if(topCards)h+=`<div class="g2" style="margin-bottom:8px">${topCards}</div>`;
  h+='<div class="g2">';
  A6.forEach((n,i)=>{const c=byCung(n),occ={};occReach(occ,'x',c.idx);
-  h+=`<div class="cd"><div><b>${n}</b> · ${c.can} ${c.chi}${c.isThan?' · (Thân)':''}<br>${cellLine(c)}</div><div class="kl">${gb(gs[i])} Cung ${n} là ${CY[n]}.</div>${crList(c)}${ruleList(match(occ,null,3))}</div>`});
+  h+=`<div class="cd"><div><b>${n}</b> ${sr('· '+c.can+' '+c.chi+(c.isThan?' · (Thân)':''))}${cellLine(c)}</div><div class="kl">${gb(gs[i])} Cung ${n} là ${CY[n]}.</div>${crList(c)}${ruleList(match(occ,null,3))}</div>`});
  h+='</div>';
- return h;
+ return h+buildGlossaryHtml(h,'🌟 Giải thích các sao trong Sơ đồ Gốc');
 }
 
 // (Đã bỏ MENU 2 · 12 cung khỏi giao diện theo yêu cầu)
@@ -2414,7 +2468,7 @@ const gl=(arr,t)=>{const x=arr.filter(r=>r.r.t===t).slice(0,8);return x.length?r
 function aspHtml(c){
  return '<div class="g2">'+ASPECT.map(([k,d])=>{
   const x=tcell(c,k),p=calcPercent(x,[],null),q=goodBad(x);
-  return `<div class="cd t${tgl(gP(p))}"><div><b>${d}</b> <span class="mu">(${k} tạm · ${x.chi})</span><br>${renderPctPill(p)}</div><div class="mu">${chinhStr(x)}${q.g.length?'<br>✔ '+q.g.slice(0,6).join(', '):''}${q.b.length?'<br>✖ '+q.b.slice(0,6).join(', '):''}</div></div>`}).join('')+'</div>';
+  return `<div class="cd t${tgl(gP(p))}"><div><b>${d}</b> <span class="mu vqv-star-ref">(${k} tạm · ${x.chi})</span><br>${renderPctPill(p)}</div><div class="mu vqv-star-row">${chinhStr(x)}${q.g.length?'<br>✔ '+q.g.slice(0,6).join(', '):''}${q.b.length?'<br>✖ '+q.b.slice(0,6).join(', '):''}</div></div>`}).join('')+'</div>';
 }
 function dvKL(c,p,g,gA,bm){
  const b2=bo(c),asp=ASPECT.map(([k,d])=>({d,v:calcPercent(tcell(c,k),[],null).goodPct})).sort((a,b)=>b.v-a.v);
@@ -2426,7 +2480,7 @@ function dvKL(c,p,g,gA,bm){
  else if(gA==='kém'&&g==='tốt')v='Nền móng yếu nhưng đại vận tốt: có cơ hội phát triển, song còn bị cản trở.';
  else v='Đại vận ở mức '+(g==='tốt'?'khá thuận lợi':g==='kém'?'nhiều trở ngại':'trung bình')+'; xem chi tiết từng lĩnh vực và từng năm.';
  const up=bm==='Sát Phá Tham'&&b2==='Tử Phủ Vũ Tướng',dn=bm==='Tử Phủ Vũ Tướng'&&b2==='Sát Phá Tham';
- return `<div class="cd t${tgl(g)}"><div class="kl">${ic(tgl(g))}Kết luận: ${v}<br>Thuận lợi nhất: ${top}.<br>Cần thận trọng: ${low}.${up?'<br>✔ Mệnh Sát Phá Tham vào vận Tử Phủ Vũ Tướng: hướng đi lên.':dn?'<br>✖ Mệnh Tử Phủ Vũ Tướng vào vận Sát Phá Tham: hướng đi xuống, nhiều biến động.':''}</div></div>`;
+ return `<div class="cd t${tgl(g)}"><div class="kl">${ic(tgl(g))}Kết luận: ${v}<br>Thuận lợi nhất: ${top}.<br>Cần thận trọng: ${low}.${up?`<br>✔ ${sr('Mệnh Sát Phá Tham vào vận Tử Phủ Vũ Tướng: ')}hướng đi lên, vận chuyển sang ổn định.`:dn?`<br>✖ ${sr('Mệnh Tử Phủ Vũ Tướng vào vận Sát Phá Tham: ')}hướng đi xuống, nhiều biến động.`:''}</div></div>`;
 }
 function yearsHtml(c){
  let h='<h4>Từng năm trong đại vận (nhấp để xem)</h4>';
@@ -2437,7 +2491,7 @@ function yearsHtml(c){
   // Bọc .td-acc-head trong .vqv-btn-flow-wrap để nút width:100% không tụt xuống dưới float
   h+=`<div class="td-acc dv-acc-in${op?' open':''}"><div class="vqv-btn-flow-wrap"><button type="button" class="td-acc-head" data-dy="${key}"><span>${y===R.nx?'◄ ':''}Năm ${y} (${CAN10[y%10]} ${ch}) · ${t} tuổi · ${C.cungKey}</span><span>${renderPctPill(p)} ${op?'▲':'▼'}</span></button></div><div class="td-acc-body">`;
   if(op){
-   h+=renderMeterBar(p,'Năm '+y)+`<p><b>Cung tiểu vận:</b> ${C.cungKey} (${C.can} ${C.chi}) — chủ về ${CY[C.cungKey]}.<br><b>Thiên Di tạm của năm:</b> ${o.cungKey} (${o.chi}) — ${CY[o.cungKey]}.</p>`;
+   h+=renderMeterBar(p,'Năm '+y)+`<p><b>Trọng tâm năm:</b> ${C.cungKey} ${sr('('+C.can+' '+C.chi+')')} — chủ về ${CY[C.cungKey]}.<br><b>Tương tác bên ngoài:</b> ${o.cungKey} ${sr('('+o.chi+')')} — ${CY[o.cungKey]}.</p>`;
    h+='<span class="dv-lbl-g">✔ Phần tốt của năm</span>'+gl(m,'g').replace(/Chưa có bộ sao tốt đặc biệt hội tụ\./,'Không có bộ sao tốt đặc biệt.')+'<span class="dv-lbl-b">✖ Phần xấu của năm</span>'+gl(m,'b');
   }
   h+='</div></div>';
@@ -2449,23 +2503,25 @@ function tTong(){
  const rows=R.cells.slice().sort((a,b)=>a.aStart-b.aStart).map(c=>{const m=chain([{k:'A'},{k:'B',c}]),p=calcPercent(c,m,me);return{c,m,p,g:gP(p)}});
  const k={tốt:0,bình:0,kém:0};rows.forEach(r=>k[r.g]++);
  const best=rows.slice().sort((a,b)=>b.p.goodPct-a.p.goodPct)[0],worst=rows.slice().sort((a,b)=>a.p.goodPct-b.p.goodPct)[0];
- let h=`<p class="kl">Mục này chấm <b>% Tốt / Xấu</b> cho từng đại vận 10 năm (đã tính cả nền móng A theo công thức A→B). <b>Nhấp vào một đại vận</b> để xem phần tốt, phần xấu, từng lĩnh vực; trong đó <b>nhấp tiếp từng năm</b> để xem năm đó tốt xấu thế nào.</p>`;
- h+=`<div class="dv-sum"><p class="kl">Kết luận chung: ${k['tốt']} đại vận tốt, ${k['bình']} bình thường, ${k['kém']} kém. Đại vận tốt nhất: <b>${best.c.hang}</b> (${best.c.cungKey}, Tốt ${best.p.goodPct}%). Đại vận cần thận trọng nhất: <b>${worst.c.hang}</b> (${worst.c.cungKey}, Tốt ${worst.p.goodPct}%). Nền móng A: <b>${gA}</b>;</p></div>`;
+ let h=`<p class="kl">Mục này chấm <b>% Tốt / Xấu</b> cho từng đại vận 10 năm${sr(' (đã tính cả nền móng A theo công thức A→B)')}. <b>Nhấp vào một đại vận</b> để xem phần tốt, phần xấu, từng lĩnh vực; trong đó <b>nhấp tiếp từng năm</b> để xem năm đó tốt xấu thế nào.</p>`;
+ h+=`<div class="dv-sum"><p class="kl">Kết luận chung: ${k['tốt']} đại vận tốt, ${k['bình']} bình thường, ${k['kém']} kém. Đại vận tốt nhất: <b>${best.c.hang}</b> (${best.c.cungKey}, Tốt ${best.p.goodPct}%). Đại vận cần thận trọng nhất: <b>${worst.c.hang}</b> (${worst.c.cungKey}, Tốt ${worst.p.goodPct}%). Nền móng A: <b>${gA}</b>.</p></div>`;
  rows.forEach(r=>{
   const c=r.c,op=!!openDV[c.idx];
   // Bọc .td-acc-head trong .vqv-btn-flow-wrap để nút width:100% không tụt xuống dưới float
-  h+=`<div class="td-acc${op?' open':''}"><div class="vqv-btn-flow-wrap"><button type="button" class="td-acc-head" data-dv="${c.idx}"><span>Đại vận ${c.hang} tuổi · ${c.cungKey} (${c.can} ${c.chi})${c.isDH?' ◄ đang đi':''}</span><span>${renderPctPill(r.p)} ${op?'▲ Thu gọn':'▼ Xem'}</span></button></div><div class="td-acc-body">`;
+  h+=`<div class="td-acc${op?' open':''}"><div class="vqv-btn-flow-wrap"><button type="button" class="td-acc-head" data-dv="${c.idx}"><span>Đại vận ${c.hang} tuổi · ${c.cungKey} ${sr('('+c.can+' '+c.chi+')')}${c.isDH?' ◄ đang đi':''}</span><span>${renderPctPill(r.p)} ${op?'▲ Thu gọn':'▼ Xem'}</span></button></div><div class="td-acc-body">`;
   if(op){
    const nL=cnt(me.idx,SETS['Lộc']),nB=cnt(c.idx,SETS['Lộc']),nS=cnt(c.idx,SETS['Sát tinh']);
-   h+=`<p>${cellLine(c)}</p>`+renderMeterBar(r.p,'Đại vận '+c.hang)+dvKL(c,r.p,r.g,gA,bm);
-   h+=`<p class="mu">Lĩnh vực chủ của đại vận: ${CY[c.cungKey]}. Đếm Lộc cộng dồn A→B: ${nL} + ${nB} = <b>${nL+nB}</b> lộc · Sát tinh trong tam phương: ${nS}. Bộ chính tinh: ${bo(c)}.</p>`;
+   h+=cellLine(c)+renderMeterBar(r.p,'Đại vận '+c.hang)+dvKL(c,r.p,r.g,gA,bm);
+   h+=`<p class="mu vqv-star-row">Lĩnh vực chủ của đại vận: ${CY[c.cungKey]}. Đếm Lộc cộng dồn A→B: ${nL} + ${nB} = <b>${nL+nB}</b> lộc · Sát tinh trong tam phương: ${nS}. Bộ chính tinh: ${bo(c)}.</p>`;
+   h+=`<p class="mu vqv-plain-only">Trọng tâm 10 năm này xoay quanh mảng <b>${CY[c.cungKey]}</b>.</p>`;
    h+='<h4>Chi tiết từng lĩnh vực</h4>'+aspHtml(c);
    h+='<span class="dv-lbl-g">✔ Phần TỐT của đại vận</span>'+gl(r.m,'g')+'<span class="dv-lbl-b">✖ Phần XẤU của đại vận</span>'+gl(r.m,'b');
    h+=crList(c)+yearsHtml(c);
   }
   h+='</div></div>';
  });
- return h+'<p class="mu">% chỉ là điểm tham khảo (cát tinh +, hung tinh −, theo thứ tự Tọa thủ → Xung chiếu → Tam hợp → Nhị hợp). Theo TK: A tốt + B tốt chưa đủ, phải chờ năm C tốt mới phát; A tốt gặp B xấu vẫn đủ sức vượt qua.</p>';
+ const rawSig=rows.map(r=>stars(r.c).join(' ')).join(' ')+' '+h;
+ return h+buildGlossaryHtml(rawSig,'🌟 Giải thích các sao nổi bật trong Đại vận')+'<p class="mu vqv-star-ref">% chỉ là điểm tham khảo (cát tinh +, hung tinh −, theo thứ tự Tọa thủ → Xung chiếu → Tam hợp → Nhị hợp). Theo TK: A tốt + B tốt chưa đủ, phải chờ năm C tốt mới phát; A tốt gặp B xấu vẫn đủ sức vượt qua.</p>';
 }
 
 // ===== v3.2 MỚI: CÁCH CỤC LÁ SỐ (theo 7 bước luận giải & sơ đồ vận hạn trong TK) =====
@@ -2474,51 +2530,51 @@ const cutCells=(a,b)=>{if(!a||!b)return[];const sb=reach(b.idx).filter(x=>x.l<=3
 const cpos=c=>c.cungKey+' ('+c.chi+')';
 function tCach(){
  const fd=s=>R.cells.find(c=>stars(c).includes(s));
- let h=`<p class="kl">Mục này kiểm tra các “cách cục” cố định của lá số theo tài liệu TK: Tuần Triệt đóng đúng hay sai cách, sợi tơ Hao – Tang Hổ cắt ngang qua đâu, cung quần tụ sát tinh và đại vận cần đề phòng.</p>`;
+ let h=`<p class="kl">Mục này kiểm tra các “cách cục” cố định của lá số${sr(' theo tài liệu TK: Tuần Triệt đóng đúng hay sai cách, sợi tơ Hao – Tang Hổ cắt ngang qua đâu, cung quần tụ sát tinh và đại vận cần đề phòng')}${po(': các vùng thử thách tự nhiên, biến động dòng tiền, thị phi và những chặng vận cần lưu tâm')}.</p>`;
  // a. Tuần Triệt
- h+='<h4>1. Tuần – Triệt đóng đúng hay sai cách</h4><p class="mu">Quy tắc TK: Tuần Triệt nên đóng ở Vô chính diệu, Sát Phá Tham lạc hãm, Liêm Trinh, Cự Môn, Thiên Đồng hãm hoặc cung nhiều sát tinh; phải né bộ Tử Phủ Vũ Tướng, Nhật Nguyệt, Thiên Lương, Lộc Tồn, Tam Thai Bát Tọa, Thiên Mã, Song Hao, Tướng Ấn, Đào Hoa.</p>';
+ h+=`<h4>${sr('1. Tuần – Triệt đóng đúng hay sai cách')}${po('1. Các vùng có yếu tố kìm hãm hoặc bảo vệ tự nhiên')}</h4><p class="mu vqv-star-ref">Quy tắc TK: Tuần Triệt nên đóng ở Vô chính diệu, Sát Phá Tham lạc hãm, Liêm Trinh, Cự Môn, Thiên Đồng hãm hoặc cung nhiều sát tinh; phải né bộ Tử Phủ Vũ Tướng, Nhật Nguyệt, Thiên Lương, Lộc Tồn, Tam Thai Bát Tọa, Thiên Mã, Song Hao, Tướng Ấn, Đào Hoa.</p><p class="mu vqv-plain-only">Kiểm tra các mảng đời sống bị chững lại ban đầu hoặc được kìm bớt xung động bất lợi.</p>`;
  const tt=R.cells.filter(c=>c.tuan||c.triet);
  let s1='';
- if(!tt.length)h+='<p class="mu">Lá số không có Tuần hoặc Triệt.</p>';
+ if(!tt.length)h+='<p class="mu">Lá số không có vùng cản trở đặc biệt.</p>';
  tt.forEach(c=>{
   const st=stars(c),ne=NE_TT.filter(s=>st.includes(s));if(c.chinh.includes('Tham Lang')&&[1,4,7,10].includes(c.idx))ne.push('Tham Lang (tứ mộ)');
   const nSat=st.filter(s=>SAT.includes(s)).length,ham=c.chinh.filter(s=>br(s,c.idx)===0),okc=!c.chinh.length||ham.length||nSat>=2||c.chinh.some(s=>s==='Liêm Trinh'||s==='Cự Môn');
   const nm=(c.tuan?'Tuần':'')+(c.tuan&&c.triet?' + ':'')+(c.triet?'Triệt':'');
-  let t,msg;
-  if(ne.length){t='b';msg='Đóng SAI cách: phá các sao '+ne.join(', ')+'. '+(c.cungKey==='Mệnh'?'Mệnh bị chặn: tuổi thơ gian truân, sinh bất phùng thời.':'Chiết giảm tài lộc/phúc đức mà các sao đó đại diện.')}
-  else if(okc){t='g';msg='Đóng ĐÚNG cách: '+(!c.chinh.length?'bọc Vô chính diệu':ham.length?'kìm hãm chính tinh hãm ('+ham.join(', ')+')':nSat>=2?'kìm bớt sát khí của '+nSat+' sát tinh':'bọc sao '+c.chinh.join(', '))+'.'}
-  else{t='n';msg='Chưa rõ tốt xấu: không phạm sao cần né nhưng cũng không kìm hãm sát tinh.'}
-  s1+=`<div class="cd t${t}"><div><b>${nm} tại ${cpos(c)}</b><br>${cellLine(c)}</div><div class="kl">${ic(t)}${msg}</div></div>`;
+  let t,msg,msgPlain;
+  if(ne.length){t='b';msg='Đóng SAI cách: phá các sao '+ne.join(', ')+'. '+(c.cungKey==='Mệnh'?'Mệnh bị chặn: tuổi thơ gian truân, sinh bất phùng thời.':'Chiết giảm tài lộc/phúc đức mà các sao đó đại diện.');msgPlain=(c.cungKey==='Mệnh'?'Giai đoạn đầu đời dễ gặp trở ngại, tự lực đi lên; ':'Chiết giảm bớt thuận lợi tự nhiên ở mảng '+c.cungKey+', cần kiên trì tích lũy.');}
+  else if(okc){t='g';msg='Đóng ĐÚNG cách: '+(!c.chinh.length?'bọc Vô chính diệu':ham.length?'kìm hãm chính tinh hãm ('+ham.join(', ')+')':nSat>=2?'kìm bớt sát khí của '+nSat+' sát tinh':'bọc sao '+c.chinh.join(', '))+'.';msgPlain='Đóng đúng vị trí giúp kìm bớt xung động bất lợi ở mảng '+c.cungKey+'.';}
+  else{t='n';msg='Chưa rõ tốt xấu: không phạm sao cần né nhưng cũng không kìm hãm sát tinh.';msgPlain='Tác động trung tính tại mảng '+c.cungKey+', chủ yếu làm nhịp phát triển chậm rãi hơn.';}
+  s1+=`<div class="cd t${t}"><div><b>${sr(nm+' tại '+cpos(c))}${po('Điểm nhấn tại cung '+c.cungKey)}</b>${cellLine(c)}</div><div class="kl">${ic(t)}${sr(msg)}${po(msgPlain)}</div></div>`;
  });
  const me=byCung('Mệnh'),di=byCung('Thiên Di');
- if((me.tuan&&di.triet)||(me.triet&&di.tuan))s1+=`<div class="cd tb"><b>Mệnh ${me.tuan?'Tuần':'Triệt'} – Thiên Di ${di.triet?'Triệt':'Tuần'}</b><div class="kl">✖ Như cái cây bị bó đầu bó chân, khó tiến thân. Theo TK, Tuần Triệt đóng ở sơ đồ Gốc thì ảnh hưởng cả đời, không “tháo gỡ” sau 30 tuổi; chỉ phát được khi đại vận có sao tốt mạnh (như Vượng + Hóa Lộc).</div></div>`;
+ if((me.tuan&&di.triet)||(me.triet&&di.tuan))s1+=`<div class="cd tb"><b>${sr('Mệnh '+(me.tuan?'Tuần':'Triệt')+' – Thiên Di '+(di.triet?'Triệt':'Tuần'))}${po('Thử thách tự lập giai đoạn đầu')}</b><div class="kl">✖ Như cái cây bị bó đầu bó chân, khó tiến thân sớm. Ảnh hưởng kéo dài nên cần kiên nhẫn tích lũy, chỉ bứt lên rõ khi vào vận mạnh.</div></div>`;
  if(s1)h+=`<div class="g2">${s1}</div>`;
  // b. Sợi tơ cả đời
- h+='<h4>2. Sợi tơ Hao – Tang Hổ trên lá số</h4>';
+ h+=`<h4>${sr('2. Sợi tơ Hao – Tang Hổ trên lá số')}${po('2. Xu hướng hao hụt, áp lực &amp; dịch chuyển')}</h4>`;
  const dh=fd('Đại Hao'),th=fd('Tiểu Hao'),tm=fd('Tang Môn'),bh=fd('Bạch Hổ');
  const sh=cutCells(dh,th),tg=cutCells(tm,bh),lb=sh.filter(c=>tg.some(x=>x.idx===c.idx));
  const inA=cs=>cs.filter(c=>A6.includes(c.cungKey));
  let s2='';
- if(dh&&th)s2+=`<div class="cd tn"><div><b>Song Hao</b>: Đại Hao tại ${cpos(dh)}, Tiểu Hao tại ${cpos(th)}.<br><span class="mu">Cung dính cả hai sợi: ${sh.length?sh.map(cpos).join(' · '):'không có'}</span></div><div class="kl">${inA(sh).length?'✖ Song Hao cắt ngang sơ đồ Gốc ('+inA(sh).map(c=>c.cungKey).join(', ')+'): tiền bạc luôn vận động, dễ hao, cần giữ tiền.':'• Song Hao chưa cắt ngang sơ đồ Gốc, chỉ ảnh hưởng khi đại vận/năm/tháng đi ngang các cung trên.'}</div></div>`;
- if(tm&&bh)s2+=`<div class="cd tn"><div><b>Tang – Hổ</b>: Tang Môn tại ${cpos(tm)}, Bạch Hổ tại ${cpos(bh)}.<br><span class="mu">Cung dính cả hai sợi: ${tg.length?tg.map(cpos).join(' · '):'không có'}</span></div><div class="kl">${inA(tg).length?'✖ Tang Hổ cắt ngang sơ đồ Gốc ('+inA(tg).map(c=>c.cungKey).join(', ')+'): hay gặp thị phi, hao hụt, tin buồn.':'• Tang Hổ không cắt ngang sơ đồ Gốc.'}</div></div>`;
- if(lb.length)s2+=`<div class="cd tb"><div><b>Lục Bại Tinh (Song Hao + Tang Hổ đồng thời)</b><br><span class="mu">${lb.map(cpos).join(' · ')}</span></div><div class="kl">✖ Khi đại vận, năm, tháng, ngày, giờ đi vào các cung này: dễ hư bại, thất bại làm ăn, nên cẩn trọng tiền bạc và sức khỏe.</div></div>`;
- R.cells.filter(c=>hasAll(stars(c),'Đại Hao|Tiểu Hao+Thiên Không+Hóa Lộc')).forEach(c=>{s2+=`<div class="cd tb"><div><b>Hao – Không – Lộc đồng cung tại ${cpos(c)}</b></div><div class="kl">✖ Cách hao tài: ${A6.includes(c.cungKey)?'nằm ở sơ đồ Gốc nên ảnh hưởng suốt cả đời.':'nằm ngoài sơ đồ Gốc, ảnh hưởng mạnh ở đại vận '+c.hang+' tuổi.'}</div></div>`});
- R.cells.filter(c=>stars(c).includes('Thiên Mã')&&(c.tuan||c.triet)).forEach(c=>{s2+=`<div class="cd tb"><div><b>Thiên Mã gặp ${c.tuan?'Tuần':'Triệt'} tại ${cpos(c)}</b></div><div class="kl">✖ “Mã què”: dễ bôn ba, mất phương hướng, nhảy việc; cung đối diện (${cell(c.idx+6).cungKey}) cũng bị ảnh hưởng.</div></div>`});
+ if(dh&&th)s2+=`<div class="cd tn"><div><b>${sr('Song Hao')}${po('Vận động tiền bạc')}</b><span class="vqv-star-row">: Đại Hao tại ${cpos(dh)}, Tiểu Hao tại ${cpos(th)}.<br><span class="mu">Cung dính cả hai sợi: ${sh.length?sh.map(cpos).join(' · '):'không có'}</span></span></div><div class="kl">${inA(sh).length?'✖ Mạch hao hụt cắt ngang nền tảng ('+inA(sh).map(c=>c.cungKey).join(', ')+'): tiền bạc luôn vận động, dễ hao, cần giữ tiền.':'• Dòng tiền ít bị hao hụt trực tiếp, chỉ biến động khi đại vận/năm/tháng đi ngang vùng này.'}</div></div>`;
+ if(tm&&bh)s2+=`<div class="cd tn"><div><b>${sr('Tang – Hổ')}${po('Áp lực tâm lý &amp; thị phi')}</b><span class="vqv-star-row">: Tang Môn tại ${cpos(tm)}, Bạch Hổ tại ${cpos(bh)}.<br><span class="mu">Cung dính cả hai sợi: ${tg.length?tg.map(cpos).join(' · '):'không có'}</span></span></div><div class="kl">${inA(tg).length?'✖ Áp lực cắt ngang nền tảng ('+inA(tg).map(c=>c.cungKey).join(', ')+'): hay gặp thị phi, lo âu, cần giữ bình tĩnh.':'• Ít chịu tác động trực tiếp lên nền tảng cốt lõi.'}</div></div>`;
+ if(lb.length)s2+=`<div class="cd tb"><div><b>${sr('Lục Bại Tinh (Song Hao + Tang Hổ đồng thời)')}${po('Cảnh báo hao hụt kép')}</b><span class="vqv-star-row"><br><span class="mu">${lb.map(cpos).join(' · ')}</span></span></div><div class="kl">✖ Khi đại vận, năm, tháng, ngày, giờ đi vào các cung này (${lb.map(c=>c.cungKey).join(', ')}): dễ hư bại, thất bại làm ăn, nên cẩn trọng tiền bạc và sức khỏe.</div></div>`;
+ R.cells.filter(c=>hasAll(stars(c),'Đại Hao|Tiểu Hao+Thiên Không+Hóa Lộc')).forEach(c=>{s2+=`<div class="cd tb"><div><b>${sr('Hao – Không – Lộc đồng cung tại '+cpos(c))}${po('Cảnh báo hao tài tại '+c.cungKey)}</b></div><div class="kl">✖ Cách hao tài: ${A6.includes(c.cungKey)?'nằm ở nền tảng gốc nên ảnh hưởng suốt cả đời, cần quản chặt dòng tiền.':'nằm ngoài nền tảng gốc, ảnh hưởng mạnh ở đại vận '+c.hang+' tuổi.'}</div></div>`});
+ R.cells.filter(c=>stars(c).includes('Thiên Mã')&&(c.tuan||c.triet)).forEach(c=>{s2+=`<div class="cd tb"><div><b>${sr('Thiên Mã gặp '+(c.tuan?'Tuần':'Triệt')+' tại '+cpos(c))}${po('Biến động di chuyển tại '+c.cungKey)}</b></div><div class="kl">✖ Dễ bôn ba, mất phương hướng, nhảy việc; lĩnh vực đối diện (${cell(c.idx+6).cungKey}) cũng bị ảnh hưởng.</div></div>`});
  if(s2)h+=`<div class="g2">${s2}</div>`;
  // c. Cung quần tụ sát tinh
- h+='<h4>3. Cung quần tụ sát tinh (nơi dễ “lãnh đủ”)</h4>';
+ h+=`<h4>${sr('3. Cung quần tụ sát tinh (nơi dễ “lãnh đủ”)')}${po('3. Mảng đời sống dễ gặp áp lực dồn dập')}</h4>`;
  const bad=R.cells.filter(c=>ochi(c)==='xấu');
- h+=bad.length?'<div class="g2">'+bad.map(c=>`<div class="cd tb"><div><b>${cpos(c)}</b> · đại vận ${c.hang} tuổi<br>${cellLine(c)}</div><div class="kl">✖ Nhiều sát tinh quần tụ: khi đi tới cung này (đại vận hoặc năm/tháng/ngày/giờ) cần đặc biệt cẩn thận.</div></div>`).join('')+'</div>':'<p class="kl">✔ Không có cung nào quần tụ sát tinh: sát tinh nằm rải rác, lá số sạch.</p>';
+ h+=bad.length?'<div class="g2">'+bad.map(c=>`<div class="cd tb"><div><b>${sr(cpos(c)+' · đại vận '+c.hang+' tuổi')}${po(c.cungKey+' · giai đoạn '+c.hang+' tuổi')}</b>${cellLine(c)}</div><div class="kl">✖ Nhiều yếu tố bất lợi tụ lại: khi đi tới cung này cần đặc biệt cẩn thận, tránh quyết định mạo hiểm.</div></div>`).join('')+'</div>':'<p class="kl">✔ Không có cung nào bị dồn áp lực nặng: lá số tương đối sạch và cân bằng.</p>';
  // d. 2 Không 3 sát 1 hình
- h+='<h4>4. Đại vận hội “2 Không 3 Sát 1 Hình” (Phan Tử Ngư)</h4><p class="mu">Vận hội đủ Địa Không + Địa Kiếp, đủ 3 trong 4 sát tinh (Kình, Đà, Hỏa, Linh) và Thiên Hình chiếu là hạn nặng, nếu không tử cũng tai nạn lớn.</p>';
+ h+=`<h4>${sr('4. Đại vận hội “2 Không 3 Sát 1 Hình” (Phan Tử Ngư)')}${po('4. Giai đoạn vận hạn cần đề phòng cao')}</h4><p class="mu vqv-star-ref">Vận hội đủ Địa Không + Địa Kiếp, đủ 3 trong 4 sát tinh (Kình, Đà, Hỏa, Linh) và Thiên Hình chiếu là hạn nặng, nếu không tử cũng tai nạn lớn.</p><p class="mu vqv-plain-only">Nhận diện các giai đoạn 10 năm dễ có biến cố lớn về sức khỏe hoặc công việc để chủ động phòng tránh.</p>`;
  let any=false,s4='';
  R.cells.slice().sort((a,b)=>a.aStart-b.aStart).forEach(c=>{
   const st=[];reach(c.idx).filter(x=>x.l<=3).forEach(x=>stars(R.cells[x.j]).forEach(s=>{if(!st.includes(s))st.push(s)}));
   const kk=st.includes('Địa Không')&&st.includes('Địa Kiếp'),s3=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'].filter(s=>st.includes(s)),hh=st.includes('Thiên Hình');
-  if(kk&&s3.length>=2){any=true;const full=s3.length>=3&&hh;s4+=`<div class="cd t${full?'b':'n'}"><div><b>Đại vận ${c.hang} tuổi · ${cpos(c)}</b><br><span class="mu">Địa Không + Địa Kiếp · sát tinh: ${s3.join(', ')} · Thiên Hình: ${hh?'có':'không'}</span></div><div class="kl">${full?'✖ Hội đủ 2 Không 3 Sát 1 Hình: hạn rất nặng, tránh việc mạo hiểm, đi xa, chú ý sức khỏe.':'• Gần đủ bộ hung tinh: nên thận trọng, chưa đến mức hạn nặng.'}</div></div>`}
+  if(kk&&s3.length>=2){any=true;const full=s3.length>=3&&hh;s4+=`<div class="cd t${full?'b':'n'}"><div><b>Đại vận ${c.hang} tuổi · ${sr(cpos(c))}${po(c.cungKey)}</b><span class="mu vqv-star-row"><br>Địa Không + Địa Kiếp · sát tinh: ${s3.join(', ')} · Thiên Hình: ${hh?'có':'không'}</span></div><div class="kl">${full?'✖ Hạn rất nặng: tránh việc mạo hiểm, đi xa, chú ý sức khỏe.':'• Có dấu hiệu áp lực: nên thận trọng, chưa đến mức hạn nặng.'}</div></div>`}
  });
- h+=any?`<div class="g2">${s4}</div>`:'<p class="kl">✔ Không có đại vận nào hội đủ Không – Kiếp cùng nhiều sát tinh.</p>';
- return h+'<p class="mu">Theo TK: lá số đẹp là có từ 8–10 cung đẹp trở lên, sát tinh nằm rải rác không quần tụ, hướng đại vận về hậu vận (sau 30 tuổi) nhiều bộ sao tốt.</p>';
+ h+=any?`<div class="g2">${s4}</div>`:'<p class="kl">✔ Không có đại vận nào hội tụ quá nhiều hung tinh nặng cùng lúc.</p>';
+ return h+buildGlossaryHtml(h,'🌟 Giải thích các sao trong mục Cách cục')+'<p class="mu vqv-star-ref">Theo TK: lá số đẹp là có từ 8–10 cung đẹp trở lên, sát tinh nằm rải rác không quần tụ, hướng đại vận về hậu vận (sau 30 tuổi) nhiều bộ sao tốt.</p>';
 }
 // Nhấp mở/thu gọn đại vận và từng năm (menu Tổng kết)
 root.addEventListener('click',e=>{
@@ -2531,16 +2587,32 @@ const TABS=['1 · Tổng kết đại vận','2 · Sơ đồ Gốc','3 · Cách 
 const FN=[tTong,t2,tCach];
 
 function render(){
- if(!R){root.innerHTML='<div class="body"><p class="kl">Đang chờ lá số hiển thị…</p></div>';return}
+ // Bảo toàn #vqv-readmode-bar khi dựng lại DOM của #tkt-lg và kích hoạt lại helper từ vqv_shared.js
+ const prevBar=root.querySelector('#vqv-readmode-bar');
+ if(!R){
+  root.innerHTML='<div class="body"><p class="kl">Đang chờ lá số hiển thị…</p></div>';
+  if(prevBar)root.insertBefore(prevBar,root.firstChild);
+  if(window.VQV&&typeof window.VQV.ensureReadModeBar==='function')window.VQV.ensureReadModeBar();
+  return;
+ }
  let body;try{body=FN[tab]()}catch(e){body='<p>Không dựng được mục này: '+e.message+'</p>'}
- root.innerHTML=`<h3>Luận giải Tử Vi Nam Phái · TK</h3><div class="lg"><span>■ Chữ đen: lý thuyết &amp; phép tính</span><span class="kl">■ Chữ xanh: kết luận, giải nghĩa dễ hiểu</span></div><div class="tabs">${TABS.map((t,i)=>`<button class="tab${i===tab?' on':''}" data-t="${i}">${t}</button>`).join('')}</div><div class="body">${body}</div><div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${TABS.map((t,i)=>`<button class="vqv-footer-tab-btn${i===tab?' active':''}" data-t="${i}">${t}</button>`).join('')}</div></div><p class="mu">Luận giải tự động theo tài liệu TỔNG HỢP - TK, chỉ mang tính tham khảo; cần kết hợp hoàn cảnh thực tế ("Đưa Tử Vi Vào Ứng Dụng Cuộc Sống").</p>`;
+ root.innerHTML=`<h3>Luận giải Tử Vi Nam Phái · TK</h3><div class="lg vqv-star-ref"><span>■ Chữ đen: lý thuyết &amp; phép tính sao</span><span class="kl">■ Chữ xanh: kết luận, giải nghĩa dễ hiểu</span></div><div class="lg vqv-plain-only"><span class="kl">📖 Đang ở chế độ Đọc suôn: tập trung vào diễn giải thực tế (bật "Đọc có giải thích về sao" phía trên để xem đầy đủ tên sao, độ sáng Miếu/Hãm &amp; chú giải sao).</span></div><div class="tabs">${TABS.map((t,i)=>`<button class="tab${i===tab?' on':''}" data-t="${i}">${t}</button>`).join('')}</div><div class="body">${body}</div><div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${TABS.map((t,i)=>`<button class="vqv-footer-tab-btn${i===tab?' active':''}" data-t="${i}">${t}</button>`).join('')}</div></div><p class="mu">Luận giải tự động theo tài liệu TỔNG HỢP - TK, chỉ mang tính tham khảo; cần kết hợp hoàn cảnh thực tế ("Đưa Tử Vi Vào Ứng Dụng Cuộc Sống").</p>`;
+ if(prevBar)root.insertBefore(prevBar,root.firstChild);
+ if(window.VQV&&typeof window.VQV.ensureReadModeBar==='function')window.VQV.ensureReadModeBar();
 }
 function refresh(){
  const d=readChart();if(!d){return}
  const s=JSON.stringify(d);if(s===last)return;last=s;R=d;
  if(first){first=false;selCung=R.cells.find(c=>c.cungKey==='Mệnh').idx}
+ // Tự mở sẵn Đại vận hiện tại để người dùng thấy ngay phần luận giải và đổi chế độ đọc trực tiếp
+ if(!Object.keys(openDV).length){
+  const curDH=R.cells.find(c=>c.isDH);
+  if(curDH)openDV[curDH.idx]=true;
+ }
  render();
 }
+// Lắng nghe vqv:readmodechange để đồng bộ khối chú giải sao từ vqv_shared.js
+document.addEventListener('vqv:readmodechange',()=>{if(R)render();});
 root.addEventListener('click',e=>{
  const t=e.target.closest('.tab[data-t],.vqv-footer-tab-btn[data-t],[data-t]');if(t){tab=+t.dataset.t;render();return}
 });

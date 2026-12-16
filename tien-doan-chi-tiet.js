@@ -758,10 +758,10 @@
 #tdct-wrap .tdct-box{
   background:var(--tdct-card);border:1px solid var(--tdct-border-soft);border-radius:7px;padding:10px;margin-bottom:10px;
 }
-#tdct-wrap .tdct-ctl{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;margin-bottom:8px}
-#tdct-wrap .tdct-ctl label{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--tdct-muted);gap:3px;min-width:0}
+#tdct-wrap .tdct-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:8px;align-items:end;margin-bottom:8px}
+#tdct-wrap .tdct-ctl label{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--tdct-muted);gap:3px;min-width:0;max-width:100%}
 #tdct-wrap .tdct-ctl select,#tdct-wrap .tdct-ctl input{
-  width:100%;min-height:40px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:5px;
+  width:100%;min-width:0;max-width:100%;min-height:40px;padding:5px 8px;border:1.5px solid #cbd5e1;border-radius:5px;
   background:#fff;color:#111;font-size:14.5px;font-weight:600;
 }
 #tdct-wrap .tdct-ctl select:focus,#tdct-wrap .tdct-ctl input:focus{outline:none;border-color:var(--tdct-gold)}
@@ -837,19 +837,28 @@
 #tdct-wrap .tdct-meter-bar{width:100%;height:11px;background:#fee2e2;border-radius:6px;overflow:hidden;display:flex;border:1px solid #cbd5e1}
 #tdct-wrap .tdct-meter-g{background:linear-gradient(90deg,#16a34a,#22c55e);height:100%}
 #tdct-wrap .tdct-meter-b{background:linear-gradient(90deg,#ef4444,#dc2626);height:100%}
+#tdct-wrap .tdct-g-txt{color:#15803d}
+#tdct-wrap .tdct-b-txt{color:#b91c1c}
 #tdct-wrap .tdct-kb{display:inline-block;padding:1px 9px;border-radius:12px;border:1.5px solid var(--tdct-kl);background:#eff6ff;color:var(--tdct-kl);font:700 12.5px inherit}
 #tdct-wrap .tdct-kl{color:var(--tdct-kl)!important;font-weight:600}
 #tdct-wrap .tdct-mu{font-size:13.5px;color:var(--tdct-muted)}
 #tdct-wrap h4{margin:14px 0 6px;font-size:15.5px;font-weight:800;color:#5D3800;border-bottom:2px solid var(--tdct-border);padding-bottom:3px}
 #tdct-wrap .tdct-card{
-  background:var(--tdct-card);border:1px solid #d0d7de;border-left:5px solid #94a3b8;
-  border-radius:5px;padding:8px 10px;margin:7px 0;
+  background:var(--tdct-card);border:1px solid var(--tdct-border-soft);border-left:5px solid #94a3b8;
+  border-radius:5px;padding:8px 10px;margin:7px 0;overflow-wrap:anywhere;
 }
 #tdct-wrap .tdct-card.tg{border-left-color:#16a34a}
 #tdct-wrap .tdct-card.tb{border-left-color:#dc2626}
 #tdct-wrap .tdct-card.tn{border-left-color:#d97706}
-#tdct-wrap .tdct-tier-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 10px}
-#tdct-wrap .tdct-tier-grid .tdct-card{margin:0}
+#tdct-wrap .tdct-tier-grid,
+#tdct-wrap .tdct-rule-grid,
+#tdct-wrap .tdct-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:8px;margin:6px 0 10px}
+#tdct-wrap .tdct-tier-grid .tdct-card,
+#tdct-wrap .tdct-rule-grid .tdct-card,
+#tdct-wrap .tdct-card-list .tdct-card{margin:0}
+#tdct-wrap .tdct-card-lead{display:block;width:auto;max-width:none;margin:6px 0 8px}
+#tdct-wrap .tdct-card-lead > .tdct-card{margin:0 0 8px 0}
+#tdct-wrap .tdct-card-lead > .tdct-card:last-child{margin-bottom:0}
 #tdct-wrap .tdct-badge-luu{
   display:inline-block;background:var(--tdct-luu-bg);color:var(--tdct-luu-ink);border:1px solid var(--tdct-luu-border);
   border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;margin:2px 4px 2px 0;
@@ -868,44 +877,81 @@
 
 @media (max-width:768px){
   #tdct-wrap .tdct-panel{padding:9px}
-  #tdct-wrap .tdct-ctl{grid-template-columns:repeat(2,1fr)}
+  #tdct-wrap .tdct-ctl{grid-template-columns:repeat(2,minmax(0,1fr))}
   #tdct-wrap .tdct-ctl .tdct-ctl-today{grid-column:span 2}
-  #tdct-wrap .tdct-tabs{grid-template-columns:repeat(2,1fr)}
-  #tdct-wrap .tdct-sub-grid{grid-template-columns:repeat(4,1fr)}
-  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(4,1fr)}
-  #tdct-wrap .tdct-tier-grid{grid-template-columns:1fr}
+  #tdct-wrap .tdct-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tdct-wrap .tdct-sub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tdct-wrap .tdct-tier-grid,
+  #tdct-wrap .tdct-rule-grid,
+  #tdct-wrap .tdct-card-list{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:480px){
-  #tdct-wrap .tdct-mode-bar{grid-template-columns:repeat(2,1fr);gap:6px}
+  #tdct-wrap .tdct-mode-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #tdct-wrap .tdct-mode-btn{font-size:13px;padding:7px 6px}
-  #tdct-wrap .tdct-sub-grid{grid-template-columns:repeat(3,1fr);gap:5px}
-  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(3,1fr);gap:5px}
+  #tdct-wrap .tdct-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #tdct-wrap .tdct-tab{padding:6px 4px;font-size:12.5px}
+  #tdct-wrap .tdct-pct-pill{font-size:11px;padding:2px 6px}
+  #tdct-wrap .tdct-sub-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
   #tdct-wrap .tdct-chip{padding:5px 3px;font-size:12px;min-height:58px}
   #tdct-wrap .tdct-chip .dl-note{font-size:10.5px}
   #tdct-wrap .tdct-chip .cung-note{font-size:11px}
 }
 @media (max-width:340px){
-  #tdct-wrap .tdct-mode-bar{grid-template-columns:1fr}
-  #tdct-wrap .tdct-tabs{grid-template-columns:1fr}
-  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(2,1fr)}
+  #tdct-wrap .tdct-mode-bar{grid-template-columns:minmax(0,1fr)}
+  #tdct-wrap .tdct-tabs{grid-template-columns:minmax(0,1fr)}
+  #tdct-wrap .tdct-day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Dark mode support khi site hoac parent bat lop dark */
-html.dark #tdct-wrap, body.dark #tdct-wrap, [data-theme="dark"] #tdct-wrap, .dark-mode #tdct-wrap{
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap{
   --tdct-bg:#141923;--tdct-card:#1c2331;--tdct-soft:#262116;--tdct-border:#b48327;
   --tdct-border-soft:#334155;--tdct-ink:#f1f5f9;--tdct-muted:#cbd5e1;--tdct-kl:#7dd3fc;
   --tdct-luu-bg:#422006;--tdct-luu-ink:#fde68a;--tdct-luu-border:#d97706;
 }
-html.dark #tdct-wrap p, body.dark #tdct-wrap p, [data-theme="dark"] #tdct-wrap p, .dark-mode #tdct-wrap p{
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap p{
   color:var(--tdct-ink)!important;
 }
-html.dark #tdct-wrap .tdct-ctl select, body.dark #tdct-wrap .tdct-ctl select,
-html.dark #tdct-wrap .tdct-ctl input, body.dark #tdct-wrap .tdct-ctl input{
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-standalone-head{
+  background:linear-gradient(135deg,#272116 0%,#1e293b 100%);
+  border-color:#b48327;color:#fde68a;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-ctl select,
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-ctl input{
   background:#0f172a;color:#f1f5f9;border-color:#475569;
 }
-html.dark #tdct-wrap .tdct-chain-strip, body.dark #tdct-wrap .tdct-chain-strip,
-html.dark #tdct-wrap .tdct-meter-wrap, body.dark #tdct-wrap .tdct-meter-wrap{
-  background:#1e293b;border-color:#334155;
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-chain-strip,
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-meter-wrap{
+  background:#1e293b;border-color:#334155;color:#e2e8f0;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-meter-bar{
+  background:#450a0a;border-color:#475569;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-g-txt{color:#4ade80}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-b-txt{color:#f87171}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-kb{
+  background:#0f2942;border-color:#38bdf8;color:#7dd3fc;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .pct-good,
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-badge-luu.good{
+  background:#14532d;color:#bbf7d0;border-color:#22c55e;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .pct-bad,
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-badge-luu.bad{
+  background:#7f1d1d;color:#fecaca;border-color:#ef4444;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .pct-mid{
+  background:#78350f;color:#fde68a;border-color:#f59e0b;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-tab.on .pct-good{
+  background:rgba(255,255,255,.94);color:#15803d;border-color:#86efac;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-tab.on .pct-bad{
+  background:rgba(255,255,255,.94);color:#b91c1c;border-color:#fca5a5;
+}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-tab.on .pct-mid{
+  background:rgba(255,255,255,.94);color:#92400e;border-color:#fde68a;
 }
 #tdct-wrap .tdct-luu-toggle-row{margin:10px 0 6px}
 #tdct-wrap .tdct-luu-toggle{
@@ -925,13 +971,13 @@ html.dark #tdct-wrap .tdct-meter-wrap, body.dark #tdct-wrap .tdct-meter-wrap{
 }
 #tdct-wrap .tdct-luu-toggle small{font-size:12.5px;font-weight:600;opacity:.92}
 #tdct-wrap .tdct-luu-panel[hidden]{display:none!important}
-html.dark #tdct-wrap .tdct-luu-box, body.dark #tdct-wrap .tdct-luu-box{
-  background:#281f0f;border-color:#b45309;
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-luu-box{
+  background:#281f0f;border-color:#b45309;color:#f1f5f9;
 }
-html.dark #tdct-wrap .tdct-star-ch, body.dark #tdct-wrap .tdct-star-ch{
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap .tdct-star-ch{
   background:#0f172a;color:#e2e8f0;border-color:#475569;
 }
-html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
+:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap h4{color:#fbbf24}
 :is(html.dark,body.dark,[data-theme="dark"],.dark-mode) #tdct-wrap :is(.tdct-mode-btn,.tdct-today-btn,.tdct-tab,.tdct-chip,.tdct-luu-toggle){
   background:#2B313C;color:#F1F5F9;border-color:#475569;
   box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
@@ -970,7 +1016,7 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
   function renderMeterBar(p, titleText) {
     return `<div class="tdct-meter-wrap">
       <div class="tdct-meter-top">
-        <span>📊 <b>Tỷ lệ Cát / Hung (${esc(titleText)}):</b> <span style="color:#15803d">Tốt ${p.goodPct}%</span> — <span style="color:#b91c1c">Xấu ${p.badPct}%</span></span>
+        <span>📊 <b>Tỷ lệ Cát / Hung (${esc(titleText)}):</b> <span class="tdct-g-txt">Tốt ${p.goodPct}%</span> — <span class="tdct-b-txt">Xấu ${p.badPct}%</span></span>
         <span class="tdct-kb">${esc(p.label.toUpperCase())}</span>
       </div>
       <div class="tdct-meter-bar">
@@ -984,7 +1030,7 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
     if (!matches || !matches.length) {
       return '<p class="tdct-mu">Chưa có bộ sao đặc biệt nào hội tụ trong 5 bậc Tam phương tứ hướng.</p>';
     }
-    return matches.map(x => {
+    const cards = matches.map(x => {
       const tierDesc = x.l === 1 ? 'Tọa thủ (rất mạnh)'
         : (x.l === 2 ? 'Xung chiếu (mạnh)'
           : (x.l === 3 ? 'Tam hợp (mạnh)'
@@ -999,14 +1045,16 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
         <div class="tdct-kl">${ic(x.r.t)}${esc(x.r.m)}</div>
       </div>`;
     }).join('');
+    return `<div class="tdct-card-list tdct-rule-grid">${cards}</div>`;
   }
 
   function renderCRList(c) {
     const st = natalStars(c);
     const hasAll = (arr, spec) => spec.split('+').every(p => p.split('|').some(a => arr.includes(a)));
-    return CR.filter(r => r[0] === c.cungKey && hasAll(st, r[1]))
+    const cards = CR.filter(r => r[0] === c.cungKey && hasAll(st, r[1]))
       .map(r => `<div class="tdct-card t${r[3]}"><div class="tdct-kl">${ic(r[3])}${esc(r[2])}</div></div>`)
       .join('');
+    return cards ? `<div class="tdct-card-list tdct-rule-grid">${cards}</div>` : '';
   }
 
   function renderSingleEvents(R, c, label, luuInfo) {
@@ -1025,7 +1073,7 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
         out.push(`<div class="tdct-card t${t}"><div><b>${esc(s)}${tag} (Xung chiếu về ${esc(c.cungKey)} - ${esc(c.chi)})</b></div><div class="tdct-kl">${ic(t)}[${esc(label)}] ${esc(m)}</div></div>`);
       }
     });
-    return out.join('');
+    return out.length ? `<div class="tdct-card-list tdct-rule-grid">${out.join('')}</div>` : '';
   }
 
   // Hien thi 5 bac Tam phuong tu huong + danh sach Sao Luu tac dong kem [Sao luu YYYY]
@@ -1333,6 +1381,86 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
 
       <p class="tdct-mu" style="margin:8px 0 0">Áp dụng 5 bậc Tam phương tứ hướng (Tọa thủ → Xung chiếu → Tam hợp → Nhị hợp → Lục hội) &amp; tích hợp tự động ~30+ Sao Lưu năm ${L.y} (${esc(luuInfo.canChi)}) không phụ thuộc bộ lọc hiển thị trên lá số.</p>
     </div>`;
+    reflowSplitGrids(wrap);
+  }
+
+  // ===== 8B. MOUNT VAO #vqv-split-stage & TACH LUOI 2 COT KHI VUOT DAY LA SO =====
+  function ensureMount() {
+    if (typeof document === 'undefined') return null;
+    let wrap = document.getElementById('tdct-wrap');
+    // Khong di chuyen #tdct-wrap neu dang nam trong accordion cua Tong Luan
+    if (wrap && wrap.closest('#acc-root, #pa5-tl-reading')) return wrap;
+
+    const stage = document.getElementById('vqv-split-stage');
+    const chart = document.getElementById('vqv-split-chart');
+    // Chi mount vao #vqv-split-stage neu stage khong chua panel truong phai khac (tranh de tu-vi-nam-phai)
+    const hasOtherPrimary = stage && !!stage.querySelector(
+      '#tkt-lg, #tv-luong-panel, #tv-khamthien-panel, #tv-tvud-panel, #tv-tvhd-panel, #tv-luan, #m48-wrap, #tv-phu'
+    );
+
+    if (stage && !hasOtherPrimary) {
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.id = 'tdct-wrap';
+      }
+      if (chart && chart.parentNode === stage) {
+        if (wrap.parentNode !== stage || chart.nextElementSibling !== wrap) {
+          stage.insertBefore(wrap, chart.nextSibling);
+        }
+      } else if (wrap.parentNode !== stage) {
+        stage.appendChild(wrap);
+      }
+      return wrap;
+    }
+
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'tdct-wrap';
+      const fallbackHost = document.getElementById('tv-app') || document.body;
+      if (fallbackHost) fallbackHost.appendChild(wrap);
+    }
+    return wrap;
+  }
+
+  // Tach the nam canh cot trai #vqv-split-chart ra .tdct-card-lead (non-BFC) de luoi ben duoi day la so bung du 2 cot (~1128px)
+  function reflowSplitGrids(wrap) {
+    if (!wrap || typeof window === 'undefined') return;
+
+    // Khoi phuc cac the da tach truoc khi do lai kich thuoc
+    wrap.querySelectorAll('.tdct-card-lead').forEach(lead => {
+      const nextGrid = lead.nextElementSibling;
+      if (nextGrid && (nextGrid.classList.contains('tdct-rule-grid') || nextGrid.classList.contains('tdct-tier-grid'))) {
+        while (lead.lastElementChild) {
+          nextGrid.insertBefore(lead.lastElementChild, nextGrid.firstElementChild);
+        }
+        nextGrid.style.display = '';
+      }
+      lead.remove();
+    });
+
+    const stage = document.getElementById('vqv-split-stage');
+    const chart = document.getElementById('vqv-split-chart');
+    if (!stage || !chart || wrap.parentNode !== stage || window.innerWidth < 981) return;
+    if (window.getComputedStyle(chart).float !== 'left') return;
+
+    const chartBottom = chart.getBoundingClientRect().bottom;
+    wrap.querySelectorAll('.tdct-rule-grid, .tdct-tier-grid').forEach(grid => {
+      if (grid.offsetParent === null || grid.children.length < 2) return;
+      const gRect = grid.getBoundingClientRect();
+      if (gRect.top < chartBottom - 2 && gRect.bottom > chartBottom + 16) {
+        const lead = document.createElement('div');
+        lead.className = 'tdct-card-lead';
+        grid.parentNode.insertBefore(lead, grid);
+        while (grid.children.length > 0 && grid.getBoundingClientRect().top < chartBottom - 2) {
+          lead.appendChild(grid.firstElementChild);
+        }
+        if (!lead.children.length) {
+          lead.remove();
+        } else if (!grid.children.length) {
+          grid.style.display = 'none';
+        }
+      }
+    });
   }
 
   // ===== 9. XU LY SU KIEN NGUOI DUNG & HOOK WINDOW.TV_R =====
@@ -1450,7 +1578,7 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
   }
 
   function syncFromChart(force, fromOpen) {
-    const wrap = document.getElementById('tdct-wrap');
+    const wrap = ensureMount();
     if (!wrap) return false;
     injectStyles();
     wireWrapEvents(wrap);
@@ -1496,6 +1624,7 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
   }
 
   function boot() {
+    ensureMount();
     injectStyles();
     if (typeof window !== 'undefined') {
       window.__VQV_PANEL_RENDERERS = window.__VQV_PANEL_RENDERERS || {};
@@ -1507,7 +1636,28 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
 
     document.addEventListener('tv:render', function () {
       syncFromChart(true, false);
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => reflowSplitGrids(document.getElementById('tdct-wrap')));
+      }
     });
+
+    if (typeof window !== 'undefined') {
+      let reflowRaf = 0;
+      const scheduleReflow = function () {
+        if (reflowRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(reflowRaf);
+        const runReflow = () => reflowSplitGrids(document.getElementById('tdct-wrap'));
+        if (typeof requestAnimationFrame === 'function') reflowRaf = requestAnimationFrame(runReflow);
+        else setTimeout(runReflow, 30);
+      };
+      window.addEventListener('resize', scheduleReflow);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleReflow);
+      }
+      const chart = document.getElementById('vqv-split-chart');
+      if (chart && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(scheduleReflow).observe(chart);
+      }
+    }
 
     // Du phong truong hop window.TV_R duoc gan muon luc khoi tao hoac khoi phuc tu cache
     let tries = 0;
@@ -1533,6 +1683,8 @@ html.dark #tdct-wrap h4, body.dark #tdct-wrap h4{color:#fbbf24}
     window.__TDCT = {
       render,
       syncFromChart,
+      ensureMount,
+      reflowSplitGrids,
       s2l,
       l2s,
       getLunarMonthDays,

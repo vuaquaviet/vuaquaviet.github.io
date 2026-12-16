@@ -2087,8 +2087,55 @@ const ADV={Mệnh:'rèn tâm tính, học thêm để hiểu mình',Phụ_Mẫu:
 const key_=k=>k.replace(' ','_');
 
 /* ---------- TRẠNG THÁI ---------- */
-let R=null,menh=0,dh=null,ly=0,openId=null,cache={},host=null;
+// Mở sẵn mục Tổng quát để người dùng đọc ngay và chuyển đổi mượt giữa 2 chế độ đọc
+let R=null,menh=0,dh=null,ly=0,openId='tq',cache={},host=null;
 const mounted=()=>!!document.getElementById('tv-luan-list');
+const sr=t=>`<span class="vqv-star-ref">${t}</span>`;
+const po=t=>`<span class="vqv-plain-only">${t}</span>`;
+const isStarsMode=()=>((window.VQV&&typeof window.VQV.getReadMode==='function')?window.VQV.getReadMode()==='stars':(typeof document!=='undefined'&&document.body&&document.body.classList.contains('vqv-mode-stars')));
+
+// Gọi window.VQV.buildStarGlossaryBox với fallback an toàn cho chế độ Đọc có giải thích về sao
+function buildLuanGlossary(rawHtml,titleText){
+  if(window.VQV&&typeof window.VQV.buildStarGlossaryBox==='function'){
+    const box=window.VQV.buildStarGlossaryBox(rawHtml,{title:titleText});
+    if(box)return box;
+  }
+  const fb=[
+    ['Tử Vi','Chính tinh','Đế tinh chủ quyền uy, lãnh đạo, tự trọng và năng lực điều hành.'],
+    ['Thiên Cơ','Chính tinh','Chủ trí tuệ, mưu lược, linh hoạt xoay chuyển và hoạch định.'],
+    ['Thái Dương','Chính tinh','Chủ ánh sáng, danh tiếng, nhiệt huyết và uy tín xã hội.'],
+    ['Vũ Khúc','Chính tinh','Tài tinh cương nghị, thực tế, quyết đoán và quản lý tài chính.'],
+    ['Thiên Đồng','Chính tinh','Phúc tinh ôn hòa, giàu cảm xúc, thích an vui và hay gặp may.'],
+    ['Liêm Trinh','Chính tinh','Chủ nguyên tắc, kỷ luật và sức hút cá nhân (tránh nóng vội).'],
+    ['Thiên Phủ','Chính tinh','Kho tàng tài lộc, ổn định, giữ của và hậu phương vững vàng.'],
+    ['Thái Âm','Chính tinh','Tài tinh điền sản, tinh tế, giàu cảm xúc và tích lũy bền bỉ.'],
+    ['Tham Lang','Chính tinh','Đa tài, giao tế khéo, nhạy bén cơ hội và ham học hỏi.'],
+    ['Cự Môn','Chính tinh','Chủ ngôn ngữ, phân tích sâu (cần tiết chế tranh luận).'],
+    ['Thiên Tướng','Chính tinh','Ấn tinh trung hậu, trọng chữ tín và giỏi điều phối công việc.'],
+    ['Thiên Lương','Chính tinh','Ấm tinh che chở, đạo nghĩa và khả năng hóa giải tai ách.'],
+    ['Thất Sát','Chính tinh','Tướng tinh quyết liệt, độc lập, dám xông pha vượt khó.'],
+    ['Phá Quân','Chính tinh','Chủ đổi mới, cải cách, dám phá cũ lập mới để bứt phá.'],
+    ['Hóa Lộc','Tứ Hóa','Tín hiệu tài lộc, cơ hội thuận lợi và dòng tiền hanh thông.'],
+    ['Hóa Quyền','Tứ Hóa','Chủ thực quyền, tự quyết và năng lực gánh vác trọng trách.'],
+    ['Hóa Khoa','Tứ Hóa','Trí tuệ, danh tiếng sạch, bằng cấp và quý nhân cứu giải.'],
+    ['Hóa Kỵ','Tứ Hóa','Áp lực, vướng mắc hoặc lo âu — nhắc kiểm tra kỹ chi tiết.'],
+    ['Lộc Tồn','Lộc Mã','Lộc tích lũy bền vững, giúp giữ của và ổn định nguồn lực.'],
+    ['Thiên Mã','Lộc Mã','Chủ dịch chuyển, bứt tốc và cơ hội qua hành động thực tế.'],
+    ['Kình Dương','Sát Tinh','Cương quyết, mạnh mẽ nhưng dễ va chạm nếu nóng vội.'],
+    ['Đà La','Sát Tinh','Kiên trì âm thầm nhưng dễ kéo dài, trì trệ nếu thiếu chủ động.'],
+    ['Hỏa Tinh','Sát Tinh','Nhanh nhạy, bùng nổ nhiệt huyết (cần kiểm soát nóng nảy).'],
+    ['Linh Tinh','Sát Tinh','Sắc bén, sâu sắc nhưng dễ căng thẳng tinh thần nội tâm.'],
+    ['Địa Không','Sát Tinh','Tư duy đột phá, tránh đầu tư mạo hiểm thiếu dự phòng.'],
+    ['Địa Kiếp','Sát Tinh','Thử thách đột ngột, rèn bản lĩnh xoay chuyển và đứng dậy.'],
+    ['Thiên Hình','Sát Tinh','Kỷ luật, nguyên tắc, pháp lý hoặc can thiệp kỹ thuật.'],
+    ['Tuần','Tuần - Triệt','Làm chậm nhịp đầu, kìm bớt hung tinh và rèn sự chín chắn.'],
+    ['Triệt','Tuần - Triệt','Cắt giảm ảnh hưởng sao tiền vận, đòi hỏi tự lực bứt lên.']
+  ];
+  const txt=String(rawHtml||'').replace(/<[^>]+>/g,' ');
+  const hits=fb.filter(([n])=>txt.indexOf(n)!==-1).slice(0,12);
+  if(!hits.length)return '';
+  return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>${titleText||'🌟 Giải nghĩa các sao nổi bật'}</span><span class="vqv-star-glossary-count">${hits.length} sao</span></div><div class="vqv-star-glossary-grid">${hits.map(([n,g,d])=>`<div class="vqv-star-glossary-item"><div class="vqv-star-glossary-name"><b>${n}</b><span class="vqv-star-glossary-tag">${g}</span></div><div class="vqv-star-glossary-desc">${d}</div></div>`).join('')}</div></div></div>`;
+}
 
 /* ---------- TIỆN ÍCH ---------- */
 const cell=k=>R.cells.find(c=>c.cungKey===k);
@@ -2672,10 +2719,10 @@ E.tq=()=>{
   let o='';
   // Chuẩn hóa tên chủ lá số qua VQV.getSubjectName nếu có, kèm fallback inline
   const subjName=(window.VQV&&typeof window.VQV.getSubjectName==='function')?window.VQV.getSubjectName(R):((!R||!R.name||/^(đương số|nguyễn văn a|bạn|nhật vượng)$/i.test(String(R.name).trim()))?'Bạn':String(R.name).trim());
-  o+=P(`Lá số của ${B(subjName)} (${R.amduong}, sinh năm ${R.namCC}) an Mệnh tại cung ${B(CHI[m])} (${M.can} ${M.chi}), Thân cư ${B(R.thanCung)} tại ${R.thanChi}, thuộc ${B(R.cucTen)}, bản mệnh nạp âm ${B(R.napAmMenh)}. Đây là ${R.amDuongLyText.toLowerCase()}: ${R.amDuongLyText.includes('thuận')?'đại hạn đi theo chiều thuận, vận khí tiến triển tự nhiên theo thời gian':'đại hạn đi nghịch chiều, đường đời thường phải trải qua bước ngoặt và tự vượt thử thách chứ ít được hoàn cảnh đẩy lên'}. ${mc} Mệnh chủ là ${B(R.chuMenh)} và Thân chủ là ${B(R.chuThan)}, hai sao này gợi ra "cái neo" của tính cách lúc đầu đời và về sau.`);
-  o+=P(`Theo Từ Tăng Sinh, một lá số được hình thành từ ba yếu tố: Thời gian (Địa Chi), Không gian (Thiên Can, tức tâm cảnh và hoàn cảnh) và Sự kiện (tinh tú, Tứ Hóa). Vì thế không thể chỉ đọc cung Mệnh mà phải nhìn toàn bàn. Về "Thể", cung Mệnh ${ch.s.length?(ch.b?'vô chính diệu nên mượn '+names(ch.s):'có '+names(ch.s)+' tọa thủ'):'vô chính diệu'}, hợp với bộ tam phương Mệnh - Tài - Quan có chỉ số tổng hợp ${ts.toFixed(1)}, tức nền tảng ${lvl(ts)}. ${top.length?`Những cách cục nổi bật hình thành trên lá số gồm ${names(top)}.`:'Lá số không thành cách cục nổi bật, vì vậy cần nhìn kỹ từng tổ hợp sao và vận hạn.'} ${bad.length?`Cần lưu ý thêm các tổ hợp bất lợi như ${names(bad)}.`:''}`);
-  o+=P(`Về "Dụng" (Thần), Tứ Hóa năm sinh là yếu tố quyết định lá số có "sống" hay không: ${R.nienTH.map((s,k)=>`${s} hóa ${HN[k]} tại ${goc(where(s))}`).join('; ')}. Hóa Kị năm sinh nằm ở ${B(kc)}, cho thấy nơi người này đặt nhiều "tâm", nhiều lo toan nhất. ${IN(m).includes(kiW)?'Kị nhập tam hợp Mệnh nên chủ về nặng lòng, chật vật nhưng không phá cách.':kiW===mod(m+6)?'Kị xung thẳng vào Mệnh, là điểm cần cảnh giác nhất trong đời, đặc biệt khi hành vận gặp thêm Kị khác.':OUT(m).includes(kiW)?'Kị xung vào trục Tài - Quan, nên những khó khăn dễ xuất hiện ở tiền bạc và sự nghiệp.':'Kị không trực tiếp đụng tam phương Mệnh, nên ảnh hưởng thiên về các lĩnh vực của cung Kị tọa.'}`);
-  o+=P(`Tam phương Mệnh hiện có ${satTP.length?names(satTP):'rất ít sát tinh'}. ${KK.some(n=>tpAll(m).includes(n))?'Không Kiếp hội về tam phương làm tư duy thoát tục, dễ có những quyết định ngược số đông, thành bại thất thường nhưng cũng hợp nghiên cứu, tâm linh.':'Không có Không Kiếp trong tam phương, tư duy bám sát thực tế hơn.'} ${R.cells.some(c=>c.tuan||c.triet)?`Tuần - Triệt đóng ở ${R.cells.filter(c=>c.tuan||c.triet).map(c=>c.cungKey).join(', ')}, những lĩnh vực này thường chậm hoặc có gián đoạn trước khi thành.`:''} ${has(M,'Thiên Hình')||has(R.cells[mod(m+6)],'Thiên Hình')?'Thiên Hình gần Mệnh làm tính kỷ luật, cô khắc rõ hơn.':''}`);
+  o+=P(`Lá số của ${B(subjName)} (${R.amduong}, sinh năm ${R.namCC}) ${sr(`an Mệnh tại cung ${B(CHI[m])} (${M.can} ${M.chi}), Thân cư ${B(R.thanCung)} tại ${R.thanChi}`)}${po(`có trọng tâm hậu vận gắn với ${B(R.thanCung)}`)}, thuộc ${B(R.cucTen)}, bản mệnh nạp âm ${B(R.napAmMenh)}. Đây là ${R.amDuongLyText.toLowerCase()}: ${R.amDuongLyText.includes('thuận')?'vận khí tiến triển tự nhiên theo thời gian':'đường đời thường phải trải qua bước ngoặt và tự vượt thử thách chứ ít được hoàn cảnh đẩy lên'}. ${mc} ${sr(`Mệnh chủ là ${B(R.chuMenh)} và Thân chủ là ${B(R.chuThan)}, hai sao này gợi ra "cái neo" của tính cách lúc đầu đời và về sau.`)}`);
+  o+=P(`Theo Từ Tăng Sinh, một lá số được hình thành từ ba yếu tố: Thời gian${sr(' (Địa Chi)')}, Không gian${sr(' (Thiên Can, tức tâm cảnh và hoàn cảnh)')} và Sự kiện${sr(' (tinh tú, Tứ Hóa)')}. Vì thế không thể chỉ đọc một cung mà phải nhìn toàn bàn. Về nền tảng cốt lõi, ${sr(`cung Mệnh ${ch.s.length?(ch.b?'vô chính diệu nên mượn '+names(ch.s):'có '+names(ch.s)+' tọa thủ'):'vô chính diệu'}, hợp với bộ tam phương Mệnh - Tài - Quan có chỉ số tổng hợp ${ts.toFixed(1)}, tức `)}${po('bộ ba trụ cột Bản thân - Tiền bạc - Sự nghiệp tạo nên ')}nền tảng ${lvl(ts)}. ${top.length?`${sr(`Những cách cục nổi bật hình thành trên lá số gồm ${names(top)}.`)}${po('Lá số có những điểm sáng tự nhiên nâng đỡ về công danh và cơ hội.')}`:'Lá số không đóng khung theo một khuôn mẫu cố định, vì vậy cần nhìn kỹ từng giai đoạn vận hạn.'} ${bad.length?`${sr(`Cần lưu ý thêm các tổ hợp bất lợi như ${names(bad)}.`)}${po('Đồng thời có vài điểm dễ gặp áp lực cần chủ động phòng ngừa.')}`:''}`);
+  o+=P(`Về động lực chuyển hóa, ${sr(`Tứ Hóa năm sinh là yếu tố quyết định lá số có "sống" hay không: ${R.nienTH.map((s,k)=>`${s} hóa ${HN[k]} tại ${goc(where(s))}`).join('; ')}. Hóa Kị năm sinh nằm ở ${B(kc)}, cho thấy nơi người này đặt nhiều "tâm", nhiều lo toan nhất.`)}${po(`lĩnh vực ${B(kc)} là nơi bạn đặt nhiều tâm tư, lo toan và dễ thấy áp lực nhất.`)} ${IN(m).includes(kiW)?'Áp lực nằm bên trong nên chủ về nặng lòng, chật vật nhưng không phá vỡ nền tảng.':kiW===mod(m+6)?'Có lực xung đối diện vào bản thân, là điểm cần cảnh giác nhất trong đời, đặc biệt khi vào vận căng thẳng.':OUT(m).includes(kiW)?'Những thử thách dễ xuất hiện trực tiếp ở tiền bạc và sự nghiệp.':'Áp lực không đụng trực tiếp vào trục chính, chủ yếu xoay quanh lĩnh vực nêu trên.'}`);
+  o+=P(`${sr(`Tam phương Mệnh hiện có ${satTP.length?names(satTP):'rất ít sát tinh'}. `)}${KK.some(n=>tpAll(m).includes(n))?'Tư duy có nét phá cách, dễ đưa ra những quyết định khác số đông, thành bại biến động nhưng hợp nghiên cứu và sáng tạo.':'Tư duy thực tế, bám sát hoàn cảnh hơn là mạo hiểm.'} ${R.cells.some(c=>c.tuan||c.triet)?`Các mảng ${R.cells.filter(c=>c.tuan||c.triet).map(c=>c.cungKey).join(', ')} thường khởi đầu chậm hoặc có gián đoạn trước khi ổn định.`:''} ${has(M,'Thiên Hình')||has(R.cells[mod(m+6)],'Thiên Hình')?'Tính kỷ luật và nguyên tắc cá nhân khá rõ nét.':''}`);
   o+=P(`Thân cư ${R.thanCung}: ${(THAN[key_(R.thanCung)]||'trọng tâm đời sống sau tuổi 30 chuyển dần sang các việc của cung này')}. Điều này có nghĩa là từ trung niên trở đi, đời sống thực tế và cách người này nhìn nhận thành bại sẽ xoay quanh lĩnh vực đó nhiều hơn tính cách bẩm sinh ở cung Mệnh.`);
   o+=P(`Trong mười hai cung, ${sc[0].k} và ${sc[1].k} là những điểm sáng nhất, còn ${sc[11].k} và ${sc[10].k} là nơi cần thận trọng hơn. Một lá số không thể cung nào cũng đẹp hay cung nào cũng xấu; điều quan trọng là biết đặt trọng tâm cuộc sống vào cung mạnh để bù cho cung yếu. Hãy đọc tiếp các mục Cách cục, Đại vận và từng cung để thấy rõ bức tranh chi tiết.`);
   return o+KL('Mệnh bàn chỉ vẽ ra khuynh hướng; cát hung thực sự chỉ hiện ra khi Đại hạn và Lưu niên thúc đẩy từng tầng Tứ Hóa. Biết sớm điều đó để chủ động điều chỉnh mới là giá trị của việc xem lá số.');
@@ -2690,8 +2737,8 @@ E.cc=()=>{
   const inty=dmg<=1?'khá nguyên vẹn':dmg<=3?'bị tổn hại một phần':'bị phá khá nhiều';
   let o='';
   o+=P(`Cách cục là hình tượng tổng thể của một lá số, giống như "bộ khung" của một ngôi nhà: nó cho biết người này thuộc mẫu người nào, hợp với con đường nào, nhưng không bảo đảm thành công. Theo Từ Tăng Sinh, cách cục chỉ là tiêu chí tham khảo; khi gặp Đại hạn và Lưu niên có điều kiện phù hợp thì cách cục mới "sống dậy" thành sự kiện. Ngược lại, một cách cục đẹp gặp hành vận xấu vẫn có thể lận đận, và cách cục kém gặp vận tốt vẫn có thể thành đạt nhờ nỗ lực.`);
-  o+=P(`Xét độ nguyên vẹn của bộ khung: tam phương Mệnh hiện có ${sat.length} sát tinh${sat.length?' ('+names([...new Set(sat)])+')':''}, ${hu.length} trong 3 hóa cát năm sinh hội về${hu.length?' ('+names(hu)+')':''}, Hóa Kị năm sinh ${kiHit?'nằm trong tam hợp Mệnh':kiX?'xung vào trục Tài - Quan':'không đụng trực tiếp tam phương Mệnh'}${M.tuan||M.triet?', cung Mệnh lại có Tuần/Triệt đóng':''}. Tổng hợp lại, các cách cục dưới đây ở trạng thái ${B(inty)}.`);
-  o+=P(`Bộ sao tam phương tứ chính của Mệnh (nền tảng của mọi cách cục): ${[['Mệnh',m],['Quan Lộc',mod(m+4)],['Tài Bạch',mod(m+8)],['Thiên Di',mod(m+6)]].map(([k,i])=>{const c=R.cells[i],ch=chinhOf(c);return `cung ${k} có ${starTxt(c)}${ch.s.length?`, thiên về ${first(TRAIT[ch.s[0]])}`:''}`;}).join('; ')}. Sự phối hợp giữa các cung này quyết định người ấy hợp "đánh" hay hợp "giữ": nhóm sao hành động (Thất Sát, Phá Quân, Tham Lang, Liêm Trinh) thiên về khai phá, nhóm sao ổn định (Tử Vi, Thiên Phủ, Thiên Tướng, Vũ Khúc) thiên về quản lý, nhóm sao hiền hòa (Cơ, Nguyệt, Đồng, Lương) thiên về tham mưu, phục vụ.`);
+  o+=P(`Xét độ nguyên vẹn của bộ khung: ${sr(`tam phương Mệnh hiện có ${sat.length} sát tinh${sat.length?' ('+names([...new Set(sat)])+')':''}, ${hu.length} trong 3 hóa cát năm sinh hội về${hu.length?' ('+names(hu)+')':''}, Hóa Kị năm sinh ${kiHit?'nằm trong tam hợp Mệnh':kiX?'xung vào trục Tài - Quan':'không đụng trực tiếp tam phương Mệnh'}${M.tuan||M.triet?', cung Mệnh lại có Tuần/Triệt đóng':''}. `)}Tổng hợp lại, nền tảng cách cục dưới đây ở trạng thái ${B(inty)}.`);
+  o+=P(`${sr(`Bộ sao tam phương tứ chính của Mệnh (nền tảng của mọi cách cục): ${[['Mệnh',m],['Quan Lộc',mod(m+4)],['Tài Bạch',mod(m+8)],['Thiên Di',mod(m+6)]].map(([k,i])=>{const c=R.cells[i],ch=chinhOf(c);return `cung ${k} có ${starTxt(c)}${ch.s.length?`, thiên về ${first(TRAIT[ch.s[0]])}`:''}`;}).join('; ')}. `)}${po('Các cung trọng tâm Bản thân, Công việc, Tiền bạc và Giao tế phối hợp cùng nhau, ')}quyết định hướng phát triển thiên về chủ động khai phá, giữ ổn định quản lý hay tham mưu chuyên môn.`);
   if(!cc.length){o+=P('Lá số này không thành cách cục kinh điển nào nổi bật. Điều đó không có nghĩa là xấu: nhiều người thành công thuộc dạng "vô cách", dựa nhiều vào Tứ Hóa phi tinh, tổ hợp sao ở từng cung và hành vận. Hãy xem trọng các mục Đại vận và Phi tinh Tứ Hóa.');return o+KL('Không có cách cục nổi bật nghĩa là đường đời ít bị "đóng khung", linh hoạt hơn nhưng cũng cần tự định hướng nhiều hơn.');}
   const lab_={ok:'cách cục cát',mid:'cách cục trung tính, tùy vận',bad:'cách cục cần đề phòng'};
   const gen={ok:'Để cách cục này phát huy trọn vẹn cần ba điều kiện: không bị Hóa Kị xung phá, không có sát tinh hội đông, và hành vận đi qua những cung phù trợ. Khi vận yếu, cách cục chỉ còn là tiềm năng; khi vận mạnh, nó trở thành đòn bẩy rõ rệt.',mid:'Loại cách cục này có hai mặt: gặp cát tinh và vận mạnh thì thành tựu lớn, gặp sát Kị thì thăng trầm. Vì vậy hãy chọn đúng nghề, đúng môi trường và đừng cố chấp khi vận xuống.',bad:'Đây là tổ hợp cổ nhân cảnh báo. Không nên hoảng sợ: hóa giải bằng cách có Hóa Khoa hoặc cát tinh đồng cung, chọn nghề phát huy mặt tích cực của sao, và tu dưỡng tâm tính; tránh nhất là nóng nảy, mạo hiểm khi hành vận xấu.'};
@@ -2709,9 +2756,9 @@ E.dv=()=>{
   o+=P(`Đại hạn là đơn vị mười năm của vận mệnh. Theo Từ Tăng Sinh, "Mệnh gốc là tích phân của vận, vận là vi phân của Mệnh": mệnh gốc cho biết khuynh hướng cả đời, còn mỗi Đại hạn mô tả chi tiết hơn hoàn cảnh, tâm cảnh và sự kiện của một chặng. Cát hung của một Đại hạn không chỉ nhìn sao trong cung Mệnh Đại hạn, mà phải đọc cùng Tứ Hóa phi từ các can cung (đặc biệt là Hóa Kị xung Mệnh gốc, Mệnh Đại hạn và các cung đồng loại), rồi đối chiếu với cách cục của lá số gốc. Dưới đây là đánh giá lần lượt từng Đại hạn, kèm phân tích sâu giai đoạn hiện tại.`);
   if(dh!=null){
     const c=R.cells[dh],ev=dhEval(c),hg=ev.hg,ch=chinhOf(c);
-    o+=`<h4>Đại hạn hiện tại: ${c.hang} tuổi (${c.can} ${c.chi}) - ${ev.lv}</h4>`;
-    o+=P(`Mệnh Đại hạn an tại cung ${B(c.cungKey)} gốc, nghĩa là ${DHM[key_(c.cungKey)]}. Chính tinh tại cung: ${starTxt(c)}. ${ch.s.length?ch.s.slice(0,2).map(s=>`${B(s)} ${TC2[s]}`).join(' '):'Cung vô chính diệu nên hoàn cảnh giai đoạn này thay đổi theo môi trường và con người xung quanh.'} Trong khung đời, đây là ${STAGE(c.aStart)}, nên các tính chất trên càng phải đọc theo hướng đó.`);
-    o+=P(`Tứ Hóa của can ${c.can} (can Mệnh Đại hạn) cho thấy dòng chảy chính của mười năm: ${[0,1,2,3].map(k=>hoaSent(c,k)).join('. ')}. ${[0,1,2].filter(k=>IN(menh).concat(OUT(menh)).includes(c.phi[k].to)).length>=2?'Hai trong ba hóa cát hội về tam phương Mệnh gốc, đây là dấu hiệu Đại hạn được lá số gốc đón nhận, thuận để hành động.':'Hóa cát chưa hội mạnh về tam phương Mệnh gốc, nên thành quả phụ thuộc nhiều vào nỗ lực chủ động.'} ${c.phi[3].to===menh?'Hóa Kị nhập thẳng Mệnh gốc: giai đoạn nhiều lo toan, nặng lòng.':c.phi[3].to===mod(menh+6)?'Hóa Kị rơi đúng cung Thiên Di gốc, đứng ngay đối diện Mệnh gốc: cần đề phòng áp lực từ bên ngoài.':''}`);
+    o+=`<h4>Đại hạn hiện tại: ${c.hang} tuổi ${sr('('+c.can+' '+c.chi+')')} - ${ev.lv}</h4>`;
+    o+=P(`Mệnh Đại hạn an tại cung ${B(c.cungKey)} gốc, nghĩa là ${DHM[key_(c.cungKey)]}. ${sr('Chính tinh tại cung: '+starTxt(c)+'. ')}${ch.s.length?ch.s.slice(0,2).map(s=>`${sr(B(s)+' ')}${po('Tính chất giai đoạn này: ')}${TC2[s]}`).join(' '):'Cung vô chính diệu nên hoàn cảnh giai đoạn này thay đổi theo môi trường và con người xung quanh.'} Trong khung đời, đây là ${STAGE(c.aStart)}, nên các tính chất trên càng phải đọc theo hướng đó.`);
+    o+=P(`${sr(`Tứ Hóa của can ${c.can} (can Mệnh Đại hạn) cho thấy dòng chảy chính của mười năm: ${[0,1,2,3].map(k=>hoaSent(c,k)).join('. ')}. `)}${[0,1,2].filter(k=>IN(menh).concat(OUT(menh)).includes(c.phi[k].to)).length>=2?'Giai đoạn 10 năm này nhận được nhiều sự nâng đỡ từ nền tảng gốc, thuận lợi để chủ động triển khai kế hoạch.':'Nền tảng nâng đỡ ở mức vừa phải, nên thành quả giai đoạn này phụ thuộc nhiều vào nỗ lực chủ động.'} ${c.phi[3].to===menh?'Tâm lý có phần nhiều lo toan, nặng lòng.':c.phi[3].to===mod(menh+6)?'Cần đề phòng áp lực từ bên ngoài hoặc đối tác.':''}`);
     o+=P(hg.length?`Về xung phá: ${hg.map(h=>`cung ${CUNG[h.k]} Đại hạn (${CHI[h.ci]}) hóa Kị nhập ${cungDH(h.d)} Đại hạn rồi xung ${goc(h.x)} gốc${h.same?' - đây là "đồng loại tương xung" nặng nhất theo Từ Tăng Sinh, những việc thuộc cung này rất dễ phát sinh biến cố':''}${h.a?' - xung thẳng Mệnh Đại hạn':''}${h.b?' - xung thẳng Mệnh gốc':''}`).join('; ')}. Những điểm này cho biết lĩnh vực nào cần phòng bị trước tiên; chúng ứng nghiệm vào các Lưu niên có cung tương ứng rơi đúng vị trí bị xung.`:'Đại hạn này không có Kị xung nặng vào Mệnh hoặc cung đồng loại, nên ít biến cố lớn do chính cấu trúc vận; khó khăn nếu có chủ yếu đến từ Lưu niên.');
     const lines=['Mệnh','Tài Bạch','Quan Lộc','Phu Thê','Tật Ách','Thiên Di'].map(k=>{const ci=mod(dh+CUNG.indexOf(k)),cc2=R.cells[ci],s=score(ci);return `cung ${k} Đại hạn (tại ${CHI[ci]}, trùng ${goc(ci)} gốc, ${starTxt(cc2)}) ${lvl(s)}`;});
     o+=P(`Đánh giá theo từng mảng đời sống trong Đại hạn: ${lines.join('; ')}. Nơi chỉ số cao là mảng nên đặt trọng tâm; nơi thấp là mảng cần giữ nguyên trạng, không mở rộng. Theo nguyên tắc "bất động thì vô cát vô hung", ở mảng yếu nên giảm các hành vi cho vay, hùn hạp, đổi hướng lớn.`);
@@ -2737,8 +2784,8 @@ E.ln=()=>{
   let o='';
   // Chuẩn hóa tên chủ lá số qua VQV.getSubjectName nếu có, kèm fallback inline
   const subjName=(window.VQV&&typeof window.VQV.getSubjectName==='function')?window.VQV.getSubjectName(R):((!R||!R.name||/^(đương số|nguyễn văn a|bạn|nhật vượng)$/i.test(String(R.name).trim()))?'Bạn':String(R.name).trim());
-  o+=P(`Năm xem ${R.nx} (${R.namXemCC}), ${subjName} ${R.tuoi} tuổi âm lịch. Mệnh Lưu niên an tại cung ${B(CHI[ly])}, trùng cung ${B(lcg)} gốc${dh!=null?` và cung ${B(cungDH(ly))} của Đại hạn`:''}. Theo nguyên tắc Thiên - Địa - Nhân, Lưu niên là "Nhân bàn", chỉ tiếp nhận kết quả của Mệnh gốc (Thiên) và Đại hạn (Địa); vì vậy một dấu hiệu chỉ trở thành sự kiện khi cả ba tầng cùng có tín hiệu cộng hưởng. Việc Mệnh Lưu niên trùng ${lcg} gốc cho biết trọng tâm của năm: ${DHM[key_(lcg)]}. Cung có ${starTxt(lc)}${satIn(lc).length?`, kèm ${names(satIn(lc))} nên năm có phần căng thẳng`:', ít sát tinh nên diễn biến khá êm'}.`);
-  o+=P(`Tứ Hóa năm ${R.namXemCC}: ${th.map((s,k)=>{const j=where(s);return `${s} hóa ${HN[k]} tại ${CHI[j]} (${goc(j)} gốc / ${cungLN(j)} Lưu niên)`;}).join('; ')}. ${th.slice(0,3).filter(s=>tp(ly).includes(where(s))).length>=2?'Hóa cát hội về tam phương Mệnh Lưu niên, năm có nhiều cơ hội, quý nhân và thuận lợi nếu chủ động.':'Hóa cát hội ít về tam phương Mệnh Lưu niên nên năm thiên về ổn định, thành quả phụ thuộc nhiều vào nỗ lực.'}`);
+  o+=P(`Năm xem ${R.nx} (${R.namXemCC}), ${subjName} ${R.tuoi} tuổi âm lịch. Trọng tâm năm rơi vào cung ${B(lcg)} gốc${dh!=null?` và cung ${B(cungDH(ly))} của Đại hạn`:''}${sr(` (tại cung ${B(CHI[ly])})`)}. Theo nguyên tắc Thiên - Địa - Nhân, Lưu niên là "Nhân bàn", chỉ tiếp nhận kết quả của Mệnh gốc (Thiên) và Đại hạn (Địa); vì vậy một dấu hiệu chỉ trở thành sự kiện khi cả ba tầng cùng có tín hiệu cộng hưởng. Việc trùng ${lcg} gốc cho biết chủ đề của năm: ${DHM[key_(lcg)]}. ${sr('Cung có '+starTxt(lc))}${satIn(lc).length?`${sr(', kèm '+names(satIn(lc)))} nên năm có phần căng thẳng`:`${po('Diễn biến trong năm nhìn chung khá êm')}${sr(', ít sát tinh nên diễn biến khá êm')}`}.`);
+  o+=P(`${sr(`Tứ Hóa năm ${R.namXemCC}: ${th.map((s,k)=>{const j=where(s);return `${s} hóa ${HN[k]} tại ${CHI[j]} (${goc(j)} gốc / ${cungLN(j)} Lưu niên)`;}).join('; ')}. `)}${th.slice(0,3).filter(s=>tp(ly).includes(where(s))).length>=2?'Trong năm có nhiều cơ hội thuận lợi, quý nhân nâng đỡ nếu bạn chủ động nắm bắt.':'Năm nay thiên về ổn định, thành quả phụ thuộc chủ yếu vào sự kiên trì nỗ lực.'}`);
   const j=where(th[3]),kj=[];
   if(j===ly)kj.push('Hóa Kị năm tọa thẳng Mệnh Lưu niên: năm nhiều lo nghĩ, nặng lòng, nên thu mình và thận trọng quyết định lớn');
   if(mod(j+6)===ly)kj.push('Hóa Kị xung Mệnh Lưu niên: áp lực từ bên ngoài, dễ có biến động ngoài ý muốn');
@@ -2814,10 +2861,10 @@ E.tt=()=>{
   const kx=kiTo(mod(T.idx+6)),kk=kiTo(T.idx);
   let o='';
   o+=P('Cung Tài Bạch đại biểu cho tiền mặt lưu động, năng lực kiếm tiền và thái độ đối với tiền bạc. Theo Từ Tăng Sinh, cung Tài Bạch đẹp chỉ cho biết dòng tiền luân chuyển thuận lợi; có giữ được tiền hay không còn phụ thuộc vào cung Điền Trạch (kho chứa), và có đủ sức hưởng hay không phụ thuộc Tật Ách, Phúc Đức. Vì thế phải đọc Tài Bạch cùng Quan Lộc, Điền Trạch và Mệnh chứ không đọc đơn lẻ.');
-  o+=P(`Tài Bạch có ${starTxt(T)}. ${ch.s.length?ch.s.map(s=>`${B(s)} cho thấy ${WEALTH[s]}.`).join(' '):'Vô chính diệu nên nguồn tiền không cố định, dễ thay đổi theo thời cuộc.'} ${[sentSat(T,'Tài Bạch'),sentCat(T,'Tài Bạch'),sentHoa(T,'Tài Bạch'),sentTT(T),sentSelf(T)].filter(Boolean).join(' ')} Chỉ số tổng hợp của tam phương Tài là ${sT.toFixed(1)}, nghĩa là vận tài ${lvl(sT)}.`);
-  o+=P(`${sentFei('Tài Bạch')} ${kx.length?`Có ${names(kx.map(c=>c.cungKey))} hóa Kị xung Tài Bạch, báo hiệu tiền dễ bị "cướp" qua các mối quan hệ thuộc cung đó (cho vay, hùn vốn, giúp đỡ). `:''}${kk.length?`${names(kk.map(c=>c.cungKey))} hóa Kị nhập Tài Bạch làm nhiều lo toan, gánh nợ về tiền. `:''}Theo quy tắc "Lộc theo Kị đi", cần nhìn Lộc và Kị cùng nhau: Lộc nhập nhưng Kị đi ra là được rồi mất; Kị về cùng Lộc là thu hồi được.`);
-  o+=P(`Cung Điền Trạch (kho tiền) có ${starTxt(D)}, chỉ số ${sD.toFixed(1)} (${lvl(sD)}). ${satIn(D).length?`Sát tinh ${names(satIn(D))} ở Điền Trạch như "chuột trong kho", tiền kiếm được dễ hao vào việc nhà, tiệc tùng, sửa sang hoặc việc ngoài ý muốn.`:'Điền Trạch ít sát tinh nên kho kín, giữ được tiền.'} ${sD<sT-1?'Kiếm được nhiều hơn giữ được, nên tạo thói quen tiết kiệm bắt buộc.':'Điền Trạch tương xứng với Tài Bạch nên tiền có điều kiện tích lũy.'}`);
-  o+=P(`Kinh doanh hay đi làm? Tài Bạch ${sT.toFixed(1)} so với Quan Lộc ${sQ.toFixed(1)}: ${sT>sQ+0.5?'Tài khá hơn Quan, hợp tự kinh doanh, buôn bán, lấy sao Tài Bạch để chọn ngành':sQ>sT+0.5?'Quan khá hơn Tài, hợp đi làm ăn lương, giữ chức vụ, lấy sao Quan Lộc để chọn nghề':'Tài và Quan ngang nhau, có thể vừa làm công vừa làm việc riêng'}. ${['Mệnh','Thiên Di','Phụ Mẫu'].includes(goc(where('Hóa Kỵ')))?'Hóa Kị năm sinh ở Mệnh, Di hoặc Phụ Mẫu cho thấy người thành thật, kém mưu tính nên hợp buôn bán nhỏ, giao dịch tiền mặt hơn là thương trường nhiều toan tính.':''} Tứ Hóa năm sinh: Hóa Lộc ở ${goc(where('Hóa Lộc'))} (${LOC[key_(goc(where('Hóa Lộc')))]}).`);
+  o+=P(`${sr('Tài Bạch có '+starTxt(T)+'. ')}${ch.s.length?ch.s.map(s=>`${sr(B(s)+' cho thấy ')}${po('<b>Xu hướng kiếm tiền:</b> ')}${WEALTH[s]}.`).join(' '):'Nguồn tiền không cố định, dễ thay đổi theo thời cuộc.'} ${sr([sentSat(T,'Tài Bạch'),sentCat(T,'Tài Bạch'),sentHoa(T,'Tài Bạch'),sentTT(T),sentSelf(T)].filter(Boolean).join(' '))} Vận tài nhìn chung ở mức ${lvl(sT)}${sr(` (chỉ số ${sT.toFixed(1)})`)}.`);
+  o+=P(`${sr(sentFei('Tài Bạch')+' ')}${kx.length?`Tiền dễ hao qua các mối quan hệ gắn với mảng ${names(kx.map(c=>c.cungKey))} (cho vay, hùn vốn, giúp đỡ). `:''}${kk.length?`Áp lực tài chính và lo toan thường liên quan tới ${names(kk.map(c=>c.cungKey))}. `:''}${po('Cần cân đối thu vào và chi ra: tránh mở rộng đầu tư vội vàng nếu dòng tiền ra nhiều hơn giữ lại.')}${sr('Theo quy tắc "Lộc theo Kị đi", cần nhìn Lộc và Kị cùng nhau: Lộc nhập nhưng Kị đi ra là được rồi mất; Kị về cùng Lộc là thu hồi được.')}`);
+  o+=P(`Cung Điền Trạch (kho tiền)${sr(' có '+starTxt(D)+', chỉ số '+sD.toFixed(1))} ở mức ${lvl(sD)}. ${satIn(D).length?`Kho tiền dễ hao vào việc nhà, tiệc tùng, sửa sang hoặc chi phí phát sinh${sr(' (có '+names(satIn(D))+')')}.`:'Kho kín, dễ giữ được thành quả tích lũy.'} ${sD<sT-1?'Kiếm được nhiều hơn giữ được, nên tạo thói quen tiết kiệm bắt buộc.':'Khả năng giữ tiền tương xứng với thu nhập nên có điều kiện tích lũy.'}`);
+  o+=P(`Kinh doanh hay đi làm? ${sr('Tài Bạch '+sT.toFixed(1)+' so với Quan Lộc '+sQ.toFixed(1)+': ')}${sT>sQ+0.5?'Nền tảng tài chính nhỉnh hơn, hợp tự kinh doanh, buôn bán theo sở trường':sQ>sT+0.5?'Nền tảng công danh vững hơn, hợp đi làm ăn lương hoặc giữ vị trí chuyên môn/quản lý':'Hai hướng ngang nhau, có thể vừa làm công việc ổn định vừa phát triển thêm nghề riêng'}. ${['Mệnh','Thiên Di','Phụ Mẫu'].includes(goc(where('Hóa Kỵ')))?'Tính cách thành thật, kém mưu tính nên hợp buôn bán rõ ràng, giao dịch minh bạch hơn thương trường nhiều toan tính.':''}${sr(' Tứ Hóa năm sinh: Hóa Lộc ở '+goc(where('Hóa Lộc'))+' ('+LOC[key_(goc(where('Hóa Lộc')))]+').')}`);
   return o+KL('Tiền tài là việc "động": cất trong két thì vô cát vô hung, chỉ khi cho vay, hùn vốn, đầu tư mới sinh hên xui. Gặp hạn tài kém, giữ nguyên trạng và quản chặt tiền sẵn có là thượng sách.');
 };
 
@@ -2911,9 +2958,9 @@ E.pt=()=>{
   const ch=['Mệnh','Tài Bạch','Quan Lộc','Phu Thê'].map(k=>{const c=cell(k),r=chain(c.idx,0);return `${k}: ${r.p.map(i=>goc(i)).join(' → ')} (${r.k.replace(/<[^>]+>/g,'')})`;});
   let o='';
   o+=P('Tứ Hóa Phi Tinh là "Dụng Thần" của Đẩu Số. Mỗi cung có một Thiên Can; Thiên Can ấy khiến bốn sao của cung biến thành Lộc, Quyền, Khoa, Kị bay vào các cung khác, tạo ra quan hệ giữa hai cung: cung khởi phi chủ động, cung nhập vào bị động tiếp nhận. Lộc là nguyên nhân và ý niệm sơ khởi, Quyền là hành động, Khoa là thành quả và danh, Kị là thu liễm, hưởng thụ hoặc dính mắc. Phân biệt Ngã cung (Mệnh, Tài, Quan, Điền, Phúc, Tật) với Tha cung là chìa khóa để biết hóa nhập là "được" hay "mất".');
-  o+=P(`Trên lá số này, ${tuh.length?`có ${tuh.length} trường hợp tự hóa (${tuh.join('; ')}). Tự hóa là khí phát tán ra ngoài, nhất là tự hóa Kị: điều thuộc cung đó dễ trôi mất, cơ hội đến mà khó giữ.`:'không có tự hóa nào, khí của lá số thu liễm tốt, cơ hội đến thường nắm giữ được.'} ${kx.length?`Các cặp Kị xung đáng chú ý: ${kx.join('; ')}. Kị xung là lực hung mạnh nhất trong Tứ Hóa, nhẹ hơn là Kị tọa hay Kị nhập tam hợp.`:'Không có Kị xung vào trục chính, đây là điểm thuận lợi của lá số.'}`);
-  o+=P(`Khí vận lưu chuyển được nhận biết qua chuỗi Hóa Lộc: ${ch.join('; ')}. Chuỗi khép vòng về nơi khởi phát nghĩa là Lộc "thu hồi" được, còn chuỗi gặp tự hóa thì Lộc bị tiết ra, trao đi mà không thu về. Từ Tăng Sinh nhấn mạnh người có khí vận phát tán không nên cưỡng cầu danh lợi, hãy sống "vui vẻ biết đủ".`);
-  o+=P(`Cặp Mệnh - Tài: ${sentFei('Mệnh')} ${sentFei('Tài Bạch')} Cặp Quan - Điền: ${sentFei('Quan Lộc')} ${sentFei('Điền Trạch')} Việc đọc tất cả những chuỗi này giúp biết dòng năng lượng của lá số đi đâu, nơi nào "hút" và nơi nào "thoát", từ đó chọn lĩnh vực nên dồn sức.`);
+  o+=P(`Trên lá số này, ${tuh.length?`có ${tuh.length} điểm khí phát tán${sr(' ('+tuh.join('; ')+')')}: cơ hội đến ở các mảng này dễ trôi qua nhanh nếu thiếu giữ gìn.`:'khí của lá số thu liễm tốt, cơ hội đến thường nắm giữ được bền hơn.'} ${kx.length?`Các điểm cần lưu ý xung đột: ${kx.join('; ')}.`:'Không có xung đột lớn vào trục chính, đây là điểm thuận lợi của lá số.'}`);
+  o+=P(`${sr(`Khí vận lưu chuyển được nhận biết qua chuỗi Hóa Lộc: ${ch.join('; ')}. `)}Chuỗi khép vòng về nơi khởi phát nghĩa là thành quả "thu hồi" được, còn chuỗi bị tán ra thì dễ làm nhiều cho người khác hưởng. Từ Tăng Sinh nhấn mạnh người có khí vận phát tán không nên cưỡng cầu danh lợi, hãy sống "vui vẻ biết đủ".`);
+  o+=P(`${sr(`Cặp Mệnh - Tài: ${sentFei('Mệnh')} ${sentFei('Tài Bạch')} Cặp Quan - Điền: ${sentFei('Quan Lộc')} ${sentFei('Điền Trạch')} `)}Việc đọc dòng năng lượng giúp biết nơi nào "hút" và nơi nào "thoát", từ đó chọn đúng lĩnh vực nên dồn sức.`);
   return o+KL('Đừng đọc Kị như hung cố định: Kị nhập là thu liễm, Kị xuất là phát tán; cát hay hung còn tùy cung và sao. Kị cũng là chữ "Tâm của Kỷ", tức do chính lòng mình tạo ra.');
 };
 
@@ -2964,27 +3011,69 @@ function ensureHost(){
 }
 function build(){
   ensureHost();
+  // Bảo toàn #vqv-readmode-bar khi dựng lại DOM #tv-luan và đồng bộ lại với vqv_shared.js
+  const prevBar=host.querySelector('#vqv-readmode-bar');
   // Bọc .lg-btn trong .vqv-btn-flow-wrap để nút width:100% bám cột phải thay vì tụt xuống dưới float
-  host.innerHTML=`<div class="lg-head">📜 LUẬN GIẢI LÁ SỐ<small>Phi tinh Tứ Hóa (Từ Tăng Sinh) kết hợp Nam phái - Bắc phái · Nhấp từng mục để đọc bài luận</small></div>
+  host.innerHTML=`<div class="lg-head">📜 LUẬN GIẢI LÁ SỐ<small class="vqv-star-ref">Phi tinh Tứ Hóa (Từ Tăng Sinh) kết hợp Nam phái - Bắc phái · Nhấp từng mục để đọc bài luận &amp; dữ liệu sao</small><small class="vqv-plain-only">Chế độ Đọc suôn: ưu tiên văn xuôi dễ hiểu theo từng chủ đề · Bật "Đọc có giải thích về sao" ở trên để xem bảng sao &amp; giải nghĩa sao</small></div>
   <div class="lg-tools"><button type="button" id="lg-all">Mở tất cả</button><button type="button" id="lg-close">Thu gọn</button></div>
   <div id="tv-luan-list">`+SECS.map(s=>`<div class="lg-item" data-id="${s[0]}"><div class="vqv-btn-flow-wrap"><button type="button" class="lg-btn"><span class="lg-ic">${s[1]}</span><span class="lg-tt">${s[2]}</span><span class="lg-sb">${s[3]}</span><span class="lg-ar">▶</span></button></div><div class="lg-body"></div></div>`).join('')+`</div>
   <p class="lg-note" style="padding:6px 4px">Luận giải mang tính tham khảo, tổng hợp từ lý thuyết Phi tinh Tứ Hóa và quy tắc cổ phú Nam - Bắc phái. Mệnh do Tâm tạo, Vận do mình nắm.</p>`;
+  if(prevBar)host.insertBefore(prevBar,host.firstChild);
+  if(window.VQV&&typeof window.VQV.ensureReadModeBar==='function')window.VQV.ensureReadModeBar();
   host.querySelectorAll('.lg-item').forEach(it=>it.querySelector('.lg-btn').addEventListener('click',()=>toggle(it.getAttribute('data-id'))));
   document.getElementById('lg-all').addEventListener('click',()=>{openAll=true;SECS.forEach(s=>setOpen(s[0],true));});
   document.getElementById('lg-close').addEventListener('click',()=>{openAll=false;openId=null;host.querySelectorAll('.lg-item').forEach(it=>it.classList.remove('open'));});
   if(openId)setOpen(openId,true);
 }
+// Đồng bộ hiển thị dữ liệu sao chi tiết (.lg-data) và khối chú giải sao (.vqv-star-glossary-card) theo chế độ đọc hiện tại
+function syncSectionReadMode(it){
+  if(!it)return;
+  const id=it.getAttribute('data-id');
+  const s=SECS.find(x=>x[0]===id);
+  const body=it.querySelector('.lg-body');
+  if(!s||!body)return;
+  const btn=body.querySelector('.lg-more'),dv=body.querySelector('.lg-data'),slot=body.querySelector('.vqv-luan-glossary-slot');
+  if(!dv||!btn)return;
+  const ensureDat=()=>{
+    if(!dv.getAttribute('data-ok')){
+      let dat='';
+      try{dat=s[5]();}catch(e){dat='<p class="lg-note">Không dựng được dữ liệu: '+e.message+'</p>';}
+      dv.innerHTML=dat;
+      dv.setAttribute('data-ok','1');
+    }
+  };
+  if(slot){
+    ensureDat();
+    const gHtml=buildLuanGlossary(body.textContent+' '+dv.innerHTML,'🌟 Giải nghĩa các sao nổi bật — '+s[2]);
+    if(gHtml)slot.innerHTML=gHtml;
+  }
+  if(isStarsMode()){
+    ensureDat();
+    dv.style.display='block';
+    btn.textContent='🔽 Ẩn dữ liệu chi tiết';
+  }else if(dv.getAttribute('data-manual-open')!=='1'){
+    dv.style.display='none';
+    btn.textContent='📋 Xem dữ liệu chi tiết trên lá số';
+  }
+}
 function fill(id){
   const it=host.querySelector(`.lg-item[data-id="${id}"]`);if(!it)return;
-  const body=it.querySelector('.lg-body');if(body.getAttribute('data-ok')===String(R.__id))return;
-  const s=SECS.find(x=>x[0]===id);let ess,dat;
+  const body=it.querySelector('.lg-body');
+  if(body.getAttribute('data-ok')===String(R.__id)){syncSectionReadMode(it);return;}
+  const s=SECS.find(x=>x[0]===id);let ess,dat='';
   try{ess=s[4]();}catch(e){ess='<p class="lg-note">Không dựng được bài luận: '+e.message+'</p>';}
+  try{dat=s[5]();}catch(e){dat='<p class="lg-note">Không dựng được dữ liệu: '+e.message+'</p>';}
+  const glossary=buildLuanGlossary(ess+' '+dat,'🌟 Giải nghĩa các sao nổi bật — '+s[2]);
   const fMenu=`<div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">`+SECS.map(x=>`<button type="button" class="vqv-footer-tab-btn${x[0]===id?' active':''}" data-target="${x[0]}">${x[1]} ${x[2]}</button>`).join('')+`</div></div>`;
-  body.innerHTML=ess+`<div class="lg-morebar"><button type="button" class="lg-more">📋 Xem dữ liệu chi tiết trên lá số</button></div><div class="lg-data" style="display:none"></div>`+fMenu;
+  body.innerHTML=ess+`<div class="vqv-luan-glossary-slot">${glossary}</div><div class="lg-morebar"><button type="button" class="lg-more">📋 Xem dữ liệu chi tiết trên lá số</button></div><div class="lg-data" style="display:none"></div>`+fMenu;
   const btn=body.querySelector('.lg-more'),dv=body.querySelector('.lg-data');
+  dv.innerHTML=dat;
+  dv.setAttribute('data-ok','1');
   btn.addEventListener('click',()=>{
-    if(!dv.getAttribute('data-ok')){try{dat=s[5]();}catch(e){dat='<p class="lg-note">Không dựng được dữ liệu: '+e.message+'</p>';}dv.innerHTML=dat;dv.setAttribute('data-ok','1');}
-    const show=dv.style.display==='none';dv.style.display=show?'block':'none';btn.textContent=show?'🔽 Ẩn dữ liệu chi tiết':'📋 Xem dữ liệu chi tiết trên lá số';
+    const show=dv.style.display==='none';
+    dv.style.display=show?'block':'none';
+    dv.setAttribute('data-manual-open',show?'1':'0');
+    btn.textContent=show?'🔽 Ẩn dữ liệu chi tiết':'📋 Xem dữ liệu chi tiết trên lá số';
   });
   body.querySelectorAll('.vqv-footer-tab-btn').forEach(fb=>{
     fb.addEventListener('click',()=>{
@@ -2995,6 +3084,7 @@ function fill(id){
     });
   });
   body.setAttribute('data-ok',String(R.__id));
+  syncSectionReadMode(it);
 }
 function setOpen(id,on){
   const it=host.querySelector(`.lg-item[data-id="${id}"]`);if(!it)return;
@@ -3016,6 +3106,15 @@ function refresh(){
   build();
 }
 document.addEventListener('tv:render',refresh);
+// Lắng nghe vqv:readmodechange để tự động mở/đóng phần dữ liệu sao chi tiết và đồng bộ chú giải sao
+document.addEventListener('vqv:readmodechange',()=>{
+  if(!host)return;
+  host.querySelectorAll('.lg-item.open').forEach(it=>{
+    const dv=it.querySelector('.lg-data');
+    if(dv)dv.setAttribute('data-manual-open','0');
+    syncSectionReadMode(it);
+  });
+});
 window.__tvLuanAPI={all:()=>SECS.map(s=>[s[0],s[4](),s[5]()]),init:r=>{window.TV_R=r;refresh();}};
 if(window.TV_R)refresh();
 })();

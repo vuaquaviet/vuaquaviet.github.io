@@ -286,7 +286,7 @@
     { path: '/hoc-tu-vi', label: 'Học Tử Vi Miễn Phí', matchPrefix: true },
     { path: '/tong-luan', label: 'Lưu Trữ' }
   ];
-  // Danh sách mục con bên trong dropdown Menu Đầy Đủ (19 mục: Tiên Đoán Đến Từng Giờ ngay sau 48 Sự Việc; Độ Số 12 Cung ngay sau Độ Số Tài Chính (BĐS))
+  // Danh sách mục con bên trong dropdown Menu Đầy Đủ (18 mục: Tiên Đoán Đến Từng Giờ ngay sau 48 Sự Việc; Độ Số 12 Cung ngay sau Độ Số Tài Chính (BĐS))
   const PA5_LEGACY_17_LINKS = [
     { path: '/tu-vi-phi-tinh-luong-phai', label: 'Phi Tinh Lương Phái' },
     { path: '/tu-vi-kham-thien-tu-hoa', label: 'Khâm Thiên Tứ Hóa' },
@@ -299,7 +299,6 @@
     { path: '/huu-duyen', label: 'Hữu Duyên' },
     { path: '/phu-tu-vi', label: 'Phú Tử Vi' },
     { path: '/lap-la-so-tu-vi', label: 'Lập Lá Số Tử Vi' },
-    { path: '/kiem-tra-la-so', label: 'Kiểm Tra Lá Số' },
     { path: '/blog', label: 'Blog/Bài Viết Hay', matchPrefix: true },
     { path: '/bi-kip-tu-vi', label: 'Nội Công Nam Bắc Phái' },
     { path: '/kien-thuc-mat-truyen', label: 'Nội Công Tử Vi' },
@@ -592,7 +591,7 @@
     }
   }
 
-  // Bảo đảm #pa5-fullmenu-dropdown luôn có đủ 19 mục từ PA5_LEGACY_17_LINKS (kể cả khi HTML tĩnh bị thiếu)
+  // Bảo đảm #pa5-fullmenu-dropdown luôn có đủ 18 mục từ PA5_LEGACY_17_LINKS (kể cả khi HTML tĩnh bị thiếu)
   function ensurePa5FullMenuDropdown() {
     const fullDropdown = document.getElementById('pa5-fullmenu-dropdown');
     if (!fullDropdown) return;
@@ -1025,6 +1024,7 @@
     // Elements to strip out completely (chrome, navigation, copy buttons, tabs, controls)
     const excludeSelectors = [
       '#vqv-nav-top', '#vqv-nav-bottom',
+      '#vqv-readmode-bar', '.vqv-readmode-bar',
       '.vqv-reading-header', '.vqv-reading-footer',
       '.vqv-luan-footer-menu', '.vqv-footer-label', '.vqv-footer-tabs',
       '#btn-copy-reading-top', '#btn-copy-reading-bottom', '.vqv-copy-btn',
@@ -1270,6 +1270,7 @@
 
         // Không nhảy thẳng vào #kt-content, #lp-content, .lp-sec, .tvud-body hay .tvhd-body để tránh cuộn lố qua hàng tab
         const contentCandidates = [
+          panelEl.querySelector('#vqv-readmode-bar'),
           panelEl.querySelector('.tp-body.open'),
           panelEl.querySelector('.acc-body'),
           panelEl.querySelector('.tl-panel'),
@@ -4070,6 +4071,7 @@
     restoreActiveChart();
     renderUniversalUI();
     collapseSeoSections();
+    ensureReadModeBar();
     applyViewerName();
     handleInitialHashOrRouting();
     initGuideBootstrap();
@@ -4199,6 +4201,7 @@
       if ((!isNoTopSchoolNavPage() && !topNav) || !bottomNav || (acc && !acc._vqv_wired)) {
         renderUniversalUI();
       }
+      ensureReadModeBar();
       applyViewerName();
     });
 
@@ -4259,8 +4262,318 @@
       if ((!isNoTopSchoolNavPage() && !topNav) || !bottomNav || (acc && !acc._vqv_wired)) {
         renderUniversalUI();
       }
+      ensureReadModeBar();
       applyViewerName();
     }, 350);
+  }
+
+  // ============================================================================
+  // 11. SHARED 2-MODE READING SWITCH (#vqv-readmode-bar) & STAR GLOSSARY HELPER
+  // Áp dụng cho 6 trang trường phái: tu-vi-phi-tinh-luong-phai, tu-vi-kham-thien-tu-hoa,
+  // tu-vi-ung-dung, tu-vi-hien-dai, tu-vi-nam-phai, tu-vi-mien-phi
+  // ============================================================================
+  const READMODE_SCHOOL_PANELS = {
+    'tu-vi-phi-tinh-luong-phai': 'tv-luong-panel',
+    'tu-vi-kham-thien-tu-hoa': 'tv-khamthien-panel',
+    'tu-vi-ung-dung': 'tv-tvud-panel',
+    'tu-vi-hien-dai': 'tv-tvhd-panel',
+    'tu-vi-nam-phai': 'tkt-lg',
+    'tu-vi-mien-phi': 'tv-luan'
+  };
+
+  let currentReadMode = 'plain';
+  let readModeHostObserver = null;
+
+  function getReadMode() {
+    if (typeof document !== 'undefined' && document.body && document.body.classList.contains('vqv-mode-stars')) {
+      return 'stars';
+    }
+    return currentReadMode === 'stars' ? 'stars' : 'plain';
+  }
+
+  function syncReadModeBarButtons(barEl, mode) {
+    if (!barEl) return;
+    const isStars = mode === 'stars';
+    barEl.querySelectorAll('.vqv-readmode-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-readmode') === (isStars ? 'stars' : 'plain');
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function setReadMode(mode) {
+    const normalized = mode === 'stars' ? 'stars' : 'plain';
+    const isStars = normalized === 'stars';
+    currentReadMode = normalized;
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('vqv-mode-stars', isStars);
+    }
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.vqv-readmode-bar').forEach((barEl) => {
+        syncReadModeBarButtons(barEl, normalized);
+      });
+    }
+    if (typeof window !== 'undefined' && window.VQV_PA5 && typeof window.VQV_PA5.balanceRightColumnOverflow === 'function') {
+      try { window.VQV_PA5.balanceRightColumnOverflow(); } catch (e) {}
+    }
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+      try {
+        document.dispatchEvent(new CustomEvent('vqv:readmodechange', {
+          detail: { mode: normalized },
+          bubbles: true
+        }));
+      } catch (e) {}
+    }
+    return normalized;
+  }
+
+  function getTargetReadModePanelId() {
+    if (typeof window === 'undefined' || !window.location) return '';
+    if (typeof document !== 'undefined' && document.body && document.body.classList.contains('vqv-pa5-home')) return '';
+    if (isTongLuanContext()) return '';
+    const norm = normalizeNavPath(window.location.pathname || '');
+    const slug = norm.replace(/^\//, '');
+    return READMODE_SCHOOL_PANELS[slug] || '';
+  }
+
+  function createReadModeBarElement() {
+    const bar = document.createElement('div');
+    bar.className = 'vqv-readmode-bar';
+    bar.id = 'vqv-readmode-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Chế độ đọc bài luận');
+    bar.innerHTML =
+      '<button type="button" class="vqv-readmode-btn is-active" data-readmode="plain" aria-pressed="true">📖 Đọc suôn</button>' +
+      '<button type="button" class="vqv-readmode-btn" data-readmode="stars" aria-pressed="false">🌟 Đọc có giải thích về sao</button>';
+    bar.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.vqv-readmode-btn') : null;
+      if (!btn) return;
+      setReadMode(btn.getAttribute('data-readmode'));
+    });
+    syncReadModeBarButtons(bar, getReadMode());
+    return bar;
+  }
+
+  function mountReadModeBarIntoPanel(panel) {
+    if (!panel || typeof document === 'undefined') return null;
+    let bar = panel.querySelector('#vqv-readmode-bar');
+    if (!bar) {
+      bar = createReadModeBarElement();
+    } else {
+      syncReadModeBarButtons(bar, getReadMode());
+    }
+    if (panel.firstElementChild !== bar) {
+      panel.insertBefore(bar, panel.firstChild);
+    }
+    // Gắn MutationObserver trực tiếp trên panel để giữ #vqv-readmode-bar nếu script trang render lại innerHTML
+    if (typeof MutationObserver === 'function' && !panel._vqv_readmode_obs) {
+      const obs = new MutationObserver(() => {
+        const curBar = panel.querySelector('#vqv-readmode-bar');
+        if (!curBar || panel.firstElementChild !== curBar) {
+          mountReadModeBarIntoPanel(panel);
+        }
+      });
+      obs.observe(panel, { childList: true });
+      panel._vqv_readmode_obs = obs;
+    }
+    return bar;
+  }
+
+  function ensureReadModeBar() {
+    if (typeof document === 'undefined') return null;
+    const panelId = getTargetReadModePanelId();
+    if (!panelId) return null;
+    const panel = document.getElementById(panelId);
+    if (panel) {
+      if (readModeHostObserver) {
+        try { readModeHostObserver.disconnect(); } catch (e) {}
+        readModeHostObserver = null;
+      }
+      return mountReadModeBarIntoPanel(panel);
+    }
+    // Chờ panel được dựng muộn bởi script trường phái
+    if (typeof MutationObserver === 'function' && !readModeHostObserver) {
+      const rootTarget = document.getElementById('vqv-split-stage') || document.getElementById('tv-app') || document.body;
+      if (rootTarget) {
+        readModeHostObserver = new MutationObserver(() => {
+          const found = document.getElementById(panelId);
+          if (found) {
+            if (readModeHostObserver) {
+              try { readModeHostObserver.disconnect(); } catch (e) {}
+              readModeHostObserver = null;
+            }
+            mountReadModeBarIntoPanel(found);
+          }
+        });
+        readModeHostObserver.observe(rootTarget, { childList: true, subtree: true });
+      }
+    }
+    return null;
+  }
+
+  // Từ điển súc tích các sao trọng yếu dùng cho window.VQV.buildStarGlossaryBox()
+  const STAR_GLOSSARY_ENTRIES = [
+    // 14 Chính tinh
+    { name: 'Tử Vi', group: 'Chính tinh', desc: 'Đế tinh chủ quyền uy, bản lĩnh lãnh đạo, tự trọng cao và năng lực cứu giải tai ương.' },
+    { name: 'Thiên Cơ', group: 'Chính tinh', desc: 'Sao mưu trí, linh hoạt, học hỏi nhanh, giỏi hoạch định nhưng dễ suy nghĩ nhiều.' },
+    { name: 'Thái Dương', group: 'Chính tinh', desc: 'Chủ ánh sáng, danh tiếng, sự cống hiến và uy tín xã hội (mạnh ban ngày, hợp công danh).' },
+    { name: 'Vũ Khúc', group: 'Chính tinh', desc: 'Tài tinh cương nghị, thực tế, quyết đoán, giỏi quản lý tiền bạc và hành động dứt khoát.' },
+    { name: 'Thiên Đồng', group: 'Chính tinh', desc: 'Phúc tinh hiền hòa, thích an vui, giàu cảm xúc nghệ thuật, dễ được quý nhân che chở.' },
+    { name: 'Liêm Trinh', group: 'Chính tinh', desc: 'Sao nguyên tắc, kỷ luật và đào hoa; chính trực khi đắc thế, dễ vướng rắc rối khi bị kích động.' },
+    { name: 'Thiên Phủ', group: 'Chính tinh', desc: 'Kho tàng tài lộc, chủ sự ổn định, giữ của, bao dung và quản trị hậu phương vững chắc.' },
+    { name: 'Thái Âm', group: 'Chính tinh', desc: 'Tài tinh điền sản, tinh tế, giàu tình cảm, thiên về tích lũy bền bỉ và chiều sâu nội tâm.' },
+    { name: 'Tham Lang', group: 'Chính tinh', desc: 'Sao khát vọng, giao tiếp khéo, đa tài, nhạy bén cơ hội và ham học hỏi trải nghiệm mới.' },
+    { name: 'Cự Môn', group: 'Chính tinh', desc: 'Chủ ngôn ngữ, phân tích sắc bén, phản biện giỏi nhưng cần tiết chế thị phi và đa nghi.' },
+    { name: 'Thiên Tướng', group: 'Chính tinh', desc: 'Ấn tinh trung hậu, trọng nghĩa khí, giữ chữ tín và giỏi phò tá, điều phối công việc.' },
+    { name: 'Thiên Lương', group: 'Chính tinh', desc: 'Ấm tinh che chở, đạo đức, thích giúp người, mang lại bình an và khả năng hóa giải hiểm họa.' },
+    { name: 'Thất Sát', group: 'Chính tinh', desc: 'Tướng tinh quyết liệt, dám nghĩ dám làm, chịu áp lực giỏi, hợp tiên phong và bứt phá.' },
+    { name: 'Phá Quân', group: 'Chính tinh', desc: 'Sao cải cách, phá cũ lập mới, hành động mạnh mẽ nhưng hay trải qua biến động trước khi thành.' },
+    // Tứ Hóa & Lộc Mã
+    { name: 'Hóa Lộc', group: 'Tứ Hóa', desc: 'Chủ tài lộc, cơ hội thuận lợi, duyên lành và dòng tiền hanh thông tự nhiên.', pattern: '(?:Hóa|Phi|Niên|Tự(?:\\s+Hóa)?)\\s+Lộc|Song\\s+Lộc' },
+    { name: 'Hóa Quyền', group: 'Tứ Hóa', desc: 'Chủ thực quyền, năng lực kiểm soát, tự tin khẳng định vị thế và sức bền vượt khó.', pattern: '(?:Hóa|Phi|Niên|Tự(?:\\s+Hóa)?)\\s+Quyền' },
+    { name: 'Hóa Khoa', group: 'Tứ Hóa', desc: 'Chủ trí tuệ, bằng cấp, danh tiếng sạch và khả năng xoay chuyển nguy thành an.', pattern: '(?:Hóa|Phi|Niên|Tự(?:\\s+Hóa)?)\\s+Khoa' },
+    { name: 'Hóa Kỵ', group: 'Tứ Hóa', desc: 'Chủ áp lực, vướng mắc, dễ lo âu hoặc thị phi; nhắc nhở thận trọng và soi kỹ chi tiết.', pattern: '(?:Hóa|Phi|Niên|Tự(?:\\s+Hóa)?)\\s+Kỵ|Song\\s+Kỵ' },
+    { name: 'Lộc Tồn', group: 'Lộc Mã', desc: 'Lộc trời ban bền vững, giúp tích trữ tài sản và cứu giải, nhưng đi kèm tính giữ gìn thận trọng.' },
+    { name: 'Thiên Mã', group: 'Lộc Mã', desc: 'Chủ dịch chuyển, đi lại, thay đổi môi trường và bứt tốc kiếm tiền qua hành động thực tế.' },
+    // Lục Cát & Quý Tinh
+    { name: 'Tả Phù', group: 'Lục Cát', desc: 'Cát tinh trợ lực trực tiếp, tăng người đồng hành, hậu thuẫn công việc và mở rộng quy mô.' },
+    { name: 'Hữu Bật', group: 'Lục Cát', desc: 'Cát tinh phụ tá tinh tế, giúp kết nối nhân sự, đối tác và tăng độ khéo léo trong xử lý việc.' },
+    { name: 'Văn Xương', group: 'Lục Cát', desc: 'Văn tinh chủ học vấn, giấy tờ, tư duy mạch lạc và khả năng diễn đạt chuẩn mực.' },
+    { name: 'Văn Khúc', group: 'Lục Cát', desc: 'Văn tinh chủ tài hoa, ăn nói thuyết phục, cảm thụ nghệ thuật và linh hoạt ứng biến.' },
+    { name: 'Thiên Khôi', group: 'Lục Cát', desc: 'Quý nhân giúp đỡ công khai, dễ gặp người nâng đỡ, đỗ đạt hoặc đứng đầu.' },
+    { name: 'Thiên Việt', group: 'Lục Cát', desc: 'Quý nhân hỗ trợ âm thầm đúng lúc nguy cấp, mở ra cơ duyên bất ngờ.' },
+    { name: 'Đào Hoa', group: 'Quý Tinh', desc: 'Tăng sức hút, duyên giao tiếp, thẩm mỹ tốt và thuận lợi trong các ngành cần thiện cảm.' },
+    { name: 'Hồng Loan', group: 'Quý Tinh', desc: 'Chủ nhân duyên, hỷ sự, sự khéo léo mềm mỏng và niềm vui gia đạo.' },
+    { name: 'Thiên Hỷ', group: 'Quý Tinh', desc: 'Mang tin vui, sự lạc quan, thuận lợi trong giao tiếp và các dịp cát lành.' },
+    // Sát Tinh
+    { name: 'Kình Dương', group: 'Sát Tinh', desc: 'Cương tinh sắc bén, quyết liệt, chịu va chạm tốt nhưng dễ nóng nảy, xốc nổi.' },
+    { name: 'Đà La', group: 'Sát Tinh', desc: 'Sát tinh ngầm chủ sự trì trệ, giằng co hoặc lo nghĩ dai dẳng, đòi hỏi kiên trì.' },
+    { name: 'Hỏa Tinh', group: 'Sát Tinh', desc: 'Tốc độ nhanh, bộc phát mạnh, dễ bùng nổ cơ hội lẫn cơn nóng giận bất ngờ.' },
+    { name: 'Linh Tinh', group: 'Sát Tinh', desc: 'Nung nấu âm thầm, sâu sắc và bền bỉ, nhưng dễ dồn nén căng thẳng tinh thần.' },
+    { name: 'Địa Không', group: 'Sát Tinh', desc: 'Tư duy đột phá, phi truyền thống; dễ gặp biến động bất ngờ nên tránh đầu tư mạo hiểm.' },
+    { name: 'Địa Kiếp', group: 'Sát Tinh', desc: 'Chủ thử thách đột ngột về tài chính hoặc hoàn cảnh, rèn ý chí đứng dậy nhanh.' },
+    { name: 'Thiên Hình', group: 'Sát Tinh', desc: 'Chủ kỷ luật thép, pháp lý, mổ xẻ kỹ thuật; giữ nguyên tắc sẽ hóa thành uy tín.' },
+    // Bại Tinh
+    { name: 'Đại Hao', group: 'Bại Tinh', desc: 'Chủ chi tiêu lớn, luân chuyển tiền bạc nhanh; hợp kinh doanh quay vòng hơn giữ tiền mặt.' },
+    { name: 'Tiểu Hao', group: 'Bại Tinh', desc: 'Hao tán nhỏ lẻ, dễ tốn kém lặt vặt hoặc thay đổi kế hoạch ngắn hạn.' },
+    { name: 'Tang Môn', group: 'Bại Tinh', desc: 'Chủ nỗi lo âm thầm, tâm tư sâu sắc hoặc chuyện buồn gia đạo cần sự chia sẻ.' },
+    { name: 'Bạch Hổ', group: 'Bại Tinh', desc: 'Chủ áp lực, quyết đoán mạnh, dễ hao tổn sức khỏe/huyết khí nếu ôm đồm quá sức.' },
+    { name: 'Thiên Khốc', group: 'Bại Tinh', desc: 'Tăng nhạy cảm, hay lo xa hoặc bất mãn ngầm; khi đắc thế lại có tiếng nói vang xa.' },
+    { name: 'Thiên Hư', group: 'Bại Tinh', desc: 'Dễ thiếu tự tin hoặc kỳ vọng không thành thực tế, nhắc kiểm chứng kỹ trước khi tin.' },
+    { name: 'Cô Thần', group: 'Bại Tinh', desc: 'Thiên về độc lập, thích tự làm chủ nhưng đôi lúc tạo cảm giác giữ khoảng cách.' },
+    { name: 'Quả Tú', group: 'Bại Tinh', desc: 'Tăng tính kín đáo, thận trọng giữ mình, dễ có khoảng lặng riêng trong tình cảm.' },
+    { name: 'Thiên Không', group: 'Bại Tinh', desc: 'Nhắc nhở buông chấp, tránh tham vọng ảo và giữ sự tỉnh táo trước lời hứa hẹn.' },
+    // Tuần - Triệt (khớp phân biệt chữ hoa để tránh trùng từ "hàng tuần" / "triệt để")
+    { name: 'Tuần', group: 'Tuần - Triệt', desc: 'Vòng ngăn làm chậm lại, giảm bớt hung lực sao xấu nhưng cũng hãm nhẹ tốc độ phát huy của sao tốt.', caseSensitive: true, pattern: 'Tuần(?:\\s*(?:Không|Trung|Triệt)|(?=[\\s,.;:)/\\-]|$))' },
+    { name: 'Triệt', group: 'Tuần - Triệt', desc: 'Cắt giảm mạnh ảnh hưởng sao tại cung (nhất là giai đoạn tiền vận), giúp đảo ngược thế hãm hoặc đòi hỏi tự lực.', caseSensitive: true, pattern: 'Triệt(?!\\s+(?:để|tiêu|hạ))(?:\\s*(?:Lộ|Không)|(?=[\\s,.;:)/\\-]|$))' }
+  ];
+
+  const STAR_COMPOUND_ALIASES = [
+    { re: /(?:^|[^\p{L}\p{N}_])Tả\s*[-–\/]?\s*Hữu(?=$|[^\p{L}\p{N}_])/iu, targets: ['Tả Phù', 'Hữu Bật'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Xương\s*[-–\/]?\s*Khúc(?=$|[^\p{L}\p{N}_])/iu, targets: ['Văn Xương', 'Văn Khúc'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Khôi\s*[-–\/]?\s*Việt(?=$|[^\p{L}\p{N}_])/iu, targets: ['Thiên Khôi', 'Thiên Việt'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Không\s*[-–\/]?\s*Kiếp(?=$|[^\p{L}\p{N}_])/iu, targets: ['Địa Không', 'Địa Kiếp'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Kình\s*[-–\/]?\s*Đà(?=$|[^\p{L}\p{N}_])/iu, targets: ['Kình Dương', 'Đà La'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Hỏa\s*[-–\/]?\s*Linh(?=$|[^\p{L}\p{N}_])/iu, targets: ['Hỏa Tinh', 'Linh Tinh'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Song\s+Hao(?=$|[^\p{L}\p{N}_])/iu, targets: ['Đại Hao', 'Tiểu Hao'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Tang\s*[-–\/]?\s*Hổ(?=$|[^\p{L}\p{N}_])/iu, targets: ['Tang Môn', 'Bạch Hổ'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Khốc\s*[-–\/]?\s*Hư(?=$|[^\p{L}\p{N}_])/iu, targets: ['Thiên Khốc', 'Thiên Hư'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Đào\s*[-–\/]?\s*Hồng(?=$|[^\p{L}\p{N}_])/iu, targets: ['Đào Hoa', 'Hồng Loan'] },
+    { re: /(?:^|[^\p{L}\p{N}_])Tuần\s*[-–\/]?\s*Triệt(?=$|[^\p{L}\p{N}_])/u, targets: ['Tuần', 'Triệt'] }
+  ];
+
+  // Biên dịch RegExp một lần để quét nhanh khi đổi tab
+  const STAR_GLOSSARY_MAP = {};
+  STAR_GLOSSARY_ENTRIES.forEach((entry) => {
+    const core = entry.pattern || entry.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    const flags = entry.caseSensitive ? 'u' : 'iu';
+    entry._re = new RegExp('(?:^|[^\\p{L}\\p{N}_])(?:' + core + ')(?=$|[^\\p{L}\\p{N}_])', flags);
+    STAR_GLOSSARY_MAP[entry.name] = entry;
+  });
+
+  function extractPlainTextForGlossary(containerOrHtml) {
+    if (!containerOrHtml) {
+      const activePanel = getActiveReadingElement();
+      return activePanel ? (activePanel.textContent || '') : '';
+    }
+    if (typeof containerOrHtml === 'string') {
+      return containerOrHtml
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    if (typeof containerOrHtml === 'object' && containerOrHtml.cloneNode) {
+      const clone = containerOrHtml.cloneNode(true);
+      if (clone.querySelectorAll) {
+        clone.querySelectorAll('.vqv-star-glossary-card, #vqv-readmode-bar, script, style').forEach((n) => n.remove());
+      }
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    return String(containerOrHtml || '');
+  }
+
+  function escapeGlossaryHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Tạo khối .vqv-star-row > .vqv-star-glossary-card giải nghĩa các sao xuất hiện trong containerOrHtml
+  function buildStarGlossaryBox(containerOrHtml, opts) {
+    const text = extractPlainTextForGlossary(containerOrHtml);
+    if (!text) return '';
+
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const maxItems = typeof options.maxItems === 'number' && options.maxItems > 0 ? options.maxItems : 14;
+    const titleText = options.title || '🌟 Giải nghĩa các sao xuất hiện trong phần này';
+
+    const matchedNames = new Set();
+    STAR_GLOSSARY_ENTRIES.forEach((entry) => {
+      if (entry._re.test(text)) {
+        matchedNames.add(entry.name);
+      }
+    });
+    STAR_COMPOUND_ALIASES.forEach((alias) => {
+      if (alias.re.test(text)) {
+        alias.targets.forEach((t) => matchedNames.add(t));
+      }
+    });
+
+    if (matchedNames.size === 0) return '';
+
+    const items = [];
+    for (let i = 0; i < STAR_GLOSSARY_ENTRIES.length && items.length < maxItems; i++) {
+      const entry = STAR_GLOSSARY_ENTRIES[i];
+      if (matchedNames.has(entry.name)) {
+        items.push(entry);
+      }
+    }
+
+    const itemsHtml = items.map((entry) =>
+      `<div class="vqv-star-glossary-item">` +
+        `<div class="vqv-star-glossary-name">` +
+          `<b>${escapeGlossaryHtml(entry.name)}</b>` +
+          `<span class="vqv-star-glossary-tag">${escapeGlossaryHtml(entry.group)}</span>` +
+        `</div>` +
+        `<div class="vqv-star-glossary-desc">${escapeGlossaryHtml(entry.desc)}</div>` +
+      `</div>`
+    ).join('');
+
+    return `<div class="vqv-star-row">` +
+      `<div class="vqv-star-glossary-card" data-vqv-star-glossary="1">` +
+        `<div class="vqv-star-glossary-head">` +
+          `<span>${escapeGlossaryHtml(titleText)}</span>` +
+          `<span class="vqv-star-glossary-count">${items.length} sao</span>` +
+        `</div>` +
+        `<div class="vqv-star-glossary-grid">${itemsHtml}</div>` +
+      `</div>` +
+    `</div>`;
   }
 
   // Expose public API
@@ -4292,7 +4605,11 @@
     injectName: applyViewerName,
     formatNameWithHonorific: formatNameWithHonorific,
     getSubjectName: getSubjectName,
-    isPlaceholderSubjectName: isPlaceholderSubjectName
+    isPlaceholderSubjectName: isPlaceholderSubjectName,
+    setReadMode: setReadMode,
+    getReadMode: getReadMode,
+    ensureReadModeBar: ensureReadModeBar,
+    buildStarGlossaryBox: buildStarGlossaryBox
   };
   if (typeof window !== 'undefined') {
     window.showToast = showToast;
@@ -4305,6 +4622,7 @@
   if (document.body) {
     collapseSeoSections();
     upgradeSubpageChrome();
+    ensureReadModeBar();
     // Pre-hydrate #tv-form synchronously before downstream scripts (e.g. PA5 Bento) read window.TV_R
     if (hasTvChartForm() && typeof window.run === 'function') {
       restoreActiveChart();

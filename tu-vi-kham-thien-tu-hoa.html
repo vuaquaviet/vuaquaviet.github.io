@@ -1995,6 +1995,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     } else {
       ktSelT = null;
     }
+    if (typeof updateKtGlossary === 'function') updateKtGlossary();
   };
 
   /* ===================== LÕI TÍNH TOÁN + LUẬN GIẢI ===================== */
@@ -2028,15 +2029,18 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     nienCell.forEach((c, k) => { if (c != null) nienAt[c].push(k); });
     const phiTo = (i, k) => phi[i][k].to;
 
-    /* ---------- tiện ích hiển thị ---------- */
+    /* ---------- tiện ích hiển thị & hỗ trợ 2 chế độ đọc ---------- */
+    const sr = t => `<span class="vqv-star-ref">${t}</span>`;
+    const po = t => `<span class="vqv-plain-only">${t}</span>`;
+    const starLi = t => `<li class="vqv-star-row">${t}</li>`;
     const B = k => `<span class="kt-b kt-b-${CODES[k]}">${CODES[k]} ${TYPES[k]}</span>`;
     const tag = i => (i == null ? '' : `<i class="kt-nt">${nga(i) ? 'ngã' : 'tha'}</i>`);
     const dest = (i, k) => { const t = phi[i][k].to; return t == null ? '—' : `<b>${cungOf(t)}</b> ${tag(t)}`; };
     const starsOf = i => S.cells[i].stars;
     const card = (title, body, cls) => `<div class="kt-card ${cls || ''}"><div class="kt-ct">${title}</div>${body}</div>`;
-    const ul = arr => arr.length ? `<ul>${arr.map(x => `<li>${x}</li>`).join('')}</ul>` : '<div class="kt-mute">Không có.</div>';
+    const ul = arr => arr.length ? `<ul>${arr.map(x => (typeof x === 'string' && x.indexOf('<li') === 0) ? x : `<li>${x}</li>`).join('')}</ul>` : '<div class="kt-mute">Không có.</div>';
     const kl = t => `<div class="kt-kl">👉 <b>Giải nghĩa:</b> ${t}</div>`;
-    const li2 = (calc, plain) => calc + (plain ? kl(plain) : '');
+    const li2 = (calc, plain) => (plain ? `${sr(calc)}${kl(plain)}` : calc);
     const foot = '';
     const rel = (k, l) => {
       if (k === l) return 'đồng tượng (pháp tượng)';
@@ -2128,8 +2132,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const strengthTxt = w => (w >= 3 ? 'mạnh nhất' : w === 2 ? 'mạnh vừa' : 'nhẹ hơn');
 
     function yearLines(t) {
-      const R = TA[t];
-      return R.yrs.map(o => `${dot(o.k)} ${yFmt(o.y)} – ${TYPES[o.k]}: ${o.why}.`);
+      const R = TA[t], inf = INFO[CUNG[t]] || [CUNG[t], 'thuận lợi', 'cẩn trọng'];
+      return R.yrs.map(o => `${dot(o.k)} ${yFmt(o.y)} ${sr(`– ${TYPES[o.k]}: ${o.why}. `)}${po('— ')}${o.k === 0 ? `<b>Thuận lợi về ${inf[0]}:</b> ${inf[1]}.` : `<b>Lưu ý về ${inf[0]}:</b> ${inf[2]}.`}`);
     }
     function yearPlain(t) {
       const R = TA[t], inf = INFO[CUNG[t]];
@@ -2218,15 +2222,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const tm = a => a.map(x => cungOf(x.p)).join(' / ');
       const dtls = TA.map(R => {
         const inf = INFO[R.name] || [R.name, 'thuận lợi', 'trắc trở'];
+        const infCap = inf[0].charAt(0).toUpperCase() + inf[0].slice(1);
         const head = `
           <div class="kt-card kt-c2" style="margin-bottom:10px">
-            <div class="kt-ct" style="font-size:14px;color:#0044cc">🎯 Cơ chế Nhất Lộc Tam Điểm &amp; Nhất Kỵ Tam Điểm của cung ${R.name}</div>
-            <div style="font-size:13.5px;line-height:1.6">
-              <div>${B(0)} <b>Phi Lộc:</b> Can <b>${CAN[canOf(R.p)]}</b> khiến sao <b>${phi[R.p][0].star}</b> Hóa Lộc tới cung <b>${nm(R.L0)}</b> (${R.L0 != null ? CHI[R.L0] : '—'}).<br>
+            <div class="kt-ct" style="font-size:14px;color:#0044cc">🎯 ${po(`Tổng Quan Mảng ${infCap} (${R.name})`)}${sr(`Cơ chế Nhất Lộc Tam Điểm &amp; Nhất Kỵ Tam Điểm của cung ${R.name}`)}</div>
+            <div class="vqv-star-ref" style="font-size:13.5px;line-height:1.6">
+              <div>${B(0)} <b>Phi Lộc:</b> Can <b>${CAN[canOf(R.p)]}</b> khiến sao <b>${phi[R.p][0].star}</b> Hóa Lộc tới cung <b>${nm(R.L0)}</b> (${R.L0 != null ? CHI[R.L0] : '—'}) ${tag(R.L0)}.<br>
               <b>Tam Điểm Hóa Lộc:</b> ${tm(R.lset)} (Trực tiếp: ${cungOf(R.lset[0].p)} [1đ] · Xung chiếu: ${cungOf(R.lset[1].p)} [1đ] · Nhất lục: ${cungOf(R.lset[2].p)} [1đ]).</div>
-              <div style="margin-top:6px">${B(3)} <b>Phi Kỵ:</b> Can <b>${CAN[canOf(R.p)]}</b> khiến sao <b>${phi[R.p][3].star}</b> Hóa Kỵ tới cung <b>${nm(R.K0)}</b> (${R.K0 != null ? CHI[R.K0] : '—'}).<br>
+              <div style="margin-top:6px">${B(3)} <b>Phi Kỵ:</b> Can <b>${CAN[canOf(R.p)]}</b> khiến sao <b>${phi[R.p][3].star}</b> Hóa Kỵ tới cung <b>${nm(R.K0)}</b> (${R.K0 != null ? CHI[R.K0] : '—'}) ${tag(R.K0)}.<br>
               <b>Tam Điểm Hóa Kỵ:</b> ${tm(R.kset)} (Trực tiếp: ${cungOf(R.kset[0].p)} [1đ] · Xung chiếu: ${cungOf(R.kset[1].p)} [1đ] · Nhất lục: ${cungOf(R.kset[2].p)} [1đ]).</div>
             </div>
+            ${kl(`Về thực tế ở mảng <b>${inf[0]}</b>: cơ hội thuận lợi ${R.L0 != null && nga(R.L0) ? '<b>nằm trong tầm kiểm soát của chính bạn</b> (tự tạo và tự giữ được thành quả)' : `<b>mở qua ${INFO[nm(R.L0)] ? INFO[nm(R.L0)][0] : 'đối tác và môi trường bên ngoài'}</b>`}; còn áp lực và trách nhiệm trọng tâm ${R.K0 != null && nga(R.K0) ? '<b>do chính bạn tự gánh vác và giữ nền</b>' : `<b>dễ phát sinh từ phía ${INFO[nm(R.K0)] ? INFO[nm(R.K0)][0] : 'hoàn cảnh bên ngoài'}</b>`}.`)}
           </div>
         `;
 
@@ -2248,23 +2254,23 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           let dvStatusBadge = '⚪ Bình hòa';
           let dvStatusClass = 'kt-status-binh';
           let dvItemClass = 'kt-dv-binh';
-          let dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi không kích hoạt trục Nhất Lộc hay Nhất Kỵ Tam Điểm của cung ${R.name}. Vận khí bình ổn, sự vụ diễn ra êm đềm.`;
+          let dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi${sr(` không kích hoạt trục Nhất Lộc hay Nhất Kỵ Tam Điểm của cung ${R.name}`)}. Vận khí bình ổn, sự vụ về ${inf[0]} diễn ra êm đềm.`;
 
           if (lHit && !kHit) {
             dvStatusBadge = '🟢 ĐẠI VẬN ỨNG LỘC';
             dvStatusClass = 'kt-status-loc';
             dvItemClass = 'kt-dv-loc';
-            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi kích hoạt trục <b>Nhất Lộc Tam Điểm</b> của cung ${R.name} (${lHit.via}). Thời kỳ hoàng kim, cơ hội thăng hoa, cát lợi về ${inf[0]}.`;
+            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi${sr(` kích hoạt trục <b>Nhất Lộc Tam Điểm</b> của cung ${R.name} (${lHit.via})`)}${po(' mở cửa thuận lợi rõ rệt')}. Thời kỳ hoàng kim, cơ hội thăng hoa, cát lợi về ${inf[0]}.`;
           } else if (kHit && !lHit) {
             dvStatusBadge = '🔴 ĐẠI VẬN ỨNG KỴ';
             dvStatusClass = 'kt-status-ky';
             dvItemClass = 'kt-dv-ky';
-            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi kích hoạt trục <b>Nhất Kỵ Tam Điểm</b> của cung ${R.name} (${kHit.via}). Thời kỳ thử thách trọng điểm, biến động và áp lực lớn về ${inf[0]}.`;
+            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi${sr(` kích hoạt trục <b>Nhất Kỵ Tam Điểm</b> của cung ${R.name} (${kHit.via})`)}${po(' đòi hỏi sự chuẩn bị kỹ càng')}. Thời kỳ thử thách trọng điểm, biến động và áp lực lớn về ${inf[0]}.`;
           } else if (lHit && kHit) {
             dvStatusBadge = '🟢 Ứng Lộc & 🔴 Ứng Kỵ';
             dvStatusClass = 'kt-status-loc';
             dvItemClass = 'kt-dv-loc kt-dv-ky';
-            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi kích hoạt cả Nhất Lộc và Nhất Kỵ Tam Điểm (${lHit.via}; ${kHit.via}). Vận trình chuyển biến dữ dội, thách thức song hành cơ hội lớn.`;
+            dvDesc = `Đại vận ${dv.h0}–${dv.h1} tuổi${sr(` kích hoạt cả Nhất Lộc và Nhất Kỵ Tam Điểm (${lHit.via}; ${kHit.via})`)}${po(' có cả cơ hội và thử thách song hành')}. Vận trình chuyển biến mạnh về ${inf[0]}, cần vừa tiến vừa giữ chắc thành quả.`;
           }
 
           // TẦNG 2: TÍNH TOÁN 10 NĂM LƯU NIÊN TRONG ĐẠI VẬN
@@ -2303,19 +2309,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
             if (yLw > yKw && yLw > 0) {
               yearUngKy = '🟢 ĐẮC LỘC';
               yearBadgeClass = 'kt-badge-loc';
-              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): 🟢 <b>NĂM ĐẮC THỜI HOÀNG KIM VỀ ${R.name.toUpperCase()}</b>. Cung lưu niên hội Tam Điểm Hóa Lộc của Đại vận (${yLreasons.join(', ')}). Cơ hội ${advObj.loc} mở ra rất rõ rệt. <span class="vqv-person-name">Bạn</span> nên chủ động nắm bắt thời cơ để đón nhận cát quả tối đa.`;
+              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): 🟢 <b>NĂM ĐẮC THỜI HOÀNG KIM VỀ ${R.name.toUpperCase()}</b>. ${sr(`Cung lưu niên hội Tam Điểm Hóa Lộc của Đại vận (${yLreasons.join(', ')}). `)}Cơ hội ${advObj.loc} mở ra rất rõ rệt. <span class="vqv-person-name">Bạn</span> nên chủ động nắm bắt thời cơ để đón nhận cát quả tối đa.`;
             } else if (yKw > yLw && yKw > 0) {
               yearUngKy = '🔴 ĐỀ PHÒNG HẠN TRỌNG ĐIỂM';
               yearBadgeClass = 'kt-badge-ky';
-              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): 🔴 <b>NĂM HẠN TRỌNG ĐIỂM CẦN PHÒNG THỦ VỀ ${R.name.toUpperCase()}</b>. Trùng trục Tam Điểm Hóa Kỵ xung chiếu của Đại vận (${yKreasons.join(', ')}). Nguy cơ ${advObj.ky} lên tới đỉnh điểm. Khuyến nghị: <span class="vqv-person-name">Bạn</span> cần giữ mình cẩn trọng, không đầu tư mạo hiểm, chủ động phòng vệ giữ chắc thành quả.`;
+              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): 🔴 <b>NĂM HẠN TRỌNG ĐIỂM CẦN PHÒNG THỦ VỀ ${R.name.toUpperCase()}</b>. ${sr(`Trùng trục Tam Điểm Hóa Kỵ xung chiếu của Đại vận (${yKreasons.join(', ')}). `)}Nguy cơ ${advObj.ky} lên tới đỉnh điểm. Khuyến nghị: <span class="vqv-person-name">Bạn</span> cần giữ mình cẩn trọng, không đầu tư mạo hiểm, chủ động phòng vệ giữ chắc thành quả.`;
             } else if (yLw > 0 && yKw > 0 && yLw === yKw) {
               yearUngKy = '🟢 ĐẮC LỘC / 🔴 ĐỀ PHÒNG';
               yearBadgeClass = 'kt-badge-loc';
-              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): Hội cả Tam Điểm Hóa Lộc và Hóa Kỵ. Vận thế đan xen cát hung: vừa có cơ hội ${advObj.loc}, vừa tiềm ẩn nguy cơ ${advObj.ky}. <span class="vqv-person-name">Bạn</span> cần sáng suốt tỉnh táo trong mọi quyết sách.`;
+              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): ${sr('Hội cả Tam Điểm Hóa Lộc và Hóa Kỵ. ')}Vận thế đan xen cát hung: vừa có cơ hội ${advObj.loc}, vừa tiềm ẩn nguy cơ ${advObj.ky}. <span class="vqv-person-name">Bạn</span> cần sáng suốt tỉnh táo trong mọi quyết sách.`;
             } else {
               yearUngKy = '⚪ Bình hòa';
               yearBadgeClass = 'kt-badge-binh';
-              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): ⚪ <b>Vận khí bình hòa</b>. Sự vụ ${R.name} không bị kích động bởi trục phi hóa Lộc/Kỵ. ${advObj.binh} <span class="vqv-person-name">Bạn</span> duy trì nhịp độ ổn định, bồi đắp tri thức và tích lũy nội lực.`;
+              yearAdvice = `Năm ${y} (${canY(y)} ${chiY(y)}, ${age} tuổi): ⚪ <b>Vận khí bình hòa</b>. ${sr(`Sự vụ ${R.name} không bị kích động bởi trục phi hóa Lộc/Kỵ. `)}${advObj.binh} <span class="vqv-person-name">Bạn</span> duy trì nhịp độ ổn định, bồi đắp tri thức và tích lũy nội lực.`;
             }
 
             const rowHighlight = isNow ? ' class="kt-year-row kt-row-now"' : ' class="kt-year-row"';
@@ -2325,7 +2331,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
               <tr${rowHighlight}>
                 <td style="white-space:nowrap"><b>${y}</b> (${canY(y)} ${chiY(y)})${nowTag}</td>
                 <td style="white-space:nowrap;text-align:center"><b>${age}</b></td>
-                <td style="white-space:nowrap"><b>${cungOf(tl)}</b> <span class="kt-mute">(${CHI[tl]})</span></td>
+                <td style="white-space:nowrap"><b>${cungOf(tl)}</b> <span class="kt-mute vqv-star-ref">(${CHI[tl]})</span></td>
                 <td style="white-space:nowrap"><span class="${yearBadgeClass}">${yearUngKy}</span></td>
                 <td>${yearAdvice}</td>
               </tr>
@@ -2399,19 +2405,26 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     {
       let nN = 0, nT = 0;
       nienCell.forEach(c => { if (c != null) (nga(c) ? nN++ : nT++); });
+      const nienPlainRole = ['Duyên thuận bẩm sinh', 'Quyền chủ động & động lực', 'Quý nhân & chữ tín', 'Trách nhiệm & kỷ luật'];
       const rows = [0, 1, 2, 3].map(k => {
         const c = nienCell[k];
-        return `${B(k)} sao <b>${nien[k]}</b> tại ${nm(c)} (${c == null ? '?' : CHI[c]}) ${tag(c)}`;
+        const infC = c != null ? INFO[cungOf(c)] : null;
+        const plainTxt = infC
+          ? `<b>${nienPlainRole[k]}:</b> gắn với mảng <b>${infC[0]}</b> (${nga(c) ? 'phần tự chủ của bản thân' : 'tương tác với người ngoài và hoàn cảnh'}).`
+          : 'Chưa xác định vị trí cụ thể.';
+        return li2(`${B(k)} sao <b>${nien[k]}</b> tại ${nm(c)} (${c == null ? '?' : CHI[c]}) ${tag(c)}`, plainTxt);
       });
       const kyC = nienCell[3];
       const kyNote = (kyC != null && (cungOf(kyC) === 'Nô Bộc' || cungOf(kyC) === 'Huynh Đệ'))
-        ? 'Niên Kỵ nằm ở trục Nô–Bào (tha cung): không xung vào ngã cung nên ít nguy hại hơn.'
-        : (kyC != null && nga(kyC) ? 'Niên Kỵ rơi vào ngã cung: nợ và trách nhiệm nằm ngay ở phần của mình.' : 'Niên Kỵ rơi vào tha cung: nợ gắn với người/việc bên ngoài, cần xét xung chiếu về ngã cung.');
-      T.thanga = card('Tha – Ngã cung', ul(rows.concat([
-        'Ngã cung (ta, chủ động): Mệnh, Tài Bạch, Quan Lộc, Điền Trạch, Tật Ách, Phúc Đức. Tha cung (người, bị động): Thiên Di, Phu Thê, Phụ Mẫu, Tử Tức, Nô Bộc, Huynh Đệ.',
-        `Bốn niên hóa của lá số: <b>${nN}</b> rơi ngã cung, <b>${nT}</b> rơi tha cung.`,
+        ? `${sr('Niên Kỵ nằm ở trục Nô–Bào (tha cung): ')}${po('<b>Lưu ý hợp tác:</b> ')}không xung trực tiếp vào phần tự chủ nên ít nguy hại hơn, cần minh bạch với bạn bè và cộng sự.`
+        : (kyC != null && nga(kyC)
+          ? `${sr('Niên Kỵ rơi vào ngã cung: ')}${po('<b>Trách nhiệm tự thân:</b> ')}nợ và trách nhiệm nằm ngay ở phần của mình, tự gánh vác sẽ chắc chắn.`
+          : `${sr('Niên Kỵ rơi vào tha cung: ')}${po('<b>Áp lực ngoại cảnh:</b> ')}trách nhiệm gắn với người/việc bên ngoài, cần giữ ranh giới rõ ràng.`);
+      T.thanga = card(`Gốc Vận Mệnh Tự Chủ &amp; Ngoại Cảnh ${sr('(Tha – Ngã cung)')}`, ul(rows.concat([
+        `${sr('Ngã cung (ta, chủ động): Mệnh, Tài Bạch, Quan Lộc, Điền Trạch, Tật Ách, Phúc Đức. Tha cung (người, bị động): Thiên Di, Phu Thê, Phụ Mẫu, Tử Tức, Nô Bộc, Huynh Đệ.')}${po('<b>Nguyên tắc cân bằng:</b> phân biệt rõ những mảng bạn tự chủ quyết định với những mảng chịu tác động từ đối tác và hoàn cảnh ngoài.')}`,
+        starLi(`Bốn niên hóa của lá số: <b>${nN}</b> rơi ngã cung, <b>${nT}</b> rơi tha cung.`),
         kyNote
-      ])) + kl(`${nN >= 3 ? 'Bạn thiên về chủ động: tự mình nắm việc, may rủi phần lớn do mình quyết định.' : nT >= 3 ? 'Bạn thiên về bị động: may mắn và rắc rối thường đến từ người khác, từ hoàn cảnh bên ngoài.' : 'Bạn cân bằng giữa chủ động và bị động.'} Lộc của bạn ${nga(nienCell[0]) ? 'tự mình tạo ra' : 'đến nhờ người khác'}; Kỵ ${nga(nienCell[3]) ? 'do chính mình gánh' : 'do người/việc bên ngoài gây ra'}.`)) + foot;
+      ])) + kl(`${nN >= 3 ? 'Bạn thiên về chủ động: tự mình nắm việc, may rủi phần lớn do mình quyết định.' : nT >= 3 ? 'Bạn thiên về bị động: may mắn và rắc rối thường đến từ người khác, từ hoàn cảnh bên ngoài.' : 'Bạn cân bằng giữa chủ động và bị động.'} Điểm thuận lợi của bạn ${nga(nienCell[0]) ? 'tự mình tạo ra' : 'đến nhờ người khác'}; áp lực cốt lõi ${nga(nienCell[3]) ? 'do chính mình gánh' : 'do người/việc bên ngoài gây ra'}.`)) + foot;
     }
 
     /* ---------- TAB 3: KỲ PHỔ & ĐIỂM DỪNG CỦA MẠCH KỴ ---------- */
@@ -2421,8 +2434,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       nienCell.forEach((c, k) => { if (k === 3 && c != null) nD[c]++; });
       const stop = [];
       for (let q = 0; q < 12; q++) {
-        if (tu[q].indexOf(3) >= 0) stop.push(li2(`<b>${cn(q)}</b> có <b>tự Kỵ</b>. Ứng kỳ: ${ung(q)}.`, `Đây là nơi chuyện xấu “chốt lại”, khó đi tiếp; chuyện liên quan <b>${nm(q)}</b> dễ ngưng trệ hoặc có kết cục rõ ràng.`));
-        else if (nD[q] >= 3) stop.push(li2(`<b>${cn(q)}</b> hội tụ <b>${nD[q]} Kỵ</b> (kể cả niên Kỵ). Ứng kỳ: ${ung(q)}.`, `Nhiều nợ/trắc trở dồn về cung <b>${nm(q)}</b>, đây là nơi dễ nhận “quả” khi đến đúng thời điểm.`));
+        if (tu[q].indexOf(3) >= 0) stop.push(li2(`<b>${cn(q)}</b> có <b>tự Kỵ</b>. Ứng kỳ: ${ung(q)}.`, `Đây là nơi chuyện xấu “chốt lại”, khó đi tiếp; chuyện liên quan <b>${nm(q)}</b> (${INFO[nm(q)][0]}) dễ ngưng trệ hoặc có kết cục rõ ràng.`));
+        else if (nD[q] >= 3) stop.push(li2(`<b>${cn(q)}</b> hội tụ <b>${nD[q]} Kỵ</b> (kể cả niên Kỵ). Ứng kỳ: ${ung(q)}.`, `Nhiều nợ/trắc trở dồn về cung <b>${nm(q)}</b> (${INFO[nm(q)][0]}), đây là nơi dễ nhận “quả” khi đến đúng thời điểm.`));
       }
       const plain = (k, l) => {
         if (k === 3 && l === 0) return 'Trắc trở đổ vào chỗ đang có may mắn: làm hao mòn lộc ở cung đó.';
@@ -2436,11 +2449,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       for (let i = 0; i < 12; i++) for (let k = 0; k < 4; k++) {
         const t = phi[i][k].to;
         if (t == null || t === i) continue;
-        nienAt[t].forEach(l => kp.push({ k, l, txt: li2(`<b>${cungOf(i)}</b> phi ${B(k)} nhập <b>${cungOf(t)}</b> (có niên ${B(l)}): ${hint(k, l)}`, `Chuyện của <b>${cungOf(i)}</b> tác động lên <b>${cungOf(t)}</b>. ${plain(k, l)}`) }));
+        nienAt[t].forEach(l => kp.push({ k, l, txt: li2(`<b>${cungOf(i)}</b> phi ${B(k)} nhập <b>${cungOf(t)}</b> (có niên ${B(l)}): ${hint(k, l)}`, `Chuyện của <b>${cungOf(i)}</b> (${INFO[cungOf(i)][0]}) tác động lên <b>${cungOf(t)}</b> (${INFO[cungOf(t)][0]}). ${plain(k, l)}`) }));
       }
       kp.sort((a, b) => ((b.k === 3) - (a.k === 3)) || (a.l - b.l));
-      T.kyphoo = card('Điểm dừng (quả) của mạch Kỵ', '<div>Điểm dừng là nơi có tự Kỵ hoặc hội tụ ít nhất 3 Kỵ.</div>' + ul(stop.length ? stop : [li2('Chưa có cung nào đủ điều kiện điểm dừng.', 'Lá số không có nơi nào tích tụ Kỵ rõ rệt, nên nợ/trắc trở không dồn về một điểm cố định.')]), 'kt-ky') +
-        card('Phi tinh kỳ phổ: phi hóa gặp niên hóa', ul(kp.slice(0, 10).map(x => x.txt).concat(kp.length > 10 ? [`… và ${kp.length - 10} trường hợp nữa.`] : [])), 'kt-c2') + foot;
+      T.kyphoo = card(`Điểm dừng (quả) của mạch Kỵ ${sr('· Tự Kỵ &amp; Tụ Kỵ')}`, `<div>${sr('Điểm dừng là nơi có tự Kỵ hoặc hội tụ ít nhất 3 Kỵ.')}${po('Những lĩnh vực dễ tụ áp lực hoặc khép lại kết quả rõ ràng:')}</div>` + ul(stop.length ? stop : [li2('Chưa có cung nào đủ điều kiện điểm dừng.', 'Lá số không có nơi nào tích tụ Kỵ rõ rệt, nên nợ/trắc trở không dồn về một điểm cố định.')]), 'kt-ky') +
+        card(`Tương tác Cơ hội &amp; Thử thách ${sr('(Phi tinh kỳ phổ: phi hóa gặp niên hóa)')}`, ul(kp.slice(0, 10).map(x => x.txt).concat(kp.length > 10 ? [starLi(`… và ${kp.length - 10} trường hợp nữa.`)] : [])), 'kt-c2') + foot;
     }
 
     /* ---------- TAB 4: SỐ LƯỢNG TỰ HÓA & KHUYNH HƯỚNG ---------- */
@@ -2448,19 +2461,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const cnt = [0, 0, 0, 0];
       for (let i = 0; i < 12; i++) { tu[i].forEach(k => cnt[k]++); ht[i].forEach(k => cnt[k]++); }
       const trait = [
-        'Nhiều tự Lộc: an nhàn, dễ kiếm tiền, tính vui vẻ nhẹ nhàng, coi trọng duyên hơn ý chí.',
-        'Nhiều tự Quyền: nghị lực, thích trải nghiệm, uy tín cao, thích áp đặt nên cũng chịu nhiều áp lực.',
-        'Nhiều tự Khoa: học giỏi, uyên bác, viết tốt, biết tự điều chỉnh để thích nghi.',
-        'Nhiều tự Kỵ: gặp nhiều nghịch cảnh nhưng cũng có nhiều cơ hội giác ngộ, trưởng thành.'
+        'Xu hướng an nhàn, dễ kiếm tiền, tính vui vẻ nhẹ nhàng, coi trọng duyên hơn ý chí.',
+        'Xu hướng nghị lực, thích trải nghiệm, uy tín cao, thích áp đặt nên cũng chịu nhiều áp lực.',
+        'Xu hướng học giỏi, uyên bác, viết tốt, biết tự điều chỉnh để thích nghi.',
+        'Xu hướng gặp nhiều nghịch cảnh nhưng cũng có nhiều cơ hội giác ngộ, trưởng thành.'
       ];
       const mx = Math.max.apply(null, cnt);
       const dom = [0, 1, 2, 3].filter(k => cnt[k] === mx && mx >= 2);
       const bal = [];
-      if (tu.some(a => a.indexOf(0) >= 0) && tu.some(a => a.indexOf(3) >= 0)) bal.push('Có cả tự Lộc và tự Kỵ: cặp đồng tổ A–D hiện diện (được – mất đi liền nhau).');
-      if (tu.some(a => a.indexOf(1) >= 0) && tu.some(a => a.indexOf(2) >= 0)) bal.push('Có cả tự Quyền và tự Khoa: cặp đồng tổ B–C hiện diện (quyền lực đi cùng tri thức).');
-      T.tuhoa = card('Số lượng tự hóa và khuynh hướng', `<div>${B(0)} <b>${cnt[0]}</b> · ${B(1)} <b>${cnt[1]}</b> · ${B(2)} <b>${cnt[2]}</b> · ${B(3)} <b>${cnt[3]}</b> (tính cả hướng tâm và ly tâm)</div>` +
+      if (tu.some(a => a.indexOf(0) >= 0) && tu.some(a => a.indexOf(3) >= 0)) bal.push(`${sr('Có cả tự Lộc và tự Kỵ (cặp đồng tổ A–D): ')}${po('<b>Dao động được – mất:</b> ')}được và mất dễ đi liền nhau, cần giữ kỷ luật điểm dừng.`);
+      if (tu.some(a => a.indexOf(1) >= 0) && tu.some(a => a.indexOf(2) >= 0)) bal.push(`${sr('Có cả tự Quyền và tự Khoa (cặp đồng tổ B–C): ')}${po('<b>Quyền lực đi cùng tri thức:</b> ')}năng lực hành động gắn liền với chuyên môn và uy tín.`);
+      T.tuhoa = card(`Khuynh hướng tự điều chỉnh nội tại ${sr('(Số lượng Tự Hóa)')}`, `<div class="vqv-star-row">${B(0)} <b>${cnt[0]}</b> · ${B(1)} <b>${cnt[1]}</b> · ${B(2)} <b>${cnt[2]}</b> · ${B(3)} <b>${cnt[3]}</b> (tính cả hướng tâm và ly tâm)</div>` +
         (bal.length ? ul(bal) : '') +
-        kl((dom.length ? dom.map(k => trait[k]).join('<br>') : 'Các loại tự hóa chưa vượt trội, khuynh hướng tính cách – cuộc đời chưa nghiêng hẳn về hướng nào.')), 'kt-c3') + foot;
+        kl((dom.length ? dom.map(k => trait[k]).join('<br>') : 'Các khuynh hướng nội tại phân bổ cân bằng, tính cách – cuộc đời chưa nghiêng hẳn về hướng cực đoan nào.')), 'kt-c3') + foot;
     }
 
     /* ---------- TAB 5: XUYẾN LIÊN ---------- */
@@ -2487,10 +2500,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         Object.keys(groups).forEach(g => {
           if (groups[g].length < 2) return;
           const lbl = groups[g].map(n => `${cungOf(n)} <span class="kt-mute">(${CHI[n]}, ${tu[n].indexOf(k) >= 0 ? 'ly tâm' : 'hướng tâm'})</span>`).join(' ⇄ ');
-          out.push(li2(`${B(k)}: ${lbl}`, k === 3 ? 'Các cung này “chia nhau” cái Kỵ, nên trắc trở bị phân tán, đỡ nặng cho từng cung nhưng chúng ảnh hưởng lẫn nhau.' : k === 0 ? 'Các cung này thông nhau về mặt may mắn: có lộc ở cung này thì cung kia cũng hưởng.' : 'Các cung này liên thông tính chất với nhau, việc ở cung này kéo theo cung kia.'));
+          const domNames = groups[g].map(n => `<b>${cungOf(n)}</b> (${INFO[cungOf(n)][0]})`).join(' ⇄ ');
+          out.push(li2(`${B(k)}: ${lbl}`, `${domNames}: ` + (k === 3 ? 'Các mảng này “chia nhau” áp lực, nên trắc trở bị phân tán, đỡ nặng cho từng phần nhưng chúng ảnh hưởng dây chuyền lẫn nhau.' : k === 0 ? 'Các mảng này thông nhau về mặt may mắn: có thuận lợi ở việc này thì việc kia cũng hưởng.' : 'Các mảng này liên thông tính chất với nhau, chuyển biến ở việc này kéo theo việc kia.')));
         });
       }
-      T.xuyenlien = card('Các dải xuyến liên trên lá số', ul(out.length ? out : ['Không có dải xuyến liên.']), 'kt-c2') + foot;
+      T.xuyenlien = card(`Các chuỗi liên kết cuộc sống ${sr('(Dải Xuyến Liên)')}`, `<div>${po('Những lĩnh vực dễ nối thành một mạch chung — việc này chuyển động sẽ kéo theo việc kia:')}</div>` + ul(out.length ? out : ['Các lĩnh vực vận hành tương đối độc lập, ít kéo dây chuyền sang nhau.']), 'kt-c2') + foot;
     }
 
     /* ---------- TAB 6: BÌNH HOÀNH & DỤ SÁT ---------- */
@@ -2500,8 +2514,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         const pk = PK[k], q = nienCell[pk];
         if (q == null) return;
         const r = phi[q][pk].to;
-        if (r === q) bh.push(li2(`Tự ${B(k)} tại <b>${cungOf(p)}</b> ↔ niên ${B(pk)} tại ${cungOf(q)} cũng tự ${CODES[pk]}: <b>đã cân bằng</b>.`, `Chuyện ở <b>${cungOf(p)}</b> có “đối trọng” sẵn nên được cân bằng, ít gây hậu quả lớn.`));
-        else if (r != null) bh.push(li2(`Tự ${B(k)} tại <b>${cungOf(p)}</b> làm niên ${B(pk)} tại ${cungOf(q)} muốn tự ${CODES[pk]} nhưng không có, phi ${CODES[pk]} sang <b>${cn(r)}</b>: <b>bình hoành vật tượng tại ${CHI[r]}</b>. Ứng kỳ: ${ung(r)}.`, `Sự mất cân bằng ở <b>${cungOf(p)}</b> được “bù” sang cung <b>${cungOf(r)}</b>; chuyện liên quan <b>${cungOf(r)}</b> dễ hiện ra vào đúng đại vận/năm ghi trên.`));
+        if (r === q) bh.push(li2(`Tự ${B(k)} tại <b>${cungOf(p)}</b> ↔ niên ${B(pk)} tại ${cungOf(q)} cũng tự ${CODES[pk]}: <b>đã cân bằng</b>.`, `Chuyện ở <b>${cungOf(p)}</b> (${INFO[cungOf(p)][0]}) có “đối trọng” sẵn nên được cân bằng, ít gây hậu quả lớn.`));
+        else if (r != null) bh.push(li2(`Tự ${B(k)} tại <b>${cungOf(p)}</b> làm niên ${B(pk)} tại ${cungOf(q)} muốn tự ${CODES[pk]} nhưng không có, phi ${CODES[pk]} sang <b>${cn(r)}</b>: <b>bình hoành vật tượng tại ${CHI[r]}</b>. Ứng kỳ: ${ung(r)}.`, `Sự mất cân bằng ở <b>${cungOf(p)}</b> được “bù” sang cung <b>${cungOf(r)}</b> (${INFO[cungOf(r)][0]}); chuyện liên quan <b>${cungOf(r)}</b> dễ hiện ra vào đúng giai đoạn trên.`));
       });
       const ds = [];
       for (let p = 0; p < 12; p++) tu[p].forEach(k => {
@@ -2512,8 +2526,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         }
       });
       ds.sort((a, b) => b.w - a.w);
-      T.binhhoanh = card('Bình hoành vật tượng', ul(bh.length ? bh : ['Lá số không có tự hóa nên không hình thành bình hoành.']), 'kt-c4') +
-        card('Dụ sát (kích hoạt điểm mất cân bằng)', ul(ds.length ? ds.slice(0, 8).map(x => x.txt).concat(ds.length > 8 ? [`… và ${ds.length - 8} trường hợp nữa.`] : []) : ['Không có cung nào có tự hóa bị dẫn dụ.']), 'kt-ky') + foot;
+      T.binhhoanh = card(`Cơ chế tự cân bằng ${sr('(Bình hoành vật tượng)')}`, `<div>${po('Khi một mảng trong đời sống có xu hướng lệch nhịp, lá số cho thấy cách nó tự bù trừ sang mảng khác:')}</div>` + ul(bh.length ? bh : [li2('Lá số không có tự hóa nên không hình thành bình hoành.', 'Các lĩnh vực trong đời sống tự vận hành ổn định, ít xảy ra thế bù trừ chéo.')]), 'kt-c4') +
+        card(`Tác nhân kích hoạt biến động ${sr('(Dụ sát)')}`, `<div>${po('Những lĩnh vực dễ tác động lẫn nhau khi cùng chạm đúng thời điểm vận hạn:')}</div>` + ul(ds.length ? ds.slice(0, 8).map(x => x.txt).concat(ds.length > 8 ? [starLi(`… và ${ds.length - 8} trường hợp nữa.`)] : []) : [li2('Không có cung nào có tự hóa bị dẫn dụ.', 'Không có điểm mất cân bằng nào bị kích hoạt đột biến từ mảng khác.')]), 'kt-ky') + foot;
     }
 
     /* ---------- TAB 7: HÔN NHÂN ---------- */
@@ -2522,31 +2536,32 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const want = S.gender === 1 ? '-' : '+';
       const gs = starsOf(th).filter(s => KT_GENDER[s]).map(s => sg(s));
       const ok = gs.filter(g => g === want).length, bad = gs.filter(g => g !== want).length;
-      const verdict = !gs.length ? ['Cung Phu Thê không có nam/nữ tinh.', 'Hình ảnh người phối ngẫu mờ nhạt, cần xem thêm hóa tượng.'] :
+      const verdict = !gs.length ? ['Cung Phu Thê không có nam/nữ tinh.', 'Hình ảnh người phối ngẫu mờ nhạt, cần xem thêm yếu tố tương tác thực tế.'] :
         (ok && !bad ? ['Nam/nữ tinh ở Phu Thê hợp với giới tính của bạn.', 'Thuận lợi cho hôn nhân.'] :
           (bad && !ok ? ['Nam/nữ tinh ở Phu Thê không hợp giới tính của bạn.', 'Hôn nhân dễ gặp trục trặc, hoặc người phối ngẫu phải gánh vai trò của phái kia.'] :
-            ['Phu Thê có cả tinh hợp lẫn không hợp.', 'Hôn nhân có yếu tố phức tạp, cần xét thêm niên hóa và tự hóa.']));
+            ['Phu Thê có cả tinh hợp lẫn không hợp.', 'Hôn nhân có yếu tố phức tạp, cần xét thêm bối cảnh gia đạo và sự thấu hiểu hai phía.']));
       const cases = [];
-      if (!nienAt[th].length) cases.push(li2('Cung Phu Thê <b>không có niên hóa</b>.', 'Hình ảnh người phối ngẫu mờ nhạt, ít gắn bó rõ nét.'));
+      if (!nienAt[th].length) cases.push(li2('Cung Phu Thê <b>không có niên hóa</b>.', 'Hình ảnh người phối ngẫu nhẹ nhàng, ít ràng buộc nặng nề.'));
       nienAt[th].forEach(l => {
         const star = nien[l];
-        cases.push(li2(`Cung Phu Thê có niên ${B(l)} (<b>${star}</b>, ${gtxt(sg(star)) || 'không phân nam/nữ'}).`, 'Người phối ngẫu có hình ảnh rõ nét, hóa tượng mạnh.'));
+        cases.push(li2(`Cung Phu Thê có niên ${B(l)} (<b>${star}</b>, ${gtxt(sg(star)) || 'không phân nam/nữ'}).`, 'Người phối ngẫu có hình ảnh rõ nét, dấu ấn tình cảm đậm.'));
         if (!tu[th].length) cases.push(li2(`Niên ${CODES[l]} không có tự hóa trong cung.`, l === 1 ? 'Tốt: vợ/chồng có uy tín, địa vị, ổn định.' : 'Hôn nhân ổn định, ít biến động.'));
-        tu[th].forEach(k => cases.push(li2(`Niên ${CODES[l]} kết hợp tự ${B(k)}: ${rel(l, k)}.`, l === k ? 'Tượng nặng nhất: tình sâu nhưng dễ cạn kiệt, đau thương, có thể có chia lìa.' : PK[l] === k ? 'Bản chất mối quan hệ dễ bị thay đổi (từ tốt sang xấu hoặc ngược lại).' : 'Dễ có kết hôn rồi chia tay hoặc có người thứ ba, tùy các cung liên quan.')));
+        tu[th].forEach(k => cases.push(li2(`Niên ${CODES[l]} kết hợp tự ${B(k)}: ${rel(l, k)}.`, l === k ? 'Tượng nặng nhất: tình sâu nhưng dễ cạn kiệt, đau thương, cần giữ sự nhẫn nhịn.' : PK[l] === k ? 'Bản chất mối quan hệ dễ bị thay đổi (từ tốt sang xấu hoặc ngược lại).' : 'Dễ có sóng gió hoặc thử thách người thứ ba nếu thiếu chia sẻ.')));
       });
-      if (!nienAt[th].length && tu[th].length) tu[th].forEach(k => cases.push(li2(`Cung Phu Thê có tự ${B(k)} nhưng không có niên hóa.`, 'Hôn nhân thiếu ổn định, phụ thuộc vào cung khác.')));
+      if (!nienAt[th].length && tu[th].length) tu[th].forEach(k => cases.push(li2(`Cung Phu Thê có tự ${B(k)} nhưng không có niên hóa.`, 'Hôn nhân dễ dao động theo cảm xúc, cần chủ động giữ ổn định.')));
       const R = TA[10];
       const lines = yearLines(10);
-      T.honnhan = card('Cung – Tinh của hôn nhân', ul([
+      const thLoc = phi[th][0].to, thKy = phi[th][3].to;
+      T.honnhan = card('Nền tảng của hôn nhân', ul([
         li2(`Cung Phu Thê (${cn(th)}): ${starsG(th)}`, verdict[1]),
-        `Phu Thê phi ${B(3)} nhập ${dest(th, 3)}; phi ${B(0)} nhập ${dest(th, 0)}.`,
-        `Cung Điền Trạch (${cn(dien)}): ${starsG(dien)}`,
-        li2(`Phu Thê ${tu[th].length ? 'có tự hóa' : 'không tự hóa'}, Quan Lộc ${tu[quan].length ? 'có tự hóa' : 'không tự hóa'}.`, (tu[th].length || tu[quan].length) ? 'Hôn nhân có biến động.' : 'Hôn nhân thiên về ổn định.'),
-        verdict[0]
+        li2(`Phu Thê phi ${B(3)} nhập ${dest(th, 3)}; phi ${B(0)} nhập ${dest(th, 0)}.`, `Duyên thuận lợi trong hôn nhân ${nga(thLoc) ? 'gắn trực tiếp với đời sống chung và sự tự chủ của gia đình' : 'mở qua tương tác bên ngoài'}; điểm cần chăm chút trách nhiệm gắn với ${thKy != null ? INFO[cungOf(thKy)][0] : 'sự thấu hiểu lẫn nhau'}.`),
+        li2(`Cung Điền Trạch (${cn(dien)}): ${starsG(dien)}`, 'Không khí mái ấm gia đình giữ vai trò hậu phương quan trọng cho sự bền vững vợ chồng.'),
+        li2(`Phu Thê ${tu[th].length ? 'có tự hóa' : 'không tự hóa'}, Quan Lộc ${tu[quan].length ? 'có tự hóa' : 'không tự hóa'}.`, (tu[th].length || tu[quan].length) ? 'Hôn nhân có biến động theo thời vận, cần chủ động lắng nghe.' : 'Hôn nhân thiên về ổn định.'),
+        starLi(verdict[0])
       ])) +
-        card('Niên hóa và tự hóa tại cung Phu Thê', ul(cases), 'kt-c4') +
-        card('Ứng kỳ hôn nhân theo thực chiến (kết hôn / trục trặc)', ul(lines.length ? lines : ['Không có năm nào ứng kỳ trong các đại vận.']) + kl(yearPlain(10) + ' 🟢 thường là kết hôn/tình cảm tốt, 🔴 là trục trặc hoặc chia ly. Vì hôn nhân do hai lá số tạo thành, nên đây chỉ là các năm “dễ ứng”.'), 'kt-c2') +
-        (S.yc === 2 || S.yc === 9 ? card('Lưu ý riêng', kl('Tuổi ' + CAN[S.yc] + ' có ít nam/nữ tinh phù hợp nên hôn nhân thường gặp nhiều thử thách hơn.')) : '') + foot;
+        card(`Độ bền &amp; Biến động tình cảm ${sr('(Niên hóa và tự hóa tại Phu Thê)')}`, ul(cases), 'kt-c4') +
+        card('Ứng kỳ hôn nhân theo thực chiến (kết hôn / trục trặc)', ul(lines.length ? lines : ['Không có năm nào ứng kỳ nổi bật trong các đại vận.']) + kl(yearPlain(10) + ' 🟢 thường là kết hôn/tình cảm tốt, 🔴 là trục trặc hoặc chia ly. Vì hôn nhân do hai lá số tạo thành, nên đây chỉ là các năm “dễ ứng”.'), 'kt-c2') +
+        (S.yc === 2 || S.yc === 9 ? card('Lưu ý riêng', kl('Tuổi ' + CAN[S.yc] + ' có ít sao tương hợp tự nhiên nên hôn nhân thường cần nhiều sự kiên nhẫn và cảm thông hơn.')) : '') + foot;
     }
 
     /* ---------- TAB 8: CHỨC NGHIỆP & QUYỀN ---------- */
@@ -2567,17 +2582,33 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         for (let a = 0; a < arr2.length; a++) for (let b = a + 1; b < arr2.length; b++) res.push(li2(`<b>Đồng trục</b> (cung đối ${cungOf(opp(i))})`, ST[arr2[a] + ',' + arr2[b]]));
         return res;
       };
+      const unitRolePlain = {
+        'Mệnh': 'Tố chất cá nhân và năng lực cốt lõi định hình hướng nghề.',
+        'Quan Lộc': 'Phương thức làm việc, chuyên môn và đường phát triển công danh.',
+        'Huynh Đệ': 'Nền tảng tích lũy, thực lực và đội ngũ cộng sự đồng hành.'
+      };
       const unit = n => {
         const i = idxOfCung[n];
         if (!nienAt[i].length && !tu[i].length && !ht[i].length) return '';
-        const items = [`Niên hóa: ${nienAt[i].length ? nienAt[i].map(B).join(' ') : '<span class="kt-mute">không</span>'} · Tự hóa: ${tu[i].length ? tu[i].map(B).join(' ') : '<span class="kt-mute">không</span>'} · Hướng tâm: ${ht[i].length ? ht[i].map(B).join(' ') : '<span class="kt-mute">không</span>'}`, `Sao: ${starsOf(i).slice(0, 8).join(', ') || 'Vô chính diệu'}`].concat(song(i));
-        return card(`${n} (${CAN[canOf(i)]} ${CHI[i]})`, ul(items), 'kt-c2');
+        const songItems = song(i);
+        const items = [
+          starLi(`Niên hóa: ${nienAt[i].length ? nienAt[i].map(B).join(' ') : '<span class="kt-mute">không</span>'} · Tự hóa: ${tu[i].length ? tu[i].map(B).join(' ') : '<span class="kt-mute">không</span>'} · Hướng tâm: ${ht[i].length ? ht[i].map(B).join(' ') : '<span class="kt-mute">không</span>'}`),
+          starLi(`Sao: ${starsOf(i).slice(0, 8).join(', ') || 'Vô chính diệu'}`)
+        ];
+        if (!songItems.length) {
+          items.push(`<span class="vqv-plain-only">${unitRolePlain[n] || n}</span>`);
+        } else {
+          items.push(`<span class="vqv-plain-only"><b>${unitRolePlain[n] || n}</b></span>`);
+        }
+        return card(`${n} ${sr(`(${CAN[canOf(i)]} ${CHI[i]})`)}`, ul(items.concat(songItems)), 'kt-c2');
       };
       const qi = idxOfCung['Quan Lộc'];
+      const qpVerb = ['mang lại thuận lợi và cơ hội tài chính', 'tạo thế chủ động điều hành và bứt phá', 'giúp giữ uy tín, chuyên môn và hóa giải rắc rối', 'đòi hỏi sự tận tụy, tập trung xử lý trách nhiệm'];
       const qp = [0, 1, 2, 3].map(k => {
         const t = phi[qi][k].to;
         const hit = t != null && nienAt[t].length ? ` – gặp niên ${nienAt[t].map(l => B(l) + ' (' + rel(k, l) + ')').join(', ')}` : '';
-        return `Quan Lộc phi ${B(k)} nhập ${dest(qi, k)}${hit}`;
+        const plain = t != null ? `Công việc ${qpVerb[k]} hướng vào mảng <b>${INFO[cungOf(t)][0]}</b>.` : 'Chưa xác định hướng tác động cụ thể.';
+        return li2(`Quan Lộc phi ${B(k)} nhập ${dest(qi, k)}${hit}`, plain);
       });
       const bc = nienCell[1];
       const chuQuyen = ['Tử Vi', 'Thái Dương', 'Liêm Trinh', 'Vũ Khúc'];
@@ -2590,7 +2621,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       ];
       const lines = yearLines(4);
       T.chucnghiep = unit('Mệnh') + unit('Quan Lộc') + unit('Huynh Đệ') +
-        card('Quan Lộc phi tứ hóa', ul(qp)) +
+        card(`Định hướng phát triển công việc ${sr('(Quan Lộc phi tứ hóa)')}`, ul(qp)) +
         card('Luận Quyền (Ở đâu – Là gì – Khi nào)', ul(quyen), 'kt-c3') +
         card('Ứng kỳ công việc theo thực chiến', ul(lines.length ? lines : ['Không có năm nào ứng kỳ.']) + kl(yearPlain(4) + ' 🟢 thường là thăng tiến, có việc mới; 🔴 là đổi việc hoặc áp lực.'), 'kt-c2') + foot;
     }
@@ -2606,20 +2637,28 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const grOf = i => { const r = []; starsOf(i).forEach(s => GR.forEach(g => { if (g[0].indexOf(s) >= 0) r.push(`${s}: ${g[1]}`); })); return r; };
       const mi = S.menhIdx, ti = idxOfCung['Tật Ách'];
       const lai = []; for (let i = 0; i < 12; i++) if (canOf(i) === S.yc) lai.push(i);
-      const part = i => `<b>${cungOf(i)}</b> tại ${CHI[i]} ứng <b>${BODY[i]}</b>`;
-      const blk = i => ul([part(i), 'Sao: ' + (grOf(i).join('; ') || 'không có nhóm sao đặc trưng'), `Tự hóa: ${tu[i].length ? tu[i].map(B).join(' ') : 'không'} · Niên hóa: ${nienAt[i].length ? nienAt[i].map(B).join(' ') : 'không'}`]);
+      const part = i => `${sr(`<b>${cungOf(i)}</b> tại ${CHI[i]} ứng `)}${po(`Vùng cơ thể gắn với mảng <b>${cungOf(i)}</b>: `)}<b>${BODY[i]}</b>`;
+      const blk = i => ul([
+        part(i),
+        starLi('Sao: ' + (grOf(i).join('; ') || 'không có nhóm sao đặc trưng')),
+        starLi(`Tự hóa: ${tu[i].length ? tu[i].map(B).join(' ') : 'không'} · Niên hóa: ${nienAt[i].length ? nienAt[i].map(B).join(' ') : 'không'}`)
+      ]);
       const tp = [0, 1, 2, 3].map(k => {
         const t = phi[ti][k].to;
         const hit = t != null && nienAt[t].length ? ` – <b>có niên hóa ${nienAt[t].map(l => CODES[l]).join(',')}: tín hiệu ốm đau</b>` : '';
-        return `Tật Ách phi ${B(k)} nhập ${dest(ti, k)}${t != null ? ' (' + BODY[t] + ')' : ''}${hit}`;
+        const bodyTxt = t != null ? BODY[t] : 'cơ thể nói chung';
+        const plain = (k === 3 || (t != null && nienAt[t].length))
+          ? `Cần quan tâm chăm sóc vùng <b>${bodyTxt}</b> khi làm việc quá sức hoặc thay đổi thời tiết.`
+          : `Vùng <b>${bodyTxt}</b> có khả năng thích nghi và phục hồi tự nhiên.`;
+        return li2(`Tật Ách phi ${B(k)} nhập ${dest(ti, k)}${t != null ? ' (' + BODY[t] + ')' : ''}${hit}`, plain);
       });
-      const tuD = []; for (let i = 0; i < 12; i++) if (tu[i].indexOf(3) >= 0) tuD.push(`${cn(i)} tự Kỵ: ${BODY[i]}${i === ti ? ' (trùng cung Tật Ách)' : ''}`);
+      const tuD = []; for (let i = 0; i < 12; i++) if (tu[i].indexOf(3) >= 0) tuD.push(`${sr(`${cn(i)} tự Kỵ: `)}${po(`Vùng nhạy cảm ở ${cungOf(i)}: `)}<b>${BODY[i]}</b>${i === ti ? sr(' (trùng cung Tật Ách)') : ''}`);
       const lines = yearLines(7);
-      T.benhtat = card('Cung Mệnh', blk(mi), 'kt-c2') +
-        card('Cung Tật Ách', blk(ti), 'kt-c2') +
-        card('Lai nhân cung', ul(lai.map(i => `${part(i)} (Can ${CAN[canOf(i)]} trùng Can năm sinh)`)), 'kt-c4') +
-        card('Tật Ách phi hóa', ul(tp), 'kt-ky') +
-        card('Các cung tự Kỵ', ul(tuD.length ? tuD : ['Không có cung tự Kỵ.']), 'kt-ky') +
+      T.benhtat = card('Cơ địa gốc (Mệnh)', blk(mi), 'kt-c2') +
+        card('Sức khỏe nền (Tật Ách)', blk(ti), 'kt-c2') +
+        card(`Điểm gốc thể chất ${sr('(Lai nhân cung)')}`, ul(lai.map(i => `${part(i)}${sr(` (Can ${CAN[canOf(i)]} trùng Can năm sinh)`)}`)), 'kt-c4') +
+        card(`Các vùng cơ thể cần lưu tâm ${sr('(Tật Ách phi hóa)')}`, ul(tp), 'kt-ky') +
+        card(`Điểm nhạy cảm dễ phát sinh mệt mỏi ${sr('(Các cung tự Kỵ)')}`, ul(tuD.length ? tuD : ['Không có điểm nhạy cảm tự phát sinh đặc biệt.']), 'kt-ky') +
         card('Ứng kỳ bệnh tật theo thực chiến', ul(lines.length ? lines : ['Không có năm nào ứng kỳ.']) + kl(yearPlain(7) + ' Năm 🔴 là năm nên khám sức khỏe tổng quát và đề phòng tai nạn.'), 'kt-c3') +
         '<div class="kt-foot">Chỉ mang tính tham khảo theo lý thuyết, không thay thế chẩn đoán y khoa. Khi có triệu chứng hãy đi khám bác sĩ.</div>';
     }
@@ -2649,8 +2688,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
       T.xemvan = card(`Ứng kỳ trong năm ${S.nx}`, ul(now.length ? now : ['Không có vấn đề nào ứng kỳ đúng vào năm xem theo cách tính thực chiến.']) + kl(now.length ? `Đây là các vấn đề “đến hạn” trong năm ${S.nx}. 🟢 là điểm sáng, 🔴 là điểm nên phòng ngừa.` : `Năm ${S.nx} khá bình lặng theo cách tính sơ cấp; nên xem thêm các tab khác để rà soát.`), 'kt-c4') +
         card('Đại vận & lưu niên', ul([
-          `<span class="vqv-person-name">Bạn</span> ${S.tuoi} tuổi ÂL, năm xem <b>${S.nx}</b> (lưu niên cung ${CHI[ln]}).`,
-          dv >= 0 ? `Đại vận hiện tại: <b>${cn(dv)}</b>, hạn ${hg(dv)}.` : 'Không xác định được đại vận hiện tại.'
+          `<span class="vqv-person-name">Bạn</span> ${S.tuoi} tuổi ÂL, năm xem <b>${S.nx}</b>${sr(` (lưu niên cung ${CHI[ln]})`)}.`,
+          dv >= 0 ? `Đại vận hiện tại: ${sr(`<b>${cn(dv)}</b>`)}${po(`<b>${cungOf(dv)}</b> (${INFO[cungOf(dv)][0]})`)}, hạn ${hg(dv)} tuổi.` : 'Không xác định được đại vận hiện tại.'
         ])) + foot;
     }
 
@@ -2785,13 +2824,21 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
  #tv-khamthien-panel .kt-card{padding:7px 8px}
  #tv-khamthien-panel .kt-grid{grid-template-columns:repeat(2,1fr)}
  #tv-khamthien-panel ul{padding-left:16px}
-}`;
+}
+html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-khamthien-panel .vqv-star-ref,
+html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-khamthien-panel .vqv-star-row,
+html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-khamthien-panel ul > li.vqv-star-row,
+body:not(.vqv-mode-stars) #tv-khamthien-panel .vqv-star-ref,
+body:not(.vqv-mode-stars) #tv-khamthien-panel .vqv-star-row{display:none!important}
+html body.vqv-mode-stars #tv-app #vqv-split-stage #tv-khamthien-panel .vqv-plain-only,
+body.vqv-mode-stars #tv-khamthien-panel .vqv-plain-only{display:none!important}`;
     document.head.appendChild(st);
     const p = document.createElement('div');
     p.id = 'tv-khamthien-panel';
     p.innerHTML = `<div class="kt-head"><div class="kt-title">☯ Luận Khâm Thiên Tứ Hóa</div><div class="kt-sub" id="kt-sub"></div></div>
-      <div class="kt-legend">Chữ đen: lý thuyết &amp; tính toán · <b>Chữ xanh: giải nghĩa dễ hiểu</b></div>
-      <div class="kt-warn">Lưu ý: Phần Tử Vi Khâm Thiên này không code cho người chưa học tử vi phái này, xin lướt qua!</div>
+      <div class="kt-legend vqv-star-ref">Chữ đen: lý thuyết &amp; tính toán · <b>Chữ xanh: giải nghĩa dễ hiểu</b></div>
+      <div class="kt-legend vqv-plain-only">Chế độ <b>Đọc suôn</b>: ưu tiên giải nghĩa đời thực dễ hiểu · Bật <b>Đọc có giải thích về sao</b> để xem đầy đủ công thức Tứ Hóa &amp; chú giải sao.</div>
+      <div class="kt-warn vqv-star-ref">Lưu ý: Phần Tử Vi Khâm Thiên này không code cho người chưa học tử vi phái này, xin lướt qua!</div>
       <div class="kt-tabs" id="kt-tabs">${TABS.map((t, i) => `<button type="button" class="kt-tab${i ? '' : ' active'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
       <div id="kt-content"><div class="kt-sec">Đang tải...</div></div>`;
     // Mount panel vào khung 2 cột #vqv-split-stage (fallback #tv-app)
@@ -2807,11 +2854,53 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     });
   }
 
+  const KT_FALLBACK_GLOSSARY = {
+    'Hóa Lộc': ['Tứ Hóa', 'Chủ cơ hội thuận lợi, nguồn tài lộc, sự hanh thông và khởi phát duyên lành.'],
+    'Hóa Quyền': ['Tứ Hóa', 'Chủ năng lực làm chủ, quyết đoán, ý chí mạnh mẽ và vị thế điều hành.'],
+    'Hóa Khoa': ['Tứ Hóa', 'Chủ uy tín, học thức, sự ôn hòa văn nhã và khả năng hóa giải trắc trở.'],
+    'Hóa Kỵ': ['Tứ Hóa', 'Chủ trách nhiệm, tâm huyết chuyên sâu, áp lực hoặc điểm chốt kết quả.'],
+    'Tự Hóa': ['Khâm Thiên', 'Trạng thái sao tự kích hoạt tại bản cung (ly tâm đẩy ra hoặc hướng tâm thu vào).'],
+    'Lai Nhân': ['Khâm Thiên', 'Cung có Thiên Can trùng Can năm sinh — điểm khởi nguồn định hướng cuộc đời.']
+  };
+
+  function buildKtFallbackGlossary(srcEl) {
+    const txt = (srcEl && srcEl.textContent) ? srcEl.textContent : '';
+    const keys = Object.keys(KT_FALLBACK_GLOSSARY).filter(k => txt.indexOf(k) !== -1);
+    const useKeys = keys.length ? keys.slice(0, 6) : ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
+    const items = useKeys.map(k =>
+      `<div class="vqv-star-glossary-item">` +
+        `<div class="vqv-star-glossary-name"><b>${k}</b><span class="vqv-star-glossary-tag">${KT_FALLBACK_GLOSSARY[k][0]}</span></div>` +
+        `<div class="vqv-star-glossary-desc">${KT_FALLBACK_GLOSSARY[k][1]}</div>` +
+      `</div>`
+    ).join('');
+    return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>🌟 Giải nghĩa các sao &amp; Tứ Hóa xuất hiện trong mục đang xem</span><span class="vqv-star-glossary-count">${useKeys.length} mục</span></div><div class="vqv-star-glossary-grid">${items}</div></div></div>`;
+  }
+
+  function updateKtGlossary() {
+    const host = document.getElementById('kt-glossary-host');
+    const sec = document.querySelector('#kt-content .kt-sec');
+    if (!host || !sec) return;
+    let sourceEl = sec;
+    if (activeTab === 'cung12' && ktSelT !== null) {
+      const opened = document.getElementById('kt-d' + ktSelT);
+      if (opened && opened.style.display !== 'none') sourceEl = opened;
+    }
+    let html = '';
+    if (window.VQV && typeof window.VQV.buildStarGlossaryBox === 'function') {
+      try {
+        html = window.VQV.buildStarGlossaryBox(sourceEl, {
+          title: '🌟 Giải nghĩa các sao & Tứ Hóa nổi bật trong mục đang xem'
+        }) || '';
+      } catch (e) { html = ''; }
+    }
+    host.innerHTML = html || buildKtFallbackGlossary(sourceEl);
+  }
+
   function showTab() {
     const c = document.getElementById('kt-content');
     if (!c) return;
-    // Render nội dung tab + footer menu điều hướng nhanh
-    c.innerHTML = `<div class="kt-sec">${reports[activeTab] || 'Đang cập nhật...'}</div><div class="kt-foot">Chỉ mang tính tham khảo; Khâm Thiên dùng cho việc lớn của đời người, không thay thế tư vấn chuyên môn.</div><div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${TABS.map((t,i)=>`<button class="vqv-footer-tab-btn${t[0]===activeTab?' active':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
+    // Render nội dung tab + khối chú giải sao + footer menu điều hướng nhanh
+    c.innerHTML = `<div class="kt-sec">${reports[activeTab] || '<div class="kt-mute">Đang cập nhật dữ liệu lá số cho mục này...</div>'}<div id="kt-glossary-host"></div></div><div class="kt-foot">Chỉ mang tính tham khảo; Khâm Thiên dùng cho việc lớn của đời người, không thay thế tư vấn chuyên môn.</div><div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${TABS.map((t,i)=>`<button class="vqv-footer-tab-btn${t[0]===activeTab?' active':''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
     // Click handler cho footer tab buttons
     c.querySelectorAll('.vqv-footer-tab-btn').forEach(b => {
       b.onclick = function () {
@@ -2827,6 +2916,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const tile = c.querySelector('.kt-tile[data-t="' + ktSelT + '"]');
       if (el && tile) { el.style.display = 'block'; tile.classList.add('kt-sel'); }
     }
+    updateKtGlossary();
   }
 
   let ktLastSig = '';
@@ -2853,6 +2943,13 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     initUI();
     const bn = document.getElementById('tv-board');
     if (bn) new MutationObserver(function () { clearTimeout(boot._t); boot._t = setTimeout(refresh, 60); }).observe(bn, { childList: true });
+    if (!window._kt_readmode_wired) {
+      window._kt_readmode_wired = true;
+      document.addEventListener('vqv:readmodechange', function (e) {
+        const mode = (e && e.detail && e.detail.mode) || ((window.VQV && window.VQV.getReadMode) ? window.VQV.getReadMode() : 'plain');
+        if (mode === 'stars') updateKtGlossary();
+      });
+    }
     refresh();
   }
 

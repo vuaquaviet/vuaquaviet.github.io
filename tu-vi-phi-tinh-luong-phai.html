@@ -2080,10 +2080,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         padding-bottom: 4px;
       }
 
-      /* ===== Ẩn / hiện "Chi tiết kỹ thuật luận" ===== */
+      /* ===== Ẩn / hiện "Chi tiết kỹ thuật luận" & đồng bộ ReadMode ===== */
       #tv-luong-panel .lp-tech { display: none; }
       #tv-luong-panel.show-tech .lp-tech { display: block; }
       #tv-luong-panel.show-tech .lp-grid-2.lp-tech { display: grid; }
+      html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-luong-panel .vqv-star-ref,
+      html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-luong-panel .vqv-star-row,
+      html body:not(.vqv-mode-stars) #tv-app #vqv-split-stage #tv-luong-panel ul > li.vqv-star-row,
+      body:not(.vqv-mode-stars) #tv-luong-panel .vqv-star-ref,
+      body:not(.vqv-mode-stars) #tv-luong-panel .vqv-star-row { display: none !important; }
+      html body.vqv-mode-stars #tv-app #vqv-split-stage #tv-luong-panel .vqv-plain-only,
+      body.vqv-mode-stars #tv-luong-panel .vqv-plain-only { display: none !important; }
 
       .lp-line { margin-top: 5px; }
       .lp-sub { margin: 1px 0 4px 14px; font-size: 14.5px; }
@@ -2251,6 +2258,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   const HZ = ['Lộc','Quyền','Khoa','Kỵ'];
 
   const ex = t => `<span class="lp-explain">${t}</span>`;
+  const sr = t => `<span class="vqv-star-ref">${t}</span>`;
+  const po = t => `<span class="vqv-plain-only">${t}</span>`;
+  // Tách tiền tố kỹ thuật trước dấu ':' để chế độ Đọc suôn hiển thị mạch lạc
+  function lpExplainText(fullText) {
+    const s = String(fullText || '');
+    const idx = s.indexOf(':');
+    if (idx > 0 && idx < 48) {
+      const head = s.slice(0, idx + 1);
+      const rest = s.slice(idx + 1).trim();
+      return `${sr(escapeHtml(head) + ' ')}${ex(rest)}`;
+    }
+    return ex(s);
+  }
 
   const MEAN = {
     'Mệnh': 'bản thân và tư duy cốt lõi',
@@ -2535,20 +2555,20 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     return `
       <div class="lp-card">
-        <div class="lp-card-title">✒️ BÀI LUẬN TỔNG HỢP TÍNH CÁCH & TÂM LÝ HỌC LÁ SỐ (${escapeHtml(lpSubjName).toUpperCase()})</div>
-        <div class="lp-dim" style="margin-bottom:8px;">Khảo cứu chuyên sâu qua tam hợp Nhất Lục Cộng Tông: <b>Mệnh (Tư duy & Lý trí) – Phúc Đức (Cảm xúc & Khát vọng) – Tật Ách (Bản năng & Hành động)</b>.</div>
+        <div class="lp-card-title">✒️ BÀI LUẬN TỔNG HỢP TÍNH CÁCH &amp; TÂM LÝ HỌC LÁ SỐ (${escapeHtml(lpSubjName).toUpperCase()})</div>
+        <div class="lp-dim" style="margin-bottom:8px;">${sr('Khảo cứu chuyên sâu qua tam hợp Nhất Lục Cộng Tông: <b>Mệnh (Tư duy &amp; Lý trí) – Phúc Đức (Cảm xúc &amp; Khát vọng) – Tật Ách (Bản năng &amp; Hành động)</b>.')}${po('Phân tích chiều sâu tâm lý qua 3 tầng: <b>Lý trí</b> (tư duy &amp; ứng xử), <b>Cảm xúc</b> (khát vọng bên trong) và <b>Bản năng</b> (xu hướng hành động thực tế).')}</div>
         <div class="lp-essay-box">
-          <div class="lp-essay-title">I. Chiều Sâu Lý Trí, Tư Duy Logic & Thái Độ Ứng Xử (Cung Mệnh Phi Hóa)</div>
-          <p>Trong hệ thống Phi Tinh Lương Phái, cung Mệnh đóng tại <b>${mCell.chi} (Can ${mCell.can})</b> chính là trung tâm của ý thức, phản ánh lăng kính tư duy logic và cách thức bạn định vị bản thân giữa cuộc đời. Khi Mệnh phi Hóa Lộc qua sao <b>${mCell.phi[0].star}</b> nhập về cung <b>${mDest[0]}</b>, mạch tư duy của bạn mở ra một hướng tiếp cận đầy thiện chí: bạn là người ${ex(mLocTxt)}. Song hành cùng nét duyên khởi phát ấy là nguồn nội lực của Hóa Quyền qua sao <b>${mCell.phi[1].star}</b> bay về cung <b>${mDest[1]}</b>, cho thấy trong sâu thẳm lý trí, bạn ${ex(mQuyenTxt)}.</p>
-          <p>Điểm tạo nên sự cân bằng thanh lịch trong nhân cách của bạn nằm ở ánh sáng của Hóa Khoa từ sao <b>${mCell.phi[2].star}</b> chiếu vào cung <b>${mDest[2]}</b>; nhờ đó bạn ${ex(mKhoaTxt)}. Tuy nhiên, bức tranh tâm lý chỉ thực sự trọn vẹn khi nhìn vào điểm lắng đọng của Hóa Kỵ qua sao <b>${mCell.phi[3].star}</b> tại cung <b>${mDest[3]}</b>: đây chính là nơi bạn đặt nhiều trách nhiệm nhất, khiến bạn ${ex(mKyTxt)}. Sự đan cài giữa bốn dòng năng lượng Lộc, Quyền, Khoa, Kỵ từ cung Mệnh đã khắc họa nên một con người vừa có sự linh hoạt, mềm mỏng trong giao tiếp, vừa có những nguyên tắc và chiều sâu suy tưởng riêng biệt không dễ trộn lẫn.</p>
+          <div class="lp-essay-title">I. Chiều Sâu Lý Trí, Tư Duy Logic &amp; Thái Độ Ứng Xử ${sr(`(Mệnh tại ${mCell.chi} · Can ${mCell.can})`)}</div>
+          <p>${sr(`Trong hệ thống Phi Tinh Lương Phái, cung Mệnh đóng tại <b>${mCell.chi} (Can ${mCell.can})</b> chính là trung tâm của ý thức, phản ánh lăng kính tư duy logic và cách thức bạn định vị bản thân giữa cuộc đời. Khi Mệnh phi Hóa Lộc qua sao <b>${mCell.phi[0].star}</b> nhập về cung <b>${mDest[0]}</b>, mạch tư duy của bạn mở ra một hướng tiếp cận đầy thiện chí: bạn là người `)}${po('Tâm thế lý trí là trung tâm ý thức, định hình cách bạn nhìn nhận vấn đề và định vị bản thân giữa cuộc đời. Ở chiều hướng khởi phát thiện chí, bạn là người ')}${ex(mLocTxt)}. ${sr(`Song hành cùng nét duyên khởi phát ấy là nguồn nội lực của Hóa Quyền qua sao <b>${mCell.phi[1].star}</b> bay về cung <b>${mDest[1]}</b>, cho thấy trong sâu thẳm lý trí, bạn `)}${po('Song hành cùng sự cởi mở đó, trong sâu thẳm lý trí bạn ')}${ex(mQuyenTxt)}.</p>
+          <p>${sr(`Điểm tạo nên sự cân bằng thanh lịch trong nhân cách của bạn nằm ở ánh sáng của Hóa Khoa từ sao <b>${mCell.phi[2].star}</b> chiếu vào cung <b>${mDest[2]}</b>; nhờ đó bạn `)}${po('Điểm tạo nên sự cân bằng thanh lịch trong nhân cách của bạn là sự tiết chế hợp lý; nhờ đó bạn ')}${ex(mKhoaTxt)}. ${sr(`Tuy nhiên, bức tranh tâm lý chỉ thực sự trọn vẹn khi nhìn vào điểm lắng đọng của Hóa Kỵ qua sao <b>${mCell.phi[3].star}</b> tại cung <b>${mDest[3]}</b>: đây chính là nơi bạn đặt nhiều trách nhiệm nhất, khiến bạn `)}${po('Ở chiều sâu nội tâm, nơi bạn đặt nhiều tâm huyết và trách nhiệm nhất khiến bạn ')}${ex(mKyTxt)}. Sự đan cài giữa bốn dòng năng lượng này đã khắc họa nên một con người vừa có sự linh hoạt, mềm mỏng trong giao tiếp, vừa có những nguyên tắc và chiều sâu suy tưởng riêng biệt không dễ trộn lẫn.</p>
 
-          <div class="lp-essay-title" style="margin-top:14px;">II. Thế Giới Cảm Xúc, Tình Yêu & Những Giấc Mơ Thầm Kín (Cung Phúc Đức Phi Hóa)</div>
-          <p>Nếu cung Mệnh là những suy tính tỉnh táo của lý trí, thì cung Phúc Đức tại <b>${pCell.chi} (Can ${pCell.can})</b> lại là miền đất của tâm hồn, nơi cất giữ những rung động cảm xúc chân thật nhất ("Yêu") và những hoài bão thầm kín ("Mơ"). Với Phúc Đức phi Hóa Lộc qua sao <b>${pCell.phi[0].star}</b> nhập vào cung <b>${pDest[0]}</b>, trái tim bạn luôn rộng mở và ấm áp: bạn ${ex(pLocTxt)}. Không chỉ dừng lại ở những rung cảm êm đềm, khát vọng sâu thẳm trong tâm thức bạn được thắp lửa bởi Hóa Quyền của sao <b>${pCell.phi[1].star}</b> hướng về cung <b>${pDest[1]}</b>, thôi thúc bạn ${ex(pQuyenTxt)}.</p>
-          <p>Bên cạnh những ước vọng vươn cao, tâm hồn bạn cũng có những khoảng lặng đầy chất thơ khi Phúc Đức phi Hóa Khoa qua sao <b>${pCell.phi[2].star}</b> về cung <b>${pDest[2]}</b>, giúp bạn ${ex(pKhoaTxt)}. Và ở tầng sâu nhất của miền tâm tưởng, nơi Hóa Kỵ của sao <b>${pCell.phi[3].star}</b> lắng lại tại cung <b>${pDest[3]}</b>, bạn ${ex(pKyTxt)}. Thấu hiểu được góc khuất tinh tế này của tâm hồn sẽ giúp bạn biết cách nâng niu cảm xúc bản thân, biến những nỗi niềm suy tư thành sự thấu cảm sâu sắc với cuộc đời.</p>
+          <div class="lp-essay-title" style="margin-top:14px;">II. Thế Giới Cảm Xúc, Tình Yêu &amp; Những Giấc Mơ Thầm Kín ${sr(`(Phúc Đức tại ${pCell.chi} · Can ${pCell.can})`)}</div>
+          <p>${sr(`Nếu cung Mệnh là những suy tính tỉnh táo của lý trí, thì cung Phúc Đức tại <b>${pCell.chi} (Can ${pCell.can})</b> lại là miền đất của tâm hồn, nơi cất giữ những rung động cảm xúc chân thật nhất ("Yêu") và những hoài bão thầm kín ("Mơ"). Với Phúc Đức phi Hóa Lộc qua sao <b>${pCell.phi[0].star}</b> nhập vào cung <b>${pDest[0]}</b>, trái tim bạn luôn rộng mở và ấm áp: bạn `)}${po('Bên dưới những tính toán lý trí là đời sống cảm xúc chân thật và những hoài bão thầm kín. Ở mạch rung cảm tích cực, bạn ')}${ex(pLocTxt)}. ${sr(`Không chỉ dừng lại ở những rung cảm êm đềm, khát vọng sâu thẳm trong tâm thức bạn được thắp lửa bởi Hóa Quyền của sao <b>${pCell.phi[1].star}</b> hướng về cung <b>${pDest[1]}</b>, thôi thúc bạn `)}${po('Không chỉ dừng lại ở những rung cảm êm đềm, khát vọng sâu thẳm luôn thôi thúc bạn ')}${ex(pQuyenTxt)}.</p>
+          <p>${sr(`Bên cạnh những ước vọng vươn cao, tâm hồn bạn cũng có những khoảng lặng đầy chất thơ khi Phúc Đức phi Hóa Khoa qua sao <b>${pCell.phi[2].star}</b> về cung <b>${pDest[2]}</b>, giúp bạn `)}${po('Bên cạnh những ước vọng vươn cao, tâm hồn bạn vẫn giữ được khoảng lặng nhẹ nhàng giúp bạn ')}${ex(pKhoaTxt)}. ${sr(`Và ở tầng sâu nhất của miền tâm tưởng, nơi Hóa Kỵ của sao <b>${pCell.phi[3].star}</b> lắng lại tại cung <b>${pDest[3]}</b>, bạn `)}${po('Ở góc sâu nhất của miền tâm tưởng, bạn ')}${ex(pKyTxt)}. Thấu hiểu được góc khuất tinh tế này của tâm hồn sẽ giúp bạn biết cách nâng niu cảm xúc bản thân, biến những nỗi niềm suy tư thành sự thấu cảm sâu sắc với cuộc đời.</p>
 
-          <div class="lp-essay-title" style="margin-top:14px;">III. Xu Hướng Hành Động Thực Tế & Ngôn Ngữ Của Cơ Thể (Cung Tật Ách Phi Hóa)</div>
-          <p>Mọi suy nghĩ của Mệnh và cảm xúc của Phúc cuối cùng đều được hiện thực hóa thông qua cung Tật Ách tại <b>${tCell.chi} (Can ${tCell.can})</b> — cung vị đại diện cho thân thể hữu hình và những thói quen hành động tự nhiên nhất ("Thích"). Khi Tật Ách phi Hóa Lộc qua sao <b>${tCell.phi[0].star}</b> về cung <b>${tDest[0]}</b> và phi Hóa Kỵ qua sao <b>${tCell.phi[3].star}</b> về cung <b>${tDest[3]}</b>, ngôn ngữ cơ thể của bạn bộc lộ rõ nét sự ưa thích tự nhiên: bạn ${ex(tLocTxt)}, đồng thời trong nhịp sống thường nhật cũng ${ex(tKyTxt)}.</p>
-          <p>Hơn thế nữa, khi cần tập trung giải quyết những mục tiêu thực tế, Tật Ách phi Hóa Quyền qua sao <b>${tCell.phi[1].star}</b> nhập cung <b>${tDest[1]}</b> cho thấy bạn ${ex(tQuyenTxt)}. Nhìn tổng thể cả ba tầng Tâm (Mệnh) – Linh (Phúc) – Thể (Tật), có thể thấy bạn là người có đời sống nội tâm phong phú, biết dung hòa giữa lý trí sắc bén và tình cảm nồng hậu. Chỉ cần bạn luôn giữ cho tâm trí sự thông suốt, không để những nỗi lo âu nơi cung <b>${mDest[3]}</b> và <b>${pDest[3]}</b> làm tiêu hao năng lượng, bạn sẽ phát huy trọn vẹn cốt cách tinh anh và tận hưởng một cuộc sống vừa có chiều sâu trí tuệ vừa đong đầy hạnh phúc.</p>
+          <div class="lp-essay-title" style="margin-top:14px;">III. Xu Hướng Hành Động Thực Tế &amp; Ngôn Ngữ Của Cơ Thể ${sr(`(Tật Ách tại ${tCell.chi} · Can ${tCell.can})`)}</div>
+          <p>${sr(`Mọi suy nghĩ của Mệnh và cảm xúc của Phúc cuối cùng đều được hiện thực hóa thông qua cung Tật Ách tại <b>${tCell.chi} (Can ${tCell.can})</b> — cung vị đại diện cho thân thể hữu hình và những thói quen hành động tự nhiên nhất ("Thích"). Khi Tật Ách phi Hóa Lộc qua sao <b>${tCell.phi[0].star}</b> về cung <b>${tDest[0]}</b> và phi Hóa Kỵ qua sao <b>${tCell.phi[3].star}</b> về cung <b>${tDest[3]}</b>, ngôn ngữ cơ thể của bạn bộc lộ rõ nét sự ưa thích tự nhiên: bạn `)}${po('Mọi suy nghĩ và cảm xúc đều bộc lộ ra ngoài qua thói quen sinh hoạt và phản xạ hành động tự nhiên. Trong nhịp sống thường nhật, bạn ')}${ex(tLocTxt)}, đồng thời trong thói quen ứng xử cũng ${ex(tKyTxt)}.</p>
+          <p>${sr(`Hơn thế nữa, khi cần tập trung giải quyết những mục tiêu thực tế, Tật Ách phi Hóa Quyền qua sao <b>${tCell.phi[1].star}</b> nhập cung <b>${tDest[1]}</b> cho thấy bạn `)}${po('Khi cần tập trung giải quyết mục tiêu thực tế, bạn ')}${ex(tQuyenTxt)}. Nhìn tổng thể cả ba tầng Lý trí – Cảm xúc – Hành động, có thể thấy bạn là người có đời sống nội tâm phong phú, biết dung hòa giữa suy xét sắc bén và tình cảm nồng hậu. Chỉ cần luôn giữ cho tâm trí sự thông suốt, không để những nỗi lo âu về ${po(`${MEAN[mDest[3]]} và ${MEAN[pDest[3]]}`)}${sr(`cung <b>${mDest[3]}</b> và <b>${pDest[3]}</b>`)} làm tiêu hao năng lượng, bạn sẽ phát huy trọn vẹn cốt cách tinh anh và tận hưởng một cuộc sống vừa có chiều sâu trí tuệ vừa đong đầy hạnh phúc.</p>
         </div>
       </div>
     `;
@@ -2925,12 +2945,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const isCurDv = curDv && curDv.j === dv.j;
 
       // Bài văn ngắn gọn tổng kết Đại Vận (chỉ nêu việc Tốt/Xấu xác suất cao)
-      let dvProse = `Bước vào giai đoạn 10 năm từ tuổi <b>${dv.from} đến ${dv.to} (${dv.yFrom}–${dv.yTo})</b> tại cung <b>${c.chi} (${c.cungKey} gốc)</b>, trọng tâm cuộc sống của bạn xoay quanh vấn đề ${MEAN[c.cungKey]}. `;
-      dvProse += `Điểm sáng xác suất cao nhất trong đại vận này là Đại Lộc (<b>${dvPhi[0].star}</b>) nhập về <b>Đại ${cungOf(dv.cell, dvPhi[0].to)}</b>, mở ra cơ hội thuận lợi và nguồn lực tích cực về ${ex(locTarget)}. `;
+      let dvProse = `Bước vào giai đoạn 10 năm từ tuổi <b>${dv.from} đến ${dv.to} (${dv.yFrom}–${dv.yTo})</b> ${sr(`tại cung <b>${c.chi} (${c.cungKey} gốc)</b>`)}${po(`tập trung vào mảng ${MEAN[c.cungKey]}`)}${sr(`, trọng tâm cuộc sống của bạn xoay quanh vấn đề ${MEAN[c.cungKey]}`)}. `;
+      dvProse += `${sr(`Điểm sáng xác suất cao nhất trong đại vận này là Đại Lộc (<b>${dvPhi[0].star}</b>) nhập về <b>Đại ${cungOf(dv.cell, dvPhi[0].to)}</b>, mở ra `)}${po('Điểm sáng nổi bật trong giai đoạn này là ')}cơ hội thuận lợi và nguồn lực tích cực về ${ex(locTarget)}. `;
       if (dvKyM >= 2 || dvPhi[3].to === dv.cell || dvPhi[3].to === opp(dv.cell)) {
-        dvProse += `Tuy nhiên, cần đặc biệt lưu tâm vì Đại Kỵ (<b>${dvPhi[3].star}</b>) tác động vào <b>Đại ${cungOf(dv.cell, dvPhi[3].to)}</b> (hội ${dvKyM} Kỵ trên trục Mệnh vận), báo hiệu bạn dễ phải gánh vác áp lực lớn hoặc hao tâm tổn sức vì chuyện ${ex(kyTarget)}, do đó mọi quyết định lớn liên quan đến lĩnh vực này đều cần sự chuẩn bị kỹ lưỡng và quản trị rủi ro chặt chẽ.`;
+        dvProse += `${sr(`Tuy nhiên, cần đặc biệt lưu tâm vì Đại Kỵ (<b>${dvPhi[3].star}</b>) tác động vào <b>Đại ${cungOf(dv.cell, dvPhi[3].to)}</b> (hội ${dvKyM} Kỵ trên trục Mệnh vận), báo hiệu `)}${po('Tuy nhiên cần đặc biệt lưu tâm vì ')}bạn dễ phải gánh vác áp lực lớn hoặc hao tâm tổn sức vì chuyện ${ex(kyTarget)}, do đó mọi quyết định lớn liên quan đến lĩnh vực này đều cần sự chuẩn bị kỹ lưỡng và quản trị rủi ro chặt chẽ.`;
       } else {
-        dvProse += `Trong khi đó, Đại Kỵ (<b>${dvPhi[3].star}</b>) rơi vào <b>Đại ${cungOf(dv.cell, dvPhi[3].to)}</b> nhắc nhở bạn cần kiên trì, tập trung tâm sức nhiều hơn cho chuyện ${ex(kyTarget)} để thu về thành quả bền vững.`;
+        dvProse += `${sr(`Trong khi đó, Đại Kỵ (<b>${dvPhi[3].star}</b>) rơi vào <b>Đại ${cungOf(dv.cell, dvPhi[3].to)}</b> nhắc nhở `)}${po('Đồng thời giai đoạn này nhắc nhở ')}bạn cần kiên trì, tập trung tâm sức nhiều hơn cho chuyện ${ex(kyTarget)} để thu về thành quả bền vững.`;
       }
 
       // Xây dựng 10 Lưu Niên bên trong Đại Vận này
@@ -2950,12 +2970,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         const lnKyCung = cungOf(tz, ph[3].to);
         const isViewY = (y === viewYear);
 
-        let lnProse = `Năm <b>${y} (${CAN[cy]} ${CHI[tz]} - ${y - birthYear + 1} tuổi)</b>, Lưu Niên Thái Tuế đóng tại <b>${CHI[tz]}</b> (cung <b>${cells[tz].cungKey}</b> gốc). `;
-        lnProse += `Việc tốt dễ ứng nghiệm nhất trong năm là Lưu Lộc (<b>${ph[0].star}</b>) bay vào <b>Lưu ${lnLocCung}</b>, mang lại tín hiệu khởi sắc và may mắn về ${ex(MEAN[lnLocCung])}. `;
+        let lnProse = `Năm <b>${y} (${CAN[cy]} ${CHI[tz]} - ${y - birthYear + 1} tuổi)</b>${sr(`, Lưu Niên Thái Tuế đóng tại <b>${CHI[tz]}</b> (cung <b>${cells[tz].cungKey}</b> gốc)`)}. `;
+        lnProse += `${sr(`Việc tốt dễ ứng nghiệm nhất trong năm là Lưu Lộc (<b>${ph[0].star}</b>) bay vào <b>Lưu ${lnLocCung}</b>, mang lại `)}${po('Điểm thuận lợi nhất trong năm là ')}tín hiệu khởi sắc và may mắn về ${ex(MEAN[lnLocCung])}. `;
         if (kyL >= 2 || overlapKy < 0) {
-          lnProse += `Ngược lại, việc cần phòng ngừa nhất là Lưu Kỵ (<b>${ph[3].star}</b>) nhập <b>Lưu ${lnKyCung}</b>${overlapKy < 0 ? ' (trùng Kỵ gốc/đại vận)' : ''}, tạo áp lực rõ rệt lên chuyện ${ex(MEAN[lnKyCung])}; bạn nên giữ sự điềm tĩnh, tránh đầu tư mạo hiểm hoặc va chạm trong khía cạnh này.`;
+          lnProse += `${sr(`Ngược lại, việc cần phòng ngừa nhất là Lưu Kỵ (<b>${ph[3].star}</b>) nhập <b>Lưu ${lnKyCung}</b>${overlapKy < 0 ? ' (trùng Kỵ gốc/đại vận)' : ''}, tạo `)}${po('Ngược lại, điểm cần phòng ngừa là ')}áp lực rõ rệt lên chuyện ${ex(MEAN[lnKyCung])}; bạn nên giữ sự điềm tĩnh, tránh đầu tư mạo hiểm hoặc va chạm trong khía cạnh này.`;
         } else {
-          lnProse += `Điểm cần lưu ý nhẹ nằm ở Lưu Kỵ (<b>${ph[3].star}</b>) tại <b>Lưu ${lnKyCung}</b>, đòi hỏi bạn phải tự tay sát sao và vất vả hơn trong chuyện ${ex(MEAN[lnKyCung])}.`;
+          lnProse += `${sr(`Điểm cần lưu ý nhẹ nằm ở Lưu Kỵ (<b>${ph[3].star}</b>) tại <b>Lưu ${lnKyCung}</b>, đòi hỏi `)}${po('Điểm cần lưu ý nhẹ là ')}bạn phải tự tay sát sao và vất vả hơn trong chuyện ${ex(MEAN[lnKyCung])}.`;
         }
 
         // Xây dựng 12 Lưu Nguyệt khi nhấp vào Lưu Niên
@@ -2974,10 +2994,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           mCards.push(`
             <div class="lp-m-card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <b>Tháng ${m} ÂL (${cells[mc].chi})</b>
+                <b>Tháng ${m} ÂL ${sr(`(${cells[mc].chi})`)}</b>
                 <span class="lp-score-pill ${mSc.badgeCls}" style="font-size:11px; padding:1px 7px;">${mSc.score}đ • ${mSc.label}</span>
               </div>
-              <div>Tháng này Nguyệt Lộc (${mp[0].star}) giúp thuận lợi về ${ex(mLocDomain)}, nhưng Nguyệt Kỵ (${mp[3].star}) nhắc nhở cần lưu tâm giữ gìn chuyện ${ex(mKyDomain)}.</div>
+              <div>${sr(`Tháng này Nguyệt Lộc (${mp[0].star}) giúp thuận lợi về `)}${po('Thuận lợi về ')}${ex(mLocDomain)}${sr(`, nhưng Nguyệt Kỵ (${mp[3].star}) nhắc nhở cần lưu tâm giữ gìn chuyện `)}${po('; cần giữ gìn chuyện ')}${ex(mKyDomain)}.</div>
             </div>
           `);
         }
@@ -2987,7 +3007,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
             <div class="lp-ln-head">
               <div><b>📅 Năm ${y} (${CAN[cy]} ${CHI[tz]})</b> • ${y - birthYear + 1} tuổi ÂL ${isViewY ? '<span style="color:#0a3fcf; font-weight:800;">(Năm đang xem)</span>' : ''}</div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <span class="lp-dim">Lộc/Kỵ trục: ${locL}A/${kyL}D</span>
+                <span class="lp-dim vqv-star-ref">Lộc/Kỵ trục: ${locL}A/${kyL}D</span>
                 <span class="lp-score-pill ${lnSc.badgeCls}">${lnSc.score} điểm • ${lnSc.label}</span>
                 <span style="font-size:12px; color:#555;">▼ Xem 12 tháng</span>
               </div>
@@ -3006,7 +3026,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           <div class="lp-dv-head">
             <div>
               <span style="font-weight:900; font-size:14.5px; color:#005a32;">ĐẠI VẬN ${dv.j + 1}: ${dv.from} – ${dv.to} TUỔI (${dv.yFrom} – ${dv.yTo})</span>
-              <span style="margin-left:6px; font-weight:700;">• Cung ${c.chi} (${c.cungKey} gốc)</span>
+              <span class="vqv-star-ref" style="margin-left:6px; font-weight:700;">• Cung ${c.chi} (${c.cungKey} gốc)</span>
+              <span class="vqv-plain-only" style="margin-left:6px; font-weight:700;">• Trọng tâm: ${MEAN[c.cungKey]}</span>
               ${isCurDv ? '<span class="lp-badge lp-b-loc" style="margin-left:6px;">ĐANG HÀNH VẬN</span>' : ''}
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -3047,30 +3068,30 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab1HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">1. Tứ Hóa Năm Sinh (Niên Hóa - Nguồn Thái Tuế Tiên Thiên)</div>
-        <div>• <span class="lp-badge lp-b-loc">Niên Lộc (A)</span> <b>${nien.loc.star}</b> tọa <b>${nien.loc.cung}</b>: ${ex(NIEN_LOC_TEXT[nien.loc.cung] || '')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-quyen">Niên Quyền (B)</span> <b>${nien.quyen.star}</b> tọa <b>${nien.quyen.cung}</b>: ${ex(NIEN_QUYEN_TEXT[nien.quyen.cung] || '')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-khoa">Niên Khoa (C)</span> <b>${nien.khoa.star}</b> tọa <b>${nien.khoa.cung}</b>: ${ex(NIEN_KHOA_TEXT[nien.khoa.cung] || '')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-ky">Niên Kỵ (D)</span> <b>${nien.ky.star}</b> tọa <b>${nien.ky.cung}</b>: ${ex(NIEN_KY_TEXT[nien.ky.cung] || '')}</div>
+        <div class="lp-card-title">1. Nền Tảng Bẩm Sinh ${sr(`(Tứ Hóa Năm Sinh · Nguồn Thái Tuế Tiên Thiên · Can ${CAN[yc]})`)}</div>
+        <div>• ${sr(`<span class="lp-badge lp-b-loc">Niên Lộc (A)</span> <b>${nien.loc.star}</b> tọa <b>${nien.loc.cung}</b>: `)}${po('<b>Duyên thuận &amp; lộc bẩm sinh:</b> ')}${lpExplainText(NIEN_LOC_TEXT[nien.loc.cung] || '')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-quyen">Niên Quyền (B)</span> <b>${nien.quyen.star}</b> tọa <b>${nien.quyen.cung}</b>: `)}${po('<b>Nghị lực &amp; quyền chủ động:</b> ')}${lpExplainText(NIEN_QUYEN_TEXT[nien.quyen.cung] || '')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-khoa">Niên Khoa (C)</span> <b>${nien.khoa.star}</b> tọa <b>${nien.khoa.cung}</b>: `)}${po('<b>Uy tín &amp; khả năng hóa giải:</b> ')}${lpExplainText(NIEN_KHOA_TEXT[nien.khoa.cung] || '')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-ky">Niên Kỵ (D)</span> <b>${nien.ky.star}</b> tọa <b>${nien.ky.cung}</b>: `)}${po('<b>Trách nhiệm cốt lõi cần giữ kỷ luật:</b> ')}${lpExplainText(NIEN_KY_TEXT[nien.ky.cung] || '')}</div>
 
         <div class="lp-essay-box">
-          <div class="lp-essay-title">📖 Bài Luận Tổng Hợp Bức Tranh Tiên Thiên Tứ Hóa Năm Sinh</div>
-          <p>Trong triết lý Phi Tinh Lương Phái, Tứ Hóa năm sinh (Can <b>${CAN[yc]}</b>) được ví như bốn mùa Xuân – Hạ – Thu – Đông của tự nhiên, định hình nên nguồn năng lượng tiên thiên mà tạo hóa ban tặng riêng cho lá số của bạn. Khởi đầu cho mạch sinh khí ấy là mùa Xuân của <b>Sinh Niên Lộc (${nien.loc.star})</b> đặt tại cung <b>${nien.loc.cung}</b>, nơi mở ra cánh cửa phúc duyên, sự hanh thông và những cơ hội thuận lợi tự nhiên nhất xoay quanh lĩnh vực ${MEAN[nien.loc.cung]}, trước khi dòng phúc lộc ấy chuyển Kỵ lan tỏa sang bồi đắp cho cung <b>${nienLocChuyen}</b>. Tiếp nối đà sinh trưởng của mùa Xuân là sức nóng rực rỡ mùa Hạ của <b>Sinh Niên Quyền (${nien.quyen.star})</b> đóng tại cung <b>${nien.quyen.cung}</b>, trao cho bạn bản lĩnh tự chủ, ý chí vươn lên mạnh mẽ và khả năng kiến tạo thành tựu rõ nét trên phương diện ${MEAN[nien.quyen.cung]}.</p>
-          <p>Để cân bằng lại sức mạnh bứt phá của Lộc và Quyền, tạo hóa đặt nét thu lắng đọng của <b>Sinh Niên Khoa (${nien.khoa.star})</b> tại cung <b>${nien.khoa.cung}</b>, mang tới phong thái nho nhã, sự điềm tĩnh lý trí cùng duyên quý nhân nâng đỡ mỗi khi bạn đối diện với những vấn đề thuộc về ${MEAN[nien.khoa.cung]}. Và cuối cùng, dòng chảy tiên thiên lắng sâu vào mùa Đông thu tàng của <b>Sinh Niên Kỵ (${nien.ky.star})</b> tại cung <b>${nien.ky.cung}</b> (rồi chuyển Kỵ sang <b>${nienKyChuyen}</b>) — đây chính là nơi neo giữ món nợ duyên nghiệp và trách nhiệm lớn nhất của cuộc đời bạn. Sự kết hợp giữa bốn điểm tựa Lộc – Quyền – Khoa – Kỵ cho thấy bạn hoàn toàn có thể dùng phúc ấm tại cung <b>${nien.loc.cung}</b> và bản lĩnh tại cung <b>${nien.quyen.cung}</b> làm bệ phóng, lấy sự điềm đạm của cung <b>${nien.khoa.cung}</b> làm kim chỉ nam để từng bước hóa giải những áp lực tại cung <b>${nien.ky.cung}</b>, biến thử thách bẩm sinh thành nền tảng thành công bền vững.</p>
+          <div class="lp-essay-title">📖 Bài Luận Tổng Hợp Nền Tảng Bẩm Sinh ${sr('(Tứ Hóa Năm Sinh)')}</div>
+          <p>${sr(`Trong triết lý Phi Tinh Lương Phái, Tứ Hóa năm sinh (Can <b>${CAN[yc]}</b>) được ví như bốn mùa Xuân – Hạ – Thu – Đông của tự nhiên, định hình nên nguồn năng lượng tiên thiên mà tạo hóa ban tặng riêng cho lá số của bạn. Khởi đầu cho mạch sinh khí ấy là mùa Xuân của <b>Sinh Niên Lộc (${nien.loc.star})</b> đặt tại cung <b>${nien.loc.cung}</b>, nơi mở ra cánh cửa phúc duyên, sự hanh thông và những cơ hội thuận lợi tự nhiên nhất xoay quanh lĩnh vực ${MEAN[nien.loc.cung]}, trước khi dòng phúc lộc ấy chuyển Kỵ lan tỏa sang bồi đắp cho cung <b>${nienLocChuyen}</b>. Tiếp nối đà sinh trưởng của mùa Xuân là sức nóng rực rỡ mùa Hạ của <b>Sinh Niên Quyền (${nien.quyen.star})</b> đóng tại cung <b>${nien.quyen.cung}</b>, trao cho bạn bản lĩnh tự chủ, ý chí vươn lên mạnh mẽ và khả năng kiến tạo thành tựu rõ nét trên phương diện ${MEAN[nien.quyen.cung]}.`)}${po(`Nền tảng bẩm sinh của bạn được định hình qua bốn điểm tựa tự nhiên: điểm khởi phát thuận lợi nhất nằm ở lĩnh vực ${MEAN[nien.loc.cung]} rồi lan tỏa bồi đắp sang ${MEAN[nienLocChuyen]}; song hành cùng đó là nguồn nghị lực và bản lĩnh tự chủ mạnh mẽ trên phương diện ${MEAN[nien.quyen.cung]}.`)}</p>
+          <p>${sr(`Để cân bằng lại sức mạnh bứt phá của Lộc và Quyền, tạo hóa đặt nét thu lắng đọng của <b>Sinh Niên Khoa (${nien.khoa.star})</b> tại cung <b>${nien.khoa.cung}</b>, mang tới phong thái nho nhã, sự điềm tĩnh lý trí cùng duyên quý nhân nâng đỡ mỗi khi bạn đối diện với những vấn đề thuộc về ${MEAN[nien.khoa.cung]}. Và cuối cùng, dòng chảy tiên thiên lắng sâu vào mùa Đông thu tàng của <b>Sinh Niên Kỵ (${nien.ky.star})</b> tại cung <b>${nien.ky.cung}</b> (rồi chuyển Kỵ sang <b>${nienKyChuyen}</b>) — đây chính là nơi neo giữ món nợ duyên nghiệp và trách nhiệm lớn nhất của cuộc đời bạn. Sự kết hợp giữa bốn điểm tựa Lộc – Quyền – Khoa – Kỵ cho thấy bạn hoàn toàn có thể dùng phúc ấm tại cung <b>${nien.loc.cung}</b> và bản lĩnh tại cung <b>${nien.quyen.cung}</b> làm bệ phóng, lấy sự điềm đạm của cung <b>${nien.khoa.cung}</b> làm kim chỉ nam để từng bước hóa giải những áp lực tại cung <b>${nien.ky.cung}</b>, biến thử thách bẩm sinh thành nền tảng thành công bền vững.`)}${po(`Điểm giữ cân bằng lý trí và duyên quý nhân nâng đỡ thể hiện rõ ở ${MEAN[nien.khoa.cung]}, trong khi trách nhiệm trọng tâm cần bạn kiên trì gánh vác gắn liền với ${MEAN[nien.ky.cung]} (và chốt kết quả ở ${MEAN[nienKyChuyen]}). Khi biết lấy thế thuận từ ${MEAN[nien.loc.cung]} cùng bản lĩnh ở ${MEAN[nien.quyen.cung]} làm bệ phóng, giữ sự điềm đạm ở ${MEAN[nien.khoa.cung]} làm kim chỉ nam, bạn sẽ từng bước chuyển hóa áp lực thành thành công bền vững.`)}</p>
         </div>
       </div>
 
       <div class="lp-card khoa-card">
-        <div class="lp-card-title">2. Cung Mệnh Phi Hóa (Tâm Niệm & Hành Động Hậu Thiên)</div>
-        <div>• <span class="lp-badge lp-b-loc">Mệnh phi Lộc</span> <b>${menh.loc.star}</b> nhập <b>${menh.loc.cung}</b> (Chuyển Kỵ sang <b>${menhLocChuyen}</b>): ${ex(MENH_LOC_TEXT[menh.loc.cung] || '')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-quyen">Mệnh phi Quyền</span> <b>${menh.quyen.star}</b> nhập <b>${menh.quyen.cung}</b>: ${ex('Chủ động nắm quyền kiểm soát, nỗ lực vươn lên tại cung ' + menh.quyen.cung + '.')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-khoa">Mệnh phi Khoa</span> <b>${menh.khoa.star}</b> nhập <b>${menh.khoa.cung}</b>: ${ex('Dùng lý trí, sự ôn hòa văn nhã để đối đãi với cung ' + menh.khoa.cung + '.')}</div>
-        <div style="margin-top:6px;">• <span class="lp-badge lp-b-ky">Mệnh phi Kỵ</span> <b>${menh.ky.star}</b> nhập <b>${menh.ky.cung}</b> (Chuyển Kỵ sang <b>${menhKyChuyen}</b>): ${ex(MENH_KY_TEXT[menh.ky.cung] || '')}</div>
+        <div class="lp-card-title">2. Xu Hướng Hành Động Chủ Động ${sr(`(Cung Mệnh Phi Hóa · Tâm Niệm &amp; Hành Động Hậu Thiên)`)}</div>
+        <div>• ${sr(`<span class="lp-badge lp-b-loc">Mệnh phi Lộc</span> <b>${menh.loc.star}</b> nhập <b>${menh.loc.cung}</b> (Chuyển Kỵ sang <b>${menhLocChuyen}</b>): `)}${po('<b>Hướng đặt kỳ vọng &amp; mở duyên:</b> ')}${lpExplainText(MENH_LOC_TEXT[menh.loc.cung] || '')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-quyen">Mệnh phi Quyền</span> <b>${menh.quyen.star}</b> nhập <b>${menh.quyen.cung}</b>: `)}${po('<b>Nơi chủ động nắm quyền:</b> ')}${ex('Chủ động nắm quyền kiểm soát, nỗ lực vươn lên trong lĩnh vực ' + MEAN[menh.quyen.cung] + '.')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-khoa">Mệnh phi Khoa</span> <b>${menh.khoa.star}</b> nhập <b>${menh.khoa.cung}</b>: `)}${po('<b>Cách giữ uy tín &amp; lý lẽ:</b> ')}${ex('Dùng lý trí, sự ôn hòa văn nhã để đối đãi với lĩnh vực ' + MEAN[menh.khoa.cung] + '.')}</div>
+        <div style="margin-top:6px;">• ${sr(`<span class="lp-badge lp-b-ky">Mệnh phi Kỵ</span> <b>${menh.ky.star}</b> nhập <b>${menh.ky.cung}</b> (Chuyển Kỵ sang <b>${menhKyChuyen}</b>): `)}${po('<b>Nơi dồn tâm huyết chốt kết quả:</b> ')}${lpExplainText(MENH_KY_TEXT[menh.ky.cung] || '')}</div>
 
         <div class="lp-essay-box">
-          <div class="lp-essay-title">📖 Bài Luận Tổng Hợp Ý Chí Hậu Thiên & Hướng Đi Của Cung Mệnh</div>
-          <p>Nếu Tứ Hóa năm sinh là bức tranh định mệnh an bài sẵn, thì Tứ Hóa phi xuất từ cung Mệnh (Can <b>${cells[menhIdx].can}</b> tại <b>${cells[menhIdx].chi}</b>) lại chính là tiếng nói của tự do ý chí, phản ánh cách bạn chủ động gieo nhân và dẫn dắt vận mệnh của chính mình. Qua việc Mệnh phi Hóa Lộc bằng sao <b>${menh.loc.star}</b> nhập vào cung <b>${menh.loc.cung}</b> và chuyển Kỵ về <b>${menhLocChuyen}</b>, bạn chủ động gửi gắm niềm vui, sự linh hoạt và tâm huyết khởi tạo vào chuyện ${MEAN[menh.loc.cung]}, lấy đó làm đòn bẩy để gặt hái kết quả nơi cung <b>${menhLocChuyen}</b>. Đồng thời, ngọn lửa của <b>Mệnh phi Quyền (${menh.quyen.star})</b> bay tới cung <b>${menh.quyen.cung}</b> khẳng định rằng bạn không hề thụ động, mà luôn sẵn sàng dồn nghị lực để làm chủ và bứt phá mạnh mẽ trong lĩnh vực ${MEAN[menh.quyen.cung]}.</p>
-          <p>Trong cách hành xử với đời, ánh sáng của <b>Mệnh phi Khoa (${menh.khoa.star})</b> hướng về cung <b>${menh.khoa.cung}</b> giúp bạn giữ được sự lịch duyệt, biết dùng trí tuệ và thái độ ôn hòa để làm mềm đi những góc cạnh trong chuyện ${MEAN[menh.khoa.cung]}. Điểm lắng đọng sâu sắc nhất trong tâm thức hậu thiên của bạn nằm ở <b>Mệnh phi Kỵ (${menh.ky.star})</b> nhập vào cung <b>${menh.ky.cung}</b> (chuyển Kỵ sang <b>${menhKyChuyen}</b>): đây là nơi bạn nguyện dồn trọn tâm sức, sự kiên định và cả những nỗi niềm trăn trở suốt đời để vun đắp. Khi nhìn xuyên suốt cả bốn mũi tên phi hóa từ Mệnh, có thể thấy cuộc đời bạn là một hành trình nhất quán: lấy sự cởi mở nơi cung <b>${menh.loc.cung}</b> làm duyên khởi, dùng sức mạnh tại cung <b>${menh.quyen.cung}</b> làm động lực, giữ nét thanh cao ở cung <b>${menh.khoa.cung}</b> làm phương châm, và kiên tâm hoàn thành sứ mệnh mà trái tim bạn đã chọn tại cung <b>${menh.ky.cung}</b>.</p>
+          <div class="lp-essay-title">📖 Bài Luận Tổng Hợp Ý Chí Chủ Động ${sr('&amp; Hướng Đi Của Cung Mệnh')}</div>
+          <p>${sr(`Nếu Tứ Hóa năm sinh là bức tranh định mệnh an bài sẵn, thì Tứ Hóa phi xuất từ cung Mệnh (Can <b>${cells[menhIdx].can}</b> tại <b>${cells[menhIdx].chi}</b>) lại chính là tiếng nói của tự do ý chí, phản ánh cách bạn chủ động gieo nhân và dẫn dắt vận mệnh của chính mình. Qua việc Mệnh phi Hóa Lộc bằng sao <b>${menh.loc.star}</b> nhập vào cung <b>${menh.loc.cung}</b> và chuyển Kỵ về <b>${menhLocChuyen}</b>, bạn chủ động gửi gắm niềm vui, sự linh hoạt và tâm huyết khởi tạo vào chuyện ${MEAN[menh.loc.cung]}, lấy đó làm đòn bẩy để gặt hái kết quả nơi cung <b>${menhLocChuyen}</b>. Đồng thời, ngọn lửa của <b>Mệnh phi Quyền (${menh.quyen.star})</b> bay tới cung <b>${menh.quyen.cung}</b> khẳng định rằng bạn không hề thụ động, mà luôn sẵn sàng dồn nghị lực để làm chủ và bứt phá mạnh mẽ trong lĩnh vực ${MEAN[menh.quyen.cung]}.`)}${po(`Bên cạnh nền tảng bẩm sinh, ý chí chủ động của bạn thể hiện ở cách bạn gửi gắm sự linh hoạt và tâm huyết khởi tạo vào ${MEAN[menh.loc.cung]}, lấy đó làm đòn bẩy để thu hoạch thành quả nơi ${MEAN[menhLocChuyen]}; đồng thời bạn luôn sẵn sàng dồn nghị lực để làm chủ và bứt phá trong lĩnh vực ${MEAN[menh.quyen.cung]}.`)}</p>
+          <p>${sr(`Trong cách hành xử với đời, ánh sáng của <b>Mệnh phi Khoa (${menh.khoa.star})</b> hướng về cung <b>${menh.khoa.cung}</b> giúp bạn giữ được sự lịch duyệt, biết dùng trí tuệ và thái độ ôn hòa để làm mềm đi những góc cạnh trong chuyện ${MEAN[menh.khoa.cung]}. Điểm lắng đọng sâu sắc nhất trong tâm thức hậu thiên của bạn nằm ở <b>Mệnh phi Kỵ (${menh.ky.star})</b> nhập vào cung <b>${menh.ky.cung}</b> (chuyển Kỵ sang <b>${menhKyChuyen}</b>): đây là nơi bạn nguyện dồn trọn tâm sức, sự kiên định và cả những nỗi niềm trăn trở suốt đời để vun đắp. Khi nhìn xuyên suốt cả bốn mũi tên phi hóa từ Mệnh, có thể thấy cuộc đời bạn là một hành trình nhất quán: lấy sự cởi mở nơi cung <b>${menh.loc.cung}</b> làm duyên khởi, dùng sức mạnh tại cung <b>${menh.quyen.cung}</b> làm động lực, giữ nét thanh cao ở cung <b>${menh.khoa.cung}</b> làm phương châm, và kiên tâm hoàn thành sứ mệnh mà trái tim bạn đã chọn tại cung <b>${menh.ky.cung}</b>.`)}${po(`Trong cách ứng xử hằng ngày, bạn biết dùng trí tuệ và sự ôn hòa để làm dịu những góc cạnh trong ${MEAN[menh.khoa.cung]}, còn điểm lắng đọng sâu sắc nhất nơi bạn dồn trọn sự kiên định suốt đời chính là ${MEAN[menh.ky.cung]} (gặt kết quả ở ${MEAN[menhKyChuyen]}). Nhìn xuyên suốt, cuộc đời bạn là một hành trình nhất quán: lấy sự cởi mở làm duyên khởi, dùng sức mạnh làm động lực, giữ nét thanh cao làm phương châm và kiên tâm hoàn thành mục tiêu đã chọn.`)}</p>
         </div>
       </div>
     `;
@@ -3080,34 +3101,34 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const gdLoc = XL.xuyenLienLoc(['Điền Trạch'], ['Mệnh', 'Phúc Đức', 'Thiên Di'], true);
 
     const mucDoKy = k => {
-      if (k <= 1) return '<b>1 Kỵ là LAO</b>: Lao lực vất vả vì gia đình nhưng gia đạo vững vàng, chưa đến nỗi suy kém.';
-      if (k === 2) return '<b>2 Kỵ là BỆNH</b>: Đã xuất hiện tình trạng mất cân bằng trong gia đạo nhưng chưa đến nỗi xảy ra chuyện nghiêm trọng.';
-      if (k === 3) return '<b>3 Kỵ là PHÁ</b>: Sự mất cân bằng đã biểu hiện thành sự kiện hao tài hoặc bất hòa trong gia đạo, cần chú ý hóa giải.';
-      if (k === 4) return '<b>4 Kỵ là BẠI</b>: Tổ hợp Kỵ đánh mạnh vào gia đạo, cần đề phòng biến cố lớn về tài sản hoặc ly tán.';
-      return `<b>${k} Kỵ (Từ 5 Kỵ trở lên)</b>: Cường độ Kỵ hội tụ rất mạnh, cần đặc biệt cẩn trọng giữ gìn hòa khí, tránh đầu tư mạo hiểm gây thất thoát lớn.`;
+      if (k <= 1) return `${sr('<b>1 Kỵ là LAO</b>: ')}${po('<b>Mức nhẹ (chỉ tốn công sức):</b> ')}Lao lực vất vả vì gia đình nhưng gia đạo vững vàng, chưa đến nỗi suy kém.`;
+      if (k === 2) return `${sr('<b>2 Kỵ là BỆNH</b>: ')}${po('<b>Mức vừa (cần điều chỉnh):</b> ')}Đã xuất hiện tình trạng mất cân bằng trong gia đạo nhưng chưa đến nỗi xảy ra chuyện nghiêm trọng.`;
+      if (k === 3) return `${sr('<b>3 Kỵ là PHÁ</b>: ')}${po('<b>Mức cao (cần kiểm soát chặt):</b> ')}Sự mất cân bằng đã biểu hiện thành sự kiện hao tài hoặc bất hòa trong gia đạo, cần chú ý hóa giải.`;
+      if (k === 4) return `${sr('<b>4 Kỵ là BẠI</b>: ')}${po('<b>Mức rất cao (ưu tiên phòng thủ):</b> ')}Tổ hợp áp lực đánh mạnh vào gia đạo, cần đề phòng biến cố lớn về tài sản hoặc ly tán.`;
+      return `${sr(`<b>${k} Kỵ (Từ 5 Kỵ trở lên)</b>: `)}${po('<b>Mức cảnh báo mạnh:</b> ')}Cường độ áp lực hội tụ rất mạnh, cần đặc biệt cẩn trọng giữ gìn hòa khí, tránh đầu tư mạo hiểm gây thất thoát lớn.`;
     };
 
     const tab2HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">Công thức Lương Phái: Thể = Điền Trạch | Dụng = Mệnh, Phúc Đức, Thiên Di & Niên Kỵ/Lộc</div>
-        <div><p style="margin:0;">Trong học thuyết Phi Tinh Lương Phái, gia đạo bao hàm sự thịnh vượng của cả tài sản lẫn nhân đinh. Khi khảo sát sự tương tác giữa cung Thể (Điền Trạch) với các cung Dụng (Mệnh, Phúc Đức, Thiên Di), mạch Lộc – Kỵ sẽ cho biết nền tảng tích lũy điền sản cũng như sự ấm êm của nếp nhà qua các giai đoạn thăng trầm.</p></div>
+        <div class="lp-card-title">Nền Tảng Gia Đạo &amp; Tài Sản Gia Đình ${sr('(Thể = Điền Trạch | Dụng = Mệnh, Phúc Đức, Thiên Di &amp; Niên Kỵ/Lộc)')}</div>
+        <div><p style="margin:0;">${sr('Trong học thuyết Phi Tinh Lương Phái, gia đạo bao hàm sự thịnh vượng của cả tài sản lẫn nhân đinh. Khi khảo sát sự tương tác giữa cung Thể (Điền Trạch) với các cung Dụng (Mệnh, Phúc Đức, Thiên Di), mạch Lộc – Kỵ sẽ cho biết nền tảng tích lũy điền sản cũng như sự ấm êm của nếp nhà qua các giai đoạn thăng trầm.')}${po('Gia đạo được xét đồng thời trên cả hai trụ cột: sự thịnh vượng của tài sản tích lũy (nhà cửa, đất đai) và hòa khí nhân đinh (nếp nhà êm ấm) qua các giai đoạn thăng trầm.')}</p></div>
       </div>
       <div class="lp-grid-2">
         <div class="lp-card ky-card">
-          <div class="lp-card-title">🔻 Xuyến Liên Kỵ Gia Đạo (Đo lường độ hao tổn/vất vả)</div>
-          <div><p style="margin:0;">Xét trên toàn cục gia đạo, cường độ Kỵ hội tụ cao nhất trên trục đạt mức: ${ex(mucDoKy(gdKy.maxKy))} Điều này phản ánh mức độ trách nhiệm và những thử thách mà bản mệnh cần kiên nhẫn vượt qua để giữ vững sự ổn định cho mái ấm.</p></div>
+          <div class="lp-card-title">🔻 Áp Lực &amp; Độ Vất Vả Gia Đạo ${sr('(Xuyến Liên Kỵ)')}</div>
+          <div><p style="margin:0;">Xét trên toàn cục gia đạo, cường độ áp lực cao nhất đạt mức: ${ex(mucDoKy(gdKy.maxKy))} Điều này phản ánh mức độ trách nhiệm và những thử thách mà bạn cần kiên nhẫn vượt qua để giữ vững sự ổn định cho mái ấm.</p></div>
           ${gdKy.axisStats.map(ax => `
-            <div class="lp-chain lp-tech">
+            <div class="lp-chain lp-tech vqv-star-row">
               <b>Trục ${ax.axisTitle} (${ax.kyCount} Kỵ - ${ax.patternType}):</b><br>${ax.details.map(d => `  + ${d}`).join('<br>')}
               ${ax.kyXuatNotes.length ? `<br><span style="color:#c62828;">  ⚠ Kỵ xuất: ${ax.kyXuatNotes.join('; ')}</span>` : ''}
             </div>
           `).join('')}
         </div>
         <div class="lp-card">
-          <div class="lp-card-title">🟢 Xuyến Liên Lộc Gia Đạo (Đo lường độ hưng thịnh/tích lũy)</div>
-          <div><p style="margin:0;">Về phương diện phúc lộc bồi đắp, mạch xuyến liên hội tụ cao nhất đạt <b>${gdLoc.maxLoc} Lộc</b> trên trục. ${ex(gdLoc.maxLoc >= 3 ? 'Gia đạo có dòng Lộc chuyển Kỵ mạnh mẽ hội tụ, báo hiệu nền tảng kinh tế gia đình sung túc, điền sản ngày càng hưng vượng và có hậu vận vững chắc.' : 'Dòng Lộc phân bổ ở mức điều hòa, sự tích lũy điền sản và dựng xây cơ ngơi chủ yếu dựa vào sự cần kiệm, bền bỉ vun đắp theo năm tháng.')}</p></div>
+          <div class="lp-card-title">🟢 Nguồn Hưng Thịnh &amp; Tích Lũy Gia Đạo ${sr('(Xuyến Liên Lộc)')}</div>
+          <div><p style="margin:0;">${sr(`Về phương diện phúc lộc bồi đắp, mạch xuyến liên hội tụ cao nhất đạt <b>${gdLoc.maxLoc} Lộc</b> trên trục. `)}${po('Về phương diện tích lũy và bồi đắp mái ấm: ')}${ex(gdLoc.maxLoc >= 3 ? 'Gia đạo có dòng phúc lộc mạnh mẽ hội tụ, báo hiệu nền tảng kinh tế gia đình sung túc, điền sản ngày càng hưng vượng và có hậu vận vững chắc.' : 'Phúc lộc gia đạo phân bổ ở mức điều hòa, sự tích lũy điền sản và dựng xây cơ ngơi chủ yếu dựa vào sự cần kiệm, bền bỉ vun đắp theo năm tháng.')}</p></div>
           ${gdLoc.axisStats.map(ax => `
-            <div class="lp-chain lp-tech">
+            <div class="lp-chain lp-tech vqv-star-row">
               <b>Trục ${ax.axisTitle} (${ax.locCount} Lộc):</b><br>
               ${ax.details.map(d => `  + ${d}`).join('<br>')}
             </div>
@@ -3116,7 +3137,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       </div>
     `;
 
-    // ----- Menu 3: Căn Khí (Giữ nguyên nội dung cũ, chỉ đổi tên trên thanh Menu) -----
+    // ----- Menu 3: Căn Khí -----
     const tcLoc = XL.xuyenLienLoc(['Mệnh', 'Tật Ách', 'Phúc Đức'], [], true);
     const tcKy = XL.xuyenLienKy(['Mệnh', 'Tật Ách', 'Phúc Đức'], [], true);
     const ckLoc = XL.xuyenLienLoc(['Phúc Đức', 'Thiên Di', 'Tử Tức'], ['Mệnh', 'Tật Ách'], true);
@@ -3133,17 +3154,17 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab3HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">1. Xuyến Liên Ba Cung Tính Cách: Mệnh - Tật Ách - Phúc Đức (Nhất Lục Cộng Tông)</div>
-        <div><p style="margin:0;">Trong cấu trúc Nhất Lục Cộng Tông, Mệnh là Tâm, Tật là Thể và Phúc là Linh; sự xuyến liên của ba cung vị này hội tụ cao nhất <b>${tcLoc.maxLoc} Lộc</b> và <b>${tcKy.maxKy} Kỵ</b>. ${ex(tcLoc.maxLoc >= tcKy.maxKy ? 'Nhờ mạch Lộc chiếm ưu thế, tâm tính cốt lõi của bạn thiên về sự lạc quan, khoáng đạt, dễ tìm thấy niềm vui và luôn nhìn nhận cuộc sống bằng thái độ rộng mở.' : 'Do mạch Kỵ thể hiện đậm nét hơn, bạn là người có chiều sâu nội tâm, sống thực tế, cẩn trọng và một khi đã đặt mục tiêu thì luôn chuyên chú theo đuổi đến cùng.')} ${hasDaoHoaTC.length ? `Đặc biệt, dòng xuyến liên đi qua các sao <b>${hasDaoHoaTC.join(', ')}</b> nên ${ex('bạn sở hữu dấu ấn tài hoa thiên bẩm, có gu thẩm mỹ tinh tế, giàu sức hút cá nhân và đời sống cảm xúc vô cùng phong phú.')}` : ''} ${isBocTruc ? `Mặt khác, do cung Phúc Đức hóa Quyền nhập ${phucQuyenDest} tạo thành cách cục "Bất bình tắc minh", ${ex('bạn mang cá tính cương trực, thấy chuyện bất công thường thẳng thắn lên tiếng bảo vệ lẽ phải.')}` : ''} ${tcKy.kyXuatPhuDi.length ? `Cùng với tượng Kỵ xuất (${tcKy.kyXuatPhuDi.join('; ')}), ${ex('tính tình bạn thẳng thắn, chân thật, cảm xúc vui buồn thường biểu lộ rõ ràng chứ không thích che giấu lòng vòng.')}` : ''}</p></div>
-        <div class="lp-grid-2 lp-tech" style="margin-top:6px;">
+        <div class="lp-card-title">1. Tính Cách &amp; Tâm Lý Nội Tại ${sr('(Xuyến Liên Mệnh - Tật Ách - Phúc Đức · Nhất Lục Cộng Tông)')}</div>
+        <div><p style="margin:0;">${sr(`Trong cấu trúc Nhất Lục Cộng Tông, Mệnh là Tâm, Tật là Thể và Phúc là Linh; sự xuyến liên của ba cung vị này hội tụ cao nhất <b>${tcLoc.maxLoc} Lộc</b> và <b>${tcKy.maxKy} Kỵ</b>. `)}${po('Ba tầng Lý trí, Thể chất và Đời sống tinh thần luôn vận hành gắn kết với nhau: ')}${ex(tcLoc.maxLoc >= tcKy.maxKy ? 'Nhờ dòng khí cởi mở chiếm ưu thế, tâm tính cốt lõi của bạn thiên về sự lạc quan, khoáng đạt, dễ tìm thấy niềm vui và luôn nhìn nhận cuộc sống bằng thái độ rộng mở.' : 'Do chiều sâu suy tư thể hiện đậm nét hơn, bạn là người có chiều sâu nội tâm, sống thực tế, cẩn trọng và một khi đã đặt mục tiêu thì luôn chuyên chú theo đuổi đến cùng.')} ${hasDaoHoaTC.length ? `${sr(`Đặc biệt, dòng xuyến liên đi qua các sao <b>${hasDaoHoaTC.join(', ')}</b> nên `)}${po('Bên cạnh đó, ')}${ex('bạn sở hữu dấu ấn tài hoa thiên bẩm, có gu thẩm mỹ tinh tế, giàu sức hút cá nhân và đời sống cảm xúc vô cùng phong phú.')}` : ''} ${isBocTruc ? `${sr(`Mặt khác, do cung Phúc Đức hóa Quyền nhập ${phucQuyenDest} tạo thành cách cục "Bất bình tắc minh", `)}${po('Ngoài ra, ')}${ex('bạn mang cá tính cương trực, thấy chuyện bất công thường thẳng thắn lên tiếng bảo vệ lẽ phải.')}` : ''} ${tcKy.kyXuatPhuDi.length ? `${sr(`Cùng với tượng Kỵ xuất (${tcKy.kyXuatPhuDi.join('; ')}), `)}${po('Trong giao tiếp, ')}${ex('tính tình bạn thẳng thắn, chân thật, cảm xúc vui buồn thường biểu lộ rõ ràng chứ không thích che giấu lòng vòng.')}` : ''}</p></div>
+        <div class="lp-grid-2 lp-tech vqv-star-row" style="margin-top:6px;">
           <div class="lp-chain"><b>Mạch Lộc Tính Cách:</b><br>${tcLoc.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.locCount}A):${a.details.join(' | ')}`).join('<br>') || 'Độc lập'}</div>
           <div class="lp-chain"><b>Mạch Kỵ Tính Cách:</b><br>${tcKy.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.kyCount}D):${a.details.join(' | ')}`).join('<br>') || 'Độc lập'}</div>
         </div>
       </div>
 
       <div class="lp-card quyen-card">
-        <div class="lp-card-title">2. Xuyến Liên Ba Cung Căn Khí (Phúc Đức - Thiên Di - Tử Tức): Xem Phúc Khí, Tài Hoa & Thọ Nguyên</div>
-        <div><p style="margin:0;">Theo nguyên lý Lương Phái, khi lấy Phúc Đức làm 1 thì Tử Tức là 6 (cung Tật của Phúc) và Thiên Di là 9 (cung Quan/khí số vị của Phúc); bởi vậy tổ hợp Phúc – Di – Tử kết tinh toàn bộ căn khí, độ dày phúc phận và thọ nguyên của đời người. Trên lá số của bạn, mạch xuyến liên Căn Khí hội tụ cao nhất <b>${ckLoc.maxLoc} Lộc</b> và <b>${ckKy.maxKy} Kỵ</b>. ${ex(ckLoc.maxLoc >= 3 ? 'Điều này khẳng định căn khí bẩm sinh của bạn rất vững vàng, phúc phần dồi dào, trong đời gặp hung dễ hóa cát, đồng thời sở hữu năng khiếu thiên bẩm và nền tảng thọ nguyên bền bỉ.' : 'Căn khí của bạn ở trạng thái quân bình; càng chú trọng bồi đắp tâm đức, hành thiện giúp người (qua cung Nô Bộc và Phúc Đức) thì phúc báo hậu vận càng thêm sâu dày, viên mãn.')}</p></div>
+        <div class="lp-card-title">2. Căn Khí, Phúc Phần, Tài Hoa &amp; Thọ Nguyên ${sr('(Phúc Đức - Thiên Di - Tử Tức)')}</div>
+        <div><p style="margin:0;">${sr(`Theo nguyên lý Lương Phái, khi lấy Phúc Đức làm 1 thì Tử Tức là 6 (cung Tật của Phúc) và Thiên Di là 9 (cung Quan/khí số vị của Phúc); bởi vậy tổ hợp Phúc – Di – Tử kết tinh toàn bộ căn khí, độ dày phúc phận và thọ nguyên của đời người. Trên lá số của bạn, mạch xuyến liên Căn Khí hội tụ cao nhất <b>${ckLoc.maxLoc} Lộc</b> và <b>${ckKy.maxKy} Kỵ</b>. `)}${po('Đánh giá độ dày phúc phần, tài hoa bẩm sinh và sức bền nội lực qua thời gian: ')}${ex(ckLoc.maxLoc >= 3 ? 'Điều này khẳng định căn khí bẩm sinh của bạn rất vững vàng, phúc phần dồi dào, trong đời gặp hung dễ hóa cát, đồng thời sở hữu năng khiếu thiên bẩm và nền tảng thọ nguyên bền bỉ.' : 'Căn khí của bạn ở trạng thái quân bình; càng chú trọng bồi đắp tâm đức, hành thiện giúp người thì phúc báo hậu vận càng thêm sâu dày, viên mãn.')}</p></div>
       </div>
     `;
 
@@ -3167,9 +3188,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const tab4HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">Công thức Lương Phái: Thể = Tật Ách | Dụng = Sinh Niên, Mệnh, Thiên Di, Phụ Mẫu (Bắc cầu: Phúc Đức)</div>
-        <div><p style="margin:0 0 8px 0;">Khảo sát hình tướng bề ngoài dựa trên sự xuyến liên giữa cung Tật Ách (Thể) với các cung biểu hiện (Mệnh, Thiên Di, Phụ Mẫu, Phúc Đức), lá số hợp trình được <b>${hdLoc.maxLoc} Lộc</b> ${hitCao.length ? `(đi qua các tinh diệu chủ chiều cao: <b>${hitCao.join(', ')}</b>)` : ''} và <b>${hdKy.maxKy} Kỵ</b> ${hitThap.length ? `(đi qua các tinh diệu chủ sự thon gọn: <b>${hitThap.join(', ')}</b>)` : ''}, cho thấy ${ex(hdLoc.maxLoc >= hdKy.maxKy ? 'bạn sở hữu vóc dáng từ trung bình khá trở lên, khung người cân đối và cao ráo.' : 'bạn có vóc người gọn gàng, tầm thước và thanh thoát.')}</p>
-        <p style="margin:0;">Xét sâu hơn về thể chất và khí chất thần thái: Cung Tật Ách (${tatCell.can} ${tatCell.chi}) hóa Lộc (${tatCell.phi[0].star}) nhập <b>${tatLocDest}</b> cho thấy ${ex(['Thiên Di','Phụ Mẫu','Phu Thê','Quan Lộc','Điền Trạch','Huynh Đệ','Mệnh','Phúc Đức'].includes(tatLocDest) ? 'bạn có lộc dưỡng thân, thể trạng đầy đặn, khi bước vào vận thuận lợi rất dễ có da có thịt (tượng phát phúc).' : 'thể trạng của bạn linh hoạt, thích nghi nhanh với môi trường.')} Đồng thời, Tật Ách hóa Quyền (${tatCell.phi[1].star}) nhập <b>${tatQuyenDest}</b> giúp ${ex(['Mệnh','Thiên Di','Phu Thê','Quan Lộc'].includes(tatQuyenDest) ? 'khung xương rắn chắc, tế bào vận động khỏe khoắn và sức đề kháng dẻo dai' : 'cơ thể luôn tiềm ẩn sức bật tốt mỗi khi cần tập trung làm việc cường độ cao')}, kết hợp cùng Tật Ách hóa Kỵ (${tatCell.phi[3].star}) nhập <b>${tatKyDest}</b> nhắc nhở ${ex(['Phu Thê','Quan Lộc','Thiên Di','Phụ Mẫu'].includes(tatKyDest) ? 'khi lao tâm suy nghĩ nhiều cơ thể dễ hao gầy, cần chú trọng giữ nhịp sinh hoạt điều độ' : 'bạn nên duy trì chế độ nghỉ ngơi hợp lý để bảo toàn nguyên khí')}. Đặc biệt, sự hiện diện của Hóa Khoa từ Tật Ách (${tatCell.phi[2].star} nhập <b>${tatKhoaDest}</b>) và từ Mệnh (${menh.khoa.star} nhập <b>${menh.khoa.cung}</b>) đã điểm tô cho diện mạo của bạn ${ex('nét thần thái văn nhã, lịch thiệp và dễ tạo thiện cảm sâu sắc ngay từ lần đầu gặp gỡ.')}</p></div>
+        <div class="lp-card-title">Thể Chất, Vóc Dáng &amp; Thần Thái ${sr('(Thể = Tật Ách | Dụng = Sinh Niên, Mệnh, Thiên Di, Phụ Mẫu)')}</div>
+        <div><p style="margin:0 0 8px 0;">${sr(`Khảo sát hình tướng bề ngoài dựa trên sự xuyến liên giữa cung Tật Ách (Thể) với các cung biểu hiện (Mệnh, Thiên Di, Phụ Mẫu, Phúc Đức), lá số hợp trình được <b>${hdLoc.maxLoc} Lộc</b> ${hitCao.length ? `(đi qua các tinh diệu chủ chiều cao: <b>${hitCao.join(', ')}</b>)` : ''} và <b>${hdKy.maxKy} Kỵ</b> ${hitThap.length ? `(đi qua các tinh diệu chủ sự thon gọn: <b>${hitThap.join(', ')}</b>)` : ''}, cho thấy `)}${po('Tổng hòa giữa thể trạng tự nhiên, nét di truyền gia đình và khí chất biểu lộ bên ngoài cho thấy ')}${ex(hdLoc.maxLoc >= hdKy.maxKy ? 'bạn sở hữu vóc dáng từ trung bình khá trở lên, khung người cân đối và cao ráo.' : 'bạn có vóc người gọn gàng, tầm thước và thanh thoát.')}</p>
+        <p style="margin:0;">${sr(`Xét sâu hơn về thể chất và khí chất thần thái: Cung Tật Ách (${tatCell.can} ${tatCell.chi}) hóa Lộc (${tatCell.phi[0].star}) nhập <b>${tatLocDest}</b> cho thấy `)}${po('Về khả năng hấp thu và dinh dưỡng: ')}${ex(['Thiên Di','Phụ Mẫu','Phu Thê','Quan Lộc','Điền Trạch','Huynh Đệ','Mệnh','Phúc Đức'].includes(tatLocDest) ? 'bạn có lộc dưỡng thân, thể trạng đầy đặn, khi bước vào vận thuận lợi rất dễ có da có thịt (tượng phát phúc).' : 'thể trạng của bạn linh hoạt, thích nghi nhanh với môi trường.')} ${sr(`Đồng thời, Tật Ách hóa Quyền (${tatCell.phi[1].star}) nhập <b>${tatQuyenDest}</b> giúp `)}${po('Về sức bền vận động, bạn có ')}${ex(['Mệnh','Thiên Di','Phu Thê','Quan Lộc'].includes(tatQuyenDest) ? 'khung xương rắn chắc, tế bào vận động khỏe khoắn và sức đề kháng dẻo dai' : 'cơ thể luôn tiềm ẩn sức bật tốt mỗi khi cần tập trung làm việc cường độ cao')}${sr(`, kết hợp cùng Tật Ách hóa Kỵ (${tatCell.phi[3].star}) nhập <b>${tatKyDest}</b> nhắc nhở `)}${po(', đồng thời lưu ý ') }${ex(['Phu Thê','Quan Lộc','Thiên Di','Phụ Mẫu'].includes(tatKyDest) ? 'khi lao tâm suy nghĩ nhiều cơ thể dễ hao gầy, cần chú trọng giữ nhịp sinh hoạt điều độ' : 'bạn nên duy trì chế độ nghỉ ngơi hợp lý để bảo toàn nguyên khí')}. ${sr(`Đặc biệt, sự hiện diện của Hóa Khoa từ Tật Ách (${tatCell.phi[2].star} nhập <b>${tatKhoaDest}</b>) và từ Mệnh (${menh.khoa.star} nhập <b>${menh.khoa.cung}</b>) đã điểm tô cho diện mạo của bạn `)}${po('Tổng thể diện mạo của bạn toát lên ')}${ex('nét thần thái văn nhã, lịch thiệp và dễ tạo thiện cảm sâu sắc ngay từ lần đầu gặp gỡ.')}</p></div>
       </div>
     `;
 
@@ -3177,13 +3198,15 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const hnLoc = XL.xuyenLienLoc(['Phu Thê', 'Điền Trạch', 'Phụ Mẫu'], ['Mệnh', 'Phúc Đức', 'Thiên Di'], true);
     const hnKy = XL.xuyenLienKy(['Phu Thê', 'Điền Trạch', 'Phụ Mẫu'], ['Mệnh', 'Phúc Đức', 'Thiên Di'], true);
     const theCell = cells[idxByKey['Phu Thê']];
+    const ptLocKey = cells[theCell.phi[0].to].cungKey;
+    const ptKyKey = cells[theCell.phi[3].to].cungKey;
 
     const tab5HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">Công thức Hôn Nhân: Thể = Phu Thê, Điền Trạch, Phụ Mẫu | Dụng = Mệnh, Phúc Đức, Thiên Di</div>
-        <div><p style="margin:0 0 8px 0;">Trên phương diện tình duyên và đời sống hôn nhân, mạch Xuyến Liên Lộc giữa nhóm cung Thể (Phu Thê, Điền Trạch, Phụ Mẫu) và nhóm cung Dụng (Mệnh, Phúc Đức, Thiên Di) hội tụ cao nhất <b>${hnLoc.maxLoc} Lộc</b>. Bản thân cung Phu Thê (${theCell.can} ${theCell.chi}) phi Hóa Lộc (${theCell.phi[0].star}) nhập về <b>${cells[theCell.phi[0].to].cungKey}</b> và phi Hóa Kỵ (${theCell.phi[3].star}) nhập về <b>${cells[theCell.phi[3].to].cungKey}</b>; cấu trúc này chỉ rõ rằng ${ex(['Mệnh','Tật Ách','Phúc Đức','Điền Trạch','Tài Bạch','Quan Lộc'].includes(cells[theCell.phi[0].to].cungKey) ? 'Phu Thê phi Lộc nhập về Ngã cung của bạn, chứng tỏ người bạn đời mang lại nhiều may mắn, tình cảm nồng hậu và sự trợ lực thiết thực cho cuộc sống cũng như sự nghiệp của bạn.' : 'Phu Thê phi Lộc hướng ra các cung xã hội, cho thấy người phối ngẫu có tính cách cởi mở, quảng giao và giỏi xây dựng các mối quan hệ bên ngoài.')}</p>
-        <p style="margin:0;">Khi đối chiếu sang mạch Xuyến Liên Kỵ để đo lường độ bền vững và những thử thách trong đời sống lứa đôi, trục hôn nhân hội tụ cao nhất <b>${hnKy.maxKy} Kỵ</b>. ${ex(hnKy.maxKy >= 4 ? 'Vì mạch Kỵ hội tụ từ 4 Kỵ trở lên, đời sống vợ chồng khó tránh khỏi những giai đoạn chịu áp lực từ công việc hoặc gia cảnh; hai bạn cần đặc biệt đề cao sự nhẫn nhịn, lắng nghe và chia sẻ để giữ gìn ngọn lửa hạnh phúc.' : 'Mạch Kỵ nằm trong ngưỡng kiểm soát hài hòa, phản ánh mối lương duyên gắn kết bởi tinh thần trách nhiệm, nghĩa tình sâu nặng và sự đồng cam cộng khổ cùng nhau qua năm tháng.')}</p></div>
-        <div class="lp-grid-2 lp-tech" style="margin-top:6px;">
+        <div class="lp-card-title">Hôn Nhân &amp; Đào Hoa ${sr('(Thể = Phu Thê, Điền Trạch, Phụ Mẫu | Dụng = Mệnh, Phúc Đức, Thiên Di)')}</div>
+        <div><p style="margin:0 0 8px 0;">${sr(`Trên phương diện tình duyên và đời sống hôn nhân, mạch Xuyến Liên Lộc giữa nhóm cung Thể (Phu Thê, Điền Trạch, Phụ Mẫu) và nhóm cung Dụng (Mệnh, Phúc Đức, Thiên Di) hội tụ cao nhất <b>${hnLoc.maxLoc} Lộc</b>. Bản thân cung Phu Thê (${theCell.can} ${theCell.chi}) phi Hóa Lộc (${theCell.phi[0].star}) nhập về <b>${ptLocKey}</b> và phi Hóa Kỵ (${theCell.phi[3].star}) nhập về <b>${ptKyKey}</b>; cấu trúc này chỉ rõ rằng `)}${po('Trên phương diện tình duyên và đời sống hôn nhân, bức tranh gắn kết lứa đôi cho thấy ')}${ex(['Mệnh','Tật Ách','Phúc Đức','Điền Trạch','Tài Bạch','Quan Lộc'].includes(ptLocKey) ? 'người bạn đời mang lại nhiều may mắn, tình cảm nồng hậu và sự trợ lực thiết thực cho cuộc sống cũng như sự nghiệp của bạn.' : 'người phối ngẫu có tính cách cởi mở, quảng giao và giỏi xây dựng các mối quan hệ bên ngoài.')}${po(` Đồng thời điểm cần lưu tâm sẻ chia giữa hai người gắn với lĩnh vực ${MEAN[ptKyKey]}.`)}</p>
+        <p style="margin:0;">${sr(`Khi đối chiếu sang mạch Xuyến Liên Kỵ để đo lường độ bền vững và những thử thách trong đời sống lứa đôi, trục hôn nhân hội tụ cao nhất <b>${hnKy.maxKy} Kỵ</b>. `)}${po('Về độ bền vững và những thử thách trong đời sống vợ chồng: ')}${ex(hnKy.maxKy >= 4 ? 'Áp lực công việc hoặc gia cảnh có lúc đè nặng lên tình cảm; hai bạn cần đặc biệt đề cao sự nhẫn nhịn, lắng nghe và chia sẻ để giữ gìn ngọn lửa hạnh phúc.' : 'Mối lương duyên nằm trong ngưỡng hài hòa, gắn kết bởi tinh thần trách nhiệm, nghĩa tình sâu nặng và sự đồng cam cộng khổ cùng nhau qua năm tháng.')}</p></div>
+        <div class="lp-grid-2 lp-tech vqv-star-row" style="margin-top:6px;">
           <div class="lp-chain"><b>Mạch Lộc Hôn Nhân:</b><br>${hnLoc.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.locCount}A):${a.details.join(' | ')}`).join('<br>')}</div>
           <div class="lp-chain"><b>Mạch Kỵ Hôn Nhân:</b><br>${hnKy.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.kyCount}D):${a.details.join(' | ')}`).join('<br>')}</div>
         </div>
@@ -3199,20 +3222,24 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const quanCell = cells[idxByKey['Quan Lộc']];
     const taiCell = cells[idxByKey['Tài Bạch']];
     const baoCell = cells[idxByKey['Huynh Đệ']];
+    const quanLocK = cells[quanCell.phi[0].to].cungKey;
+    const quanKyK = cells[quanCell.phi[3].to].cungKey;
+    const taiLocK = cells[taiCell.phi[0].to].cungKey;
+    const taiKyK = cells[taiCell.phi[3].to].cungKey;
 
     const tab6HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">1. Thành Tựu Sự Nghiệp & Tài Lộc (Thể = Huynh Đệ [Bào], Quan Lộc, Tài Bạch | Dụng = Mệnh, Phúc, Di)</div>
-        <div><p style="margin:0 0 8px 0;">Theo nguyên lý cốt lõi của Lương Phái, nếu Quan Lộc phản ánh tính chất công việc và Tài Bạch chỉ dòng tiền lưu chuyển, thì cung <b>Huynh Đệ (Bào)</b> chính là cung Sự Nghiệp của Tật Ách kiêm Tài Bạch của Điền Trạch — đóng vai trò là "kho tàng thực lực" quyết định quy mô thành tựu hữu hình của một đời người. Khi xuyến liên tổ hợp Bào – Quan – Tài với Mệnh – Phúc – Di, lá số hội tụ được <b>${snLoc.maxLoc} Lộc</b> và <b>${snKy.maxKy} Kỵ</b>. Cụ thể, cung <b>Quan Lộc (${quanCell.can} ${quanCell.chi})</b> hóa Lộc (${quanCell.phi[0].star}) nhập <b>${cells[quanCell.phi[0].to].cungKey}</b> và hóa Kỵ (${quanCell.phi[3].star}) nhập <b>${cells[quanCell.phi[3].to].cungKey}</b>; cung <b>Tài Bạch (${taiCell.can} ${taiCell.chi})</b> hóa Lộc (${taiCell.phi[0].star}) nhập <b>${cells[taiCell.phi[0].to].cungKey}</b> và hóa Kỵ (${taiCell.phi[3].star}) nhập <b>${cells[taiCell.phi[3].to].cungKey}</b>; đồng thời cung <b>Huynh Đệ (${baoCell.can} ${baoCell.chi})</b> hóa Lộc (${baoCell.phi[0].star}) nhập <b>${cells[baoCell.phi[0].to].cungKey}</b> và hóa Kỵ (${baoCell.phi[3].star}) nhập <b>${cells[baoCell.phi[3].to].cungKey}</b>. ${ex(snLoc.maxLoc >= 3 ? 'Sự giao hội mạnh mẽ của dòng Lộc khẳng định bạn có năng lực kiến tạo sự nghiệp vững chắc, dòng tiền luân chuyển dồi dào và dễ đạt được quy mô thành tựu lớn.' : 'Cấu trúc này cho thấy sự nghiệp và tài chính của bạn phát triển vững vàng nhất khi đi theo con đường chuyên môn thực chất, tích lũy từng bước chắc chắn.')}</p></div>
-        <div class="lp-grid-2 lp-tech" style="margin-top:6px;">
+        <div class="lp-card-title">1. Thành Tựu Sự Nghiệp &amp; Tài Lộc ${sr('(Thể = Huynh Đệ [Bào], Quan Lộc, Tài Bạch | Dụng = Mệnh, Phúc, Di)')}</div>
+        <div><p style="margin:0 0 8px 0;">${sr(`Theo nguyên lý cốt lõi của Lương Phái, nếu Quan Lộc phản ánh tính chất công việc và Tài Bạch chỉ dòng tiền lưu chuyển, thì cung <b>Huynh Đệ (Bào)</b> chính là cung Sự Nghiệp của Tật Ách kiêm Tài Bạch của Điền Trạch — đóng vai trò là "kho tàng thực lực" quyết định quy mô thành tựu hữu hình của một đời người. Khi xuyến liên tổ hợp Bào – Quan – Tài với Mệnh – Phúc – Di, lá số hội tụ được <b>${snLoc.maxLoc} Lộc</b> và <b>${snKy.maxKy} Kỵ</b>. Cụ thể, cung <b>Quan Lộc (${quanCell.can} ${quanCell.chi})</b> hóa Lộc (${quanCell.phi[0].star}) nhập <b>${quanLocK}</b> và hóa Kỵ (${quanCell.phi[3].star}) nhập <b>${quanKyK}</b>; cung <b>Tài Bạch (${taiCell.can} ${taiCell.chi})</b> hóa Lộc (${taiCell.phi[0].star}) nhập <b>${taiLocK}</b> và hóa Kỵ (${taiCell.phi[3].star}) nhập <b>${taiKyK}</b>; đồng thời cung <b>Huynh Đệ (${baoCell.can} ${baoCell.chi})</b> hóa Lộc (${baoCell.phi[0].star}) nhập <b>${cells[baoCell.phi[0].to].cungKey}</b> và hóa Kỵ (${baoCell.phi[3].star}) nhập <b>${cells[baoCell.phi[3].to].cungKey}</b>. `)}${po(`Sự nghiệp và dòng tiền của bạn vận hành theo sự liên kết giữa công việc (mở thuận qua ${MEAN[quanLocK]}, đòi hỏi kiểm soát kỹ ở ${MEAN[quanKyK]}), dòng thu nhập (thuận lợi từ ${MEAN[taiLocK]}, cần giữ kỷ luật chi tiêu ở ${MEAN[taiKyK]}) và nền tảng tích lũy thực lực. `)}${ex(snLoc.maxLoc >= 3 ? 'Sự giao hội mạnh mẽ của dòng lộc khẳng định bạn có năng lực kiến tạo sự nghiệp vững chắc, dòng tiền luân chuyển dồi dào và dễ đạt được quy mô thành tựu lớn.' : 'Cấu trúc này cho thấy sự nghiệp và tài chính của bạn phát triển vững vàng nhất khi đi theo con đường chuyên môn thực chất, tích lũy từng bước chắc chắn.')}</p></div>
+        <div class="lp-grid-2 lp-tech vqv-star-row" style="margin-top:6px;">
           <div class="lp-chain"><b>Mạch Lộc Sự Nghiệp - Tài:</b><br>${snLoc.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.locCount}A):${a.details.join(' | ')}`).join('<br>')}</div>
           <div class="lp-chain"><b>Mạch Kỵ Sự Nghiệp - Tài:</b><br>${snKy.axisStats.slice(0,2).map(a => `Trục ${a.axisTitle} (${a.kyCount}D):${a.details.join(' | ')}`).join('<br>')}</div>
         </div>
       </div>
 
       <div class="lp-card khoa-card">
-        <div class="lp-card-title">2. Luận Bằng Cấp Học Vị & Uy Tín (Thể = Phụ Mẫu | Dụng = Mệnh, Phúc Đức, Thiên Di)</div>
-        <div><p style="margin:0;">Khảo sát cung Phụ Mẫu (cung Văn Thư, Quang Minh chủ về học vấn, bằng cấp và uy tín xã hội), mạch xuyến liên hội tụ được <b>${hvLoc.maxLoc} Lộc</b> và <b>${hvKy.maxKy} Kỵ</b>. ${ex(hvLoc.maxLoc >= 2 ? 'Bạn là người có duyên sâu dày với con đường học vấn, thi cử bằng cấp thuận lợi, đồng thời trong quá trình phát triển sự nghiệp thường nhận được sự dìu dắt, nâng đỡ đắc lực từ các bậc trưởng bối và cấp trên.' : 'Con đường tri thức của bạn thiên về sự khổ luyện thực tiễn và nghiên cứu chuyên sâu; chính sự tự lực cánh sinh và kiến thức thực chất sẽ tạo dựng nên uy tín vững chắc cho bạn.')}</p></div>
+        <div class="lp-card-title">2. Luận Bằng Cấp Học Vị &amp; Uy Tín ${sr('(Thể = Phụ Mẫu | Dụng = Mệnh, Phúc Đức, Thiên Di)')}</div>
+        <div><p style="margin:0;">${sr(`Khảo sát cung Phụ Mẫu (cung Văn Thư, Quang Minh chủ về học vấn, bằng cấp và uy tín xã hội), mạch xuyến liên hội tụ được <b>${hvLoc.maxLoc} Lộc</b> và <b>${hvKy.maxKy} Kỵ</b>. `)}${po('Về con đường học vấn, bằng cấp và sự nâng đỡ từ cấp trên/trưởng bối: ')}${ex(hvLoc.maxLoc >= 2 ? 'Bạn là người có duyên sâu dày với con đường học vấn, thi cử bằng cấp thuận lợi, đồng thời trong quá trình phát triển sự nghiệp thường nhận được sự dìu dắt, nâng đỡ đắc lực từ các bậc trưởng bối và cấp trên.' : 'Con đường tri thức của bạn thiên về sự khổ luyện thực tiễn và nghiên cứu chuyên sâu; chính sự tự lực cánh sinh và kiến thức thực chất sẽ tạo dựng nên uy tín vững chắc cho bạn.')}</p></div>
       </div>
     `;
 
@@ -3271,38 +3298,38 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       }
     });
 
-    // Nếu lá số rất nhẹ Kỵ mà chưa có sao nào vượt 60%, lấy duy nhất sao Kỵ cốt lõi của Tật Ách nếu đạt ngưỡng tiệm cận và tính lại chuẩn xác
     highProbItems.sort((a, b) => b.prob - a.prob);
 
     let skEssayHTML = '';
     if (highProbItems.length > 0) {
       const itemsProse = `<div class="lp-benh-list">` + highProbItems.map((item, i) =>
-        `<div class="lp-benh-item">${i + 1}. Sao <b>${item.info.name}</b> (xác suất biểu hiện khoảng <b>${item.prob}%</b>) cảnh báo cơ thể cần đặc biệt chăm sóc ${ex(item.info.desc)}.</div>`
+        `<div class="lp-benh-item">${i + 1}. ${sr(`Sao <b>${item.info.name}</b> (xác suất biểu hiện khoảng <b>${item.prob}%</b>) cảnh báo `)}${po(`<b>Nhóm cơ quan cần lưu ý trọng điểm (mức ${item.prob}%):</b> `)}cơ thể cần đặc biệt chăm sóc ${ex(item.info.desc)}.</div>`
       ).join('') + `</div>`;
 
       skEssayHTML = `
         <div class="lp-essay-box">
-          <div class="lp-essay-title">🩺 Phân Tích Trọng Điểm Các Nguy Cơ Bệnh Lý Xác Suất Cao (>60%)</div>
-          <p>Dựa trên thuật toán Xuyến Liên Kỵ giữa cung Thể (Tật Ách) và các cung Dụng (Mệnh, Phúc Đức, Thiên Di, Huynh Đệ, Tử Tức), hệ thống đã sàng lọc và loại bỏ hoàn toàn các yếu tố nhiễu thứ yếu, chỉ giữ lại những tinh diệu Hóa Kỵ có xác suất ứng nghiệm vượt ngưỡng <b>60%</b> trên cơ địa của bạn. Cụ thể, với cường độ hội tụ đạt mức <b>${skKy.maxKy} Kỵ</b> trên trục trọng tâm, mạch khí huyết của bạn chịu sự chi phối rõ nét nhất từ các tinh diệu sau:</p>
+          <div class="lp-essay-title">🩺 Phân Tích Trọng Điểm Các Nguy Cơ Bệnh Lý Đáng Chú Ý ${sr('(&gt;60%)')}</div>
+          <p>${sr(`Dựa trên thuật toán Xuyến Liên Kỵ giữa cung Thể (Tật Ách) và các cung Dụng (Mệnh, Phúc Đức, Thiên Di, Huynh Đệ, Tử Tức), hệ thống đã sàng lọc và loại bỏ hoàn toàn các yếu tố nhiễu thứ yếu, chỉ giữ lại những tinh diệu Hóa Kỵ có xác suất ứng nghiệm vượt ngưỡng <b>60%</b> trên cơ địa của bạn. Cụ thể, với cường độ hội tụ đạt mức <b>${skKy.maxKy} Kỵ</b> trên trục trọng tâm, mạch khí huyết của bạn chịu sự chi phối rõ nét nhất từ các tinh diệu sau:`)}${po('Hệ thống đã sàng lọc các yếu tố thứ yếu, chỉ giữ lại những nhóm cơ quan nhạy cảm nhất trên cơ địa của bạn để bạn chủ động chăm sóc:')}</p>
           ${itemsProse}
-          <p>Theo nguyên lý dưỡng sinh của Phi Tinh Lương Phái, những vị trí tinh diệu hội Kỵ nêu trên chính là "điểm nhạy cảm" bẩm sinh của cơ thể mỗi khi bạn làm việc quá sức, thức khuya hoặc chịu áp lực tinh thần kéo dài. Việc chủ động tầm soát định kỳ đúng các hệ cơ quan này, kết hợp cùng chế độ vận động thể chất đều đặn và giữ tâm thái an hòa sẽ giúp bạn hóa giải phần lớn nguy cơ tiềm ẩn và duy trì nguồn sinh lực bền bỉ.</p>
+          <p>${sr('Theo nguyên lý dưỡng sinh của Phi Tinh Lương Phái, những vị trí tinh diệu hội Kỵ nêu trên chính là "điểm nhạy cảm" bẩm sinh của cơ thể mỗi khi bạn làm việc quá sức, thức khuya hoặc chịu áp lực tinh thần kéo dài. ') }${po('Đây là những vùng nhạy cảm dễ lên tiếng mỗi khi bạn làm việc quá sức, thức khuya hoặc chịu áp lực tinh thần kéo dài. ')}Việc chủ động tầm soát định kỳ đúng các hệ cơ quan này, kết hợp cùng chế độ vận động thể chất đều đặn và giữ tâm thái an hòa sẽ giúp bạn hóa giải phần lớn nguy cơ tiềm ẩn và duy trì nguồn sinh lực bền bỉ.</p>
         </div>
       `;
     } else {
+      const tatDefDesc = (BENH_LY_SAO[cells[tatIdx].phi[3].star] || {}).desc || 'thể lực tổng quát';
       skEssayHTML = `
         <div class="lp-essay-box">
-          <div class="lp-essay-title">🩺 Đánh Giá Tổng Quan Nền Tảng Thể Chất & Sức Khỏe</div>
-          <p>Qua quá trình phân tích Xuyến Liên Kỵ trên trục Sức Khỏe (Tật Ách – Mệnh – Phúc – Di – Bào – Tử), nền tảng thể chất của bạn khá quân bình, không xuất hiện tinh diệu Hóa Kỵ nào tích tụ áp lực vượt ngưỡng nguy cơ 60%. Bạn chỉ cần duy trì lối sống điều độ, chú ý lắng nghe cơ thể qua sao <b>${cells[tatIdx].phi[3].star}</b> và khám sức khỏe định kỳ hàng năm là hoàn toàn yên tâm tận hưởng cuộc sống khỏe mạnh.</p>
+          <div class="lp-essay-title">🩺 Đánh Giá Tổng Quan Nền Tảng Thể Chất &amp; Sức Khỏe</div>
+          <p>${sr('Qua quá trình phân tích Xuyến Liên Kỵ trên trục Sức Khỏe (Tật Ách – Mệnh – Phúc – Di – Bào – Tử), nền tảng thể chất của bạn khá quân bình, không xuất hiện tinh diệu Hóa Kỵ nào tích tụ áp lực vượt ngưỡng nguy cơ 60%. ') }${po('Nền tảng thể chất của bạn khá quân bình, không có nhóm cơ quan nào tích tụ áp lực vượt ngưỡng cảnh báo cao. ')}Bạn chỉ cần duy trì lối sống điều độ, chú ý lắng nghe cơ thể ${sr(`qua sao <b>${cells[tatIdx].phi[3].star}</b>`)}${po(`ở vùng ${tatDefDesc}`)} và khám sức khỏe định kỳ hàng năm là hoàn toàn yên tâm tận hưởng cuộc sống khỏe mạnh.</p>
         </div>
       `;
     }
 
     const tab7HTML = `
       <div class="lp-card ky-card">
-        <div class="lp-card-title">Công thức Sức Khỏe: Thể = Tật Ách | Dụng = Mệnh, Phúc Đức, Thiên Di, Huynh Đệ (Bào), Tử Tức & Niên Kỵ</div>
+        <div class="lp-card-title">Sức Khỏe &amp; Cơ Chế Phòng Ngừa ${sr('(Thể = Tật Ách | Dụng = Mệnh, Phúc, Di, Bào, Tử &amp; Niên Kỵ)')}</div>
         ${skEssayHTML}
-        <div class="lp-dim" style="margin-top:8px;">Lưu ý: Nội dung phân tích cơ địa theo Tử Vi Đẩu Số chỉ mang tính chất tham khảo dưỡng sinh, không thay thế cho các chẩn đoán y khoa chuyên ngành.</div>
-        <div class="lp-chain lp-tech">
+        <div class="lp-dim" style="margin-top:8px;">Lưu ý: Nội dung phân tích cơ địa chỉ mang tính chất tham khảo dưỡng sinh, không thay thế cho các chẩn đoán y khoa chuyên ngành.</div>
+        <div class="lp-chain lp-tech vqv-star-row">
           <b>Chi tiết đường đi Kỵ Sức Khỏe:</b><br>
           ${skKy.axisStats.slice(0,3).map(a => `Trục ${a.axisTitle} (${a.kyCount}D):${a.details.join(' | ')}`).join('<br>')}
         </div>
@@ -3324,9 +3351,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const hasNienMenhLoc = (c.idx === nien.loc.cell) || (c.idx === menh.loc.cell);
 
       if (hasNienMenhKy) {
-        hungHuong.push(`<li><b>Phương ${hName}:</b> Tọa Niên Kỵ / Mệnh Kỵ / Tự hóa Kỵ ➔ ${ex('Thuộc khí Âm tĩnh, <b>không nên</b> mở cửa chính hoặc lập hướng nhìn về đây; phù hợp làm phòng ngủ, kho tàng, nơi tĩnh dưỡng.')}</li>`);
+        hungHuong.push(`<li>${sr(`<b>Phương ${hName}:</b> Tọa Niên Kỵ / Mệnh Kỵ / Tự hóa Kỵ ➔ `)}${po(`<b>Hướng ${HUONG_CHI[c.chi]}:</b> thuộc khí tĩnh lặng ➔ `)}${ex('Thuộc khí Âm tĩnh, <b>không nên</b> mở cửa chính hoặc lập hướng nhìn về đây; phù hợp làm phòng ngủ, kho tàng, nơi tĩnh dưỡng.')}</li>`);
       } else if (hasNienMenhLoc) {
-        catHuong.push(`<li><b>Phương ${hName}:</b> Tọa Niên Lộc / Mệnh Lộc ➔ ${ex('<b>Đại cát để Lập Hướng, mở cửa chính, đón nạp khí (Minh đường, phòng khách)</b>.')}</li>`);
+        catHuong.push(`<li>${sr(`<b>Phương ${hName}:</b> Tọa Niên Lộc / Mệnh Lộc ➔ `)}${po(`<b>Hướng ${HUONG_CHI[c.chi]}:</b> phương vị sinh khí ➔ `)}${ex('<b>Đại cát để Lập Hướng, mở cửa chính, đón nạp khí (Minh đường, phòng khách)</b>.')}</li>`);
       } else {
         const locTo = cells[c.phi[0].to].cungKey;
         const quyenTo = cells[c.phi[1].to].cungKey;
@@ -3334,24 +3361,24 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         const tamPhuongTot = ['Mệnh','Tài Bạch','Quan Lộc','Phúc Đức','Thiên Di','Phu Thê','Điền Trạch','Tật Ách','Huynh Đệ'];
         const xugMenhDien = ['Mệnh','Tài Bạch','Quan Lộc','Điền Trạch','Tật Ách','Huynh Đệ'].includes(kyOpp);
         if ((tamPhuongTot.includes(locTo) || tamPhuongTot.includes(quyenTo)) && !xugMenhDien) {
-          catHuong.push(`<li><b>Phương ${hName}:</b> Phi Lộc/Quyền sinh vượng cho bản mệnh và không xung phá Mệnh/Điền ➔ ${ex('<b>Cát phương</b> có thể dùng lập hướng hoặc đặt phòng khách, bàn làm việc.')}</li>`);
+          catHuong.push(`<li>${sr(`<b>Phương ${hName}:</b> Phi Lộc/Quyền sinh vượng cho bản mệnh và không xung phá Mệnh/Điền ➔ `)}${po(`<b>Hướng ${HUONG_CHI[c.chi]}:</b> phương vị vượng khí ➔ `)}${ex('<b>Cát phương</b> có thể dùng lập hướng hoặc đặt phòng khách, bàn làm việc.')}</li>`);
         }
       }
     });
 
     const tab8HTML = `
       <div class="lp-card">
-        <div class="lp-card-title">Nguyên Tắc Phong Thủy Dương Trạch Lương Phái: "Tọa Âm (Khoa Kỵ) – Hướng Dương (Lộc Quyền)"</div>
-        <div><p style="margin:0;">Phong thủy Dương Trạch trong hệ thống Phi Tinh Lương Phái vận hành dựa trên sự cân bằng tuyệt đối giữa Âm và Dương của không gian sống. Những khu vực thuộc Dương như đường dẫn vào nhà, cổng chính, sân trước và phòng khách cần được bố trí tại các phương vị có <b>Hóa Lộc, Hóa Quyền</b> với không gian thoáng đãng, ngập tràn ánh sáng để kích hoạt vượng khí. Ngược lại, những khu vực thuộc Âm như phòng ngủ, thư phòng, kho lưu trữ tài sản hay không gian thờ tự lại cần sự tĩnh tại của phương vị <b>Hóa Khoa, Hóa Kỵ</b> để tụ khí và dưỡng thần.</p></div>
+        <div class="lp-card-title">Phong Thủy Nhà Ở &amp; Bố Trí Không Gian ${sr('(Nguyên Tắc Lương Phái: "Tọa Âm Khoa Kỵ – Hướng Dương Lộc Quyền")')}</div>
+        <div><p style="margin:0;">${sr('Phong thủy Dương Trạch trong hệ thống Phi Tinh Lương Phái vận hành dựa trên sự cân bằng tuyệt đối giữa Âm và Dương của không gian sống. Những khu vực thuộc Dương như đường dẫn vào nhà, cổng chính, sân trước và phòng khách cần được bố trí tại các phương vị có <b>Hóa Lộc, Hóa Quyền</b> với không gian thoáng đãng, ngập tràn ánh sáng để kích hoạt vượng khí. Ngược lại, những khu vực thuộc Âm như phòng ngủ, thư phòng, kho lưu trữ tài sản hay không gian thờ tự lại cần sự tĩnh tại của phương vị <b>Hóa Khoa, Hóa Kỵ</b> để tụ khí và dưỡng thần.')}${po('Nguyên tắc bố trí không gian sống hài hòa giữa khu vực năng động và khu vực tĩnh tại: cổng chính, sân trước, phòng khách hay bàn làm việc nên hướng về các phương vị sinh khí để đón ánh sáng và giao lưu; ngược lại phòng ngủ, phòng thờ, kho cất giữ nên đặt ở phương vị tĩnh để tụ khí và dưỡng thần.')}</p></div>
       </div>
       <div class="lp-grid-2">
         <div class="lp-card">
           <div class="lp-card-title">🟢 Các Phương Vị Cát Lợi (Lập Hướng / Mở Cửa / Phòng Khách)</div>
-          <ul style="margin:4px 0; padding-left:18px;">${catHuong.join('')}</ul>
+          <ul style="margin:4px 0; padding-left:18px;">${catHuong.length ? catHuong.join('') : '<li>Đang tổng hợp phương vị cát lợi theo lá số.</li>'}</ul>
         </div>
         <div class="lp-card ky-card">
           <div class="lp-card-title">🔻 Các Phương Vị Cần Tĩnh Tàng (Tránh Lập Hướng / Nên Làm Phòng Ngủ, Kho)</div>
-          <ul style="margin:4px 0; padding-left:18px;">${hungHuong.join('')}</ul>
+          <ul style="margin:4px 0; padding-left:18px;">${hungHuong.length ? hungHuong.join('') : '<li>Không có phương vị xung kỵ đặc biệt, bố trí không gian thoáng sạch cân bằng.</li>'}</ul>
         </div>
       </div>
     `;
@@ -3513,11 +3540,89 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     { key: 'hanvan', label: '9. Tính Hạn: Đại Vận – Lưu Niên – Lưu Nguyệt' }
   ];
 
+  const LP_STAR_GLOSSARY = {
+    'Tử Vi': 'Chính tinh chủ lãnh đạo, tầm nhìn bao quát và khả năng điều phối.',
+    'Thiên Cơ': 'Chính tinh chủ tư duy phân tích, chiến lược, linh hoạt xoay chuyển.',
+    'Thái Dương': 'Chính tinh chủ công khai, danh tiếng, sự cống hiến và tầm ảnh hưởng.',
+    'Vũ Khúc': 'Chính tinh chủ tài chính thực tế, kỷ luật, quyết đoán và tài năng chuyên môn.',
+    'Thiên Đồng': 'Chính tinh chủ phúc khí, hòa nhã, thích nghi và hưởng thụ tinh thần.',
+    'Liêm Trinh': 'Chính tinh chủ nguyên tắc, trách nhiệm, chiều sâu cảm xúc và sức hút.',
+    'Thiên Phủ': 'Chính tinh chủ kho tàng, tích lũy bền vững, sự che chở và ổn định.',
+    'Thái Âm': 'Chính tinh chủ tài sản ngầm, sự tinh tế, chăm sóc và bất động sản.',
+    'Tham Lang': 'Chính tinh chủ khát vọng, giao tiếp đa dạng, sáng tạo và cơ duyên xã hội.',
+    'Cự Môn': 'Chính tinh chủ ngôn ngữ, phản biện, nghiên cứu sâu và kiểm tra chi tiết.',
+    'Thiên Tướng': 'Chính tinh chủ chữ tín, văn thư, công bằng và vai trò hỗ trợ đắc lực.',
+    'Thiên Lương': 'Chính tinh chủ che chở, nguyên tắc đạo đức, y dược – giáo dục và giải ách.',
+    'Thất Sát': 'Chính tinh chủ bản lĩnh tiên phong, dứt khoát và vượt thử thách lớn.',
+    'Phá Quân': 'Chính tinh chủ đột phá, cải cách, dỡ cũ xây mới và xoay chuyển cục diện.',
+    'Văn Xương': 'Bàng tinh chủ văn bằng, học thuật, tư duy logic và giấy tờ chuẩn mực.',
+    'Văn Khúc': 'Bàng tinh chủ tài hoa biểu đạt, sự khéo léo, nghệ thuật và cảm xúc tinh tế.',
+    'Tả Phụ': 'Bàng tinh chủ người đồng hành, trợ lực bên ngoài và khả năng phối hợp nhóm.',
+    'Hữu Bật': 'Bàng tinh chủ cộng sự thầm lặng, sự linh hoạt ứng biến và hỗ trợ nội bộ.',
+    'Hóa Lộc': 'Tứ Hóa chủ duyên thuận, nguồn thu tài lộc, sự cởi mở và cơ hội khởi phát.',
+    'Hóa Quyền': 'Tứ Hóa chủ ý chí quyết đoán, năng lực làm chủ, thực quyền và bứt phá.',
+    'Hóa Khoa': 'Tứ Hóa chủ uy tín, học thức, sự ôn hòa văn nhã và quý nhân hóa giải.',
+    'Hóa Kỵ': 'Tứ Hóa chủ tâm huyết chuyên sâu, trách nhiệm, áp lực và điểm chốt kết quả.',
+    'Niên Lộc': 'Nguồn phúc lộc và cơ hội thuận lợi bẩm sinh theo Thiên Can năm sinh.',
+    'Niên Quyền': 'Bản lĩnh tự chủ và nghị lực vươn lên bẩm sinh theo Thiên Can năm sinh.',
+    'Niên Khoa': 'Nét điềm đạm, chữ tín và duyên quý nhân bẩm sinh theo Thiên Can năm sinh.',
+    'Niên Kỵ': 'Trách nhiệm lớn và bài học cần giữ kỷ luật theo Thiên Can năm sinh.',
+    'Tự Hóa': 'Trạng thái sao tự kích hoạt ngay tại cung gốc, dễ bộc lộ nhanh hoặc tự biến đổi.',
+    'Hướng Tâm': 'Năng lượng từ cung đối diện hút dồn về bản cung để tụ lại bên trong.'
+  };
+
+  function buildLpFallbackGlossaryHtml(rawHtml) {
+    const plain = String(rawHtml || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const found = [];
+    Object.keys(LP_STAR_GLOSSARY).forEach(st => {
+      if (plain.indexOf(st) !== -1 && found.length < 8) {
+        found.push(
+          `<div class="vqv-star-glossary-item">` +
+            `<div class="vqv-star-glossary-name"><b>${escapeHtml(st)}</b><span class="vqv-star-glossary-tag">Lương Phái</span></div>` +
+            `<div class="vqv-star-glossary-desc">${escapeHtml(LP_STAR_GLOSSARY[st])}</div>` +
+          `</div>`
+        );
+      }
+    });
+    if (!found.length) {
+      ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'].forEach(st => {
+        found.push(
+          `<div class="vqv-star-glossary-item">` +
+            `<div class="vqv-star-glossary-name"><b>${escapeHtml(st)}</b><span class="vqv-star-glossary-tag">Tứ Hóa</span></div>` +
+            `<div class="vqv-star-glossary-desc">${escapeHtml(LP_STAR_GLOSSARY[st])}</div>` +
+          `</div>`
+        );
+      });
+    }
+    return `<div class="vqv-star-row"><div class="vqv-star-glossary-card" data-vqv-star-glossary="1"><div class="vqv-star-glossary-head"><span>🌟 Giải nghĩa các sao &amp; Tứ Hóa xuất hiện trong phần này</span><span class="vqv-star-glossary-count">${found.length} sao</span></div><div class="vqv-star-glossary-grid">${found.join('')}</div></div></div>`;
+  }
+
+  function renderLpGlossaryHtml(tabHtml) {
+    if (window.VQV && typeof window.VQV.buildStarGlossaryBox === 'function') {
+      try {
+        const res = window.VQV.buildStarGlossaryBox(tabHtml, {
+          title: '🌟 Giải nghĩa các sao & Tứ Hóa nổi bật trong mục đang xem'
+        });
+        if (typeof res === 'string' && res.trim()) return res;
+      } catch (e) {}
+    }
+    return buildLpFallbackGlossaryHtml(tabHtml);
+  }
+
+  function isStarsReadModeActive() {
+    if (window.VQV && typeof window.VQV.getReadMode === 'function') {
+      return window.VQV.getReadMode() === 'stars';
+    }
+    return !!(document.body && document.body.classList.contains('vqv-mode-stars'));
+  }
+
   function renderActiveTab() {
     const container = document.getElementById('lp-content');
     if (!container) return;
+    const bodyHtml = currentReports[activeTab] || '<div class="lp-dim">Đang cập nhật dữ liệu lá số cho mục này...</div>';
+    const glossaryHtml = renderLpGlossaryHtml(bodyHtml);
     const footerHtml = `<div class="vqv-luan-footer-menu"><span class="vqv-footer-label">📖 Chuyển mục luận:</span><div class="vqv-footer-tabs">${LP_TABS.map(t => `<button type="button" class="vqv-footer-tab-btn${t.key === activeTab ? ' active' : ''}" data-tab="${t.key}">${t.label}</button>`).join('')}</div></div>`;
-    container.innerHTML = `<div class="lp-section">${currentReports[activeTab] || 'Đang cập nhật...'}</div>${footerHtml}`;
+    container.innerHTML = `<div class="lp-section">${bodyHtml}${glossaryHtml}</div>${footerHtml}`;
   }
 
   function applyTechState() {
@@ -3525,6 +3630,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const btn = document.getElementById('lp-tech-btn');
     if (panel) panel.classList.toggle('show-tech', showTech);
     if (btn) btn.textContent = `🔬 Chi tiết kỹ thuật luận: ${showTech ? 'BẬT' : 'TẮT'}`;
+  }
+
+  function syncReadModeToTech(mode) {
+    const nextShow = (mode === 'stars') || (!mode && isStarsReadModeActive());
+    showTech = nextShow;
+    applyTechState();
   }
 
   let lpLastSig = '';
@@ -3551,6 +3662,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
   function boot() {
     initLuongPhaiUI();
+    showTech = isStarsReadModeActive();
+    applyTechState();
+
     document.querySelectorAll('#lp-tabs .lp-tab').forEach(btn => {
       btn.onclick = function() {
         activeTab = this.dataset.tab;
@@ -3565,7 +3679,30 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       techBtn.onclick = function() {
         showTech = !showTech;
         applyTechState();
+        // Đồng bộ hai chiều với #vqv-readmode-bar của vqv_shared.js
+        const targetMode = showTech ? 'stars' : 'plain';
+        if (window.VQV && typeof window.VQV.setReadMode === 'function') {
+          window.VQV.setReadMode(targetMode);
+        } else if (document.body) {
+          document.body.classList.toggle('vqv-mode-stars', showTech);
+          try {
+            document.dispatchEvent(new CustomEvent('vqv:readmodechange', { detail: { mode: targetMode } }));
+          } catch (err) {}
+        }
       };
+    }
+
+    if (!window._lp_readmode_wired) {
+      window._lp_readmode_wired = true;
+      const onReadModeChange = function(e) {
+        const mode = (e && e.detail && e.detail.mode) ? e.detail.mode : (isStarsReadModeActive() ? 'stars' : 'plain');
+        syncReadModeToTech(mode);
+        if (mode === 'stars') {
+          const sec = document.querySelector('#lp-content .lp-section');
+          if (sec && !sec.querySelector('.vqv-star-glossary-card')) renderActiveTab();
+        }
+      };
+      document.addEventListener('vqv:readmodechange', onReadModeChange);
     }
 
     const contentEl = document.getElementById('lp-content');

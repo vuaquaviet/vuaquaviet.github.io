@@ -27,7 +27,7 @@
 <noscript><link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet"></noscript>
 <link href="https://raw.githack.com/mrtodesigner/2022/main/blog2020.css" rel="stylesheet">
 <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-<link href="/style.css?v=20261216_hp1" rel="stylesheet">
+<link href="/style.css?v=20261216_tc2" rel="stylesheet">
 <style>
 .tv-hero{background:linear-gradient(135deg,#5D3800 0%,#A67520 60%,#C9922E 100%);color:#fff;border-radius:12px;padding:30px 30px 26px;margin:0 0 18px;border-bottom:5px solid #E5B84D;position:relative;overflow:hidden}
 .tv-hero:after, .tv-hero::after { display: none !important; content: none !important; }
@@ -245,7 +245,6 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-palace-readmod
             <a href="/huu-duyen">Hữu Duyên</a>
             <a href="/phu-tu-vi">Phú Tử Vi</a>
             <a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a>
-            <a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a>
             <a href="/blog">Blog/Bài Viết Hay</a>
             <a href="/bi-kip-tu-vi">Nội Công Nam Bắc Phái</a>
             <a href="/kien-thuc-mat-truyen">Nội Công Tử Vi</a>
@@ -12636,10 +12635,10 @@ paint();
 <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
 <script src="/js/tu_vi_cu_tu.js?v=20261214_npm3" onerror="this.onerror=null;this.src='js/tu_vi_cu_tu.js?v=20261214_npm3';" defer></script>
 <script src="/js/xem_nhanh_van_han.js?v=20261214_npm3" onerror="this.onerror=null;this.src='js/xem_nhanh_van_han.js?v=20261214_npm3';" defer></script>
-<script src="/js/tong_luan_kienthuc.js?v=20261216_hp1" onerror="this.onerror=null;this.src='js/tong_luan_kienthuc.js?v=20261216_hp1';" defer></script>
+<script src="/js/tong_luan_kienthuc.js?v=20261216_tc2" onerror="this.onerror=null;this.src='js/tong_luan_kienthuc.js?v=20261216_tc2';" defer></script>
 <script src="/js/star_interactions.js?v=20261211_3p" onerror="this.onerror=null;this.src='js/star_interactions.js?v=20261211_3p';" defer></script>
 <script src="/js/tu_dien_widget.js?v=20261205_r8" onerror="this.onerror=null;this.src='js/tu_dien_widget.js?v=20261205_r8';" defer></script>
-<script src="/js/pa5_palace_pro.js?v=20261216_hp1" onerror="this.onerror=null;this.src='js/pa5_palace_pro.js?v=20261216_hp1';"></script>
+<script src="/js/pa5_palace_pro.js?v=20261216_hp2" onerror="this.onerror=null;this.src='js/pa5_palace_pro.js?v=20261216_hp2';"></script>
 <script>
 // Unified Cross-Page Birth Chart & Profile Sync (delegated to vqv_shared.js)
 (function() {
@@ -17195,7 +17194,6 @@ paint();
       var fbRisk = buildRuleComboBullet(R, c, rich, global, sig, meta);
       var fbAct = buildRiskActionBullet(R, c, meta, pct, rich, yrEval, pEval, yearNum, sig);
       coreBullets = [
-        buildMainStarBullet(R, ev, meta, c, rich, sig),
         makeBullet(isPlainMode ? 'Lưu ý & Hướng đi thực tế' : 'Thử thách cần phòng & Hành động', cleanSentence(((fbRisk ? fbRisk.text : '') + ' ' + (fbAct ? fbAct.text : '')).trim()))
       ].filter(Boolean);
 
@@ -17906,26 +17904,83 @@ paint();
         btHtmlInner +
       '</article>';
 
+    /* Render cot moc Dai van & Tieu han Tinh cam theo nhom Tot (> 65%) / Xau (< 45%) */
+    var tcDvHtml = (Array.isArray(tm.keyDaiVanItems) && tm.keyDaiVanItems.length)
+      ? tm.keyDaiVanItems.map(function (it) {
+          var isGood = it && it.tone === 'good';
+          // Luôn hiển thị chính Độ số % (scorePct) cho cả Tốt (> 65%) và Xấu (< 45%) để khớp thang đo
+          var pct = (it && it.scorePct != null) ? it.scorePct : null;
+          var pillTxt = isGood
+            ? ('🌟 Tốt' + (pct != null ? (' · ' + pct + '%') : ''))
+            : ('⚠️ Xấu' + (pct != null ? (' · ' + pct + '%') : ''));
+          var pillHtml = '<span class="pa5-tc-pill ' + (isGood ? 'is-good' : 'is-warn') + '">' + esc(pillTxt) + '</span>';
+          var dvLabel = (it && it.yStart && it.yEnd)
+            ? ('Năm ' + it.yStart + '–' + it.yEnd + (it.hang ? (' (' + it.hang + ' tuổi)') : '') + (it.cungKey ? (' · Cung ' + it.cungKey) : ''))
+            : stripLegacyWeightsAndNoise((it && it.label) || '');
+          var dvReason = stripLegacyWeightsAndNoise((it && it.reason) || '');
+          return '<li>' + pillHtml + (dvLabel ? ('<b>' + esc(dvLabel) + ':</b> ') : '') + esc(dvReason) + '</li>';
+        }).join('')
+      : (tm.keyDaiVan || []).map(function (x) { return '<li><b>Đại vận lưu ý:</b> ' + esc(stripLegacyWeightsAndNoise(x)) + '</li>'; }).join('');
+
+    var tcThHtml = (Array.isArray(tm.keyTieuHanItems) && tm.keyTieuHanItems.length)
+      ? tm.keyTieuHanItems.map(function (it) {
+          var isGood = it && it.tone === 'good';
+          // Dùng trực tiếp scorePct cho cả nhóm Tốt (> 65%) và Xấu (< 45%)
+          var pct = (it && it.scorePct != null) ? it.scorePct : null;
+          var pillTxt = isGood
+            ? ('🌟 Tốt' + (pct != null ? (' · ' + pct + '%') : ''))
+            : ('⚠️ Xấu' + (pct != null ? (' · ' + pct + '%') : ''));
+          var pillHtml = '<span class="pa5-tc-pill ' + (isGood ? 'is-good' : 'is-warn') + '">' + esc(pillTxt) + '</span>';
+          var rawDv = String((it && it.dvRange) || '').replace(/^\[|\]$/g, '').trim();
+          var dvTagText = rawDv ? (rawDv.indexOf('ĐV') === 0 ? ('[' + rawDv + ']') : ('[ĐV ' + rawDv + ']')) : '';
+          var dvTagHtml = dvTagText ? ('<span class="pa5-tc-dv-tag">' + esc(dvTagText) + '</span>') : '';
+          var rawTxt = stripLegacyWeightsAndNoise((it && it.text) || '')
+            .replace(/\s*\[ĐV\s*[^\]]+\]/g, '')
+            .replace(/\s*\((?:Độ số|Rủi ro)\s*\d+%\)\s*$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          // Gọn gàng không lặp % thừa khi mục chỉ có 1 năm trùng % với pill
+          if (pct != null && it && Array.isArray(it.years) && it.years.length === 1) {
+            rawTxt = rawTxt.replace(new RegExp('(\\d+\\s*tuổi)\\s*·\\s*' + pct + '%', 'g'), '$1');
+          }
+          var bodyHtml = '';
+          if (rawTxt) {
+            var idxCol = rawTxt.indexOf(':');
+            var idxDash = rawTxt.indexOf(' — ');
+            if (idxCol > 0 && idxCol < 180) {
+              bodyHtml = '<b>' + esc(rawTxt.slice(0, idxCol + 1)) + '</b> ' + esc(rawTxt.slice(idxCol + 1).trim());
+            } else if (idxDash > 0 && idxDash < 180) {
+              bodyHtml = '<b>' + esc(rawTxt.slice(0, idxDash).trim() + ':') + '</b> ' + esc(rawTxt.slice(idxDash + 3).trim());
+            } else {
+              bodyHtml = esc(rawTxt);
+            }
+          } else {
+            var thYr = (it && Array.isArray(it.years) && it.years.length)
+              ? it.years.map(function (y) { return y && y.year ? ('Năm ' + y.year + (y.age ? (' (' + y.age + ' tuổi)') : '')) : String(y || ''); }).join(', ')
+              : ((it && it.label) || '');
+            var thRs = stripLegacyWeightsAndNoise((it && it.reason) || '');
+            bodyHtml = (thYr ? ('<b>' + esc(thYr) + ':</b> ') : '') + esc(thRs);
+          }
+          return '<li>' + pillHtml + dvTagHtml + bodyHtml + '</li>';
+        }).join('')
+      : (tm.keyTieuHan || []).map(function (x) { return '<li><b>Tiểu hạn lưu ý:</b> ' + esc(stripLegacyWeightsAndNoise(x)) + '</li>'; }).join('');
+
     var tinhCamHtml =
       '<article id="pa5-tl-tinhcam" class="pa5-tl-pillar pa5-tl-pillar-full" data-pillar-panel="tinhcam">' +
         '<div class="pa5-tl-pillar-head">' +
           '<h4>❤️ Phần 5: Tình cảm, Hôn nhân &amp; Hạn trọng tâm</h4>' +
-          '<span class="pa5-tl-rank-badge">Chuỗi 4–5 cung Phối</span>' +
+          '<span class="pa5-tl-rank-badge">Tốt &gt; 65% · Xấu &lt; 45%</span>' +
         '</div>' +
         '<p class="pa5-tl-text">' + esc(stripLegacyWeightsAndNoise(tm.harmony || '')) + '</p>' +
         '<div class="pa5-tl-subhead">Cột mốc Đại vận / Tiểu hạn &amp; Lời khuyên</div>' +
         '<div class="pa5-tl-tc-grid">' +
           '<div>' +
-            '<div class="pa5-tl-subhead">⏳ Đại vận</div>' +
-            '<ul class="pa5-tl-bullet-list">' +
-              (tm.keyDaiVan || []).map(function (x) { return '<li><b>Đại vận lưu ý:</b> ' + esc(stripLegacyWeightsAndNoise(x)) + '</li>'; }).join('') +
-            '</ul>' +
+            '<div class="pa5-tl-subhead">⏳ Đại vận (Cột mốc chính)</div>' +
+            '<ul class="pa5-tl-bullet-list">' + tcDvHtml + '</ul>' +
           '</div>' +
           '<div>' +
-            '<div class="pa5-tl-subhead">📅 Tiểu hạn (theo Năm &amp; Tuổi)</div>' +
-            '<ul class="pa5-tl-bullet-list">' +
-              (tm.keyTieuHan || []).map(function (x) { return '<li><b>Tiểu hạn lưu ý:</b> ' + esc(stripLegacyWeightsAndNoise(x)) + '</li>'; }).join('') +
-            '</ul>' +
+            '<div class="pa5-tl-subhead">📅 Tiểu hạn theo từng Đại vận (Năm &amp; Tuổi)</div>' +
+            '<ul class="pa5-tl-bullet-list">' + tcThHtml + '</ul>' +
           '</div>' +
         '</div>' +
         ((tm.advice && tm.advice.length)
