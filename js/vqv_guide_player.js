@@ -896,10 +896,10 @@
 
     cleanupContainer(containerEl);
 
-    var storageKey = data.storageKey || 'vqv_guide_home_collapsed';
+    var storageKey = data.storageKey || 'vqv_guide_home_state';
     var initialExpanded = (opts && typeof opts.expanded === 'boolean')
       ? opts.expanded
-      : safeStorageGet(storageKey) !== '1';
+      : safeStorageGet(storageKey) === 'open';
 
     var chapters = data.chapters;
     var chIdx = 0;
@@ -910,7 +910,7 @@
 
     var root = document.createElement('section');
     root.className = 'vqv-guide vqv-guide--home';
-    root.setAttribute('aria-label', data.title || 'Demo nhanh cách xem & học Tử Vi');
+    root.setAttribute('aria-label', data.title || 'Video Hướng dẫn xem nhanh cách dùng mục này');
     containerEl.innerHTML = '';
     containerEl.appendChild(root);
 
@@ -923,12 +923,12 @@
         '<span class="vqv-guide-bar-icon" aria-hidden="true">🎬</span>' +
         '<span class="vqv-guide-bar-title">' + escHtml(data.shortTitle || data.title) + '</span>' +
         '</div>' +
-        '<button type="button" class="vqv-guide-bar-btn">▶ Mở xem lại ▾</button>' +
+        '<button type="button" class="vqv-guide-bar-btn">▶ Mở để xem video ▾</button>' +
         '</div>';
 
       var bar = root.querySelector('.vqv-guide-bar');
       function expandNow() {
-        safeStorageSet(storageKey, '0');
+        safeStorageSet(storageKey, 'open');
         renderExpanded();
       }
       bar.addEventListener('click', expandNow);
@@ -1137,7 +1137,7 @@
         loadChapter(0, true);
       });
       root.querySelector('[data-act="collapse"]').addEventListener('click', function () {
-        safeStorageSet(storageKey, '1');
+        safeStorageSet(storageKey, 'closed');
         renderCollapsed();
       });
       tryBtn.addEventListener('click', function () {
@@ -1170,8 +1170,8 @@
     };
 
     return {
-      expand: function () { safeStorageSet(storageKey, '0'); renderExpanded(); },
-      collapse: function () { safeStorageSet(storageKey, '1'); renderCollapsed(); },
+      expand: function () { safeStorageSet(storageKey, 'open'); renderExpanded(); },
+      collapse: function () { safeStorageSet(storageKey, 'closed'); renderCollapsed(); },
       destroy: containerEl._vqvGuideCleanup
     };
   }
@@ -1199,7 +1199,7 @@
 
     var root = document.createElement('section');
     root.className = 'vqv-guide vqv-guide--section';
-    root.setAttribute('aria-label', sec.title || sec.barTitle || 'Hướng dẫn nhanh');
+    root.setAttribute('aria-label', sec.title || sec.barTitle || 'Video Hướng dẫn xem nhanh cách dùng mục này');
     containerEl.innerHTML = '';
     containerEl.appendChild(root);
 
@@ -1212,7 +1212,7 @@
         '<span class="vqv-guide-bar-icon" aria-hidden="true">💡</span>' +
         '<span class="vqv-guide-bar-title">' + escHtml(sec.barTitle || sec.title) + '</span>' +
         '</div>' +
-        '<button type="button" class="vqv-guide-bar-btn">▶ Xem demo ▾</button>' +
+        '<button type="button" class="vqv-guide-bar-btn">▶ Mở để xem video ▾</button>' +
         '</div>';
 
       var bar = root.querySelector('.vqv-guide-bar');

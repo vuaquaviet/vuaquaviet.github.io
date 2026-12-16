@@ -1332,6 +1332,8 @@
         } finally {
           isProgrammaticSwitch = false;
         }
+        // Đồng bộ lại nhãn trường phái sau khi .acc-h.open vừa chuyển trạng thái
+        updateActiveSchoolVisuals();
 
         // DEFENSIVE GUARD 3: Ensure single-active invariant (across #acc-root and #pa5-tl-reading)
         getAllAccItems().forEach(el => {
@@ -1390,8 +1392,17 @@
       }
     });
 
-    // Giữ đúng nhãn nút đang active trên menu (ví dụ "Nam Phái Mới" / "Khâm Thiên" trên trang chủ)
-    const activeNavItem = document.querySelector('#vqv-nav-top .vqv-nav-item.active');
+    // Giữ đúng nhãn nút đang active trên menu hoặc card #acc-root đang mở (khi #vqv-nav-top bị ẩn trên trang chủ)
+    const activeTopItem = document.querySelector('#vqv-nav-top .vqv-nav-item.active');
+    const openAccHead = document.querySelector('#acc-root .acc-h.open');
+    const openAccIds = openAccHead
+      ? (openAccHead.getAttribute('data-acc-ids') || '').split(',').map(s => s.trim()).filter(Boolean)
+      : [];
+    const openAccTitleEl = (openAccHead && openAccIds.includes(activeSchool.panelId))
+      ? openAccHead.querySelector('.pa5-acc-title')
+      : null;
+    const activeBottomItem = document.querySelector('#vqv-nav-bottom .vqv-nav-item.active');
+    const activeNavItem = activeTopItem || openAccTitleEl || activeBottomItem;
     const displayTitle = ((activeSchool.key === 'cu-tu' || activeSchool.key === 'nam-phai-moi' || isTongLuanPage) && activeNavItem && activeNavItem.textContent.trim())
       ? activeNavItem.textContent.trim()
       : activeSchool.title;
@@ -1453,6 +1464,14 @@
     return normPath === route || normPath.endsWith(route);
   }
 
+  // Trang chủ ẩn thanh chọn trường phái trên (#vqv-nav-top) nhưng vẫn giữ .vqv-reading-header & #vqv-nav-bottom
+  function isNoTopSchoolNavPage() {
+    return !!(typeof document !== 'undefined' && document.body && (
+      (document.body.dataset && document.body.dataset.noTopSchoolNav === '1') ||
+      document.body.classList.contains('vqv-pa5-home')
+    ));
+  }
+
   function renderUniversalUI() {
     const noCopyUi = isNoCopyUiPage();
     if (noCopyUi) {
@@ -1481,15 +1500,58 @@
     }
 
     const isTongLuanRoute = matchesNormRoute(currentNormPath, '/tong-luan');
+    const noTopSchoolNav = isNoTopSchoolNavPage();
     const app = document.getElementById('tv-app');
     const dictSchoolSlot = document.getElementById('pa5-dict-school-slot');
     const dictTopSlot = document.getElementById('pa5-dict-top-slot');
 
     // 1. Build or Hydrate Top Header
     let topNav = document.getElementById('vqv-nav-top');
-    let topHeader = topNav ? (topNav.closest ? topNav.closest('.vqv-reading-header') : topNav.parentNode) : null;
+    let existingReadingHeader = document.querySelector('.vqv-reading-header');
+    let topHeader = topNav
+      ? (topNav.closest ? topNav.closest('.vqv-reading-header') : topNav.parentNode)
+      : existingReadingHeader;
 
-    if (!topNav) {
+    if (noTopSchoolNav) {
+      // Trang chủ: gỡ #vqv-nav-top nếu còn sót, giữ nguyên .vqv-reading-header (#pa5-compact-actions) và không chèn lại #vqv-nav-top
+      document.querySelectorAll('#vqv-nav-top').forEach(el => el.remove());
+      topNav = null;
+      if (!topHeader) {
+        const topCopyBtnHtml = noCopyUi ? '' : `
+          <button type="button" id="btn-copy-reading-top" class="vqv-copy-btn" title="Sao chép toàn bộ bài luận của trường phái này">
+            <span class="vqv-copy-icon">📋</span> Sao chép bài luận
+          </button>`;
+        topHeader = document.createElement('div');
+        topHeader.className = 'vqv-reading-header';
+        topHeader.innerHTML = `
+          <div class="vqv-header-row">
+            <div class="vqv-section-title">
+              <span class="vqv-badge">TRƯỜNG PHÁI TỬ VI</span>
+              <span class="vqv-current-school">${activeSchool.title}</span>
+            </div>
+            ${topCopyBtnHtml}
+          </div>
+        `;
+      }
+      const accRoot = document.getElementById('acc-root');
+      if (topHeader && dictSchoolSlot) {
+        if (topHeader.parentNode !== dictSchoolSlot) {
+          dictSchoolSlot.appendChild(topHeader);
+        }
+      } else if (topHeader && dictTopSlot) {
+        if (topHeader.parentNode !== dictTopSlot) {
+          dictTopSlot.appendChild(topHeader);
+        }
+      } else if (topHeader && accRoot && accRoot.parentNode) {
+        if (topHeader.nextSibling !== accRoot) {
+          accRoot.parentNode.insertBefore(topHeader, accRoot);
+        }
+      } else if (topHeader && !topHeader.parentNode) {
+        if (app && app.nextSibling) app.parentNode.insertBefore(topHeader, app.nextSibling);
+        else if (app && app.parentNode) app.parentNode.appendChild(topHeader);
+        else if (document.body) document.body.appendChild(topHeader);
+      }
+    } else if (!topNav) {
       const topCopyBtnHtml = noCopyUi ? '' : `
           <button type="button" id="btn-copy-reading-top" class="vqv-copy-btn" title="Sao chép toàn bộ bài luận của trường phái này">
             <span class="vqv-copy-icon">📋</span> Sao chép bài luận
@@ -1623,30 +1685,37 @@
       }
     });
 
-    // 5. Hook into existing accordion in tong-luan.html to synchronize active tab
+    // 5. Hook into existing accordion in tong-luan.html & homepage (#acc-root) to synchronize active tab
     if (isTongLuanPage) {
       const accRoot = document.getElementById('acc-root');
       if (accRoot && !accRoot._vqv_wired) {
         accRoot._vqv_wired = true;
-        accRoot.querySelectorAll('.acc-h').forEach(hBtn => {
-          hBtn.addEventListener('click', function () {
-            if (isProgrammaticSwitch) return; // Ignore programmatic clicks to avoid races
-            setTimeout(() => {
-              const openItem = getOpenAccItem();
-              if (openItem) {
-                const matchedSchool = SCHOOLS.find(s => s.panelId === openItem.id);
-                if (matchedSchool && matchedSchool.key !== activeSchool.key) {
-                  activeSchool = matchedSchool;
-                  updateActiveSchoolVisuals();
-                  if (window.history && window.history.replaceState) {
-                    try {
-                      window.history.replaceState(null, '', '#' + matchedSchool.key);
-                    } catch (e) {}
-                  }
-                }
-              }
-            }, 60);
-          });
+        const syncAccSelection = () => {
+          const openItem = getOpenAccItem();
+          let matchedSchool = openItem ? SCHOOLS.find(s => s.panelId === openItem.id) : null;
+          if (!matchedSchool) {
+            const openHead = accRoot.querySelector('.acc-h.open[data-acc-ids]');
+            if (openHead) {
+              const ids = (openHead.getAttribute('data-acc-ids') || '').split(',').map(s => s.trim()).filter(Boolean);
+              matchedSchool = SCHOOLS.find(s => ids.includes(s.panelId)) || null;
+            }
+          }
+          if (matchedSchool) {
+            const changed = matchedSchool.key !== activeSchool.key;
+            activeSchool = matchedSchool;
+            updateActiveSchoolVisuals();
+            if (changed && window.history && window.history.replaceState) {
+              try {
+                window.history.replaceState(null, '', '#' + matchedSchool.key);
+              } catch (e) {}
+            }
+          }
+        };
+        accRoot.addEventListener('click', function (e) {
+          const hBtn = e.target && e.target.closest ? e.target.closest('.acc-h') : null;
+          if (!hBtn || isProgrammaticSwitch) return; // Ignore programmatic clicks to avoid races
+          setTimeout(syncAccSelection, 0);
+          setTimeout(syncAccSelection, 60);
         });
       }
     }
@@ -3006,7 +3075,7 @@
   }
 
   // 9B. INTERACTIVE GUIDE 3-TIER LAZY BOOTSTRAP (ZERO-BLOCKING, 0 KB WHEN COLLAPSED)
-  const GUIDE_VER = '20261214_v1';
+  const GUIDE_VER = '20261216_vid1';
   const GUIDE_SCRIPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src)
     ? String(document.currentScript.src)
     : '';
@@ -3085,15 +3154,16 @@
       '.vqv-gb-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:44px;padding:7px 14px;border-radius:12px;border:1.5px solid #D4AF37;background:linear-gradient(135deg,#FAF7F0 0%,#FFF8E7 100%);color:#064E3B;box-shadow:0 2px 8px rgba(4,57,39,.07);cursor:pointer;box-sizing:border-box;transition:border-color .18s,box-shadow .18s}' +
       '.vqv-gb-bar:hover{border-color:#064E3B;box-shadow:0 4px 12px rgba(4,57,39,.12)}' +
       '.vqv-gb-title{font-size:14px;font-weight:700;line-height:1.35;color:#064E3B;flex:1 1 200px;min-width:0}' +
-      '.vqv-gb-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;border:1px solid #064E3B;background:#064E3B;color:#FFF8E7;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}' +
-      '.vqv-gb-btn:hover{background:#043927}' +
+      '.vqv-gb-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;border:1px solid #B91C1C;background:#DC2626;color:#FFFFFF;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer;flex-shrink:0}' +
+      '.vqv-gb-btn:hover{background:#991B1B}' +
       '.vqv-gb-skel{min-height:290px;border-radius:14px;border:1.5px solid #D4AF37;background:linear-gradient(135deg,#FAF7F0 0%,#FFF8E7 100%);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;box-shadow:0 6px 20px rgba(4,57,39,.08)}' +
       '.vqv-gb-skel-bar{height:14px;border-radius:7px;background:rgba(6,78,59,.10);width:62%;max-width:340px}' +
       '.vqv-gb-skel-body{flex:1;margin:12px 0;border-radius:10px;background:rgba(6,78,59,.05);border:1px dashed rgba(212,175,55,.45)}' +
       '@media(max-width:768px){.vqv-gb-skel{min-height:360px}.vqv-gb-bar{padding:8px 11px;gap:8px}.vqv-gb-title{font-size:13.5px}.vqv-gb-btn{font-size:12.5px;padding:5px 10px}}' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-bar,:is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border-color:#C99A2E;color:#F8FAFC}' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-title{color:#FDE68A}' +
-      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-btn{background:#0F766E;border-color:#D4AF37;color:#FFF8E7}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-btn{background:#DC2626;border-color:#B91C1C;color:#FFFFFF}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-btn:hover{background:#991B1B}' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel-bar{background:rgba(248,250,252,.12)}' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) .vqv-gb-skel-body{background:rgba(248,250,252,.05);border-color:rgba(253,230,138,.3)}';
     document.head.appendChild(st);
@@ -3204,8 +3274,8 @@
 
   function renderCollapsedGuideBar(route, root) {
     const isHome = route.type === 'home';
-    const title = isHome ? '🎬 Demo nhanh cách xem & học Tử Vi (45s)' : '💡 Demo nhanh cách dùng mục này (10 giây)';
-    const btnLabel = isHome ? '▶ Mở xem lại ▾' : '▶ Xem demo ▾';
+    const title = isHome ? '🎬 Video Hướng dẫn xem nhanh cách dùng mục này (45s)' : '💡 Video Hướng dẫn xem nhanh cách dùng mục này';
+    const btnLabel = '▶ Mở để xem video ▾';
     root.innerHTML =
       '<div class="vqv-gb-bar">' +
         '<span class="vqv-gb-title">' + title + '</span>' +
@@ -3218,8 +3288,7 @@
       if (opening) return;
       opening = true;
       try {
-        if (isHome) localStorage.setItem('vqv_guide_home_collapsed', '0');
-        else localStorage.setItem('vqv_guide_sec_' + route.slug, 'open');
+        localStorage.setItem(isHome ? 'vqv_guide_home_state' : ('vqv_guide_sec_' + route.slug), 'open');
       } catch (e) {}
       if (btn) { btn.textContent = '⏳ Đang mở...'; btn.setAttribute('aria-expanded', 'true'); }
       mountInteractiveGuide(route, root);
@@ -3241,16 +3310,13 @@
 
     ensureGuideBootCss();
 
-    // Determine initial expanded state from localStorage (Home defaults expanded; subpages default collapsed)
+    // Determine initial expanded state from localStorage (both Home and subpages default collapsed)
     let isExpanded = false;
     try {
-      if (route.type === 'home') {
-        isExpanded = localStorage.getItem('vqv_guide_home_collapsed') !== '1';
-      } else {
-        isExpanded = localStorage.getItem('vqv_guide_sec_' + route.slug) === 'open';
-      }
+      const storageKey = (route.type === 'home') ? 'vqv_guide_home_state' : ('vqv_guide_sec_' + route.slug);
+      isExpanded = localStorage.getItem(storageKey) === 'open';
     } catch (e) {
-      isExpanded = (route.type === 'home');
+      isExpanded = false;
     }
 
     if (!isExpanded) {
@@ -3262,7 +3328,7 @@
     if (route.type === 'home') {
       root.innerHTML =
         '<div class="vqv-gb-skel" aria-busy="true">' +
-          '<span class="vqv-gb-title">🎬 Demo nhanh cách xem &amp; học Tử Vi (45s)</span>' +
+          '<span class="vqv-gb-title">🎬 Video Hướng dẫn xem nhanh cách dùng mục này (45s)</span>' +
           '<div class="vqv-gb-skel-body"></div>' +
           '<div class="vqv-gb-skel-bar"></div>' +
         '</div>';
@@ -4047,7 +4113,7 @@
       const topNav = document.getElementById('vqv-nav-top');
       const bottomNav = document.getElementById('vqv-nav-bottom');
       const acc = document.getElementById('acc-root');
-      if (!topNav || !bottomNav || (acc && !acc._vqv_wired)) {
+      if ((!isNoTopSchoolNavPage() && !topNav) || !bottomNav || (acc && !acc._vqv_wired)) {
         renderUniversalUI();
       }
       applyViewerName();
@@ -4107,7 +4173,7 @@
       const topNav = document.getElementById('vqv-nav-top');
       const bottomNav = document.getElementById('vqv-nav-bottom');
       const acc = document.getElementById('acc-root');
-      if (!topNav || !bottomNav || (acc && !acc._vqv_wired)) {
+      if ((!isNoTopSchoolNavPage() && !topNav) || !bottomNav || (acc && !acc._vqv_wired)) {
         renderUniversalUI();
       }
       applyViewerName();

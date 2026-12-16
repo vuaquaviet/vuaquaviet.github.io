@@ -23,9 +23,9 @@
      * 1. TRANG CHU (index.html) — 8 CHUONG DEMO NHANH (~45 GIAY)
      * ===================================================================== */
     home: {
-      title: 'Demo nhanh cách xem & học Tử Vi (45 giây)',
-      shortTitle: 'Demo nhanh cách xem & học Tử Vi (45s)',
-      storageKey: 'vqv_guide_home_collapsed',
+      title: 'Video Hướng dẫn xem nhanh cách dùng mục này (45 giây)',
+      shortTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này (45s)',
+      storageKey: 'vqv_guide_home_state',
       chapters: [
         {
           id: 'lap-la-so',
@@ -166,7 +166,7 @@
       /* --- NHOM A: THANH MENU CHINH (6 MUC) --- */
       'kiem-tra-la-so': {
         slug: 'kiem-tra-la-so',
-        barTitle: 'Demo nhanh: Tra Lá Số Sai Giờ (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tra Lá Số Sai Giờ (10 giây · 4 bước)',
         title: 'Cách kiểm tra & chốt đúng giờ sinh',
         sceneType: 'compare3',
         mockLabels: {
@@ -185,7 +185,7 @@
 
       'xem-que': {
         slug: 'xem-que',
-        barTitle: 'Demo nhanh: Xem Quẻ (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Xem Quẻ (10 giây · 4 bước)',
         title: 'Cách lập quẻ & xem % Thành Công / Thất Bại',
         sceneType: 'xem-que',
         mockLabels: {
@@ -204,7 +204,7 @@
 
       'xem-ngay-tot': {
         slug: 'xem-ngay-tot',
-        barTitle: 'Demo nhanh: Lịch Ngày Tốt (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Lịch Ngày Tốt (10 giây · 4 bước)',
         title: 'Cách tra Lịch Vạn Niên & lọc ngày giờ Hoàng Đạo',
         sceneType: 'ngay-tot',
         mockLabels: {
@@ -223,7 +223,7 @@
 
       'tu-dien-tu-vi': {
         slug: 'tu-dien-tu-vi',
-        barTitle: 'Demo nhanh: Từ Điển Tử Vi (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Từ Điển Tử Vi (10 giây · 4 bước)',
         title: 'Tra cứu 2 chiều, Bách Khoa 68 Sao & đối chiếu lá số',
         sceneType: 'tu-dien',
         mockLabels: {
@@ -242,7 +242,7 @@
 
       'hoc-tu-vi': {
         slug: 'hoc-tu-vi',
-        barTitle: 'Demo nhanh: Học Tử Vi Miễn Phí (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Học Tử Vi Miễn Phí (10 giây · 3 bước)',
         title: 'Cách tự học 15 chuyên đề Tử Vi kèm sơ đồ SVG',
         sceneType: 'hoc-list',
         mockLabels: {
@@ -260,7 +260,7 @@
 
       'tong-luan': {
         slug: 'tong-luan',
-        barTitle: 'Demo nhanh: Lưu Trữ / Tổng Luận 6 Phái (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Lưu Trữ / Tổng Luận 6 Phái (10 giây · 4 bước)',
         title: 'Cách xem trọn bộ bài luận 6 phái & sao chép nhanh',
         sceneType: 'tong-luan',
         mockLabels: {
@@ -280,7 +280,7 @@
       /* --- NHOM B: 11 MUC CONG KHAI TRONG MENU DAY DU --- */
       'tu-vi-phi-tinh-luong-phai': {
         slug: 'tu-vi-phi-tinh-luong-phai',
-        barTitle: 'Demo nhanh: Phi Tinh Lương Phái (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Phi Tinh Lương Phái (10 giây · 4 bước)',
         title: 'Xem Lộc Đồ, Kỵ Đồ & 10 tab Phi Tinh Lương Phái',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -299,7 +299,7 @@
 
       'tu-vi-kham-thien-tu-hoa': {
         slug: 'tu-vi-kham-thien-tu-hoa',
-        barTitle: 'Demo nhanh: Khâm Thiên Tứ Hóa (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Khâm Thiên Tứ Hóa (10 giây · 4 bước)',
         title: 'Xem Lai Nhân Cung, Tự Hóa +/- & 8 tab Khâm Thiên',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -318,7 +318,7 @@
 
       'tu-vi-ung-dung': {
         slug: 'tu-vi-ung-dung',
-        barTitle: 'Demo nhanh: Tử Vi Ứng Dụng (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tử Vi Ứng Dụng (10 giây · 4 bước)',
         title: 'Xem bàn Bửu Đình & 9 tab Tử Vi Ứng Dụng',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -337,7 +337,7 @@
 
       'tu-vi-hien-dai': {
         slug: 'tu-vi-hien-dai',
-        barTitle: 'Demo nhanh: Tử Vi Hiện Đại (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tử Vi Hiện Đại (10 giây · 3 bước)',
         title: 'Xem nhanh Cách Cục & Bộ Sao Tử Vi Hiện Đại',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -355,7 +355,7 @@
 
       'tu-vi-nam-phai': {
         slug: 'tu-vi-nam-phai',
-        barTitle: 'Demo nhanh: Tử Vi Nam Phái (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tử Vi Nam Phái (10 giây · 3 bước)',
         title: 'Xem Tổng kết đại vận & đọc nhanh theo màu',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -373,7 +373,7 @@
 
       'tu-vi-mien-phi': {
         slug: 'tu-vi-mien-phi',
-        barTitle: 'Demo nhanh: Tử Vi Cụ Từ (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tử Vi Cụ Từ (10 giây · 3 bước)',
         title: 'Xem luận giải Nam Bắc Phái Kết Hợp Cụ Từ',
         sceneType: 'school-tabs',
         mockLabels: {
@@ -391,7 +391,7 @@
 
       'xem-48-su-viec': {
         slug: 'xem-48-su-viec',
-        barTitle: 'Demo nhanh: 48 Sự Việc (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: 48 Sự Việc (10 giây · 3 bước)',
         title: 'Tra ứng kỳ Năm – Tháng – Ngày cho 48 sự việc đời sống',
         sceneType: 'su-viec',
         mockLabels: {
@@ -409,7 +409,7 @@
 
       'tien-doan-chi-tiet': {
         slug: 'tien-doan-chi-tiet',
-        barTitle: 'Demo nhanh: Tiên Đoán Đến Từng Giờ (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Tiên Đoán Đến Từng Giờ (10 giây · 4 bước)',
         title: 'Soi vận hạn chi tiết theo Năm – Tháng – Ngày – Giờ',
         sceneType: 'tien-doan',
         mockLabels: {
@@ -428,7 +428,7 @@
 
       'phu-tu-vi': {
         slug: 'phu-tu-vi',
-        barTitle: 'Demo nhanh: Phú Tử Vi (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Phú Tử Vi (10 giây · 3 bước)',
         title: 'Lọc câu Phú cổ khớp trực tiếp lá số kèm giải nghĩa',
         sceneType: 'phu-tu-vi',
         mockLabels: {
@@ -446,7 +446,7 @@
 
       'lap-la-so-tu-vi': {
         slug: 'lap-la-so-tu-vi',
-        barTitle: 'Demo nhanh: Lập Lá Số Tử Vi (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Lập Lá Số Tử Vi (10 giây · 4 bước)',
         title: 'Lập lá số, đổi 7 kiểu hiển thị & xuất ảnh gửi Zalo',
         sceneType: 'chart-modes',
         mockLabels: {
@@ -465,7 +465,7 @@
 
       'blog': {
         slug: 'blog',
-        barTitle: 'Demo nhanh: Blog/Bài Viết Hay (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Blog/Bài Viết Hay (10 giây · 3 bước)',
         title: 'Tìm bài viết thực chiến & lọc nhanh theo chủ đề',
         sceneType: 'hoc-list',
         mockLabels: {
@@ -484,7 +484,7 @@
       /* --- NHOM C: 6 MUC KHOA MAT KHAU (TRONG WORKSPACE SAU KHI MO KHOA) --- */
       'bi-kip-tu-vi': {
         slug: 'bi-kip-tu-vi',
-        barTitle: 'Demo nhanh: Nội Công Nam Bắc Phái (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Nội Công Nam Bắc Phái (10 giây · 3 bước)',
         title: 'Tra cứu 2 chiều kho bài giảng & phóng to ảnh đồ hình',
         sceneType: 'vault-search',
         mockLabels: {
@@ -502,7 +502,7 @@
 
       'kien-thuc-mat-truyen': {
         slug: 'kien-thuc-mat-truyen',
-        barTitle: 'Demo nhanh: Nội Công Tử Vi (10 giây · 3 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Nội Công Tử Vi (10 giây · 3 bước)',
         title: 'Tra cứu 2 chiều Bộ Tử Vi Ứng Dụng chuyên sâu',
         sceneType: 'vault-search',
         mockLabels: {
@@ -520,7 +520,7 @@
 
       'noi-truyen': {
         slug: 'noi-truyen',
-        barTitle: 'Demo nhanh: Nội Truyền (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Nội Truyền (10 giây · 4 bước)',
         title: 'Luận giải đa phái chuyên sâu & đối chiếu thực nghiệm',
         sceneType: 'noi-truyen',
         mockLabels: {
@@ -539,7 +539,7 @@
 
       'do-so-la-so': {
         slug: 'do-so-la-so',
-        barTitle: 'Demo nhanh: Độ Số Của Lá Số (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Độ Số Của Lá Số (10 giây · 4 bước)',
         title: 'Chấm điểm sinh lực, cách cục & đối chiếu 3 góc nhìn phái',
         sceneType: 'do-so',
         mockLabels: {
@@ -558,7 +558,7 @@
 
       'do-so-tai-chinh': {
         slug: 'do-so-tai-chinh',
-        barTitle: 'Demo nhanh: Độ Số Tài Chính (BĐS) (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Độ Số Tài Chính (BĐS) (10 giây · 4 bước)',
         title: 'Chấm độ số tiền tài, bất động sản & vận phát tài',
         sceneType: 'do-so',
         mockLabels: {
@@ -577,7 +577,7 @@
 
       'do-so-12-cung': {
         slug: 'do-so-12-cung',
-        barTitle: 'Demo nhanh: Độ Số 12 Cung (10 giây · 4 bước)',
+        barTitle: 'Video Hướng dẫn xem nhanh cách dùng mục này: Độ Số 12 Cung (10 giây · 4 bước)',
         title: 'Lập cực chấm % độ số từng cung & soi vận hạn riêng',
         sceneType: 'do-so',
         mockLabels: {
