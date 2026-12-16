@@ -11341,8 +11341,6 @@ html body.vqv-pa5-subpage.vqv-mode-stars #vqv-split-stage :is(
 /* Link Nhóm Hữu Duyên (Zalo / cộng đồng) toàn web: xanh Blue, đậm, nghiêng, gạch chân */
 html body a[data-vqv-group-link="1"][data-vqv-group-link="1"],
 html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
-html body #footer .tv-flist a[data-vqv-group-link="1"],
-html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
 html body #footer .tv-fb a[data-vqv-group-link="1"],
 html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
 html body a[href*="zalo.me/g/cmjdtd074"] {
@@ -11354,8 +11352,6 @@ html body a[href*="zalo.me/g/cmjdtd074"] {
 }
 html body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:hover,
 html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"]:hover,
-html body #footer .tv-flist a[data-vqv-group-link="1"]:hover,
-html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"]:hover,
 html body #footer .tv-fb a[data-vqv-group-link="1"]:hover,
 html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"]:hover,
 html body a[href*="zalo.me/g/cmjdtd074"]:hover {
@@ -11363,15 +11359,11 @@ html body a[href*="zalo.me/g/cmjdtd074"]:hover {
 }
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
-:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body #footer .tv-flist a[data-vqv-group-link="1"],
-:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body #footer .tv-fb a[data-vqv-group-link="1"],
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary),
 body:is(.dark, [data-theme="dark"], .dark-mode) a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),
 body:is(.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
-body:is(.dark, [data-theme="dark"], .dark-mode) #footer .tv-flist a[data-vqv-group-link="1"],
-body:is(.dark, [data-theme="dark"], .dark-mode) .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
 body:is(.dark, [data-theme="dark"], .dark-mode) #footer .tv-fb a[data-vqv-group-link="1"],
 body:is(.dark, [data-theme="dark"], .dark-mode) .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
 body:is(.dark, [data-theme="dark"], .dark-mode) a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary) {

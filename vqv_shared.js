@@ -296,7 +296,7 @@
     { path: '/tu-vi-mien-phi', label: 'Tử Vi Cụ Từ' },
     { path: '/xem-48-su-viec', label: '48 Sự Việc' },
     { path: '/tien-doan-chi-tiet', label: 'Tiên Đoán Đến Từng Giờ' },
-    { path: '/huu-duyen', label: 'Hữu Duyên' },
+    { path: '/huu-duyen', label: 'Hữu Duyên Giao Lưu' },
     { path: '/phu-tu-vi', label: 'Phú Tử Vi' },
     { path: '/lap-la-so-tu-vi', label: 'Lập Lá Số Tử Vi' },
     { path: '/blog', label: 'Blog/Bài Viết Hay', matchPrefix: true },
@@ -363,8 +363,6 @@
     style.textContent =
       'html body a[data-vqv-group-link="1"][data-vqv-group-link="1"],' +
       'html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
-      'html body #footer .tv-flist a[data-vqv-group-link="1"],' +
-      'html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
       'html body #footer .tv-fb a[data-vqv-group-link="1"],' +
       'html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
       'html body .vqv-cta-btns a[data-vqv-group-link="1"],' +
@@ -373,8 +371,6 @@
       '}' +
       'html body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:hover,' +
       'html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"]:hover,' +
-      'html body #footer .tv-flist a[data-vqv-group-link="1"]:hover,' +
-      'html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"]:hover,' +
       'html body #footer .tv-fb a[data-vqv-group-link="1"]:hover,' +
       'html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"]:hover,' +
       'html body .vqv-cta-btns a[data-vqv-group-link="1"]:hover,' +
@@ -383,15 +379,11 @@
       '}' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
-      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body #footer .tv-flist a[data-vqv-group-link="1"],' +
-      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body #footer .tv-fb a[data-vqv-group-link="1"],' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
       ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary),' +
       'body:is(.dark,[data-theme="dark"],.dark-mode) a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),' +
       'body:is(.dark,[data-theme="dark"],.dark-mode).vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
-      'body:is(.dark,[data-theme="dark"],.dark-mode) #footer .tv-flist a[data-vqv-group-link="1"],' +
-      'body:is(.dark,[data-theme="dark"],.dark-mode) .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
       'body:is(.dark,[data-theme="dark"],.dark-mode) #footer .tv-fb a[data-vqv-group-link="1"],' +
       'body:is(.dark,[data-theme="dark"],.dark-mode) .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
       'body:is(.dark,[data-theme="dark"],.dark-mode) a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary){' +
@@ -431,33 +423,33 @@
     if (typeof document === 'undefined') return activeGroupLinkUrl;
     ensureGroupLinkStyles();
 
-    // Vị trí 1, 2, 4 (/huu-duyen) & các thẻ đã đánh dấu: mọi <a data-vqv-group-link> hoặc link Zalo nhóm
+    // Cột Chuyên Mục ở chân trang (#footer .tv-flist) giữ liên kết nội bộ /huu-duyen với nhãn "Hữu Duyên Giao Lưu" màu xanh lá như các mục lân cận
+    document
+      .querySelectorAll('#footer .tv-flist a[href*="huu-duyen"], #footer .tv-flist a[data-vqv-group-link], #footer .tv-flist a[href*="zalo.me/g/"]')
+      .forEach((a) => {
+        if (!a) return;
+        a.setAttribute('href', '/huu-duyen');
+        a.removeAttribute('data-vqv-group-link');
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+        a.textContent = 'Hữu Duyên Giao Lưu';
+      });
+
+    // Vị trí 1, 2, 4 (/huu-duyen) & #footer .tv-fb: mọi <a data-vqv-group-link> hoặc link Zalo nhóm (trừ .tv-flist)
     document.querySelectorAll('a[data-vqv-group-link], a[href*="zalo.me/g/"]').forEach((a) => {
-      if (!a) return;
+      if (!a || (a.closest && a.closest('#footer .tv-flist, .tv-foot4 .tv-flist'))) return;
       a.setAttribute('data-vqv-group-link', '1');
       a.setAttribute('href', activeGroupLinkUrl);
       a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener noreferrer');
     });
 
-    // Vị trí 3a: trong #footer .tv-flist (link huu-duyen hoặc data-vqv-group-link)
-    document
-      .querySelectorAll('#footer .tv-flist a[href*="huu-duyen"], #footer .tv-flist a[data-vqv-group-link]')
-      .forEach((a) => {
-        if (!a) return;
-        a.setAttribute('href', activeGroupLinkUrl);
-        a.setAttribute('target', '_blank');
-        a.setAttribute('rel', 'noopener noreferrer');
-        a.setAttribute('data-vqv-group-link', '1');
-        a.textContent = 'Hữu Duyên Tham Gia Nhóm';
-      });
-
-    // Vị trí 3b: trong #footer .tv-fb thẻ <p> chứa "Liên Hệ:"
+    // Vị trí 3: trong #footer .tv-fb thẻ <p> chứa "Liên Hệ:"
     document.querySelectorAll('#footer .tv-fb p').forEach((p) => {
       if (!p) return;
       const txt = p.textContent || '';
       if (txt.indexOf('Liên Hệ:') === -1 && txt.indexOf('Liên hệ:') === -1) return;
-      let linkEl = p.querySelector('a[data-vqv-group-link], a[href*="huu-duyen"]');
+      let linkEl = p.querySelector('a[data-vqv-group-link], a[href*="huu-duyen"], a[href*="zalo.me/g/"]');
       if (!linkEl) {
         const iconEl = p.querySelector('i');
         const iconClone = iconEl ? iconEl.cloneNode(true) : null;
@@ -477,7 +469,7 @@
       linkEl.setAttribute('target', '_blank');
       linkEl.setAttribute('rel', 'noopener noreferrer');
       linkEl.setAttribute('data-vqv-group-link', '1');
-      linkEl.textContent = 'Hữu Duyên Tham Gia Nhóm';
+      linkEl.textContent = 'Hữu Duyên Tham Gia Nhóm Zalo';
     });
 
     return activeGroupLinkUrl;
