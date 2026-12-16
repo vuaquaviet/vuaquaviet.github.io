@@ -320,7 +320,7 @@
   let pa5LockedPathsSet = new Set(PA5_DEFAULT_PASS_LOCKED_PATHS);
   let pa5PartialPathsSet = new Set();
 
-  // Link Nhóm Hữu Duyên mặc định & cơ chế đồng bộ 3 vị trí trên DOM (ưu tiên server /api/public/menu-acl)
+  // Link Nhóm Hữu Duyên mặc định & cơ chế đồng bộ 4 vị trí trên DOM (ưu tiên server /api/public/menu-acl)
   const DEFAULT_GROUP_LINK_URL = 'https://zalo.me/g/cmjdtd074';
   const GROUP_LINK_STORAGE_KEY = 'vqv_group_link_url';
 
@@ -354,7 +354,53 @@
     return activeGroupLinkUrl || DEFAULT_GROUP_LINK_URL;
   }
 
-  // Đồng bộ đồng thời cả 3 vị trí Link Nhóm Hữu Duyên trên DOM (mục 4 /gioi-thieu, nút CTA /gioi-thieu, và #footer)
+  // Gắn CSS chuẩn cho mọi link Nhóm Hữu Duyên toàn web: xanh Blue, bôi đậm, in nghiêng, gạch chân
+  function ensureGroupLinkStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('vqv-group-link-style')) return;
+    const style = document.createElement('style');
+    style.id = 'vqv-group-link-style';
+    style.textContent =
+      'html body a[data-vqv-group-link="1"][data-vqv-group-link="1"],' +
+      'html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
+      'html body #footer .tv-flist a[data-vqv-group-link="1"],' +
+      'html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
+      'html body #footer .tv-fb a[data-vqv-group-link="1"],' +
+      'html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
+      'html body .vqv-cta-btns a[data-vqv-group-link="1"],' +
+      'html body a[href*="zalo.me/g/cmjdtd074"]{' +
+      'color:#1D4ED8 !important;font-weight:700 !important;font-style:italic !important;text-decoration:underline !important;text-underline-offset:3px;' +
+      '}' +
+      'html body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:hover,' +
+      'html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"]:hover,' +
+      'html body #footer .tv-flist a[data-vqv-group-link="1"]:hover,' +
+      'html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"]:hover,' +
+      'html body #footer .tv-fb a[data-vqv-group-link="1"]:hover,' +
+      'html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"]:hover,' +
+      'html body .vqv-cta-btns a[data-vqv-group-link="1"]:hover,' +
+      'html body a[href*="zalo.me/g/cmjdtd074"]:hover{' +
+      'color:#1E40AF !important;' +
+      '}' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body #footer .tv-flist a[data-vqv-group-link="1"],' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body #footer .tv-fb a[data-vqv-group-link="1"],' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
+      ':is(html.dark,body.dark,[data-theme="dark"],.dark-mode) body a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary),' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode).vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) #footer .tv-flist a[data-vqv-group-link="1"],' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) .tv-foot4 .tv-flist a[data-vqv-group-link="1"],' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) #footer .tv-fb a[data-vqv-group-link="1"],' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) .tv-foot4 .tv-fb a[data-vqv-group-link="1"],' +
+      'body:is(.dark,[data-theme="dark"],.dark-mode) a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary){' +
+      'color:#60A5FA !important;' +
+      '}';
+    document.head.appendChild(style);
+  }
+
+  // Đồng bộ đồng thời cả 4 vị trí Link Nhóm Hữu Duyên trên DOM (mục 4 /gioi-thieu, nút CTA /gioi-thieu, /huu-duyen, và #footer)
   function applyGroupLink(url, opts) {
     const options = opts && typeof opts === 'object' ? opts : {};
     let nextUrl = '';
@@ -383,10 +429,12 @@
     }
 
     if (typeof document === 'undefined') return activeGroupLinkUrl;
+    ensureGroupLinkStyles();
 
-    // Vị trí 1, 2 & các thẻ đã đánh dấu: mọi <a data-vqv-group-link>
-    document.querySelectorAll('a[data-vqv-group-link]').forEach((a) => {
+    // Vị trí 1, 2, 4 (/huu-duyen) & các thẻ đã đánh dấu: mọi <a data-vqv-group-link> hoặc link Zalo nhóm
+    document.querySelectorAll('a[data-vqv-group-link], a[href*="zalo.me/g/"]').forEach((a) => {
       if (!a) return;
+      a.setAttribute('data-vqv-group-link', '1');
       a.setAttribute('href', activeGroupLinkUrl);
       a.setAttribute('target', '_blank');
       a.setAttribute('rel', 'noopener noreferrer');
@@ -448,9 +496,9 @@
   // Đánh dấu CSS `.pa5-menu-pass-locked` lên mọi mục menu (thanh trên & Menu Đầy Đủ) đang khóa 0% hoặc mở một phần (<100%)
   function markPassLockedMenuLinks() {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('#pa5-nav-links a[href], #pa5-fullmenu-dropdown a[href]').forEach((a) => {
+    document.querySelectorAll('#pa5-nav-links a[href], #pa5-fullmenu-dropdown a[href], .vqv-nav-item[href]').forEach((a) => {
       const rawHref = a.getAttribute('href') || '';
-      if (!rawHref || rawHref.charAt(0) === '#') return;
+      if (!rawHref || rawHref.charAt(0) === '#' || /^https?:\/\//i.test(rawHref)) return;
       const norm = normalizeNavPath(rawHref);
       const isFullLocked = pa5LockedPathsSet.has(norm);
       const isPartialLocked = pa5PartialPathsSet.has(norm);
@@ -5337,10 +5385,27 @@
     'tu-vi-mien-phi': 'tv-luan'
   };
 
-  let currentReadMode = 'plain';
+  function isTuViHienDaiReadModePage() {
+    if (typeof window === 'undefined' || !window.location) return false;
+    return normalizeNavPath(window.location.pathname || '') === '/tu-vi-hien-dai';
+  }
+
+  let currentReadMode = isTuViHienDaiReadModePage() ? 'stars' : 'plain';
+  let readModeInitialized = false;
   let readModeHostObserver = null;
 
+  function initDefaultReadMode() {
+    if (readModeInitialized) return;
+    readModeInitialized = true;
+    const defaultMode = isTuViHienDaiReadModePage() ? 'stars' : 'plain';
+    currentReadMode = defaultMode;
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('vqv-mode-stars', defaultMode === 'stars');
+    }
+  }
+
   function getReadMode() {
+    initDefaultReadMode();
     if (typeof document !== 'undefined' && document.body && document.body.classList.contains('vqv-mode-stars')) {
       return 'stars';
     }
@@ -5358,6 +5423,7 @@
   }
 
   function setReadMode(mode) {
+    readModeInitialized = true;
     const normalized = mode === 'stars' ? 'stars' : 'plain';
     const isStars = normalized === 'stars';
     currentReadMode = normalized;
@@ -5398,9 +5464,10 @@
     bar.id = 'vqv-readmode-bar';
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', 'Chế độ đọc bài luận');
-    bar.innerHTML =
-      '<button type="button" class="vqv-readmode-btn is-active" data-readmode="plain" aria-pressed="true">📖 Đọc suôn</button>' +
-      '<button type="button" class="vqv-readmode-btn" data-readmode="stars" aria-pressed="false">🌟 Đọc có giải thích về sao</button>';
+    const starsBtn = '<button type="button" class="vqv-readmode-btn" data-readmode="stars" aria-pressed="false">🌟 Đọc có giải thích về sao</button>';
+    const plainBtn = '<button type="button" class="vqv-readmode-btn is-active" data-readmode="plain" aria-pressed="true">📖 Đọc suôn</button>';
+    // Riêng /tu-vi-hien-dai đặt nút Đọc có giải thích về sao lên trước Đọc suôn
+    bar.innerHTML = isTuViHienDaiReadModePage() ? (starsBtn + plainBtn) : (plainBtn + starsBtn);
     bar.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('.vqv-readmode-btn') : null;
       if (!btn) return;
@@ -5437,6 +5504,7 @@
 
   function ensureReadModeBar() {
     if (typeof document === 'undefined') return null;
+    initDefaultReadMode();
     const panelId = getTargetReadModePanelId();
     if (!panelId) return null;
     const panel = document.getElementById(panelId);

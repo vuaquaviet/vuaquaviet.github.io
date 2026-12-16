@@ -755,6 +755,22 @@ html body #tdct-wrap .tdct-chip.on span.cpct {
   box-shadow: var(--vqv-tab-active-shadow) !important;
   font-weight: 700 !important;
 }
+.tvdict-mode.is-locked:not(.on) {
+  background: #ECD38C !important;
+  color: #043927 !important;
+  border-color: #C9A449 !important;
+}
+.tvdict-mode.is-locked:not(.on):hover {
+  background: #E3C574 !important;
+  color: #043927 !important;
+  border-color: #B48327 !important;
+}
+.tvdict-mode.is-locked.on {
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #D4AF37 !important;
+}
 .tvdict-item {
   border-left: 4px solid var(--vqv-brand-gold) !important;
   background: #FFFEF0 !important;
@@ -1440,8 +1456,8 @@ h1, h2, h3, h4, h5, h6, .post-title {
   #tv-phu .tp-head, #tv-luan .lg-btn, #tv-luan .lg-tools button, #tv-luan .lg-more,
   #tv-ev48 .ev-g-head, .m48-head, #m48-wrap .m48-box .m48-head, .m48-box.adv .m48-head,
   .m48-g, .m48-chip, .tone-bad .m48-chip, .tone-mid .m48-chip,
-  .tvdict-mode, .tvdict-qtag, .tvdict-lt, .tvdict-hw, .tvdict-tkt-row,
-  .vqv-nav-item, .vqv-luan-footer-menu .vqv-footer-tab-btn,
+  .tvdict-mode:not(.is-locked), .tvdict-qtag, .tvdict-lt, .tvdict-hw, .tvdict-tkt-row,
+  .vqv-nav-item:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial), .vqv-luan-footer-menu .vqv-footer-tab-btn,
   #tdct-wrap .tdct-mode-btn, #tdct-wrap .tdct-tab, #tdct-wrap .tdct-chip, #tdct-wrap .tdct-today-btn,
   #xnh-wrap .xnh-school-btn, #xnh-wrap .lp-dv-head, #xnh-wrap .lp-ln-head,
   #xnh-wrap .td-acc-head, #xnh-wrap .dv-acc-in > .td-acc-head,
@@ -1484,8 +1500,8 @@ h1, h2, h3, h4, h5, h6, .post-title {
   #tv-phu .tp-head, #tv-luan .lg-btn, #tv-luan .lg-tools button, #tv-luan .lg-more,
   #tv-ev48 .ev-g-head, .m48-head, #m48-wrap .m48-box .m48-head, .m48-box.adv .m48-head,
   .m48-g, .m48-chip, .tone-bad .m48-chip, .tone-mid .m48-chip,
-  .tvdict-mode, .tvdict-qtag, .tvdict-lt, .tvdict-hw, .tvdict-tkt-row,
-  .vqv-nav-item, .vqv-luan-footer-menu .vqv-footer-tab-btn,
+  .tvdict-mode:not(.is-locked), .tvdict-qtag, .tvdict-lt, .tvdict-hw, .tvdict-tkt-row,
+  .vqv-nav-item:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial), .vqv-luan-footer-menu .vqv-footer-tab-btn,
   #tdct-wrap .tdct-mode-btn, #tdct-wrap .tdct-tab, #tdct-wrap .tdct-chip, #tdct-wrap .tdct-today-btn,
   #xnh-wrap .xnh-school-btn, #xnh-wrap .lp-dv-head, #xnh-wrap .lp-ln-head,
   #xnh-wrap .td-acc-head, #xnh-wrap .dv-acc-in > .td-acc-head,
@@ -1532,8 +1548,8 @@ h1, h2, h3, h4, h5, h6, .post-title {
   #tv-phu .tp-head.open, #tv-luan .lg-item.open > .lg-btn, #tv-luan .lg-tools button.active, #tv-luan .lg-more.active,
   #tv-ev48 .ev-g-head.open,
   .m48-g.active, .m48-chip.sel, .m48-head.open, #m48-wrap .m48-box .m48-head.open, .m48-box.adv .m48-head.open,
-  .tvdict-mode.on, .tvdict-lt.on,
-  .vqv-nav-item.active, .vqv-luan-footer-menu .vqv-footer-tab-btn.active,
+  .tvdict-mode.on:not(.is-locked), .tvdict-lt.on,
+  .vqv-nav-item.active:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial), .vqv-luan-footer-menu .vqv-footer-tab-btn.active,
   #tdct-wrap .tdct-mode-btn.on, #tdct-wrap .tdct-tab.on, #tdct-wrap .tdct-chip.on, #tdct-wrap .tdct-luu-toggle.open,
   #xnh-wrap .xnh-school-btn.active,
   #xnh-wrap .lp-dv-item.open > .lp-dv-head, #xnh-wrap .lp-ln-item.open > .lp-ln-head,
@@ -1549,6 +1565,22 @@ h1, h2, h3, h4, h5, h6, .post-title {
   color: var(--vqv-tab-active-text, #FEF3C7) !important;
   border: 1.5px solid var(--vqv-tab-active-border, #C9922E) !important;
   box-shadow: var(--vqv-tab-active-shadow) !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tvdict-mode.is-locked:not(.on) {
+  background: #ECD38C !important;
+  color: #043927 !important;
+  border-color: #C9A449 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tvdict-mode.is-locked:not(.on):hover {
+  background: #E3C574 !important;
+  color: #043927 !important;
+  border-color: #B48327 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tvdict-mode.is-locked.on {
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #D4AF37 !important;
 }
 
 /* Dark mode child text inside active / open sub-menu buttons */
@@ -2459,24 +2491,34 @@ body.vqv-pa5-subpage .pa5-nav-links li {
   border: 1.5px solid #C9922E !important;
   color: #FEF3C7 !important;
 }
-/* Nền vàng nhạt đậm hơn nhẹ so với #FFF8E7 cho các mục Menu có đặt mật khẩu */
-.pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active) {
-  background: #F6E3A6 !important;
-  border-color: #D6B45A !important;
-  color: #064E3B !important;
-}
-.pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active):hover {
-  background: #EED587 !important;
-  border-color: #C9922E !important;
+/* Nền vàng sậm hơn ~18% so với #FFF8E7 cho các mục Menu đặt pass hoặc giới hạn % đọc */
+.pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active),
+.vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active) {
+  background: #ECD38C !important;
+  border-color: #C9A449 !important;
   color: #043927 !important;
 }
-.pa5-nav-links > li > a.pa5-menu-pass-locked:not(.active) {
-  background: rgba(246, 227, 166, 0.24) !important;
-  border: 1px solid rgba(246, 227, 166, 0.55) !important;
+.pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active):hover,
+.vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active):hover {
+  background: #E3C574 !important;
+  border-color: #B48327 !important;
+  color: #043927 !important;
+}
+.pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial).active,
+.vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial).active {
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
+  border-color: #D4AF37 !important;
   color: #FEF3C7 !important;
 }
-.pa5-nav-links > li > a.pa5-menu-pass-locked:not(.active):hover {
-  background: rgba(246, 227, 166, 0.36) !important;
+/* Nền xanh sậm hơn ~18% so với thanh navbar #064E3B cho các mục navbar đặt pass hoặc giới hạn % đọc */
+.pa5-nav-links > li > a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active) {
+  background: #033427 !important;
+  border: 1px solid rgba(217, 195, 130, 0.72) !important;
+  color: #FEF3C7 !important;
+}
+.pa5-nav-links > li > a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active):hover {
+  background: #02261C !important;
   border-color: #FDE68A !important;
   color: #FEF3C7 !important;
 }
@@ -5209,16 +5251,25 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-seo-toggle-btn
   border: 1.5px solid #C9922E !important;
   color: #FEF3C7 !important;
 }
-/* Dark mode cho các mục Menu có đặt mật khẩu */
-:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active) {
-  background: #F6E3A6 !important;
-  border-color: #D6B45A !important;
-  color: #064E3B !important;
-}
-:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active):hover {
-  background: #EED587 !important;
-  border-color: #C9922E !important;
+/* Dark mode cho các mục Menu đặt mật khẩu hoặc giới hạn % đọc (sậm hơn ~18%) */
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active),
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active) {
+  background: #ECD38C !important;
+  border-color: #C9A449 !important;
   color: #043927 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active):hover,
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial):not(.active):hover {
+  background: #E3C574 !important;
+  border-color: #B48327 !important;
+  color: #043927 !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial).active,
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-nav-item:is(.pa5-menu-pass-locked, .pa5-menu-pass-partial).active {
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
+  border-color: #D4AF37 !important;
+  color: #FEF3C7 !important;
 }
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) :is(
   .pa5-card-title, .pa5-meter-lbl, .pa5-meter-val, .pa5-dodon-list li,
@@ -7067,7 +7118,7 @@ body.vqv-pa5-subpage .vqv-copy-btn:hover {
   border-color: #1E3A8A !important;
   color: #FFFFFF !important;
 }
-body.vqv-pa5-subpage .vqv-nav-item {
+body.vqv-pa5-subpage .vqv-nav-item:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial) {
   background: #FFF8E7 !important;
   border: 1px solid #D9C382 !important;
   color: #064E3B !important;
@@ -7079,12 +7130,12 @@ body.vqv-pa5-subpage .vqv-nav-item {
   line-height: 1.3 !important;
   box-shadow: 0 2px 4px rgba(6, 78, 59, 0.06) !important;
 }
-body.vqv-pa5-subpage .vqv-nav-item:hover {
+body.vqv-pa5-subpage .vqv-nav-item:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial):hover {
   background: #FEF3C7 !important;
   border-color: #C9922E !important;
   color: #043927 !important;
 }
-body.vqv-pa5-subpage .vqv-nav-item.active {
+body.vqv-pa5-subpage .vqv-nav-item.active:not(.pa5-menu-pass-locked):not(.pa5-menu-pass-partial) {
   background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
   color: #FEF3C7 !important;
   border: 1.5px solid #C9922E !important;
@@ -7812,7 +7863,7 @@ body:is(.vqv-pa5-home, .vqv-pa5-subpage):is(.dark, [data-theme="dark"], .dark-mo
 }
 
 /* Item 5: /tu-dien-tu-vi.html & /tu-dien-tu-vi/ Light Mode + Dark Mode */
-body.vqv-pa5-subpage #tv-dict-search-box :is(.tvdict-mode.on, .tvdict-lt.on, .tvdict-hlbtn) {
+body.vqv-pa5-subpage #tv-dict-search-box :is(.tvdict-mode.on:not(.is-locked), .tvdict-lt.on, .tvdict-hlbtn) {
   background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
   color: #FEF3C7 !important;
   border: 1.5px solid #C9922E !important;
@@ -7933,8 +7984,8 @@ body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #tv-dict-search-
   background: #854D0E !important;
   color: #FEF9C3 !important; /* 6.38:1 */
 }
-:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage #tv-dict-search-box :is(#tvdict-results .tvdict-hlbtn, .tvdict-mode.on, .tvdict-lt.on),
-body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(#tvdict-results .tvdict-hlbtn, .tvdict-mode.on, .tvdict-lt.on) {
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage #tv-dict-search-box :is(#tvdict-results .tvdict-hlbtn, .tvdict-mode.on:not(.is-locked), .tvdict-lt.on),
+body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box :is(#tvdict-results .tvdict-hlbtn, .tvdict-mode.on:not(.is-locked), .tvdict-lt.on) {
   background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
   color: #FEF3C7 !important;
   border: 1.5px solid #C9922E !important;
@@ -11285,4 +11336,44 @@ html body.vqv-pa5-subpage.vqv-mode-stars #vqv-split-stage :is(
   #tv-luan .vqv-plain-only
 ) {
   display: none !important;
+}
+
+/* Link Nhóm Hữu Duyên (Zalo / cộng đồng) toàn web: xanh Blue, đậm, nghiêng, gạch chân */
+html body a[data-vqv-group-link="1"][data-vqv-group-link="1"],
+html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
+html body #footer .tv-flist a[data-vqv-group-link="1"],
+html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
+html body #footer .tv-fb a[data-vqv-group-link="1"],
+html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
+html body a[href*="zalo.me/g/cmjdtd074"] {
+  color: #1D4ED8 !important;
+  font-weight: 700 !important;
+  font-style: italic !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+html body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:hover,
+html body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"]:hover,
+html body #footer .tv-flist a[data-vqv-group-link="1"]:hover,
+html body .tv-foot4 .tv-flist a[data-vqv-group-link="1"]:hover,
+html body #footer .tv-fb a[data-vqv-group-link="1"]:hover,
+html body .tv-foot4 .tv-fb a[data-vqv-group-link="1"]:hover,
+html body a[href*="zalo.me/g/cmjdtd074"]:hover {
+  color: #1E40AF !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body #footer .tv-flist a[data-vqv-group-link="1"],
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body #footer .tv-fb a[data-vqv-group-link="1"],
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) body a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary),
+body:is(.dark, [data-theme="dark"], .dark-mode) a[data-vqv-group-link="1"][data-vqv-group-link="1"]:not(.vqv-cta-secondary),
+body:is(.dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage .tv-seo a[data-vqv-group-link="1"],
+body:is(.dark, [data-theme="dark"], .dark-mode) #footer .tv-flist a[data-vqv-group-link="1"],
+body:is(.dark, [data-theme="dark"], .dark-mode) .tv-foot4 .tv-flist a[data-vqv-group-link="1"],
+body:is(.dark, [data-theme="dark"], .dark-mode) #footer .tv-fb a[data-vqv-group-link="1"],
+body:is(.dark, [data-theme="dark"], .dark-mode) .tv-foot4 .tv-fb a[data-vqv-group-link="1"],
+body:is(.dark, [data-theme="dark"], .dark-mode) a[href*="zalo.me/g/cmjdtd074"]:not(.vqv-cta-secondary) {
+  color: #60A5FA !important;
 }

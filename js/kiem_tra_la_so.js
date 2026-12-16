@@ -3961,12 +3961,17 @@ if (opts.kvlMode) {
         <button type="button" class="ktls-copy-btn" id="ktls-copy-btn">📋 Sao chép bảng đối chiếu</button>
       </div>
 
-      <section class="ktls-quick-box" aria-label="Tóm tắt dấu hiệu phân biệt nhanh">
-        <div class="ktls-quick-head">
-          <h2>${isMode2 ? 'Tóm Tắt Điểm Khác Biệt Nhanh Giữa 2 Lá Số' : 'Dấu Hiệu Phân Biệt Nhanh Nhất Giữa 3 Giờ Sinh'}</h2>
-          <span class="ktls-quick-pill">Đối chứng trực diện</span>
-        </div>
-        <ul class="ktls-quick-list">${cuesHtml}</ul>
+      <section class="ktls-quick-box" id="ktls-quick-box" aria-label="Tóm tắt dấu hiệu phân biệt nhanh">
+        <button type="button" class="ktls-quick-toggle" id="ktls-quick-toggle" aria-expanded="false" aria-controls="ktls-quick-list">
+          <span class="ktls-quick-head">
+            <h2>${isMode2 ? 'Tóm Tắt Điểm Khác Biệt Nhanh Giữa 2 Lá Số' : 'Dấu Hiệu Phân Biệt Nhanh Nhất Giữa 3 Giờ Sinh'}</h2>
+          </span>
+          <span class="ktls-quick-meta">
+            <span class="ktls-quick-pill">Đối chứng trực diện</span>
+            <span class="ktls-quick-arrow" aria-hidden="true">▼</span>
+          </span>
+        </button>
+        <ul class="ktls-quick-list" id="ktls-quick-list" hidden>${cuesHtml}</ul>
       </section>
 
       <div class="ktls-cards-grid${isMode2 ? ' is-2col' : ''}" data-mobile-filter="${activeMobileTab}">
@@ -4085,6 +4090,19 @@ if (opts.kvlMode) {
         }
       });
     });
+
+    // Wire collapsible toggle cho mục "Dấu Hiệu Phân Biệt Nhanh Nhất Giữa 3 Giờ Sinh" (mặc định ẩn)
+    const quickBox = document.getElementById('ktls-quick-box');
+    const quickToggle = document.getElementById('ktls-quick-toggle');
+    const quickList = document.getElementById('ktls-quick-list');
+    if (quickBox && quickToggle && quickList) {
+      quickToggle.addEventListener('click', () => {
+        const nextOpen = quickToggle.getAttribute('aria-expanded') !== 'true';
+        quickToggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        quickBox.classList.toggle('is-open', nextOpen);
+        quickList.hidden = !nextOpen;
+      });
+    }
 
     // Wire Copy button
     const copyBtn = document.getElementById('ktls-copy-btn');

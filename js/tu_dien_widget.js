@@ -1576,20 +1576,21 @@
   display: none !important;
 }
 .tvdict-mode.is-locked {
-  background: #F6E3A6;
-  color: #064E3B;
-  border-color: #D9C382;
+  background: #ECD38C !important;
+  color: #043927 !important;
+  border-color: #C9A449 !important;
 }
 .tvdict-mode.is-locked:hover {
-  background: #FEF3C7;
-  color: #064E3B;
-  border-color: #C9922E;
+  background: #E3C574 !important;
+  color: #043927 !important;
+  border-color: #B48327 !important;
 }
 .tvdict-mode.is-locked.on {
-  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-  color: #FEF3C7;
-  border-color: #C9922E;
-  box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #D4AF37 !important;
+  box-shadow: 0 2px 6px rgba(3, 52, 39, 0.28) !important;
 }
 .tvdict-tab-lock-card {
   max-width: 600px;
@@ -1710,19 +1711,20 @@
   line-height: 1.48;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode.is-locked {
-  background: #F6E3A6 !important;
-  color: #064E3B !important;
-  border-color: #D9C382 !important;
+  background: #ECD38C !important;
+  color: #043927 !important;
+  border-color: #C9A449 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode.is-locked:hover {
-  background: #FEF3C7 !important;
-  color: #064E3B !important;
-  border-color: #C9922E !important;
+  background: #E3C574 !important;
+  color: #043927 !important;
+  border-color: #B48327 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-mode.is-locked.on {
-  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+  background-color: #033427 !important;
+  background-image: linear-gradient(135deg, #033427 0%, #064535 100%) !important;
   color: #FEF3C7 !important;
-  border-color: #C9922E !important;
+  border-color: #D4AF37 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #tv-dict-search-box .tvdict-tab-lock-card {
   background: #1E293B !important;

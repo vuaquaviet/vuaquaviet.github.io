@@ -2399,11 +2399,11 @@
   transition: background 0.15s;
 }
 .tvvault-open-btn.is-locked {
-  background: #FFF8E7;
-  color: #064E3B;
-  border-color: #D9C382;
+  background: #ECD38C !important;
+  color: #043927 !important;
+  border-color: #C9A449 !important;
 }
-.tvvault-open-btn.is-locked:hover { background: #FEF3C7; border-color: #C9922E; }
+.tvvault-open-btn.is-locked:hover { background: #E3C574 !important; border-color: #B48327 !important; }
 .tvvault-open-btn.is-unlocked {
   background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
   color: #FEF3C7;
@@ -2981,10 +2981,10 @@
   background: #334155 !important; color: #E2E8F0 !important; border-color: #64748B !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-locked {
-  background: #FFF8E7 !important; color: #064E3B !important; border-color: #D9C382 !important;
+  background: #ECD38C !important; color: #043927 !important; border-color: #C9A449 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-locked:hover {
-  background: #FEF3C7 !important; border-color: #C9922E !important;
+  background: #E3C574 !important; border-color: #B48327 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-unlocked {
   background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; color: #FEF3C7 !important; border: 1.5px solid #C9922E !important;
