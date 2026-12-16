@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VUA QUÀ VIỆT - UNIFIED I CHING CASTING ENGINE & VISUALIZER
+ * TỬ VI ĐỜI SỐNG - UNIFIED I CHING CASTING ENGINE & VISUALIZER
  * File: vuaquaviet/js/xem_que_app.js
  * Milestone: M3 (Features F6, F7, F8, F9, F10)
  * 
@@ -951,7 +951,7 @@
     const ungDung = main.ung_dung || main.ung_dung_thuc_te || {};
 
     const lines = [
-      `=== KẾT QUẢ XEM QUẺ KINH DỊCH - VUA QUÀ VIỆT ===`,
+      `=== KẾT QUẢ XEM QUẺ KINH DỊCH - TỬ VI ĐỜI SỐNG ===`,
       `Phương Pháp: ${result.methodName || 'Kinh Dịch'}`
     ];
 
@@ -1053,8 +1053,8 @@
     }
     lines.push(`Lời Khuyên: ${advice}`);
     lines.push(`Xem chi tiết tại: https://vuaquaviet.com/xem-que.html`);
-    lines.push(`Vua Quà Việt - Luận giải Chu Dịch`);
-    lines.push(`=== VUA QUÀ VIỆT ===`);
+    lines.push(`Tử Vi Đời Sống - Luận giải Chu Dịch`);
+    lines.push(`=== TỬ VI ĐỜI SỐNG ===`);
 
     return lines.join('\n');
   }

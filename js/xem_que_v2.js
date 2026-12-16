@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VUA QUÀ VIỆT - XEM QUẺ DỊCH V2 ENGINE
+ * TỬ VI ĐỜI SỐNG - XEM QUẺ DỊCH V2 ENGINE
  * Bốc Số Tâm Linh & Lập Quẻ Theo Thời Gian · Mặc Định + 30 Sự Việc · 3 Phương Pháp:
  *   1. Khổng Minh Thần Toán (384 Quẻ Cổ Truyền từ window.KHONG_MINH_384)
  *   2. Lục Hào Cao Cấp (Chuẩn Thầy Sơn & Bốc Dịch Bỏ Túi 1–2)
@@ -3177,7 +3177,7 @@
       ? `Bốc Số Tâm Linh${bsInfo && bsInfo.rawNumbers ? ' (Số khởi tâm: ' + bsInfo.rawNumbers + ')' : ''}`
       : 'Theo Thời Gian';
     const lines = [
-      '=== VUA QUÀ VIỆT · BÀI LUẬN QUẺ KINH DỊCH ===',
+      '=== TỬ VI ĐỜI SỐNG · BÀI LUẬN QUẺ KINH DỊCH ===',
       `Phương pháp lập quẻ: ${methodLabel}`,
       `Thời gian: ${tc.h}h00 ngày ${tc.d}/${tc.m}/${tc.y} DL (ÂL: ${tc.lu[0]}/${tc.lu[1]} năm ${CA[tc.lunarYcan]} ${CH[tc.lunarYc]})`,
       `Tứ Trụ: Giờ ${CA[tc.hcan]} ${CH[tc.hc]} · Ngày ${CA[tc.dcan]} ${CH[tc.dc]} · Tháng ${CA[tc.mcan]} ${CH[tc.mc]} · Năm ${CA[tc.ycan]} ${CH[tc.yc]}`,

@@ -1,5 +1,5 @@
 /**
- * VUA QUÀ VIỆT — Admin Password & Menu Access Control Dashboard (/pass)
+ * TỬ VI ĐỜI SỐNG — Admin Password & Menu Access Control Dashboard (/pass)
  * - Strictly requires verified Master session (`role === 'master'`) via VQV_AUTH_LOCK
  * - Manages 3 timed viewer tiers (t1, t2, t3: password, viewMin, cooldownDays)
  * - Manages per-menu-item ACL (free, t1, t2, t3; Master always allowed) across all 26 Menu items

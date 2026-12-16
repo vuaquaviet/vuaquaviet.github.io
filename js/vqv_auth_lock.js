@@ -1,5 +1,5 @@
 /**
- * VUA QUÀ VIỆT — Shared Multi-Tier Auth Lock, Menu ACL & Browser Cooldown Controller
+ * TỬ VI ĐỜI SỐNG — Shared Multi-Tier Auth Lock, Menu ACL & Browser Cooldown Controller
  * Used by /pass, 6 built-in protected pages (/kien-thuc-mat-truyen, /do-so-la-so, /bi-kip-tu-vi,
  * /noi-truyen, /do-so-tai-chinh, /do-so-12-cung) and Worker-gated tool pages (#vqv-gate-lock-card).
  * Exposes window.VQV_AUTH_LOCK: { init, handleUnauthorized, getSession, refreshSession }.

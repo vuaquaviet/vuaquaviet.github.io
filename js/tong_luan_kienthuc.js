@@ -1660,26 +1660,117 @@
     }
     advice.push('Thế Nhị hợp Phu Thê nối với cung ' + phoiSc.nhCell.cungKey + ' (' + phoiSc.nhCell.chi + '), cho thấy sự gắn kết thực tế giữa đời sống hôn nhân và phương diện này.');
 
+    var birthY = (chart.raw && chart.raw.lunar && typeof chart.raw.lunar.y === 'number')
+      ? +chart.raw.lunar.y
+      : ((chart.nx && chart.tuoi) ? (chart.nx - chart.tuoi + 1) : null);
+    var curY = +(chart.nx || 2026);
+    var hasSongHaoMenh = (getCellStars(menhCell).indexOf('Đại Hao') !== -1 || getCellStars(menhCell).indexOf('Tiểu Hao') !== -1);
+
+    function findChiIdx(chiStr) {
+      var s = String(chiStr || '').trim().toLowerCase();
+      if (!s) return -1;
+      if (s === 'tị') s = 'tỵ';
+      for (var ci = 0; ci < CHI.length; ci++) {
+        if (CHI[ci].toLowerCase() === s) return ci;
+      }
+      return -1;
+    }
+
+    function pickTieuHanYears(thIdx) {
+      if (thIdx < 0) return [];
+      var hits = [];
+      var minY = birthY ? Math.max(curY - 1, birthY + 17) : (curY - 1);
+      var maxY = birthY ? Math.min(curY + 35, birthY + 74) : (curY + 35);
+      for (var y = minY; y <= maxY; y++) {
+        if (m12(y - 4) === thIdx) hits.push(y);
+      }
+      if (hits.length < 2) {
+        hits = [];
+        for (var y2 = curY - 1; y2 <= curY + 35; y2++) {
+          if (m12(y2 - 4) === thIdx) hits.push(y2);
+        }
+      }
+      return hits.slice(0, 2);
+    }
+
+    function formatYearAgeList(years) {
+      return years.map(function (y, idxY) {
+        var agePart = birthY ? (' (' + (y - birthY + 1) + ' tuổi)') : '';
+        return (idxY === 0 ? 'Năm ' : '') + y + agePart;
+      }).join(', ');
+    }
+
+    // Sắp xếp cung theo đại vận tăng dần, ưu tiên giai đoạn thực tế <= 85 tuổi
+    var sortedCells = chart.cells.slice().sort(function (a, b) {
+      return (+a.aStart || 0) - (+b.aStart || 0);
+    });
+    var practicalDvCells = sortedCells.filter(function (dc) {
+      return typeof dc.aStart === 'number' && dc.aStart > 0 && dc.aStart <= 85;
+    });
+    var dvPool = practicalDvCells.length ? practicalDvCells : sortedCells;
+
     var keyDaiVan = [];
-    var keyTieuHan = [];
-    for (var j = 0; j < 12; j++) {
-      var dc = chart.cells[j];
-      var dSc = makeScope(chart, j);
+    var seenDv = {};
+    var hasPhiLiemDv = false;
+    for (var j = 0; j < dvPool.length; j++) {
+      var dc = dvPool[j];
+      var dSc = makeScope(chart, dc.idx);
       if (dc.idx === phoiCell.idx || dSc.selfSet['Phi Liêm'] || dSc.selfSet['Cô Thần'] || dSc.selfSet['Quả Tú'] || dSc.selfSet['Đà La']) {
-        keyDaiVan.push('Đại vận ' + (dc.hang || (dc.aStart + '–' + (dc.aStart + 9))) + ' tuổi tại ' + dc.cungKey + ' (' + dc.chi + '): lưu ý giữ gìn hòa khí tình cảm.');
-      }
-      if (dSc.selfSet['Đào Hoa'] || dSc.selfSet['Hồng Loan'] || dSc.selfSet['Thiên Hỷ']) {
-        keyTieuHan.push('Năm hạn đi qua ' + dc.chi + ' (' + dc.cungKey + '): dễ kích hoạt tin vui nhân duyên hoặc hỉ sự.');
-      }
-      if (dSc.selfSet['Phi Liêm'] || (dSc.selfSet['Thiên Tướng'] && dc.triet)) {
-        keyTieuHan.push('Năm hạn đi qua ' + dc.chi + ' (' + dc.cungKey + '): tránh quyết định nóng vội trong chuyện tình cảm.');
+        if (seenDv[dc.cungKey]) continue;
+        seenDv[dc.cungKey] = true;
+        var hangStr = dc.hang || (dc.aStart + '–' + (dc.aStart + 9));
+        var dvReason = 'lưu ý giữ gìn hòa khí tình cảm.';
+        if (hasSongHaoMenh && dSc.selfSet['Phi Liêm']) {
+          hasPhiLiemDv = true;
+          dvReason = 'Mệnh có Song Hao gặp Phi Liêm, cần chủ động giao tiếp cởi mở để giữ hòa khí tình cảm.';
+        }
+        if (birthY && typeof dc.aStart === 'number' && dc.aStart > 0) {
+          var yStart = birthY + dc.aStart - 1;
+          var yEnd = yStart + 9;
+          keyDaiVan.push('Năm ' + yStart + '–' + yEnd + ' (' + hangStr + ' tuổi) tại ' + dc.cungKey + ': ' + dvReason);
+        } else {
+          keyDaiVan.push('Đại vận ' + hangStr + ' tuổi tại ' + dc.cungKey + ' (' + dc.chi + '): ' + dvReason);
+        }
       }
     }
-    if (getCellStars(menhCell).indexOf('Đại Hao') !== -1 || getCellStars(menhCell).indexOf('Tiểu Hao') !== -1) {
-      keyDaiVan.push('Mệnh có Song Hao: khi bước vào đại vận có Phi Liêm cần chủ động giao tiếp cởi mở để tránh rạn nứt.');
+    if (hasSongHaoMenh && !hasPhiLiemDv) {
+      advice.push('Mệnh có Song Hao: khi bước vào vận có Phi Liêm cần chủ động giao tiếp cởi mở để tránh rạn nứt.');
     }
+
+    var keyTieuHanRaw = [];
+    var seenTh = {};
+    for (var k = 0; k < chart.cells.length; k++) {
+      var tc = chart.cells[k];
+      var tSc = makeScope(chart, tc.idx);
+      var hasGoodTh = !!(tSc.selfSet['Đào Hoa'] || tSc.selfSet['Hồng Loan'] || tSc.selfSet['Thiên Hỷ']);
+      var hasWarnTh = !!(tSc.selfSet['Phi Liêm'] || (tSc.selfSet['Thiên Tướng'] && tc.triet));
+      if (!hasGoodTh && !hasWarnTh) continue;
+      var thIdx = findChiIdx(tc.tieuHanChi || tc.chi);
+      var thYears = pickTieuHanYears(thIdx);
+      if (!thYears.length) continue;
+      var yrPrefix = formatYearAgeList(thYears);
+      if (hasGoodTh && !seenTh[tc.cungKey + '_good']) {
+        seenTh[tc.cungKey + '_good'] = true;
+        keyTieuHanRaw.push({
+          firstYear: thYears[0],
+          text: yrPrefix + ' — hạn tại ' + tc.cungKey + ': dễ kích hoạt tin vui nhân duyên hoặc hỉ sự.'
+        });
+      }
+      if (hasWarnTh && !seenTh[tc.cungKey + '_warn']) {
+        seenTh[tc.cungKey + '_warn'] = true;
+        keyTieuHanRaw.push({
+          firstYear: thYears[0],
+          text: yrPrefix + ' — hạn tại ' + tc.cungKey + ': tránh quyết định nóng vội trong chuyện tình cảm.'
+        });
+      }
+    }
+    keyTieuHanRaw.sort(function (a, b) { return a.firstYear - b.firstYear; });
+    var keyTieuHan = keyTieuHanRaw.map(function (x) { return x.text; });
     if (!keyTieuHan.length) {
-      keyTieuHan.push('Năm hạn qua trục Phu Thê (' + phoiCell.chi + ') – Quan Lộc (' + phoiSc.oppCell.chi + '): chú trọng đối thoại thẳng thắn và giữ hòa khí.');
+      var fbThIdx = findChiIdx(phoiCell.tieuHanChi || phoiCell.chi);
+      var fbYears = pickTieuHanYears(fbThIdx);
+      var fbPrefix = fbYears.length ? formatYearAgeList(fbYears) : ('Năm ' + curY + (birthY ? (' (' + (curY - birthY + 1) + ' tuổi)') : ''));
+      keyTieuHan.push(fbPrefix + ' — hạn tại ' + phoiCell.cungKey + ': chú trọng đối thoại thẳng thắn và giữ hòa khí.');
     }
 
     return {
@@ -2333,7 +2424,7 @@
         } else if (th.type === 'Lộc' || th.code === 'A') {
           tuHoaNotes.push('Tự Hóa Lộc (' + th.star + ') tự mở thuận duyên nhưng cần kế hoạch giữ bền');
         } else if (th.type === 'Quyền' || th.code === 'B') {
-          tuHoaNotes.push('Tự Hóa Quyền (' + th.star + ') thể hiện ý chí tự chủ và dồn lực cầm trịch');
+          tuHoaNotes.push('Tự Hóa Quyền (' + th.star + ') thể hiện ý chí tự chủ, quyết tâm làm chủ hành vi');
         } else {
           tuHoaNotes.push('Tự Hóa Khoa (' + th.star + ') giúp tự điều tiết ôn hòa, có chừng mực');
         }
@@ -3318,7 +3409,7 @@
       } else if (hasSelfKhoa) {
         lpParts.push('Có Tự Hóa Khoa tại bản cung: biết tự điều chỉnh bình tĩnh, giải quyết vấn đề bằng chuyên môn và giữ chừng mực.');
       } else if (hasSelfQuyen) {
-        lpParts.push('Có Tự Hóa Quyền tại bản cung: chủ động dồn sức khẳng định năng lực và tự cầm trịch.');
+        lpParts.push('Có Tự Hóa Quyền tại bản cung: chủ động dồn sức khẳng định năng lực và làm chủ hành vi.');
       } else if (hasSelfLoc && !(pLoc && pLoc.isSelf)) {
         lpParts.push('Có Tự Hóa Lộc tại bản cung: tự tạo cơ hội thuận lợi, nên có kế hoạch tích lũy dài hạn.');
       }
@@ -3476,14 +3567,7 @@
       : '';
 
     var nhomAExtra = [];
-    if (cKey === 'Mệnh') {
-      nhomAExtra.push({
-        label: 'Chủ động và Bị động (Mệnh - Thân)',
-        text: (chart.menhIdx === chart.thanIdx)
-          ? subjectName + ' có Mệnh Thân đồng cung: tư duy và hành động hậu vận thống nhất cao, tính tự chủ rất rõ.'
-          : subjectName + ' có Mệnh tại ' + CHI[chart.menhIdx] + ' và Thân cư ' + chart.cells[chart.thanIdx].cungKey + ' (' + CHI[chart.thanIdx] + '): tiên thiên tạo nền suy nghĩ nhưng hậu vận và nghề nghiệp thực tế chịu chi phối mạnh bởi cung Thân.'
-      });
-    } else if (cKey === 'Phụ Mẫu') {
+    if (cKey === 'Phụ Mẫu') {
       var caoPhuHits = ['Thai Phụ', 'Phong Cáo'].filter(function (s) { return !!sc.tptcSet[s]; });
       var vanKhoaPm = ['Văn Xương', 'Văn Khúc', 'Hóa Khoa', 'Thiên Khôi', 'Thiên Việt'].filter(function (s) { return !!sc.tptcSet[s]; });
       var hasQsht = detectSyndromes(chart).some(function (a) { return a.code === 'QSHT'; });
@@ -3634,7 +3718,7 @@
         label: 'Hòa hợp hay Sóng gió & Cách giữ lửa',
         text: tinh.harmony + ' ' + tinh.advice[0]
       });
-    } else {
+    } else if (cKey === 'Huynh Đệ') {
       var hdLhTxt = (c.tuan || c.triet) && lucHoiPairs.length
         ? (' ' + lucHoiPairs[0].meaning)
         : '';

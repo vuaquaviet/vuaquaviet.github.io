@@ -1,5 +1,5 @@
 /* ==========================================================================
- * VUA QUA VIET - KIEM TRA LA SO (kiem_tra_la_so.js)
+ * TỬ VI ĐỜI SỐNG - KIEM TRA LA SO (kiem_tra_la_so.js)
  * Tinh nang kiem chung gio sinh bang cach lap & doi chieu song song 3 la so:
  *   Gio Truoc (-2h) | Gio Hien Tai (Dang Xem) | Gio Sau (+2h)
  *

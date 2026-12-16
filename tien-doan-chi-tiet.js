@@ -1,5 +1,5 @@
 /**
- * VUA QUA VIET - MODULE 10: TIEN DOAN CHI TIET (tien-doan-chi-tiet.js)
+ * TỬ VI ĐỜI SỐNG - MODULE 10: TIEN DOAN CHI TIET (tien-doan-chi-tiet.js)
  * - Doc truc tiep window.TV_R (lang nghe 'tv:render' & hook luc boot), khong phu thuoc #tv-show-luu.
  * - Ho tro 2 che do: Xem Theo Nam Phai vs Xem Theo Buu Dinh.
  * - Tinh Sao Luu theo Can Chi Nam xem (~30+ sao bao gom Luu Tu Hoa, Luu Tuan/Triet).

@@ -1,5 +1,5 @@
 /**
- * VUA QUÀ VIỆT — Anti-Copy, Anti-Print, Anti-DevTools & Protected Media Shield
+ * TỬ VI ĐỜI SỐNG — Anti-Copy, Anti-Print, Anti-DevTools & Protected Media Shield
  * Loaded ONLY on protected pages (/kien-thuc-mat-truyen, /do-so-la-so, /bi-kip-tu-vi, and /noi-truyen).
  * Fail-closed by default; text selection & copy are unlocked ONLY when VQV_AUTH_LOCK verifies
  * an active Master (`role === 'master'`) server session.

@@ -97,7 +97,7 @@ b, strong {
 .tv-seo ol.tv-steps, .tv-seo ol.tv-steps>li { list-style: none !important; }
 
 /* ==========================================================================
-   VUAQUAVIET MILESTONE 1: DESIGN SYSTEM, TYPOGRAPHY & UNIVERSAL NAV/COPY
+   TỬ VI ĐỜI SỐNG MILESTONE 1: DESIGN SYSTEM, TYPOGRAPHY & UNIVERSAL NAV/COPY
    Standardized cross-school reading typography, colors, mobile responsiveness
    ========================================================================== */
 
@@ -1372,6 +1372,29 @@ h1, h2, h3, h4, h5, h6, .post-title {
   }
 }
 
+/* Cột Fanpage (.tv-fb) trong footer: giữ khung iframe chuẩn chiều cao, không tràn ngang và tách rõ 2 dòng thông tin bên dưới */
+.tv-foot4 .tv-fb iframe,
+#footer .tv-fb iframe,
+.footer.tv-fb iframe {
+  display: block !important;
+  max-width: 100% !important;
+  min-height: 270px;
+  border: none !important;
+  margin: 0 !important;
+}
+
+.tv-foot4 .tv-fb iframe + p,
+#footer .tv-fb iframe + p,
+.footer.tv-fb iframe + p {
+  margin: 22px 0 0 !important;
+}
+
+.tv-foot4 .tv-fb p + p,
+#footer .tv-fb p + p,
+.footer.tv-fb p + p {
+  margin: 8px 0 0 !important;
+}
+
 /* ==========================================================================
    DARK MODE: SUB-MENU & TAB BUTTONS (Inactive / Hover / Active)
    Placed at end of style.css with !important to beat light-mode !important rules
@@ -2196,6 +2219,26 @@ html {
   flex-shrink: 0;
   display: block;
 }
+/* 2-line compact brand lockup ("Tử Vi" / "Đời Sống") */
+.pa5-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.08;
+  text-align: left;
+}
+.pa5-brand-top {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #FEF3C7;
+}
+.pa5-brand-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(254, 243, 199, 0.92);
+}
 .pa5-nav-links,
 body.vqv-pa5-home .pa5-nav-links,
 body.vqv-pa5-home .pa5-nav-links li,
@@ -2383,6 +2426,27 @@ body.vqv-pa5-subpage .pa5-nav-links li {
 .pa5-fullmenu-dropdown a.active {
   background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%) !important;
   border-color: #D4AF37 !important;
+  color: #FEF3C7 !important;
+}
+/* Nền vàng nhạt đậm hơn ~30% so với #FAF7F0 cho các mục Menu có đặt mật khẩu */
+.pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active) {
+  background: #F6E3A6 !important;
+  border-color: #D6B45A !important;
+  color: #064E3B !important;
+}
+.pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active):hover {
+  background: #EED587 !important;
+  border-color: #B45309 !important;
+  color: #043927 !important;
+}
+.pa5-nav-links > li > a.pa5-menu-pass-locked:not(.active) {
+  background: rgba(246, 227, 166, 0.24) !important;
+  border: 1px solid rgba(246, 227, 166, 0.55) !important;
+  color: #FEF3C7 !important;
+}
+.pa5-nav-links > li > a.pa5-menu-pass-locked:not(.active):hover {
+  background: rgba(246, 227, 166, 0.36) !important;
+  border-color: #FDE68A !important;
   color: #FEF3C7 !important;
 }
 
@@ -3820,9 +3884,13 @@ body.vqv-pa5-subpage .post-body a.pa5-detail-more-link:hover,
 .pa5-detail-bullets--deep:has(> .pa5-deep-group) {
   padding-left: 0 !important;
   list-style: none !important;
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
 .pa5-deep-group {
+  width: 100%;
+  box-sizing: border-box;
   padding: 0 0 14px;
   margin: 0;
   border-bottom: 1px dashed var(--pa5-border);
@@ -4390,6 +4458,16 @@ body.vqv-pa5-home .tv-card {
     height: 24px;
     font-size: 13px;
   }
+  /* Giữ chữ thương hiệu 2 dòng cân với icon 24px ở tablet <= 1120px */
+  .pa5-brand-text {
+    line-height: 1.07;
+  }
+  .pa5-brand-top {
+    font-size: 11.5px;
+  }
+  .pa5-brand-sub {
+    font-size: 10px;
+  }
   .pa5-nav-actions {
     order: 2;
   }
@@ -4807,6 +4885,16 @@ body.vqv-pa5-home .tv-card {
     height: 24px;
     font-size: 13px;
   }
+  /* Thu gọn logo chữ 2 dòng trên mobile 375px để không tốn bề ngang và giữ .pa5-nav-wrap <= 102px */
+  .pa5-brand-text {
+    line-height: 1.06;
+  }
+  .pa5-brand-top {
+    font-size: 11px;
+  }
+  .pa5-brand-sub {
+    font-size: 9.5px;
+  }
   .pa5-mode-switch {
     padding: 2px;
   }
@@ -5002,6 +5090,17 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-seo-toggle-btn
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.active {
   background: linear-gradient(135deg, #064E3B 0%, #0F766E 100%) !important;
   border-color: #D4AF37 !important;
+  color: #FEF3C7 !important;
+}
+/* Dark mode cho các mục Menu có đặt mật khẩu */
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active) {
+  background: #2C2310 !important;
+  border-color: #B45309 !important;
+  color: #FDE68A !important;
+}
+:is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .pa5-fullmenu-dropdown a.pa5-menu-pass-locked:not(.active):hover {
+  background: #3F3114 !important;
+  border-color: #F59E0B !important;
   color: #FEF3C7 !important;
 }
 :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) :is(
@@ -5778,6 +5877,9 @@ body.vqv-pa5-home:is(.dark, [data-theme="dark"], .dark-mode) .pa5-center-hint {
   font-weight: 800 !important;
   color: #064E3B !important;
   margin-bottom: 5px;
+}
+.pa5-tl-tc-advice {
+  margin-top: 10px !important;
 }
 
 /* Tiểu Hạn 10 Năm trong Đại Vận (R4.3) */
@@ -9000,12 +9102,17 @@ body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #xq-app :is(.xq-
 }
 .pa5-bt-card-head {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
   font-size: 14px;
   color: #064E3B;
+}
+.pa5-bt-card-head > b {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .pa5-bt-pct,
 .pa5-bt-subtag {
@@ -9026,6 +9133,13 @@ body.vqv-pa5-subpage:is(.dark, [data-theme="dark"], .dark-mode) #xq-app :is(.xq-
 .pa5-bt-subtag {
   background: #E0F2FE;
   color: #0C4A6E;
+  white-space: normal;
+  max-width: 100%;
+  border-radius: 10px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
 }
 .pa5-bt-risk-bar {
   width: 100%;

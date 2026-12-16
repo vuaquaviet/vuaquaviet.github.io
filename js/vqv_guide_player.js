@@ -1,5 +1,5 @@
 /**
- * Vua Qua Viet — Interactive Vector/DOM Micro-Demo Guide Player ("Flash hiện đại")
+ * Tử Vi Đời Sống — Interactive Vector/DOM Micro-Demo Guide Player ("Flash hiện đại")
  * Consumes `window.VQV_GUIDE_DATA` and exposes `window.VQV_GUIDE_PLAYER`:
  *   - mountHome(containerEl, opts)
  *   - mountSection(containerEl, slug, opts)

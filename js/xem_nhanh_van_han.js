@@ -1,5 +1,5 @@
 /**
- * VUA QUA VIET - MODULE 11: XEM NHANH DAI VAN & TIEU VAN (xem_nhanh_van_han.js)
+ * TỬ VI ĐỜI SỐNG - MODULE 11: XEM NHANH DAI VAN & TIEU VAN (xem_nhanh_van_han.js)
  * - Phan A: Engine Tinh Dai Van Kham Thien Tu Hoa (window.__KT_buildDaiVanHtml(S))
  *   + 12 Dai Van 10 nam (Can Chi, Cung Tien Thien, chuyen 12 chuc danh Dai Van).
  *   + Phi 4 Hoa Dai Van (A Loc, B Quyen, C Khoa, D Ky): Nga vs Tha, Tu hoa Ly tam / Huong tam,

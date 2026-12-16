@@ -1,5 +1,5 @@
 /**
- * Vua Qua Viet — Interactive Guide Data (Homepage 8 chapters + 23 section mini-guides)
+ * Tử Vi Đời Sống — Interactive Guide Data (Homepage 8 chapters + 23 section mini-guides)
  * Contract shared with js/vqv_guide_player.js & vqv_shared.js.
  * Pure vanilla JS, zero dependencies.
  */

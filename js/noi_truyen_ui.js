@@ -1,5 +1,5 @@
 /**
- * VUA QUÀ VIỆT — Nội Truyền UI Controller (`/noi-truyen`)
+ * TỬ VI ĐỜI SỐNG — Nội Truyền UI Controller (`/noi-truyen`)
  * Public presentation layer ONLY:
  * - Zero pre-auth API calls (waits for VQV_AUTH_LOCK unlock)
  * - Zero empirical datasets, zero passwords, zero secret school rules

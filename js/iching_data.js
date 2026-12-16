@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VUA QUÀ VIỆT - KHO DỮ LIỆU DỊCH HỌC KINH ĐIỂN CHU DỊCH 64 QUẺ & 384 HÀO
+ * TỬ VI ĐỜI SỐNG - KHO DỮ LIỆU DỊCH HỌC KINH ĐIỂN CHU DỊCH 64 QUẺ & 384 HÀO
  * Chuẩn Thứ Tự Chu Văn Vương (King Wen Sequence 1..64)
  * 
  * Toàn bộ kinh văn Chu Dịch: Thoán từ, Thoán truyện, Đại tượng truyện, 384 Hào từ,

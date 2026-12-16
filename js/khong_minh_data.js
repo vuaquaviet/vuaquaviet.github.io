@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VUA QUÀ VIỆT - KHO DỮ LIỆU KHỔNG MINH THẦN TOÁN (384 QUẺ NGUYÊN BẢN CỔ THƯ)
+ * TỬ VI ĐỜI SỐNG - KHO DỮ LIỆU KHỔNG MINH THẦN TOÁN (384 QUẺ NGUYÊN BẢN CỔ THƯ)
  * Toàn bộ 384 Quẻ Khổng Minh Thần Toán được số hóa và chuẩn hóa 100% nguyên tác.
  * Mỗi quẻ gồm: id (1..384), header, quality, que_dich, ngoai_quai, noi_quai,
  * tho_han, tho_dich, loi_ban, giai, full_text, cat_hung, score,

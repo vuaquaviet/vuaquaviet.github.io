@@ -1,5 +1,5 @@
 /**
- * VUA QUÀ VIỆT — Month & Day Han Drilldown Popover Controller
+ * TỬ VI ĐỜI SỐNG — Month & Day Han Drilldown Popover Controller
  * Shared presentation module for `/noi-truyen`, `/do-so-la-so`, `/do-so-tai-chinh`, and `/do-so-12-cung`.
  * - Strictly post-auth: never issues API calls when locked.
  * - Default hidden (`hidden` attr) so existing Year tables/lists stay undisturbed.

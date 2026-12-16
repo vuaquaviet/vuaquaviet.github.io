@@ -1,5 +1,5 @@
 ﻿/**
- * VUA QUẢ VIỆT - SHARED MODULE (vqv_shared.js)
+ * TỬ VI ĐỜI SỐNG - SHARED MODULE (vqv_shared.js)
  * Milestone 1: Design System & Universal Nav/Copy Engine
  * - Universal Dual Navigation Menu (#vqv-nav-top, #vqv-nav-bottom)
  * - Dual Copy Buttons (#btn-copy-reading-top, #btn-copy-reading-bottom)
@@ -309,12 +309,59 @@
     { path: '/do-so-12-cung', label: 'Độ Số 12 Cung' }
   ];
 
+  // Danh sách mặc định các mục Menu có đặt mật khẩu (sẽ được đồng bộ động qua /api/public/menu-acl khi online)
+  const PA5_DEFAULT_PASS_LOCKED_PATHS = [
+    '/bi-kip-tu-vi',
+    '/kien-thuc-mat-truyen',
+    '/noi-truyen',
+    '/do-so-la-so',
+    '/do-so-tai-chinh',
+    '/do-so-12-cung'
+  ];
+  let pa5LockedPathsSet = new Set(PA5_DEFAULT_PASS_LOCKED_PATHS);
+
   // Normalize URL pathname so both clean URLs (/gioi-thieu) and static .html (/gioi-thieu.html) match cleanly
   function normalizeNavPath(rawPath) {
     let p = (rawPath || '/').toLowerCase().split('?')[0].split('#')[0];
+    p = p.replace(/^(?:\.\.\/)+/, '/');
     p = p.replace(/\/index\.html$/, '').replace(/\.html$/, '');
     if (!p || p === '/index') return '/';
+    if (p.charAt(0) !== '/') p = '/' + p;
     return p.replace(/\/+$/, '') || '/';
+  }
+
+  // Đánh dấu CSS `.pa5-menu-pass-locked` lên mọi mục menu (thanh trên & Menu Đầy Đủ) đang bật mật khẩu
+  function markPassLockedMenuLinks() {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('#pa5-nav-links a[href], #pa5-fullmenu-dropdown a[href]').forEach((a) => {
+      const rawHref = a.getAttribute('href') || '';
+      if (!rawHref || rawHref.charAt(0) === '#') return;
+      const norm = normalizeNavPath(rawHref);
+      const isLocked = pa5LockedPathsSet.has(norm);
+      a.classList.toggle('pa5-menu-pass-locked', isLocked);
+    });
+  }
+
+  // Đồng bộ danh sách menu đặt pass từ Worker ACL (non-sensitive public route)
+  function syncPassLockedMenuPaths() {
+    markPassLockedMenuLinks();
+    if (typeof window === 'undefined' || !window.location || window.location.protocol === 'file:' || typeof fetch !== 'function') {
+      return;
+    }
+    if (window.__VQV_MENU_ACL_PROMISE__) return;
+    window.__VQV_MENU_ACL_PROMISE__ = fetch('/api/public/menu-acl', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store'
+    })
+      .then((resp) => (resp && resp.ok ? resp.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.lockedPaths)) {
+          pa5LockedPathsSet = new Set(data.lockedPaths.map(normalizeNavPath));
+          markPassLockedMenuLinks();
+        }
+      })
+      .catch(() => {});
   }
 
   // Resolve href cleanly for both clean-URL production and static .html / file:// preview
@@ -579,6 +626,7 @@
       const hasConciseActive = PA5_CONCISE_LINKS.some(item => isNavPathActive(item, currentNorm));
       fullBtn.classList.toggle('is-active-child', !hasConciseActive && hasDropdownActive);
     }
+    markPassLockedMenuLinks();
   }
 
   // Đồng bộ biến CSS --vqv-fixed-nav-h theo đúng chiều cao thực tế của .pa5-nav-wrap cố định
@@ -690,8 +738,8 @@
       <div class="pa5-nav-wrap">
         <div class="pa5-nav-inner">
           <a href="${resolveSubpageHref('/')}" class="pa5-brand">
-            <span class="pa5-brand-logo-wrap"><img class="pa5-brand-logo" src="${PA5_LOGO_URL}" alt="Vua Quà Việt"></span>
-            <span>Vua Quà Việt</span>
+            <span class="pa5-brand-logo-wrap"><img class="pa5-brand-logo" src="${PA5_LOGO_URL}" alt="Tử Vi Đời Sống"></span>
+            <span class="pa5-brand-text"><span class="pa5-brand-top">Tử Vi</span><span class="pa5-brand-sub">Đời Sống</span></span>
           </a>
           <ul class="pa5-nav-links" id="pa5-nav-links">
             ${conciseHtml}
@@ -716,6 +764,7 @@
 
     // Gắn tương tác hover-bridge + click/mobile cho thanh điều hướng vừa dựng và đồng bộ khoảng đệm fixed nav
     wirePa5FullMenuInteractive();
+    markPassLockedMenuLinks();
     syncFixedNavSpacer();
     upgradeSubpageChartUI();
     ensureFooterDoSoLink();
@@ -1154,8 +1203,10 @@
   let scrollDebounceTimer = null;
 
   function getStickyHeaderOffset() {
-    let offset = 12;
+    let offset = 10;
+    const navWrap = findFixedNavWrap();
     const candidates = [
+      navWrap,
       document.querySelector('.pa5-hero-band .pa5-nav-wrap'),
       document.querySelector('#pa5-subpage-header .pa5-nav-wrap'),
       document.querySelector('.pa5-sub-header .pa5-nav-wrap'),
@@ -1170,14 +1221,14 @@
       if (pos === 'fixed' || pos === 'sticky') {
         const r = el.getBoundingClientRect();
         if (r.height > 0 && r.bottom > 0 && r.top <= 10) {
-          offset = Math.max(offset, Math.ceil(r.height) + 12);
+          offset = Math.max(offset, Math.ceil(r.height) + 10);
         }
       }
     }
     return offset;
   }
 
-  // R5: Cuộn mượt thẳng vào phần nội dung bài đọc bên trong panel (bù sticky header trên Desktop & Mobile)
+  // R5: Cuộn mượt thẳng vào đầu khung đọc / tiêu đề panel (bù sticky header trên Desktop & Mobile)
   function scrollToPanelContent(panelEl) {
     if (!panelEl) return;
     clearTimeout(scrollDebounceTimer);
@@ -1200,15 +1251,34 @@
       }
 
       const resolveContentTarget = () => {
+        // Trên trang chủ (#acc-root .pa5-acc-reading), neo vào #vqv-readmode-bar (hoặc đầu khung đọc) để giữ nguyên nút 2 chế độ đọc, tên phái và các tab chuyên đề
+        const readingFrame = (panelEl.classList && panelEl.classList.contains('pa5-acc-reading'))
+          ? panelEl
+          : (panelEl.closest ? panelEl.closest('.pa5-acc-reading') : null);
+        if (readingFrame && !readingFrame.hidden) {
+          const readModeBar = readingFrame.querySelector('#vqv-readmode-bar');
+          if (readModeBar && !readModeBar.hidden && readModeBar.getBoundingClientRect && readModeBar.getBoundingClientRect().height > 8) {
+            return readModeBar;
+          }
+          if (panelEl.getBoundingClientRect && panelEl.getBoundingClientRect().height > 8) {
+            return panelEl;
+          }
+          if (readingFrame.getBoundingClientRect && readingFrame.getBoundingClientRect().height > 8) {
+            return readingFrame;
+          }
+        }
+
+        // Không nhảy thẳng vào #kt-content, #lp-content, .lp-sec, .tvud-body hay .tvhd-body để tránh cuộn lố qua hàng tab
         const contentCandidates = [
           panelEl.querySelector('.tp-body.open'),
           panelEl.querySelector('.acc-body'),
           panelEl.querySelector('.tl-panel'),
           panelEl.querySelector('#m48-menu-b.open'),
-          panelEl.querySelector('.lp-sec, #lp-content'),
-          panelEl.querySelector('#kt-content'),
-          panelEl.querySelector('.tvud-body, #tvud-content'),
-          panelEl.querySelector('.tvhd-body, #tvhd-content'),
+          panelEl.querySelector('.npm-wrap'),
+          panelEl.querySelector('.kt-head'),
+          panelEl.querySelector('.lp-header'),
+          panelEl.querySelector('.tvud-head'),
+          panelEl.querySelector('.tvhd-head'),
           panelEl.querySelector('#tv-luan-list, .lg-head'),
           panelEl.querySelector('.tdct-body, .tdct-panel'),
           panelEl.querySelector('.xnh-body, .xnh-panel')
@@ -1222,32 +1292,44 @@
         return panelEl;
       };
 
+      const computeDestY = () => {
+        const target = resolveContentTarget();
+        const rect = target.getBoundingClientRect();
+        const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        const stickyH = getStickyHeaderOffset();
+        return {
+          curY,
+          destY: Math.max(0, Math.round(rect.top + curY - stickyH))
+        };
+      };
+
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setTimeout(() => {
-            const target = resolveContentTarget();
-            const rect = target.getBoundingClientRect();
-            const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
-            const stickyH = getStickyHeaderOffset();
-            const destY = Math.max(0, Math.round(rect.top + curY - stickyH));
-            const dist = Math.abs(destY - curY);
+            // Bảo đảm panel lazy-render đã dựng xong DOM trước khi đo tọa độ cuối
+            if (panelId && typeof window.__VQV_ensurePanelRendered === 'function') {
+              try { window.__VQV_ensurePanelRendered(panelId); } catch (e) {}
+            }
+            const first = computeDestY();
+            const dist = Math.abs(first.destY - first.curY);
 
             // Nếu khoảng cách cuộn quá xa (> 3500px), nhảy tiệm cận rồi smooth glide đoạn cuối để ổn định nhanh dưới sticky header
             if (dist > 3500) {
-              const approachY = destY > curY ? Math.max(0, destY - 480) : destY + 480;
+              const approachY = first.destY > first.curY ? Math.max(0, first.destY - 480) : first.destY + 480;
               window.scrollTo(0, approachY);
               requestAnimationFrame(() => {
+                const finalPos = computeDestY();
                 try {
-                  window.scrollTo({ top: destY, behavior: 'smooth' });
+                  window.scrollTo({ top: finalPos.destY, behavior: 'smooth' });
                 } catch (e) {
-                  window.scrollTo(0, destY);
+                  window.scrollTo(0, finalPos.destY);
                 }
               });
             } else {
               try {
-                window.scrollTo({ top: destY, behavior: 'smooth' });
+                window.scrollTo({ top: first.destY, behavior: 'smooth' });
               } catch (e) {
-                window.scrollTo(0, destY);
+                window.scrollTo(0, first.destY);
               }
             }
           }, 80);
@@ -3992,6 +4074,7 @@
     handleInitialHashOrRouting();
     initGuideBootstrap();
     scheduleRestrictedToolSessionCheck();
+    syncPassLockedMenuPaths();
 
     // Listen for form submissions & edits on #tv-form pages ONLY
     const tvForm = hasTvChartForm() ? document.getElementById('tv-form') : null;

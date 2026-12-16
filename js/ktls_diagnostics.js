@@ -1,5 +1,5 @@
 /* ==========================================================================
- * VUA QUA VIET - KTLS DIAGNOSTICS ENGINE (ktls_diagnostics.js)
+ * TỬ VI ĐỜI SỐNG - KTLS DIAGNOSTICS ENGINE (ktls_diagnostics.js)
  * Phan tich dac diem thuc chien, ma tran tuong phan 10 tieu chi sac net
  * va quet moc han trong yeu (te xe, mo xe/ruot thua, thi dai hoc, tai loc-hon nhan).
  *
