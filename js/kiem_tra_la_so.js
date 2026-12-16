@@ -3186,16 +3186,40 @@ if (opts.kvlMode) {
     };
   }
 
+  function getKtlsPreviewPct() {
+    if (global.VQV_SHARED && typeof global.VQV_SHARED.getPreviewState === 'function') {
+      const st = global.VQV_SHARED.getPreviewState();
+      if (st && st.active && Number(st.freePercent) > 0 && Number(st.freePercent) < 100) {
+        return Math.round(Number(st.freePercent));
+      }
+    }
+    if (typeof document !== 'undefined') {
+      const meta = document.querySelector('meta[name="vqv-preview-pct"]');
+      const n = meta ? parseInt(meta.getAttribute('content') || '', 10) : NaN;
+      if (Number.isFinite(n) && n > 0 && n < 100) return n;
+    }
+    return 0;
+  }
+
+  function buildBatchCacheKey(bundle, previewPctOverride) {
+    const items = (bundle && bundle.list) || [];
+    const pvPct = Number.isFinite(previewPctOverride) ? previewPctOverride : getKtlsPreviewPct();
+    const prefix = pvPct > 0 && pvPct < 100 ? ('pv' + pvPct + ':') : 'full:';
+    return prefix + items.map(it => it.slotKey + ':' + buildChartSignature(it)).join('||');
+  }
+
   function readCachedBundleSummary(bundle) {
     const items = (bundle && bundle.list) || [];
     if (!items.length) return null;
-    const batchKey = items.map(it => it.slotKey + ':' + buildChartSignature(it)).join('||');
+    const batchKey = buildBatchCacheKey(bundle);
     if (ktlsSummaryCache.has(batchKey)) return ktlsSummaryCache.get(batchKey);
+    if (getKtlsPreviewPct() > 0) return null;
     try {
       if (typeof sessionStorage !== 'undefined') {
         const raw = sessionStorage.getItem('vqv_ktls_sum_v1:' + batchKey);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (parsed && parsed._preview && parsed._preview.isPreview) return null;
           ktlsSummaryCache.set(batchKey, parsed);
           return parsed;
         }
@@ -3207,8 +3231,11 @@ if (opts.kvlMode) {
   function writeCachedBundleSummary(bundle, data) {
     const items = (bundle && bundle.list) || [];
     if (!items.length || !data) return;
-    const batchKey = items.map(it => it.slotKey + ':' + buildChartSignature(it)).join('||');
+    const isPv = Boolean(data._preview && data._preview.isPreview);
+    const pvPct = isPv ? Math.round(Number(data._preview.freePercent) || getKtlsPreviewPct() || 50) : 0;
+    const batchKey = buildBatchCacheKey(bundle, pvPct);
     ktlsSummaryCache.set(batchKey, data);
+    if (isPv) return;
     try {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem('vqv_ktls_sum_v1:' + batchKey, JSON.stringify(data));
@@ -3351,14 +3378,38 @@ if (opts.kvlMode) {
       `;
     }).join('');
 
+    const isPv = Boolean(data && data._preview && data._preview.isPreview);
+    const pvPct = isPv && Number.isFinite(Number(data._preview.freePercent))
+      ? Math.round(Number(data._preview.freePercent))
+      : getKtlsPreviewPct();
+
     strip.innerHTML = `
       <div class="ktls-dsnt-head">
         <h2>Độ Số (%) &amp; Nội Truyền Chắt Lọc</h2>
-        <span class="ktls-dsnt-status is-ready">Đã đồng bộ</span>
+        <span class="ktls-dsnt-status is-ready">${isPv && pvPct > 0 ? ('Xem thử ' + pvPct + '%') : 'Đã đồng bộ'}</span>
       </div>
       ${deltaHtml}
       <div class="ktls-dsnt-grid${isMode2 ? ' is-2col' : ''}">${colsHtml}</div>
     `;
+
+    if (isPv && pvPct > 0 && pvPct < 100) {
+      if (global.VQV_SHARED && typeof global.VQV_SHARED.enforceClientPreviewTruncation === 'function') {
+        try { global.VQV_SHARED.enforceClientPreviewTruncation(pvPct); } catch (e) {}
+      }
+      if (!outEl.querySelector('[data-vqv-preview-banner="1"]')) {
+        const bannerApi = (global.VQV_SHARED && typeof global.VQV_SHARED.renderPreviewLockBanner === 'function')
+          ? global.VQV_SHARED
+          : ((global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.renderPreviewLockBanner === 'function') ? global.VQV_AUTH_LOCK : null);
+        if (bannerApi) {
+          const anchorEl = outEl.querySelector('.ktls-sections-wrap') || outEl;
+          bannerApi.renderPreviewLockBanner(anchorEl, {
+            position: anchorEl === outEl ? 'beforeend' : 'afterend',
+            freePercent: pvPct,
+            reload: true
+          });
+        }
+      }
+    }
   }
 
   function abortPendingKtlsSummary() {
@@ -3393,6 +3444,7 @@ if (opts.kvlMode) {
 
     fetch('/api/ktls/summary', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
@@ -4665,6 +4717,9 @@ if (opts.kvlMode) {
       });
       window.addEventListener('pagehide', abortPendingKtlsSummary);
       window.addEventListener('beforeunload', abortPendingKtlsSummary);
+      window.addEventListener('vqv:auth-session', () => {
+        ktlsSummaryCache.clear();
+      });
     }
 
     // Tự động chạy Mode 1 ngay lần đầu mở trang

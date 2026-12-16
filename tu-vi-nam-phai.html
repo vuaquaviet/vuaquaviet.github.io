@@ -25,7 +25,7 @@
 <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
 <link href="https://raw.githack.com/mrtodesigner/2022/main/blog2020.css" rel="stylesheet">
 <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-<link href="/style.css?v=20261216_foot1" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
+<link href="/style.css?v=20261217_ui1" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -223,10 +223,10 @@
   border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center;
   color: #fff; border-radius: 2px; white-space: nowrap; gap: 4px;
 }
-#tv-app .tv-btn-primary { background: #005a32; }
-#tv-app .tv-btn-save { background: #b04600; }
-#tv-app .tv-btn-copy-img { background: #6a1b9a; }
-#tv-app .tv-btn-copy { background: #0d47a1; }
+#tv-app .tv-btn-primary { background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%); color: #FEF3C7; border-color: #C9922E; }
+#tv-app .tv-btn-save { background: #B91C1C; color: #FFFFFF; border-color: #991B1B; }
+#tv-app .tv-btn-copy-img { background: #1565C0; color: #FFFFFF; border-color: #0d47a1; }
+#tv-app .tv-btn-copy { background: #1565C0; color: #FFFFFF; border-color: #0d47a1; }
 
 /* Thanh Chế Độ Xem Phi Tinh & Bật/Tắt Tùy Chọn */
 #tv-app .tv-modes-bar {
@@ -235,11 +235,12 @@
 }
 #tv-app .tv-chip {
   padding: 3px 8px; font-size: 14px; font-weight: bold; cursor: pointer;
-  border: 1px solid var(--border-light); background: #fff; color: var(--mute); border-radius: 2px;
+  border: 1px solid #D9C382; background: #FFF8E7; color: #064E3B; border-radius: 6px;
 }
-#tv-app .tv-chip.active { background: #991B1B; color: #fff; border-color: #670000; }
-#tv-app .tv-chip.btn-all { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-all.active { background: #991B1B; color: #fff; border-color: #670000; }
+#tv-app .tv-chip:hover { background: #FEF3C7; border-color: #C9922E; }
+#tv-app .tv-chip.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
+#tv-app .tv-chip.btn-all { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-all.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
 
 #tv-app .tv-toggles-group { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #tv-app .tv-luu-toggle {
@@ -389,10 +390,10 @@
 #tv-app .tv-cell.tv-hl-lite { background: #FCF4F9; }
 #tv-app .tv-cell.tv-hl .tv-hanh-kim, #tv-app .tv-cell.tv-hl-lite .tv-hanh-kim { color: #4d5660; }
 #tv-app .tv-cell.tv-hl .tv-c-th, #tv-app .tv-cell.tv-hl-lite .tv-c-th { color: #a84e00; }
-#tv-app .tv-chip.btn-easy { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-easy.active { background: #991B1B; color: #fff; border-color: #670000; }
-#tv-app .tv-chip.btn-kt { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-kt.active { background: #991B1B; color: #fff; border-color: #670000; }
+#tv-app .tv-chip.btn-easy { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-easy.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
+#tv-app .tv-chip.btn-kt { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-kt.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
 #tv-app .tv-break { flex-basis: 100%; height: 0; }
 
 /* CÂU DANH NGÔN CUỐI LÁ SỐ */
@@ -570,7 +571,7 @@
   <div class="tv-copy-box" id="tv-copy-container">
     <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
       <span style="font-size:14px; font-weight:bold; color:#0d47a1;">Mã Dữ Liệu Lá Số (AI & Tinh Mệnh Đồ):</span>
-      <button type="button" id="tv-close-copy" style="font-size:13px; cursor:pointer;">Đóng</button>
+      <button type="button" id="tv-close-copy" style="font-size:13px;font-weight:700;cursor:pointer;background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;border-radius:6px;padding:3px 10px;">Đóng</button>
     </div>
     <textarea id="tv-copy-text" readonly></textarea>
   </div>
@@ -584,7 +585,7 @@
       <button type="button" class="tv-btn tv-btn-save" id="tv-m-share">📲 Gửi Zalo / Chia sẻ</button>
       <button type="button" class="tv-btn tv-btn-copy-img" id="tv-m-copy">📋 Copy ảnh</button>
       <button type="button" class="tv-btn tv-btn-primary" id="tv-m-down">⬇️ Tải ảnh</button>
-      <button type="button" class="tv-btn" style="background:#555" id="tv-m-close">Đóng</button>
+      <button type="button" class="tv-btn" style="background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;border-radius:6px" id="tv-m-close">Đóng</button>
     </div>
     <div class="tv-modal-imgwrap"><img id="tv-modal-img" alt="Lá số Tử Vi"></div>
   </div>
@@ -1932,10 +1933,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 #tkt-lg .kl{color:var(--kl);font-weight:600}
 #tkt-lg .mu{font-size:14px;color:#222}
 #tkt-lg .lg{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:13.5px;margin-bottom:8px}
-#tkt-lg .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
-#tkt-lg .tab{min-height:42px;padding:6px 4px;font:bold 13.8px Arial,sans-serif;background:#D2D3D5;color:#111111;border:1px solid #B0B3B8;box-shadow:0 2px 4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;border-radius:4px;text-align:center;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
-#tkt-lg .tab:hover{background:#C4C6C9;color:#111111;border-color:#9A9EA4;box-shadow:0 3px 7px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.7)}
-#tkt-lg .tab.on{background:#C9922E;color:#fff;border-color:#A67520;box-shadow:0 2px 6px rgba(201,146,46,.4),inset 0 1px 0 rgba(255,255,255,.25);font-weight:700}
+#tkt-lg .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+#tkt-lg .tab{min-height:42px;padding:8px 12px;font:700 13.5px/1.3 Arial,sans-serif;background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;cursor:pointer;border-radius:9px;text-align:center;box-shadow:0 2px 4px rgba(6,78,59,.08);transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+#tkt-lg .tab:hover{background:#FEF3C7;color:#064E3B;border-color:#C9922E;box-shadow:0 3px 7px rgba(6,78,59,.14)}
+#tkt-lg .tab.on{background:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;font-weight:700;box-shadow:0 2px 8px rgba(6,78,59,.28)}
 #tkt-lg .body{background:#fff;border:1px solid #999;padding:10px;border-radius:3px}
 #tkt-lg .cd{background:#fff;border:1px solid #d0d0d0;border-left:5px solid #999;padding:8px 10px;margin:8px 0;border-radius:3px}
 #tkt-lg .tg{border-left-color:#1b9e20}#tkt-lg .tb{border-left-color:#cc0000}#tkt-lg .tn{border-left-color:#c68a00}
@@ -1945,10 +1946,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 #tkt-lg .g12{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
 #tkt-lg .g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #tkt-lg .g2 .cd{margin:0}
-#tkt-lg .cg{min-height:46px;padding:4px 2px;font:bold 14px Arial,sans-serif;background:#D2D3D5;color:#111111;border:1px solid #B0B3B8;box-shadow:0 2px 4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;border-radius:4px}
-#tkt-lg .cg:hover{background:#C4C6C9;border-color:#9A9EA4;box-shadow:0 3px 7px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.7)}
-#tkt-lg .cg small{display:block;font-weight:400;color:#333}
-#tkt-lg .cg.on{background:#C9922E;color:#fff;border-color:#A67520;box-shadow:0 2px 6px rgba(201,146,46,.4),inset 0 1px 0 rgba(255,255,255,.25)}#tkt-lg .cg.on small{color:#fff}
+#tkt-lg .cg{min-height:42px;padding:8px 12px;font:700 13.5px/1.3 Arial,sans-serif;background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;cursor:pointer;border-radius:9px;box-shadow:0 2px 4px rgba(6,78,59,.08)}
+#tkt-lg .cg:hover{background:#FEF3C7;border-color:#C9922E}
+#tkt-lg .cg small{display:block;font-weight:400;color:#064E3B}
+#tkt-lg .cg.on{background:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;box-shadow:0 2px 8px rgba(6,78,59,.28)}#tkt-lg .cg.on small{color:#FEF3C7}
 #tkt-lg .ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
 #tkt-lg .ctl label{display:flex;flex-direction:column;font:bold 13.5px Arial,sans-serif;gap:2px}
 #tkt-lg .ctl select,#tkt-lg .ctl input{font-size:15.5px;min-height:38px;padding:4px 6px;border:1px solid #888;border-radius:4px;background:#fff;color:#111;width:100%}
@@ -1972,25 +1973,25 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 #tkt-lg .td-meter-fill-g{background:linear-gradient(90deg,#16a34a,#22c55e);height:100%}
 #tkt-lg .td-meter-fill-b{background:linear-gradient(90deg,#ef4444,#dc2626);height:100%}
 #tkt-lg .td-acc{border:1px solid #bbb;border-radius:5px;margin:7px 0;overflow:hidden;background:#fff}
-#tkt-lg .td-acc-head{width:100%;text-align:left;background:#D2D3D5;border:1px solid #B0B3B8;box-shadow:0 2px 4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.55);padding:9px 11px;font:bold 15px "Roboto Slab",serif;color:#111111;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-#tkt-lg .td-acc-head:hover{background:#C4C6C9;border-color:#9A9EA4;box-shadow:0 3px 7px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.7)}
-#tkt-lg .td-acc.open .td-acc-head{background:#C9922E;color:#fff;border-color:#A67520;box-shadow:0 2px 6px rgba(201,146,46,.4),inset 0 1px 0 rgba(255,255,255,.25)}
-#tkt-lg .td-acc.open .td-acc-head .kb{background:#fff;color:#0a4bd0;border-color:#fff}
+#tkt-lg .td-acc-head{width:100%;min-height:42px;text-align:left;background:#FFF8E7;border:1px solid #D9C382;border-radius:9px;padding:8px 12px;font:700 13.5px/1.3 "Roboto Slab",serif;color:#064E3B;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;box-shadow:0 2px 4px rgba(6,78,59,.08);flex-wrap:wrap}
+#tkt-lg .td-acc-head:hover{background:#FEF3C7;border-color:#C9922E}
+#tkt-lg .td-acc.open>.td-acc-head,#tkt-lg .td-acc.open>.vqv-btn-flow-wrap>.td-acc-head{background:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;box-shadow:0 2px 8px rgba(6,78,59,.28)}
+#tkt-lg .td-acc.open>.td-acc-head .kb,#tkt-lg .td-acc.open>.vqv-btn-flow-wrap>.td-acc-head .kb{background:#FFF8E7;color:#064E3B;border-color:#D9C382}
 #tkt-lg .td-acc-body{display:none;padding:8px 10px;background:#ffffff}
-#tkt-lg .td-acc.open .td-acc-body{display:block}
+#tkt-lg .td-acc.open>.td-acc-body{display:block}
 #tkt-lg .td-sub-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0}
-#tkt-lg .td-chip{padding:5px 4px;font:bold 13px Arial,sans-serif;border:1px solid #B0B3B8;border-radius:4px;background:#D2D3D5;box-shadow:0 2px 4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;text-align:center;color:#111111}
-#tkt-lg .td-chip:hover{background:#C4C6C9;border-color:#9A9EA4}
-#tkt-lg .td-chip.on{background:#C9922E;color:#fff;border-color:#A67520;box-shadow:0 2px 6px rgba(201,146,46,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+#tkt-lg .td-chip{padding:6px 6px;font:700 13px Arial,sans-serif;border:1px solid #D9C382;border-radius:7px;background:#FFF8E7;cursor:pointer;text-align:center;color:#064E3B;box-shadow:0 2px 4px rgba(6,78,59,.08)}
+#tkt-lg .td-chip:hover{background:#FEF3C7;border-color:#C9922E}
+#tkt-lg .td-chip.on{background:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;box-shadow:0 2px 8px rgba(6,78,59,.28)}
 #tkt-lg .td-chip small{display:block;font-weight:normal;font-size:11.5px;opacity:0.9}
 #tkt-lg .td-chip .cpct{display:inline-block;margin-top:2px;padding:0 5px;border-radius:8px;font:bold 11px Arial,sans-serif}
-#tkt-lg .td-chip.on .cpct{background:rgba(255,255,255,0.22);color:#fff}
+#tkt-lg .td-chip.on .cpct{background:rgba(254,243,199,0.22);color:#FEF3C7}
 
 /* v3.5: 3 menu (bỏ 2 · 12 cung; giữ Tổng kết đại vận, Sơ đồ Gốc, Cách cục) */
 #tkt-lg .tabs{grid-template-columns:repeat(3,1fr)}
-#tkt-lg .tabs .tab:nth-child(-n+2){background:#D2D3D5;color:#111111;border-color:#B0B3B8;box-shadow:0 2px 4px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.55)}
-#tkt-lg .tabs .tab:nth-child(-n+2):hover{background:#C4C6C9;color:#111111;border-color:#9A9EA4;box-shadow:0 3px 7px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.7)}
-#tkt-lg .tabs .tab.on,#tkt-lg .tabs .tab.on:nth-child(-n+2){background:#C9922E;color:#fff;border-color:#A67520;box-shadow:0 2px 6px rgba(201,146,46,.4),inset 0 1px 0 rgba(255,255,255,.25);font-weight:700}
+#tkt-lg .tabs .tab:nth-child(-n+2){background:#FFF8E7;color:#064E3B;border-color:#D9C382}
+#tkt-lg .tabs .tab:nth-child(-n+2):hover{background:#FEF3C7;color:#064E3B;border-color:#C9922E}
+#tkt-lg .tabs .tab.on,#tkt-lg .tabs .tab.on:nth-child(-n+2){background:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;font-weight:700;box-shadow:0 2px 8px rgba(6,78,59,.28)}
 #tkt-lg .dv-sum{background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;padding:8px 10px;margin-bottom:10px}
 #tkt-lg .dv-acc-in{margin:6px 0 6px 6px;border-color:#cbd5e1}
 #tkt-lg .dv-acc-in .td-acc-head{font-size:14px;padding:7px 9px}
@@ -2672,7 +2673,7 @@ render();watch();
 <div id="footer" class="tv-foot4"><style>.tv-foot4 .tv-flist ul{list-style:none;margin:0;padding:0;column-count:2;column-gap:20px}.tv-foot4 .tv-flist li{break-inside:avoid;margin:0 0 8px;padding:0;list-style:none}.tv-foot4 .tv-flist a{font-weight:700;color:#1b2350;text-decoration:none;font-size:15px}.tv-foot4 .tv-flist a:hover{text-decoration:underline;text-decoration-color:#c99a2e}.tv-foot4 .footer{margin-bottom:18px}.tv-foot4 .tv-fb p{margin:8px 0 0}@media(max-width:420px){.tv-foot4 .tv-flist ul{column-count:1}}</style><div class="ct-wrapper"><div class="footer col-md-4 col-sm-6 col-xs-12"><h2>CHUYÊN MỤC</h2><div class="tv-flist"><ul><li><a href="/">Trang Chủ</a></li><li><a href="/gioi-thieu">Giới Thiệu</a></li><li><a href="/xem-que">Xem Quẻ Dịch</a></li><li><a href="/xem-ngay-tot">Xem Ngày Tốt</a></li><li><a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a></li><li><a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a></li><li><a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a></li><li><a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a></li><li><a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a></li><li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li><li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li><li><a href="/xem-48-su-viec">48 Sự Việc</a></li><li><a href="/huu-duyen">Hữu Duyên</a></li><li><a href="/phu-tu-vi">Phú Tử Vi</a></li><li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li><li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li><li><a href="/hoc-tu-vi">Học Tử Vi</a></li><li><a href="/tong-luan">Lưu Trữ</a></li><li><a href="/blog">Blog/Bài Viết Hay</a></li></ul></div></div><div class="footer col-md-4 col-sm-6 col-xs-12 tv-fb"><h2>THEO DÕI FANPAGE</h2><iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe><p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh</p><p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> Hữu Duyên</p></div><div class="footer col-md-4 col-sm-12 col-xs-12"><h2 style="margin-bottom:8px;color:#14802a;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2><h2 style="margin:0 0 14px;color:#14802a;text-transform:none">Sự Vật “Tĩnh” Là Vô Cát Vô Hung</h2><p style="margin:0;color:#262a3d;font-size:15px;line-height:1.75">Tiên đoán: là việc thông qua sự ảnh hưởng của cơ chế nào đó (như Tử Vi, Chiêm tinh học, Tứ trụ, Quẻ Dịch…) xuyên qua Thời gian và Không gian để suy đoán ra cảnh tượng của tương lai. Bất kể chọn cách dự đoán nào thì “Ý Thức”, “Tâm Cảnh (không gian tâm lý)” và “Hoàn Cảnh” của bạn mới chính là sự biến hóa của Vận Mệnh.</p></div><div class="clr"></div></div></div>
 <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 <script>document.getElementById('menu-select').onclick=function(){document.querySelector('.menu-primary-menu-container').classList.toggle('mnopen')}</script>
-<script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+<script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
 <script src="/tien-doan-chi-tiet.js" onerror="this.onerror=null;this.src='tien-doan-chi-tiet.js';" defer></script>
 <script>
 // Unified Cross-Page Birth Chart & Profile Sync (delegated to vqv_shared.js)

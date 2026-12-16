@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261216_foot1" onerror="this.onerror=null;this.href='style.css?v=20261216_foot1';" rel="stylesheet">
+  <link href="/style.css?v=20261217_ui1" onerror="this.onerror=null;this.href='style.css?v=20261217_ui1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -170,14 +170,15 @@
     .doso-eye-btn:hover { background: #E2E8F0; }
     #doso-app .doso-unlock-btn,
     #doso-app .doso-unlock-btn * {
-      height: 46px;
-      padding: 0 20px;
-      border: none;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 15px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s;
@@ -227,17 +228,20 @@
     }
     #doso-app .doso-lock-again-btn,
     #doso-app .doso-lock-again-btn * {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #B45309;
-      background: #FFFBEB !important;
-      color: #78350F !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
     #doso-app .doso-lock-again-btn:hover {
       background: #FEF3C7 !important;
+      border-color: #C9922E !important;
     }
 
     #doso-app .dstc-preview-banner {
@@ -261,13 +265,15 @@
       display: none !important;
     }
     #doso-app .dstc-exit-preview-btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #064E3B;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -342,37 +348,42 @@
     .doso-cal-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #F1F5F9;
-      border: 1px solid #CBD5E1;
-      border-radius: 8px;
+      background: #FAF7F0;
+      border: 1px solid #D9C382;
+      border-radius: 9px;
       padding: 2px;
-      height: 38px;
+      min-height: 42px;
+      gap: 2px;
     }
     #doso-app .doso-cal-pill {
       border: none;
-      background: transparent !important;
-      color: #334155 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
       font-weight: 700;
-      border-radius: 6px;
+      border-radius: 7px;
       cursor: pointer;
     }
+    #doso-app .doso-cal-pill:hover {
+      background: #FEF3C7 !important;
+    }
     #doso-app .doso-cal-pill.is-active {
-      background: #064E3B !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
     }
     #doso-app .doso-submit-btn,
     #doso-app .doso-submit-btn * {
       width: 100%;
-      height: 38px;
-      border: none;
-      border-radius: 8px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 14.5px;
-      font-weight: 800;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid #C9922E;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
-      border-bottom: 2px solid #C9922E;
     }
     #doso-app .doso-submit-btn:hover { background: #043927 !important; }
     .doso-leap-box {
@@ -1128,29 +1139,30 @@
       margin: 0 0 14px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
+      background: #FAF7F0;
+      border: 1px solid #D9C382;
     }
     #doso-app .doso-dv-sel-btn {
       appearance: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1.5px solid #94A3B8;
-      background: #FFFFFF !important;
-      color: #1E293B !important;
-      font-size: 12.5px;
-      font-weight: 800;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      font-size: 13.5px;
+      font-weight: 700;
       line-height: 1.3;
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
     #doso-app .doso-dv-sel-btn:hover,
     #doso-app .doso-dv-sel-btn:focus-visible {
-      border-color: #064E3B;
-      background: #ECFDF5 !important;
+      border-color: #C9922E;
+      background: #FEF3C7 !important;
       color: #064E3B !important;
     }
     #doso-app .doso-dv-sel-btn:focus-visible {
@@ -1158,19 +1170,19 @@
       outline-offset: 2px;
     }
     #doso-app .doso-dv-sel-btn.is-selected {
-      background: #064E3B !important;
-      border-color: #043927 !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     #doso-app .doso-dv-sel-btn.is-opp-item:not(.is-selected) {
-      border-color: #059669;
+      border-color: #15803D;
       color: #064E3B !important;
-      background: #ECFDF5 !important;
+      background: #FFF8E7 !important;
     }
     #doso-app .doso-dv-sel-btn.is-risk-item:not(.is-selected) {
       border-color: #DC2626;
-      color: #991B1B !important;
-      background: #FEF2F2 !important;
+      color: #064E3B !important;
+      background: #FFF8E7 !important;
     }
     .doso-dv-single-note {
       margin: 0 0 10px;
@@ -1339,21 +1351,23 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #064E3B;
-      background: #ECFDF5 !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7 !important;
       color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       transition: background 0.15s;
     }
-    #doso-app .doso-past-toggle-btn:hover { background: #D1FAE5 !important; }
+    #doso-app .doso-past-toggle-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
     #doso-app .doso-past-toggle-btn[aria-expanded="true"] {
-      background: #FFFBEB !important;
-      border-color: #B45309;
-      color: #78350F !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     .doso-past-all-note {
       padding: 9px 12px;
@@ -2117,7 +2131,7 @@
       background: #272011 !important; border-color: #F59E0B !important; color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .dstc-exit-preview-btn {
-      background: #047857 !important; border-color: #34D399 !important; color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; border-color: #C9922E !important; color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-pass-input,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field input,
@@ -2542,24 +2556,55 @@
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-pass-error :is(p, li, b, strong) {
       background: #450A0A !important; border-color: #EF4444 !important; color: #FECACA !important;
     }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-selector {
+      background: #1E293B !important; border-color: #475569 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn {
+      background: #FFF8E7 !important; border-color: #D9C382 !important; color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn:hover,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn:focus-visible {
+      background: #FEF3C7 !important; border-color: #C9922E !important; color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn.is-selected {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; border-color: #C9922E !important; color: #FEF3C7 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn.is-opp-item:not(.is-selected) {
+      background: #FFF8E7 !important; border-color: #15803D !important; color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-dv-sel-btn.is-risk-item:not(.is-selected) {
+      background: #FFF8E7 !important; border-color: #DC2626 !important; color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-past-toggle-btn {
+      background: #FFF8E7 !important; border-color: #D9C382 !important; color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-past-toggle-btn:hover {
+      background: #FEF3C7 !important; border-color: #C9922E !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-past-toggle-btn[aria-expanded="true"] {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; border-color: #C9922E !important; color: #FEF3C7 !important;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-lock-again-btn {
-      background: #451A03 !important; color: #FEF3C7 !important; border-color: #F59E0B !important;
+      background: #FFF8E7 !important; color: #064E3B !important; border-color: #D9C382 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-lock-again-btn:hover {
+      background: #FEF3C7 !important; border-color: #C9922E !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-unlock-btn,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-submit-btn {
-      background: #064E3B !important; color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; color: #FEF3C7 !important; border-color: #C9922E !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-eye-btn {
       background: #1E293B !important; color: #F8FAFC !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-cal-switch {
-      background: #0F172A !important; border-color: #475569 !important;
+      background: #FAF7F0 !important; border-color: #D9C382 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-cal-pill {
-      background: transparent !important; color: #CBD5E1 !important;
+      background: #FFF8E7 !important; color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-cal-pill.is-active {
-      background: #047857 !important; color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-top-bar,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-rescue-box,
@@ -2804,7 +2849,7 @@
     <section id="doso-lock-card" class="doso-lock-card" aria-label="Xác thực mật khẩu xem Độ Số Tài Chính (BĐS)">
       <div class="doso-lock-badge">🔐 Khu vực chuyên sâu có khóa bảo vệ</div>
       <h2 class="doso-lock-title">Nhập mật khẩu để xem luận giải Độ Số Tài Chính (BĐS)</h2>
-      <p class="doso-lock-notice">Nội dung chuyên sâu chỉ hiển thị sau khi xác thực mật khẩu hợp lệ (mật khẩu xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
+      <p class="doso-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần nhập Pass hữu duyên hợp lệ để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
       <form id="doso-lock-form" novalidate>
         <div class="doso-pass-group">
           <div class="doso-pass-wrap">
@@ -2994,9 +3039,9 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261214_xb1';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
   <script src="/js/doso_board_ui.js?v=20261206_mt2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/doso_board_ui.js?v=20261206_mt2';document.body.appendChild(s);"></script>
   <script src="/js/han_drilldown_ui.js?v=20261209_hdd2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/han_drilldown_ui.js?v=20261209_hdd2';document.body.appendChild(s);"></script>
   <script>
@@ -3029,8 +3074,49 @@
     let previewMeta = null;
     const VALID_LTIME_VALUES = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
 
+    function getAuthLockSession() {
+      if (window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.getSession === 'function') {
+        return window.VQV_AUTH_LOCK.getSession() || {};
+      }
+      return {};
+    }
+
+    function isAclPreviewSession() {
+      const sess = getAuthLockSession();
+      const isFull = (window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.isFullAccess === 'function')
+        ? Boolean(window.VQV_AUTH_LOCK.isFullAccess())
+        : Boolean(sess && sess.authenticated);
+      return Boolean(!isFull && sess && sess.previewAllowed);
+    }
+
     function isSessionUnlocked() {
-      return Boolean(window.VQV_AUTH_LOCK && window.VQV_AUTH_LOCK.getSession().authenticated);
+      const sess = getAuthLockSession();
+      return Boolean(sess && (sess.authenticated || sess.previewAllowed));
+    }
+
+    function removePreviewLockBanner() {
+      const b = document.getElementById('vqv-preview-lock-banner');
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      document.querySelectorAll('.vqv-preview-fade').forEach(el => el.classList.remove('vqv-preview-fade'));
+    }
+
+    function focusPreviewLockBanner() {
+      const b = document.getElementById('vqv-preview-lock-banner');
+      if (!b) return;
+      try { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      const inp = b.querySelector('.vqv-preview-lock-input');
+      if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 180);
+    }
+
+    function syncPreviewBannerPlacement() {
+      const banner = document.getElementById('vqv-preview-lock-banner');
+      const rightCol = document.getElementById('doso-report-right');
+      const overflowEl = document.getElementById('doso-report-overflow');
+      if (!banner || !rightCol || !overflowEl) return;
+      const target = (!overflowEl.hidden && overflowEl.childElementCount > 0) ? overflowEl : rightCol;
+      if (banner.parentNode !== target || target.lastElementChild !== banner) {
+        target.appendChild(banner);
+      }
     }
 
     function esc(s) {
@@ -3165,6 +3251,7 @@
       showPastTop3Years = false;
       selectedDvView = null;
       if (window.VQV_HAN_DRILLDOWN) window.VQV_HAN_DRILLDOWN.reset();
+      removePreviewLockBanner();
       const submitBtn = document.getElementById('doso-submit');
       const submitLunarBtn = document.getElementById('doso-submit-lunar');
       if (submitBtn) submitBtn.disabled = false;
@@ -3993,6 +4080,7 @@
           }
           overflowEl.hidden = false;
         }
+        syncPreviewBannerPlacement();
       } finally {
         isRebalancingOverflow = false;
       }
@@ -4175,6 +4263,7 @@
 
       const opts = readFormOpts();
       if (window.VQV_HAN_DRILLDOWN) window.VQV_HAN_DRILLDOWN.reset();
+      removePreviewLockBanner();
       if (fromUserAction && !isPreviewMode) {
         saveUnifiedProfileFromDoSo(opts);
       }
@@ -4825,7 +4914,9 @@
         const nonBds = Array.isArray(inv.nonBdsChannels) ? inv.nonBdsChannels.filter(Boolean).slice(0, 2) : [];
         const capList = Array.isArray(cap.sources) ? cap.sources.slice(0, 4) : [];
         const leaks = Array.isArray(cf.leakWarnings) ? cf.leakWarnings.filter(Boolean).slice(0, 2) : [];
-        const dvSum = (cc.daiVanSchoolSummary && typeof cc.daiVanSchoolSummary === 'object') ? cc.daiVanSchoolSummary : {};
+        const dvSum = (cc.daiVanSchoolSummary && !Array.isArray(cc.daiVanSchoolSummary) && typeof cc.daiVanSchoolSummary === 'object')
+          ? cc.daiVanSchoolSummary
+          : {};
 
         // Tinh gọn khối ĐV Đỉnh Tài Lộc / ĐV Cần Phòng Thủ (~70% gọn hơn Hình 2 cũ): điểm chốt 3 phái + ghi chú gọn + tối đa 2 tốt / 1 xấu kèm Bộ sao, KHÔNG lặp khối chi tiết bên dưới
         const renderCompactDvCompareCard = (titleText, panelCls, findings, detail, compactNote) => {
@@ -5006,14 +5097,41 @@
         </section>
       `;
 
+      const isAclPreview = Boolean((res && res._preview && res._preview.isPreview) || isAclPreviewSession());
+      const aclAuthSess = getAuthLockSession();
+      const aclFreePct = (res && res._preview && Number.isFinite(Number(res._preview.freePercent)))
+        ? Math.round(Number(res._preview.freePercent))
+        : (Number(aclAuthSess && (aclAuthSess.effectivePercent ?? aclAuthSess.freePercent)) || 0);
+
+      function wirePreviewDrilldownLocks() {
+        const sec3 = document.getElementById('doso-top3-years');
+        if (!sec3) return;
+        sec3.querySelectorAll('.vqv-hdd-yr-btn').forEach(btn => {
+          btn.textContent = '🔒 Cần Pass (12 tháng)';
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            focusPreviewLockBanner();
+          });
+        });
+      }
+
       function bindDrilldownToSection3() {
+        if (isAclPreview) {
+          wirePreviewDrilldownLocks();
+          return;
+        }
         if (window.VQV_HAN_DRILLDOWN) {
           window.VQV_HAN_DRILLDOWN.bind({
             pageKey: 'do-so-tai-chinh',
             container: document.getElementById('doso-top3-years'),
             getChartSnapshot: function () { return lastRenderedOpts; },
-            isUnlocked: isSessionUnlocked,
+            isUnlocked: function () { return isSessionUnlocked() && !isAclPreviewSession(); },
             onUnauthorized: function (errData) {
+              if (isAclPreviewSession()) {
+                focusPreviewLockBanner();
+                return;
+              }
               if (window.VQV_AUTH_LOCK) window.VQV_AUTH_LOCK.handleUnauthorized(errData);
             }
           });
@@ -5095,6 +5213,23 @@
 
       bindPastYearsToggle();
       bindDrilldownToSection3();
+
+      if (isAclPreview) {
+        const flowUnits = rightCol.querySelectorAll(':scope > .doso-flow-unit');
+        const lastUnit = flowUnits.length ? flowUnits[flowUnits.length - 1] : null;
+        if (lastUnit) lastUnit.classList.add('vqv-preview-fade');
+        if (window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.renderPreviewLockBanner === 'function') {
+          window.VQV_AUTH_LOCK.renderPreviewLockBanner(rightCol, {
+            position: 'beforeend',
+            freePercent: aclFreePct,
+            onUnlocked: function () {
+              renderReport({ fromUserAction: false });
+            }
+          });
+        }
+      } else {
+        removePreviewLockBanner();
+      }
 
       scheduleRebalanceDoSoOverflow();
     }
@@ -5331,7 +5466,26 @@
           lockBtnId: 'doso-lock-btn',
           l2MountId: 'doso-l2-mount',
           statusBarId: 'doso-auth-status',
+          onPreview: function () {
+            const pv = parsePreviewParamsFromSearch(window.location ? window.location.search : '');
+            if (pv) {
+              isPreviewMode = true;
+              previewMeta = pv;
+              applyPreviewDataToForm(pv);
+              updatePreviewBanner();
+              renderReport({ fromUserAction: false });
+              return;
+            }
+            isPreviewMode = false;
+            previewMeta = null;
+            updatePreviewBanner();
+            if (!hasUserEditedOnDoSo) {
+              syncFormFromProfile();
+            }
+            renderReport({ fromUserAction: hasUserEditedOnDoSo });
+          },
           onUnlock: function () {
+            removePreviewLockBanner();
             const pv = parsePreviewParamsFromSearch(window.location ? window.location.search : '');
             if (pv) {
               isPreviewMode = true;

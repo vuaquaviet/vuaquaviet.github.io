@@ -13,6 +13,11 @@
   const CD_STORAGE_KEY = 'vqv_cd_token';
   const AUTH_SYNC_STORAGE_KEY = 'vqv_auth_sync';
 
+  const DEFAULT_PREVIEW_PROMPT =
+    'Bạn cần có Pass để đọc những phần kiến thức sâu sắc và đầy đủ hơn.';
+  const DEFAULT_PREVIEW_SUBTITLE =
+    'Website hoàn toàn phi thương mại, không bắt đóng tiền để đọc tiếp — nhập Pass hữu duyên để mở trọn vẹn bài luận và công cụ.';
+
   let activeCfg = null;
   let sessionState = {
     authenticated: false,
@@ -29,6 +34,10 @@
     pageAllowed: null,
     pageFree: false,
     pageRestricted: false,
+    freePercent: null,
+    tierPercent: null,
+    previewAllowed: false,
+    effectivePercent: null,
     dictTabs: null,
     dictTabTiers: null,
     serverNow: null,
@@ -268,6 +277,245 @@
         border: 1px solid #EF4444 !important;
         color: #FECACA !important;
       }
+      .vqv-preview-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #EFF6FF;
+        border: 1px solid #2563EB;
+        color: #1E3A8A;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-badge {
+        background: #172554 !important;
+        border-color: #60A5FA !important;
+        color: #DBEAFE !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  /**
+   * Inject Light/Dark WCAG AA styles for #vqv-preview-lock-banner and .vqv-preview-fade.
+   */
+  function ensurePreviewBannerStyles() {
+    if (document.getElementById('vqv-preview-lock-css') || !document.head) return;
+    const style = document.createElement('style');
+    style.id = 'vqv-preview-lock-css';
+    style.textContent = `
+      .vqv-preview-fade {
+        position: relative !important;
+      }
+      .vqv-preview-fade::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 44px;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-fade::after {
+        background: linear-gradient(to bottom, rgba(15, 23, 42, 0), rgba(15, 23, 42, 0.92));
+      }
+      #vqv-preview-lock-banner,
+      .vqv-preview-lock-banner {
+        position: relative;
+        z-index: 2;
+        clear: both;
+        display: flow-root;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 760px;
+        margin: 18px auto 22px;
+        padding: 20px 22px;
+        border-radius: 14px;
+        border: 2px solid #C9922E;
+        background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 100%);
+        color: #0F172A;
+        box-shadow: 0 10px 26px rgba(4, 57, 39, 0.08);
+        text-align: left;
+        font-family: inherit;
+      }
+      #vqv-preview-lock-banner *,
+      .vqv-preview-lock-banner * {
+        box-sizing: border-box;
+      }
+      .vqv-preview-lock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #FEF3C7;
+        border: 1px solid #D97706;
+        color: #78350F;
+        font-size: 12.5px;
+        font-weight: 800;
+        line-height: 1.3;
+        margin-bottom: 10px;
+      }
+      #vqv-preview-lock-banner .vqv-preview-lock-title,
+      .vqv-preview-lock-banner .vqv-preview-lock-title {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.45;
+        color: #064E3B;
+        text-transform: none;
+        text-align: left;
+      }
+      #vqv-preview-lock-banner .vqv-preview-lock-sub,
+      .vqv-preview-lock-banner .vqv-preview-lock-sub {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border-left: 4px solid #C9922E;
+        border-radius: 8px;
+        background: #FFFBEB;
+        color: #451A03;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.55;
+        text-align: left;
+      }
+      .vqv-preview-lock-form {
+        margin: 0;
+      }
+      .vqv-preview-lock-group {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+      }
+      .vqv-preview-lock-input-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+      }
+      .vqv-preview-lock-input {
+        width: 100%;
+        height: 44px;
+        padding: 0 42px 0 13px;
+        border: 2px solid #94A3B8;
+        border-radius: 9px;
+        background: #FFFFFF;
+        color: #0F172A;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .vqv-preview-lock-input:focus {
+        outline: none;
+        border-color: #064E3B;
+        box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.16);
+      }
+      .vqv-preview-lock-eye {
+        position: absolute;
+        right: 4px;
+        top: 4px;
+        bottom: 4px;
+        width: 34px;
+        border: none !important;
+        border-radius: 6px;
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+        cursor: pointer;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .vqv-preview-lock-btn {
+        min-height: 42px;
+        height: 44px;
+        padding: 8px 16px;
+        border: 1.5px solid #C9922E !important;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        color: #FEF3C7 !important;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .vqv-preview-lock-btn:hover {
+        background: #043927 !important;
+      }
+      .vqv-preview-lock-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      .vqv-preview-lock-err {
+        margin: 10px 0 0;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #EF4444;
+        background: #FEF2F2;
+        color: #991B1B;
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      @media (max-width: 560px) {
+        #vqv-preview-lock-banner,
+        .vqv-preview-lock-banner {
+          padding: 16px 14px;
+          margin: 14px auto 18px;
+        }
+        .vqv-preview-lock-title {
+          font-size: 16.5px;
+        }
+        .vqv-preview-lock-group {
+          flex-direction: column;
+        }
+        .vqv-preview-lock-btn {
+          width: 100%;
+        }
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-preview-lock-banner,
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-banner {
+        background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%) !important;
+        border-color: #C9922E !important;
+        color: #F1F5F9 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-pill {
+        background: #451A03 !important;
+        border-color: #F59E0B !important;
+        color: #FEF3C7 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-title {
+        color: #FDE68A !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-sub {
+        background: #272011 !important;
+        border-left-color: #F59E0B !important;
+        color: #FEF3C7 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-input {
+        background: #0F172A !important;
+        border-color: #64748B !important;
+        color: #F8FAFC !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-eye {
+        background: #334155 !important;
+        color: #F8FAFC !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-btn {
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        color: #FEF3C7 !important;
+        border-color: #C9922E !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-preview-lock-err {
+        background: #450A0A !important;
+        border-color: #EF4444 !important;
+        color: #FECACA !important;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -352,14 +600,43 @@
     );
   }
 
+  function normalizePercent(val, fallback) {
+    if (typeof val === 'number' && isFinite(val)) {
+      return Math.max(0, Math.min(100, Math.round(val)));
+    }
+    if (typeof val === 'string' && val.trim() !== '' && isFinite(Number(val))) {
+      return Math.max(0, Math.min(100, Math.round(Number(val))));
+    }
+    return fallback;
+  }
+
+  function isPreviewState(data, effectivePercent) {
+    if (isRequireMasterMode() || !data) return false;
+    if (data.pageAllowed !== false) return false;
+    if (data.previewAllowed === true) {
+      return effectivePercent > 0 && effectivePercent < 100;
+    }
+    return false;
+  }
+
+  function isFullAccess() {
+    return Boolean(
+      !sessionState.previewAllowed &&
+        (sessionState.pageAllowed === true || sessionState.unlimited === true)
+    );
+  }
+
   /**
    * Synchronize VQV_SHIELD copy permissions with verified server session.
-   * Master password (`role === 'master'`) or explicitly opened Free pages (`freeAccess === true`)
-   * allow text selection & copy; L2 timed passwords and locked states remain copy-protected.
+   * Master password (`role === 'master'`) or explicitly opened 100% Free pages (`freeAccess === true`)
+   * allow text selection & copy; L2 timed passwords, preview mode, and locked states remain copy-protected.
    */
   function syncShieldForSession() {
+    const inPreview = Boolean(sessionState.previewAllowed && sessionState.pageAllowed === false);
     const allowCopy = Boolean(
-      sessionState.authenticated &&
+      !inPreview &&
+        sessionState.authenticated &&
+        sessionState.pageAllowed !== false &&
         (sessionState.role === 'master' || sessionState.freeAccess === true)
     );
     if (global.VQV_SHIELD && typeof global.VQV_SHIELD.setCopyAllowed === 'function') {
@@ -371,7 +648,7 @@
     }
   }
 
-  function applyServerSession(data) {
+  function applySessionResponse(data) {
     const nowLocal = Date.now();
     const sNow =
       data && typeof data.serverNow === 'number' && isFinite(data.serverNow)
@@ -390,12 +667,34 @@
     const unlimited = isAuth
       ? Boolean((data && data.unlimited) || role === 'master' || pageFreeAllowed)
       : false;
+    const fallbackFreePct = data && (data.pageAllowed === true || data.pageFree === true) ? 100 : 0;
+    const freePercent = normalizePercent(data && data.freePercent, fallbackFreePct);
+    const hasFiniteEffective =
+      data &&
+      typeof data.effectivePercent === 'number' &&
+      Number.isFinite(data.effectivePercent);
+    const effectivePercent = hasFiniteEffective
+      ? normalizePercent(data.effectivePercent, freePercent)
+      : normalizePercent(
+          data && data.effectivePercent,
+          data && data.pageAllowed === true ? 100 : freePercent
+        );
+    const tierPercent = normalizePercent(
+      data && data.tierPercent,
+      data && data.pageAllowed === true ? 100 : (rawAuth ? effectivePercent : freePercent)
+    );
+    const previewAllowed = isPreviewState(data, effectivePercent);
 
     sessionState = {
       authenticated: isAuth,
       role: role,
       unlimited: unlimited,
-      freeAccess: pageFreeAllowed || Boolean(data && data.pageFree === true),
+      freeAccess: Boolean(
+        !previewAllowed &&
+          data &&
+          data.pageAllowed !== false &&
+          (pageFreeAllowed || data.pageFree === true)
+      ),
       tierId: rawAuth && data && data.tierId ? String(data.tierId) : null,
       viewMin: rawAuth && data && Number(data.viewMin) > 0 ? Number(data.viewMin) : null,
       cooldownDays:
@@ -409,6 +708,10 @@
       pageAllowed: data && typeof data.pageAllowed === 'boolean' ? data.pageAllowed : null,
       pageFree: Boolean(data && data.pageFree === true),
       pageRestricted: Boolean(data && data.pageRestricted === true),
+      freePercent: freePercent,
+      tierPercent: tierPercent,
+      previewAllowed: previewAllowed,
+      effectivePercent: effectivePercent,
       dictTabs: Array.isArray(data && data.dictTabs)
         ? data.dictTabs.map(function (t) { return String(t); })
         : sessionState.dictTabs,
@@ -424,6 +727,8 @@
       }
     } catch (e) {}
   }
+
+  const applyServerSession = applySessionResponse;
 
   /**
    * Ensure mount container is empty and takes zero whitespace.
@@ -444,20 +749,23 @@
     if (masterEl) masterEl.remove();
     const freeEl = document.getElementById('vqv-free-badge');
     if (freeEl) freeEl.remove();
+    const prevEl = document.getElementById('vqv-preview-badge');
+    if (prevEl) prevEl.remove();
   }
 
   function syncLockButtonVisibility() {
     if (!activeCfg || !activeCfg.lockBtnId) return;
     const lockBtn = byId(activeCfg.lockBtnId);
     if (!lockBtn) return;
-    lockBtn.hidden = Boolean(sessionState.authenticated && sessionState.role === 'free');
+    lockBtn.hidden = Boolean(!sessionState.authenticated || sessionState.role === 'free');
   }
 
   /**
    * Render role-appropriate status badge inside statusBarId:
-   * - master: "👑 Quyền Cao Cấp — Xem không giới hạn · Mở sao chép" (no timer)
-   * - free:   "🔓 Đang mở miễn phí — Mọi người đều xem được" (when owner sets free=true)
-   * - l2:     "⏳ Phiên xem X phút — còn MM:SS" (live 1s countdown, urgent at <= 60s)
+   * - preview: "👁️ Đang xem trước X% miễn phí — Nhập Pass để mở trọn vẹn"
+   * - master:  "👑 Quyền Cao Cấp — Xem không giới hạn · Mở sao chép" (no timer)
+   * - free:    "🔓 Đang mở miễn phí — Mọi người đều xem được" (when owner sets free=true)
+   * - l2:      "⏳ Phiên xem X phút — còn MM:SS" (live 1s countdown, urgent at <= 60s)
    */
   function renderStatusBarBadge() {
     if (!activeCfg) return;
@@ -465,12 +773,45 @@
     const statusBar = byId(activeCfg.statusBarId);
     if (!statusBar) return;
 
-    if (!sessionState.authenticated) {
+    const inPreview = Boolean(sessionState.previewAllowed && sessionState.pageAllowed === false);
+    const effPct =
+      sessionState.effectivePercent != null
+        ? sessionState.effectivePercent
+        : (sessionState.freePercent || 0);
+    if (!sessionState.authenticated && !inPreview) {
       clearStatusBadges();
       return;
     }
 
     ensureStyles();
+
+    if (inPreview) {
+      let prevEl = document.getElementById('vqv-preview-badge');
+      if (!prevEl) {
+        prevEl = document.createElement('span');
+        prevEl.id = 'vqv-preview-badge';
+        prevEl.className = 'vqv-preview-badge';
+        statusBar.appendChild(prevEl);
+      } else if (prevEl.parentNode !== statusBar) {
+        statusBar.appendChild(prevEl);
+      }
+      prevEl.textContent =
+        sessionState.authenticated && sessionState.role === 'l2'
+          ? '👁️ Gói hiện tại mở ' + effPct + '% • Cần Pass cao hơn để xem 100%'
+          : '👁️ Đang xem trước ' + effPct + '% miễn phí — Cần Pass để mở trọn vẹn';
+      if (!sessionState.authenticated) {
+        const existingCd = document.getElementById('vqv-l2-countdown');
+        if (existingCd) existingCd.remove();
+        const existingMaster = document.getElementById('vqv-master-badge');
+        if (existingMaster) existingMaster.remove();
+        const existingFree = document.getElementById('vqv-free-badge');
+        if (existingFree) existingFree.remove();
+        return;
+      }
+    } else {
+      const existingPrev = document.getElementById('vqv-preview-badge');
+      if (existingPrev) existingPrev.remove();
+    }
 
     if (sessionState.role === 'free') {
       const existingCd = document.getElementById('vqv-l2-countdown');
@@ -534,7 +875,10 @@
     const viewLabel = sessionState.viewMin
       ? 'Phiên xem ' + sessionState.viewMin + ' phút'
       : 'Phiên xem';
-    cdEl.textContent = '⏳ ' + viewLabel + ' — còn ' + formatCountdown(remainingMs);
+    const previewNote = inPreview
+      ? ' (đang mở ' + effPct + '% cho Gói này)'
+      : '';
+    cdEl.textContent = '⏳ ' + viewLabel + ' — còn ' + formatCountdown(remainingMs) + previewNote;
   }
 
   function triggerNonBlockingLogout(expected) {
@@ -621,6 +965,13 @@
         }
         if (data.pageAllowed === false) {
           lockedWhileCookieActive = true;
+          const nextFreePct = normalizePercent(data.freePercent, 0);
+          const nextEffPct = normalizePercent(data.effectivePercent, nextFreePct);
+          if (!isRequireMasterMode() && isPreviewState(data, nextEffPct)) {
+            applyServerSession(data);
+            enterPreviewView(true);
+            return;
+          }
           enterLockedView(
             'Mật khẩu gói hiện tại của bạn không có quyền xem mục này. Vui lòng nhập mật khẩu được cấp quyền cao hơn để mở khóa.',
             { keepAuthToken: true }
@@ -660,6 +1011,22 @@
         lockedWhileCookieActive = false;
         applyServerSession(data);
         enterUnlockedView();
+        return;
+      }
+
+      const guestFreePct = normalizePercent(data && data.freePercent, 0);
+      const guestEffPct = normalizePercent(data && data.effectivePercent, guestFreePct);
+      if (
+        resp.ok &&
+        data &&
+        data.authenticated === false &&
+        !isRequireMasterMode() &&
+        data.pageAllowed === false &&
+        isPreviewState(data, guestEffPct)
+      ) {
+        lockedWhileCookieActive = false;
+        applyServerSession(data);
+        enterPreviewView(true);
         return;
       }
 
@@ -753,6 +1120,18 @@
     }
   }
 
+  function clearPreviewBannerDom() {
+    if (typeof document === 'undefined') return;
+    document
+      .querySelectorAll('#vqv-preview-lock-banner, [data-vqv-preview-banner="1"]')
+      .forEach(function (el) {
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      });
+    document.querySelectorAll('.vqv-preview-fade').forEach(function (el) {
+      el.classList.remove('vqv-preview-fade');
+    });
+  }
+
   function enterLockedView(errMsg, opts) {
     stopTimers();
     const wasAuth = sessionState.authenticated;
@@ -767,8 +1146,13 @@
     sessionState.cooldownDays = null;
     sessionState.expiresAt = null;
     sessionState.nextAvailableAt = null;
+    sessionState.pageAllowed = false;
+    sessionState.tierPercent = null;
+    sessionState.previewAllowed = false;
+    sessionState.effectivePercent = sessionState.freePercent != null ? sessionState.freePercent : 0;
 
     cleanupCrossOriginLockState(keepAuthToken);
+    clearPreviewBannerDom();
     clearL2Mount();
     clearStatusBadges();
     syncLockButtonVisibility();
@@ -782,7 +1166,10 @@
       if (typeof activeCfg.onLock === 'function') {
         try { activeCfg.onLock(getSession()); } catch (e) {}
       }
-      if (wsEl) wsEl.hidden = true;
+      if (wsEl) {
+        wsEl.hidden = true;
+        wsEl.removeAttribute('data-vqv-preview-pct');
+      }
       if (lockEl) lockEl.hidden = false;
       if (passInp) {
         passInp.disabled = false;
@@ -799,22 +1186,60 @@
     }
   }
 
-  function enterUnlockedView() {
+  function enterPreviewView(shouldNotify) {
     if (!activeCfg) return;
     clearLockError();
     const lockEl = byId(activeCfg.lockCardId);
     const wsEl = byId(activeCfg.workspaceId);
-    const passInp = byId(activeCfg.passInputId);
-    if (passInp) passInp.value = '';
+    const effPct =
+      sessionState.effectivePercent != null
+        ? sessionState.effectivePercent
+        : (sessionState.freePercent || 0);
     if (lockEl) lockEl.hidden = true;
-    if (wsEl) wsEl.hidden = false;
+    if (wsEl) {
+      wsEl.hidden = false;
+      wsEl.setAttribute('data-vqv-preview-pct', String(effPct));
+    }
 
     clearL2Mount();
     syncShieldForSession();
     renderStatusBarBadge();
     startTimers();
 
-    if (typeof activeCfg.onUnlock === 'function') {
+    if (shouldNotify) {
+      const sess = getSession();
+      if (typeof activeCfg.onPreview === 'function') {
+        try { activeCfg.onPreview(sess); } catch (e) {}
+      } else if (
+        typeof activeCfg.onUnlock === 'function' &&
+        activeCfg.lockCardId !== 'vqv-gate-lock-card' &&
+        activeCfg.pageKey !== 'static-gate'
+      ) {
+        try { activeCfg.onUnlock(sess); } catch (e) {}
+      }
+    }
+  }
+
+  function enterUnlockedView(opts) {
+    if (!activeCfg) return;
+    clearLockError();
+    clearPreviewBannerDom();
+    const lockEl = byId(activeCfg.lockCardId);
+    const wsEl = byId(activeCfg.workspaceId);
+    const passInp = byId(activeCfg.passInputId);
+    if (passInp) passInp.value = '';
+    if (lockEl) lockEl.hidden = true;
+    if (wsEl) {
+      wsEl.hidden = false;
+      wsEl.removeAttribute('data-vqv-preview-pct');
+    }
+
+    clearL2Mount();
+    syncShieldForSession();
+    renderStatusBarBadge();
+    startTimers();
+
+    if (!(opts && opts.skipCallback) && typeof activeCfg.onUnlock === 'function') {
       try { activeCfg.onUnlock(getSession()); } catch (e) {}
     }
   }
@@ -829,6 +1254,11 @@
     const opSeq = ++authOpSeq;
     try {
       const wasAuth = sessionState.authenticated;
+      const wasPreview = Boolean(sessionState.previewAllowed && sessionState.pageAllowed === false);
+      const prevEffPct =
+        sessionState.effectivePercent != null
+          ? sessionState.effectivePercent
+          : sessionState.freePercent;
       const prevRole = sessionState.role;
       const prevTierId = sessionState.tierId;
       const prevExpiresAt = sessionState.expiresAt;
@@ -867,7 +1297,7 @@
 
       if (!resp.ok) {
         // Never auto-lock an active session on transient 5xx/429 responses; retry softly on next poll
-        if (wasAuth) {
+        if (wasAuth || wasPreview) {
           return;
         }
         if (resp.status === 503 || data.code === 'SERVER_MISCONFIGURED') {
@@ -896,9 +1326,29 @@
         return;
       }
 
-      // 2) Active L2 session without permission for this specific Menu item: DO NOT logout, show upgrade prompt
+      const incomingFreePct = normalizePercent(
+        data && data.freePercent,
+        data && (data.pageAllowed === true || data.pageFree === true) ? 100 : 0
+      );
+      const incomingEffPct = normalizePercent(
+        data && data.effectivePercent,
+        data && data.pageAllowed === true ? 100 : incomingFreePct
+      );
+      const incomingPreview = isPreviewState(data, incomingEffPct);
+
+      // 2) Active L2 session without permission for this specific Menu item: DO NOT logout
       if (data && data.authenticated === true && data.pageAllowed === false) {
         lockedWhileCookieActive = true;
+        if (incomingPreview) {
+          applyServerSession(data);
+          const shouldNotifyPreview =
+            !wasPreview ||
+            prevEffPct !== sessionState.effectivePercent ||
+            prevRole !== sessionState.role ||
+            prevTierId !== sessionState.tierId;
+          enterPreviewView(shouldNotifyPreview);
+          return;
+        }
         enterLockedView(
           'Mật khẩu gói hiện tại của bạn không có quyền xem mục này. Vui lòng nhập mật khẩu được cấp quyền cao hơn để mở khóa.',
           { preserveInput: !wasAuth, keepAuthToken: true }
@@ -908,6 +1358,15 @@
 
       lockedWhileCookieActive = false;
       applyServerSession(data);
+
+      // 3) Guest / unauthenticated partial preview mode (0 < effectivePercent < 100)
+      if (!sessionState.authenticated && sessionState.previewAllowed) {
+        const shouldNotifyPreview =
+          !wasPreview || wasAuth || prevEffPct !== sessionState.effectivePercent;
+        enterPreviewView(shouldNotifyPreview);
+        return;
+      }
+
       if (!sessionState.authenticated) {
         if (wasAuth && prevRole === 'free') {
           enterLockedView(
@@ -943,6 +1402,7 @@
 
       if (
         !wasAuth ||
+        wasPreview ||
         prevRole !== sessionState.role ||
         prevTierId !== sessionState.tierId ||
         prevExpiresAt !== sessionState.expiresAt
@@ -1036,6 +1496,80 @@
     }
   }
 
+  /**
+   * Build normalized session object from POST /api/auth/verify response,
+   * preserving partial tier preview (`effectivePercent` 1..99%) when server returns `previewAllowed`.
+   */
+  function buildVerifySessionPayload(data) {
+    const isMaster = Boolean(data && (data.unlimited || data.role === 'master'));
+    const rawFree =
+      data && data.freePercent != null
+        ? data.freePercent
+        : sessionState.freePercent != null
+          ? sessionState.freePercent
+          : 100;
+    const freePct = normalizePercent(rawFree, 100);
+    if (isMaster) {
+      return {
+        authenticated: true,
+        role: (data && data.role) || 'master',
+        unlimited: true,
+        tierId: null,
+        viewMin: null,
+        cooldownDays: null,
+        expiresAt: null,
+        nextAvailableAt: null,
+        pageAllowed: true,
+        freePercent: freePct,
+        tierPercent: 100,
+        previewAllowed: false,
+        effectivePercent: 100,
+        dictTabs: Array.isArray(data && data.dictTabs) ? data.dictTabs : sessionState.dictTabs,
+        dictTabTiers:
+          data && data.dictTabTiers && typeof data.dictTabTiers === 'object'
+            ? data.dictTabTiers
+            : sessionState.dictTabTiers,
+        serverNow: data && data.serverNow,
+      };
+    }
+    const effPct =
+      data && data.effectivePercent != null
+        ? normalizePercent(data.effectivePercent, 100)
+        : data && data.pageAllowed === false
+          ? freePct
+          : 100;
+    const tierPct =
+      data && data.tierPercent != null ? normalizePercent(data.tierPercent, effPct) : effPct;
+    const pageAllowed =
+      data && typeof data.pageAllowed === 'boolean' ? data.pageAllowed : effPct >= 100;
+    const previewAllowed =
+      !pageAllowed &&
+      (data && typeof data.previewAllowed === 'boolean'
+        ? data.previewAllowed
+        : effPct > 0 && effPct < 100);
+    return {
+      authenticated: true,
+      role: data.role,
+      unlimited: false,
+      tierId: data.tierId || null,
+      viewMin: data.viewMin || null,
+      cooldownDays: data.cooldownDays || null,
+      expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : null,
+      nextAvailableAt: typeof data.nextAvailableAt === 'number' ? data.nextAvailableAt : null,
+      pageAllowed: pageAllowed,
+      freePercent: freePct,
+      tierPercent: tierPct,
+      previewAllowed: previewAllowed,
+      effectivePercent: effPct,
+      dictTabs: Array.isArray(data.dictTabs) ? data.dictTabs : sessionState.dictTabs,
+      dictTabTiers:
+        data.dictTabTiers && typeof data.dictTabTiers === 'object'
+          ? data.dictTabTiers
+          : sessionState.dictTabTiers,
+      serverNow: data.serverNow,
+    };
+  }
+
   function wirePageElements(cfg) {
     const lockForm = byId(cfg.lockFormId);
     const passInp = byId(cfg.passInputId);
@@ -1116,22 +1650,18 @@
           }
 
           lockedWhileCookieActive = false;
-          applyServerSession({
-            authenticated: true,
-            role: data.role,
-            unlimited: Boolean(data.unlimited || data.role === 'master'),
-            tierId: data.tierId || null,
-            viewMin: data.viewMin || null,
-            cooldownDays: data.cooldownDays || null,
-            expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : null,
-            nextAvailableAt: typeof data.nextAvailableAt === 'number' ? data.nextAvailableAt : null,
-            pageAllowed: true,
-            dictTabs: Array.isArray(data.dictTabs) ? data.dictTabs : sessionState.dictTabs,
-            dictTabTiers: data.dictTabTiers && typeof data.dictTabTiers === 'object' ? data.dictTabTiers : sessionState.dictTabTiers,
-            serverNow: data.serverNow,
-          });
+          applyServerSession(buildVerifySessionPayload(data));
           broadcastAuthSync('login');
-          enterUnlockedView();
+          if (
+            !isRequireMasterMode() &&
+            sessionState.previewAllowed &&
+            sessionState.pageAllowed === false
+          ) {
+            lockedWhileCookieActive = true;
+            enterPreviewView(true);
+          } else {
+            enterUnlockedView();
+          }
         } catch {
           if (opSeq === authOpSeq) {
             showLockError('Không thể kết nối máy chủ xác thực. Vui lòng thử lại.');
@@ -1168,13 +1698,16 @@
         if (
           !document.hidden &&
           activeCfg &&
-          (sessionState.authenticated || lockedWhileCookieActive)
+          (sessionState.authenticated || sessionState.previewAllowed || lockedWhileCookieActive)
         ) {
           refreshSessionFromServer();
         }
       });
       window.addEventListener('focus', function () {
-        if (activeCfg && (sessionState.authenticated || lockedWhileCookieActive)) {
+        if (
+          activeCfg &&
+          (sessionState.authenticated || sessionState.previewAllowed || lockedWhileCookieActive)
+        ) {
           refreshSessionFromServer();
         }
       });
@@ -1197,6 +1730,299 @@
         }
       });
     }
+  }
+
+  /**
+   * Create and wire the shared inline Preview Unlock Banner (#vqv-preview-lock-banner).
+   */
+  function createPreviewLockBannerEl(opts) {
+    ensurePreviewBannerStyles();
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const fallbackPct =
+      sessionState.effectivePercent != null
+        ? sessionState.effectivePercent
+        : sessionState.freePercent;
+    let pct = normalizePercent(
+      options.effectivePercent !== undefined ? options.effectivePercent : options.freePercent,
+      fallbackPct
+    );
+    if (
+      options.effectivePercent === undefined &&
+      sessionState.role === 'l2' &&
+      fallbackPct != null &&
+      fallbackPct > 0 &&
+      fallbackPct < 100 &&
+      (pct == null || pct === sessionState.freePercent)
+    ) {
+      pct = fallbackPct;
+    }
+    const isL2Preview = Boolean(
+      (options.role === 'l2' || (options.role == null && sessionState.role === 'l2')) &&
+        pct != null &&
+        pct > 0 &&
+        pct < 100
+    );
+    const promptText =
+      typeof options.promptText === 'string' && options.promptText.trim()
+        ? options.promptText
+        : DEFAULT_PREVIEW_PROMPT;
+    const subtitleText =
+      typeof options.subtitleText === 'string' && options.subtitleText.trim()
+        ? options.subtitleText
+        : isL2Preview
+          ? 'Gói hiện tại của bạn đang mở ' +
+            pct +
+            '% nội dung mục này. Website hoàn toàn phi thương mại, không thu tiền — nhập Pass cấp cao hơn để mở trọn vẹn 100%.'
+          : DEFAULT_PREVIEW_SUBTITLE;
+
+    const banner = document.createElement('section');
+    if (options.assignId !== false) {
+      banner.id = 'vqv-preview-lock-banner';
+    }
+    banner.className = 'vqv-preview-lock-banner';
+    banner.setAttribute('data-vqv-preview-banner', '1');
+    banner.setAttribute('aria-label', 'Mở khóa đọc trọn vẹn bằng Pass');
+
+    const pillEl = document.createElement('div');
+    pillEl.className = 'vqv-preview-lock-pill';
+    pillEl.textContent =
+      isL2Preview
+        ? '🔓 Gói hiện tại mở ' + pct + '% • Cần Pass cao hơn để xem 100%'
+        : pct != null && pct > 0 && pct < 100
+          ? '🔓 Đang xem thử ' + pct + '% nội dung miễn phí'
+          : '🔐 Nội dung cần Pass để xem đầy đủ';
+
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'vqv-preview-lock-title';
+    titleEl.textContent = promptText;
+
+    const subEl = document.createElement('p');
+    subEl.className = 'vqv-preview-lock-sub';
+    subEl.textContent = subtitleText;
+
+    const formEl = document.createElement('form');
+    formEl.className = 'vqv-preview-lock-form';
+    formEl.noValidate = true;
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'vqv-preview-lock-group';
+
+    const inpWrap = document.createElement('div');
+    inpWrap.className = 'vqv-preview-lock-input-wrap';
+
+    const passInp = document.createElement('input');
+    passInp.type = 'password';
+    passInp.className = 'vqv-preview-lock-input';
+    passInp.autocomplete = 'off';
+    passInp.setAttribute('autocapitalize', 'none');
+    passInp.setAttribute('autocorrect', 'off');
+    passInp.spellcheck = false;
+    passInp.placeholder = isL2Preview
+      ? 'Nhập Pass cấp cao hơn để mở 100%...'
+      : 'Nhập Pass hữu duyên để mở khóa...';
+    passInp.setAttribute('aria-label', 'Pass mở khóa toàn bộ nội dung');
+
+    const eyeBtn = document.createElement('button');
+    eyeBtn.type = 'button';
+    eyeBtn.className = 'vqv-preview-lock-eye';
+    eyeBtn.setAttribute('aria-label', 'Hiện hoặc ẩn Pass');
+    eyeBtn.setAttribute('aria-pressed', 'false');
+    eyeBtn.textContent = '👁';
+    eyeBtn.addEventListener('click', function () {
+      const show = passInp.type === 'password';
+      passInp.type = show ? 'text' : 'password';
+      eyeBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      eyeBtn.textContent = show ? '🙈' : '👁';
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.className = 'vqv-preview-lock-btn';
+    submitBtn.textContent = 'Mở Khóa Toàn Bộ';
+
+    const errEl = document.createElement('p');
+    errEl.className = 'vqv-preview-lock-err';
+    errEl.hidden = true;
+
+    inpWrap.appendChild(passInp);
+    inpWrap.appendChild(eyeBtn);
+    groupEl.appendChild(inpWrap);
+    groupEl.appendChild(submitBtn);
+    formEl.appendChild(groupEl);
+    formEl.appendChild(errEl);
+
+    banner.appendChild(pillEl);
+    banner.appendChild(titleEl);
+    banner.appendChild(subEl);
+    banner.appendChild(formEl);
+
+    function setBannerError(msg) {
+      if (!msg) {
+        errEl.hidden = true;
+        errEl.textContent = '';
+      } else {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      }
+    }
+
+    let submitting = false;
+    formEl.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (submitting || isSubmittingVerify) return;
+      const password = passInp.value; // Exact string, NO .trim()
+      if (!password) {
+        setBannerError('Vui lòng nhập Pass để mở khóa toàn bộ.');
+        passInp.focus();
+        return;
+      }
+      if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+        setBannerError('Không thể xác thực Pass khi mở trực tiếp qua file://.');
+        return;
+      }
+
+      submitting = true;
+      isSubmittingVerify = true;
+      const opSeq = ++authOpSeq;
+      submitBtn.disabled = true;
+      setBannerError('');
+
+      try {
+        const resp = await fetch('/api/auth/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            password: password,
+            cdToken: readCdToken(),
+            page: (typeof options.pagePath === 'string' && options.pagePath) || getCurrentPagePath(),
+          }),
+        });
+        if (opSeq !== authOpSeq) return;
+
+        let data = {};
+        try { data = await resp.json(); } catch {}
+
+        if (data && typeof data.cdToken === 'string' && data.cdToken) {
+          saveCdToken(data.cdToken);
+        }
+
+        if (!resp.ok || !data.ok) {
+          if (resp.status === 503 && !data.code) {
+            data.code = 'SERVER_MISCONFIGURED';
+          }
+          setBannerError(mapUnauthorizedMessage(data));
+          passInp.focus();
+          return;
+        }
+
+        if (isRequireMasterMode() && data.role !== 'master') {
+          lockedWhileCookieActive = true;
+          setBannerError(mapUnauthorizedMessage({ code: 'MASTER_REQUIRED', message: data.message }));
+          passInp.focus();
+          return;
+        }
+
+        lockedWhileCookieActive = false;
+        applySessionResponse(buildVerifySessionPayload(data));
+        broadcastAuthSync('login');
+
+        const stillPartialPreview =
+          !isRequireMasterMode() &&
+          sessionState.previewAllowed &&
+          sessionState.pageAllowed === false;
+
+        if (stillPartialPreview) {
+          lockedWhileCookieActive = true;
+          passInp.value = '';
+          if (options.reload === true) {
+            window.location.reload();
+            return;
+          }
+          if (activeCfg) {
+            enterPreviewView(true);
+            return;
+          }
+          if (typeof options.onUnlocked === 'function') {
+            try {
+              await options.onUnlocked(getSession(), data);
+            } catch (cbErr) {}
+            return;
+          }
+          window.location.reload();
+          return;
+        }
+
+        if (options.reload === true) {
+          window.location.reload();
+          return;
+        }
+        if (typeof options.onUnlocked === 'function') {
+          if (activeCfg) {
+            enterUnlockedView({ skipCallback: true });
+          } else {
+            clearPreviewBannerDom();
+          }
+          try {
+            await options.onUnlocked(getSession(), data);
+          } catch (cbErr) {}
+          return;
+        }
+        if (activeCfg) {
+          enterUnlockedView();
+        } else {
+          window.location.reload();
+        }
+      } catch {
+        if (opSeq === authOpSeq) {
+          setBannerError('Không thể kết nối máy chủ xác thực. Vui lòng thử lại.');
+        }
+      } finally {
+        submitting = false;
+        isSubmittingVerify = false;
+        submitBtn.disabled = false;
+      }
+    });
+
+    return banner;
+  }
+
+  /**
+   * Mount #vqv-preview-lock-banner relative to `anchorElOrSelector`.
+   * Removes any duplicate existing #vqv-preview-lock-banner before mounting.
+   */
+  function renderPreviewLockBanner(anchorElOrSelector, opts) {
+    if (typeof document === 'undefined') return null;
+    const options = opts && typeof opts === 'object' ? opts : {};
+    let anchor = null;
+    if (typeof anchorElOrSelector === 'string') {
+      anchor = document.querySelector(anchorElOrSelector);
+    } else if (anchorElOrSelector && anchorElOrSelector.nodeType === 1) {
+      anchor = anchorElOrSelector;
+    }
+    if (!anchor) return null;
+
+    if (options.replaceExisting !== false) {
+      const existing = document.getElementById('vqv-preview-lock-banner');
+      if (existing && existing.parentNode) {
+        existing.parentNode.removeChild(existing);
+      }
+    }
+
+    const banner = createPreviewLockBannerEl(options);
+    const pos = options.position || 'afterend';
+    if (pos === 'beforeend') {
+      anchor.appendChild(banner);
+    } else if (pos === 'afterbegin') {
+      anchor.insertBefore(banner, anchor.firstChild);
+    } else if (pos === 'beforebegin' && anchor.parentNode) {
+      anchor.parentNode.insertBefore(banner, anchor);
+    } else if (anchor.parentNode) {
+      anchor.parentNode.insertBefore(banner, anchor.nextSibling);
+    } else {
+      anchor.appendChild(banner);
+    }
+    return banner;
   }
 
   /**
@@ -1223,9 +2049,12 @@
     init,
     handleUnauthorized,
     getSession,
+    isFullAccess,
     getDictTabs,
     getDictTabTiers,
     fetchMenuAcl,
     refreshSession: refreshSessionFromServer,
+    createPreviewLockBannerEl,
+    renderPreviewLockBanner,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

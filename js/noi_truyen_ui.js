@@ -61,8 +61,42 @@
     return String(Math.max(0, parseInt(n, 10) || 0)).padStart(2, '0');
   }
 
+  function getAuthLockSession() {
+    if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.getSession === 'function') {
+      return global.VQV_AUTH_LOCK.getSession() || {};
+    }
+    return {};
+  }
+
+  function isSessionPreview() {
+    const sess = getAuthLockSession();
+    const isFull = (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.isFullAccess === 'function')
+      ? Boolean(global.VQV_AUTH_LOCK.isFullAccess())
+      : Boolean(sess && sess.authenticated);
+    return Boolean(!isFull && sess && sess.previewAllowed);
+  }
+
   function isSessionUnlocked() {
-    return Boolean(global.VQV_AUTH_LOCK && global.VQV_AUTH_LOCK.getSession().authenticated);
+    const sess = getAuthLockSession();
+    return Boolean(sess && (sess.authenticated || sess.previewAllowed));
+  }
+
+  function removePreviewLockBanner() {
+    const el = byId('vqv-preview-lock-banner');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.vqv-preview-fade').forEach(node => node.classList.remove('vqv-preview-fade'));
+    }
+  }
+
+  function focusPreviewLockBanner() {
+    const banner = byId('vqv-preview-lock-banner');
+    if (!banner) return;
+    try { banner.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    const inp = banner.querySelector('.vqv-preview-lock-input');
+    if (inp) {
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 180);
+    }
   }
 
   function asList(val) {
@@ -1674,6 +1708,7 @@
 
   // Render collapsible Đại hạn -> 10 Tiểu hạn accordion for the first 5 Tổng Luận tabs
   function renderDaiVanHanAccordion(daiVanHan, sectionKey) {
+    if (daiVanHan === undefined) return '';
     const cycles = Array.isArray(daiVanHan) ? daiVanHan : [];
     const safeKey = String(sectionKey || 'pillar').replace(/[^a-z0-9_-]/gi, '');
     const topicMap = {
@@ -1829,8 +1864,16 @@
     const el = byId('nt-tong-luan-6');
     if (!el) return;
 
+    const isPreview = Boolean((data && data._preview && data._preview.isPreview) || isSessionPreview());
     const meta = (data && data.meta) || {};
     const pl = (data && data.pillars) || {};
+    const hasPillar = (key) => Boolean(pl[key] && typeof pl[key] === 'object' && Object.keys(pl[key]).length);
+    const showTc = !isPreview || hasPillar('taiChinh');
+    const showNn = !isPreview || hasPillar('ngheNghiep');
+    const showNd = !isPreview || hasPillar('nhaDatBds');
+    const showBt = !isPreview || hasPillar('benhTat');
+    const showTm = !isPreview || hasPillar('tinhCam');
+    const showTh = !isPreview || hasPillar('tamHon');
     const tc = pl.taiChinh || {};
     const nn = pl.ngheNghiep || {};
     const nd = pl.nhaDatBds || {};
@@ -2129,29 +2172,37 @@
       </article>
     `;
 
+    const jumpItems = [
+      showTc ? '<button type="button" class="pa5-tl-jump is-active" data-nt-jump="nt-tl-taichinh">💰 Phần 1: Tài chính &amp; Dòng tiền</button>' : '',
+      showNn ? `<button type="button" class="pa5-tl-jump${!showTc ? ' is-active' : ''}" data-nt-jump="nt-tl-nghenghiep">💼 Phần 2: Nghề nghiệp &amp; Thu nhập</button>` : '',
+      showNd ? '<button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-nhadat">🏠 Phần 3: Nhà đất, Mộ phần &amp; BĐS</button>' : '',
+      showBt ? '<button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-benhtat">🩺 Phần 4: Bệnh tật &amp; Sức khỏe</button>' : '',
+      showTm ? '<button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-tinhcam">❤️ Phần 5: Tình cảm &amp; Hôn nhân</button>' : '',
+      showTh ? '<button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-tamhon">🌌 Phần 6: Ẩn Sâu Trong Tâm Hồn</button>' : '',
+    ].filter(Boolean).join('');
+
+    const pillarBlocks = [
+      showTc ? taiChinhHtml : '',
+      showNn ? ngheHtml : '',
+      showNd ? nhaDatHtml : '',
+      showBt ? benhTatHtml : '',
+      showTm ? tinhCamHtml : '',
+      showTh ? tamHonHtml : '',
+    ].filter(Boolean).join('');
+
     el.innerHTML = `
       <div class="pa5-tl-head nt-tl-head">
         <div class="pa5-tl-head-left">
           <h2 class="pa5-tl-title">📜 Tổng Luận 6 Phần Quan Trọng Nâng Cấp — <span>${esc(subjectName)}</span></h2>
           <span class="pa5-tl-global-badge">${gScore}/100 · ${cleanCnt}/12 cung sáng sạch · Đồng thuận ${consensus}%</span>
         </div>
-        <nav class="pa5-tl-jumpbar nt-tl-jumpbar" aria-label="Nhảy nhanh 6 phần Tổng Luận">
-          <button type="button" class="pa5-tl-jump is-active" data-nt-jump="nt-tl-taichinh">💰 Phần 1: Tài chính &amp; Dòng tiền</button>
-          <button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-nghenghiep">💼 Phần 2: Nghề nghiệp &amp; Thu nhập</button>
-          <button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-nhadat">🏠 Phần 3: Nhà đất, Mộ phần &amp; BĐS</button>
-          <button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-benhtat">🩺 Phần 4: Bệnh tật &amp; Sức khỏe</button>
-          <button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-tinhcam">❤️ Phần 5: Tình cảm &amp; Hôn nhân</button>
-          <button type="button" class="pa5-tl-jump" data-nt-jump="nt-tl-tamhon">🌌 Phần 6: Ẩn Sâu Trong Tâm Hồn</button>
+        <nav class="pa5-tl-jumpbar nt-tl-jumpbar" aria-label="Nhảy nhanh các phần Tổng Luận">
+          ${jumpItems}
         </nav>
       </div>
       <div class="pa5-tong-luan-body nt-tong-luan-body">
         <div class="pa5-tl-pillars-grid">
-          ${taiChinhHtml}
-          ${ngheHtml}
-          ${nhaDatHtml}
-          ${benhTatHtml}
-          ${tinhCamHtml}
-          ${tamHonHtml}
+          ${pillarBlocks}
         </div>
       </div>
     `;
@@ -2240,6 +2291,7 @@
     lastRenderedOpts = null;
     hasActiveUnlockedChart = false;
     if (global.VQV_HAN_DRILLDOWN) global.VQV_HAN_DRILLDOWN.reset();
+    removePreviewLockBanner();
     clearReportError();
 
     const s1 = byId('nt-submit');
@@ -2360,17 +2412,59 @@
     // 4. Khối 4: Tổng Luận 6 Phần Nâng Cấp
     renderTongLuan6Section(data);
 
-    // 5. Gắn Drilldown Tháng/Ngày cho các dòng Tiểu hạn theo snapshot đã render
-    if (global.VQV_HAN_DRILLDOWN) {
-      global.VQV_HAN_DRILLDOWN.bind({
-        pageKey: 'noi-truyen',
-        container: byId('nt-tong-luan-6'),
-        getChartSnapshot: function () { return lastRenderedOpts; },
-        isUnlocked: isSessionUnlocked,
-        onUnauthorized: function (errData) {
-          if (global.VQV_AUTH_LOCK) global.VQV_AUTH_LOCK.handleUnauthorized(errData);
-        },
-      });
+    const previewInfo = (data && data._preview && data._preview.isPreview) ? data._preview : null;
+    const isPreview = Boolean(previewInfo || isSessionPreview());
+    const authSess = getAuthLockSession();
+    const freePct = (previewInfo && Number.isFinite(Number(previewInfo.freePercent)))
+      ? Math.round(Number(previewInfo.freePercent))
+      : (Number(authSess && (authSess.effectivePercent ?? authSess.freePercent)) || 0);
+    const tongLuanEl = byId('nt-tong-luan-6');
+
+    if (isPreview) {
+      if (tongLuanEl) {
+        tongLuanEl.querySelectorAll('.vqv-hdd-yr-btn').forEach(btn => {
+          btn.textContent = '🔒 Cần Pass (12 tháng)';
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            focusPreviewLockBanner();
+          });
+        });
+        const pillars = tongLuanEl.querySelectorAll('.nt-tl-pillar');
+        const lastPillar = pillars.length ? pillars[pillars.length - 1] : null;
+        if (lastPillar) {
+          lastPillar.classList.add('vqv-preview-fade');
+        } else {
+          tongLuanEl.classList.add('vqv-preview-fade');
+        }
+        if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.renderPreviewLockBanner === 'function') {
+          global.VQV_AUTH_LOCK.renderPreviewLockBanner(tongLuanEl, {
+            position: 'afterend',
+            freePercent: freePct,
+            onUnlocked: function () {
+              fetchAndRenderReport({ skipSave: true });
+            },
+          });
+        }
+      }
+    } else {
+      removePreviewLockBanner();
+      // 5. Gắn Drilldown Tháng/Ngày cho các dòng Tiểu hạn theo snapshot đã render
+      if (global.VQV_HAN_DRILLDOWN) {
+        global.VQV_HAN_DRILLDOWN.bind({
+          pageKey: 'noi-truyen',
+          container: tongLuanEl,
+          getChartSnapshot: function () { return lastRenderedOpts; },
+          isUnlocked: function () { return isSessionUnlocked() && !isSessionPreview(); },
+          onUnauthorized: function (errData) {
+            if (isSessionPreview()) {
+              focusPreviewLockBanner();
+              return;
+            }
+            if (global.VQV_AUTH_LOCK) global.VQV_AUTH_LOCK.handleUnauthorized(errData);
+          },
+        });
+      }
     }
 
     const disc = byId('nt-disclaimer-box');
@@ -2506,7 +2600,15 @@
         lockBtnId: 'nt-lock-btn',
         l2MountId: 'nt-l2-mount',
         statusBarId: 'nt-auth-status',
+        onPreview: function () {
+          const hydrated = syncFormFromProfile();
+          fetchAndRenderReport({
+            skipSave: !hydrated,
+            preserveUpdatedAt: (hydrated && hydrated.updatedAt > 0) ? hydrated.updatedAt : undefined,
+          });
+        },
         onUnlock: function () {
+          removePreviewLockBanner();
           const hydrated = syncFormFromProfile();
           fetchAndRenderReport({
             skipSave: !hydrated,

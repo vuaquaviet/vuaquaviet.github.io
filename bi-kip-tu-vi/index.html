@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://media.loveitopcdn.com" crossorigin>
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261216_foot1" onerror="this.onerror=null;this.href='style.css?v=20261216_foot1';" rel="stylesheet">
+  <link href="/style.css?v=20261217_ui1" onerror="this.onerror=null;this.href='style.css?v=20261217_ui1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -163,14 +163,14 @@
     }
     .bktv-eye-btn:hover { background: #E2E8F0; }
     .bktv-unlock-btn {
-      height: 46px;
-      padding: 0 20px;
-      border: none;
+      min-height: 46px;
+      padding: 8px 18px;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 15px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s;
@@ -210,16 +210,18 @@
       gap: 8px;
     }
     .bktv-lock-again-btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #B45309;
-      background: #FFFBEB !important;
-      color: #78350F !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
-    .bktv-lock-again-btn:hover { background: #FEF3C7 !important; }
+    .bktv-lock-again-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
 
     .bktv-stats-bar {
       display: flex;
@@ -313,14 +315,15 @@
       color: #0F172A;
     }
     .bktv-clear-btn {
-      height: 50px;
-      padding: 0 18px;
-      font-size: 15px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      background: #F1F5F9;
-      color: #1E293B;
-      border: 1.5px solid #94A3B8;
-      border-radius: 8px;
+      line-height: 1.3;
+      background: #FFF8E7;
+      color: #064E3B;
+      border: 1.5px solid #D9C382;
+      border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -328,9 +331,9 @@
       gap: 6px;
     }
     .bktv-clear-btn:hover {
-      background: #FEE2E2;
-      color: #991B1B;
-      border-color: #DC2626;
+      background: #FEF3C7;
+      color: #064E3B;
+      border-color: #C9922E;
     }
 
     .bktv-quick-wrap {
@@ -352,24 +355,27 @@
       white-space: nowrap;
     }
     .bktv-qtag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
       font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.35;
-      padding: 5px 11px;
-      background: #F1F5F9;
-      color: #0F172A;
-      border: 1px solid #94A3B8;
-      border-radius: 16px;
+      line-height: 1.3;
+      padding: 8px 12px;
+      background: #FFF8E7;
+      color: #064E3B;
+      border: 1.5px solid #D9C382;
+      border-radius: 9px;
       cursor: pointer;
       user-select: none;
     }
-    .bktv-qtag:hover { background: #E2E8F0; border-color: #475569; }
+    .bktv-qtag:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
     .bktv-qtag-star {
-      background: #FEF3C7;
-      color: #78350F;
-      border-color: #D97706;
+      background: #FFF8E7;
+      color: #064E3B;
+      border-color: #D9C382;
     }
-    .bktv-qtag-star:hover { background: #FDE68A; color: #451A03; }
+    .bktv-qtag-star:hover { background: #FEF3C7; color: #064E3B; border-color: #C9922E; }
 
     /* Kết quả tra cứu (hiển thị bên dưới Mục lục, ngay trên nội dung đọc) */
     .bktv-results {
@@ -398,14 +404,15 @@
       color: #4A2B00;
     }
     .bktv-search-btn {
-      padding: 0 16px;
-      height: 44px;
-      border-radius: 8px;
-      border: 1.5px solid #043927;
-      background: #064E3B;
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 800;
+      padding: 8px 14px;
+      min-height: 42px;
+      border-radius: 9px;
+      border: 1.5px solid #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -415,20 +422,23 @@
     .bktv-search-btn:hover { background: #043927; }
     .bktv-jump-top-btn,
     .bktv-toc-collapse-btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
-      font-size: 13px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
       font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
     .bktv-jump-top-btn:hover,
     .bktv-toc-collapse-btn:hover {
-      background: #E2E8F0;
-      border-color: #64748B;
+      background: #FEF3C7;
+      border-color: #C9922E;
+      color: #064E3B;
     }
     .bktv-reader-actions {
       display: flex;
@@ -437,17 +447,19 @@
       gap: 8px;
     }
     .bktv-reader-copy {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1.5px solid #043927;
-      background: #064E3B;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #1E40AF;
+      background: #1565C0;
       color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
-    .bktv-reader-copy:hover { background: #043927; }
+    .bktv-reader-copy:hover { background: #1D4ED8; }
     .bktv-reader { scroll-margin-top: 76px; }
     .bktv-toc-panel { scroll-margin-top: 76px; }
     .bktv-filter-bar {
@@ -458,20 +470,22 @@
       align-items: center;
     }
     .bktv-ftab {
+      min-height: 42px;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 20px;
-      border: 1.5px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #1E293B;
+      line-height: 1.3;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
       cursor: pointer;
     }
-    .bktv-ftab:hover { background: #E2E8F0; border-color: #64748B; }
+    .bktv-ftab:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
     .bktv-ftab.on {
-      background: #92400E;
-      color: #FFFFFF;
-      border-color: #78350F;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      border-color: #C9922E;
     }
     .bktv-fcnt { font-weight: 800; opacity: 0.92; margin-left: 3px; }
     .bktv-stars-row {
@@ -557,13 +571,15 @@
     .bktv-badge-img { background: #F3E8FF; color: #5B21B6; border: 1px solid #C084FC; }
     .bktv-badge-fulltext { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
     .bktv-open-btn {
-      padding: 8px 14px;
-      border-radius: 7px;
-      border: none;
-      background: #064E3B;
-      color: #FFFFFF;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -592,16 +608,18 @@
     }
     .bktv-load-more-wrap { text-align: center; margin: 14px 0 4px; }
     .bktv-load-more-btn {
-      font-size: 14.5px;
+      min-height: 42px;
+      font-size: 13.5px;
       font-weight: 700;
-      padding: 9px 20px;
-      background: #92400E;
-      color: #FFFFFF;
-      border: 1px solid #78350F;
-      border-radius: 7px;
+      line-height: 1.3;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      border: 1.5px solid #C9922E;
+      border-radius: 9px;
       cursor: pointer;
     }
-    .bktv-load-more-btn:hover { background: #78350F; }
+    .bktv-load-more-btn:hover { background: #043927; }
     .bktv-empty-box, .bktv-loading-box {
       padding: 16px 18px;
       background: #FFFBEB;
@@ -644,13 +662,15 @@
       align-items: center;
     }
     .bktv-reader-close {
-      padding: 6px 13px;
-      border-radius: 7px;
-      border: 1px solid #94A3B8;
-      background: #F1F5F9;
-      color: #0F172A;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
     .bktv-reader-close:hover {
@@ -777,20 +797,23 @@
       gap: 10px;
     }
     .bktv-nav-btn {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #064E3B;
-      background: #ECFDF5;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
       color: #064E3B;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       max-width: 100%;
       text-align: left;
     }
     .bktv-nav-btn:hover {
-      background: #064E3B;
-      color: #FFFFFF;
+      background: #FEF3C7;
+      border-color: #C9922E;
+      color: #064E3B;
     }
 
     /* 12-Section TOC Panel (nằm ngay dưới hộp Tra cứu 2 chiều) */
@@ -847,21 +870,24 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 2px;
-      padding: 10px 12px;
+      min-height: 42px;
+      padding: 8px 12px;
       border-radius: 9px;
-      border: 1.5px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       text-align: left;
       transition: all 0.14s;
       min-width: 0;
     }
-    .bktv-sec-btn:hover { border-color: #064E3B; background: #ECFDF5; }
+    .bktv-sec-btn:hover { border-color: #C9922E; background: #FEF3C7; color: #064E3B; }
     .bktv-sec-btn.is-active {
-      background: #064E3B;
-      border-color: #043927;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      border-color: #C9922E;
+      color: #FEF3C7;
     }
     .bktv-sec-num {
       font-size: 11.5px;
@@ -907,30 +933,35 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
-      font-size: 14px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
       font-weight: 700;
+      line-height: 1.3;
       text-align: left;
       cursor: pointer;
       min-width: 0;
     }
     .bktv-art-item:hover {
-      border-color: #B45309;
-      background: #FFFBEB;
+      border-color: #C9922E;
+      background: #FEF3C7;
     }
     .bktv-art-item.is-active {
-      border-color: #064E3B;
-      background: #ECFDF5;
-      color: #064E3B;
+      border-color: #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
     }
     .bktv-art-idx {
       font-weight: 800;
-      color: #B45309;
+      color: #064E3B;
       flex-shrink: 0;
+    }
+    .bktv-art-item.is-active .bktv-art-idx {
+      color: #FDE68A;
     }
     .bktv-art-title {
       flex: 1 1 140px;
@@ -1100,14 +1131,24 @@
       color: #ECFDF5 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-lock-again-btn {
-      background: #451A03 !important;
-      color: #FEF3C7 !important;
-      border-color: #F59E0B !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border-color: #D9C382 !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-stat-pill, .bktv-clear-btn, .bktv-jump-top-btn, .bktv-toc-collapse-btn, .bktv-ftab, .bktv-qtag, .bktv-res-card, .bktv-sec-btn, .bktv-art-item, .bktv-reader-close, .bktv-media-section, .bktv-inline-media) {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-stat-pill, .bktv-res-card, .bktv-media-section, .bktv-inline-media) {
       background: #0F172A !important;
       border-color: #334155 !important;
       color: #E2E8F0 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-clear-btn, .bktv-jump-top-btn, .bktv-toc-collapse-btn, .bktv-ftab, .bktv-qtag, .bktv-qtag-star, .bktv-sec-btn, .bktv-art-item, .bktv-reader-close, .bktv-nav-btn) {
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-clear-btn, .bktv-jump-top-btn, .bktv-toc-collapse-btn, .bktv-ftab, .bktv-qtag, .bktv-qtag-star, .bktv-sec-btn, .bktv-art-item, .bktv-nav-btn, .bktv-lock-again-btn):hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-search-sub, .bktv-toc-hint, .bktv-sec-detail-sub, .bktv-res-snippet, .bktv-match-ctx, .bktv-reader-body, .bktv-para, .bktv-media-cap) {
       color: #E2E8F0 !important;
@@ -1115,31 +1156,26 @@
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-para-subhead {
       color: #FDE68A !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-art-idx,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-art-idx {
+      color: #064E3B !important;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-art-item.is-active .bktv-art-idx {
       color: #FDE68A !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-qtag-star {
-      background: #451A03 !important;
-      color: #FDE68A !important;
-      border-color: #D97706 !important;
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-ftab.on, .bktv-load-more-btn, .bktv-open-btn, .bktv-search-btn, .bktv-unlock-btn, .bktv-sec-btn.is-active, .bktv-art-item.is-active) {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      border-color: #C9922E !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-ftab.on, .bktv-load-more-btn) {
-      background: #D97706 !important;
-      color: #0F172A !important;
-      border-color: #F59E0B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app :is(.bktv-open-btn, .bktv-star-pill, .bktv-search-btn, .bktv-reader-copy) {
-      background: #064E3B !important;
-      border: 1px solid #10B981 !important;
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-reader-copy {
+      background: #1565C0 !important;
+      border: 1.5px solid #1E40AF !important;
       color: #FFFFFF !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-sec-btn.is-active,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-art-item.is-active,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-nav-btn {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-star-pill {
       background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #ECFDF5 !important;
+      border: 1px solid #C9922E !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-empty-box,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #bktv-app .bktv-loading-box {
@@ -1271,7 +1307,7 @@
     <section id="bktv-lock-card" class="bktv-lock-card" aria-label="Xác thực mật khẩu xem Bí Kíp Tử Vi">
       <div class="bktv-lock-badge">🔐 Kho bí kíp video có khóa bảo vệ</div>
       <h2 class="bktv-lock-title">Nhập mật khẩu để mở khóa Bí Kíp Tử Vi</h2>
-      <p class="bktv-lock-notice">Nội dung chuyên sâu chỉ hiển thị sau khi xác thực mật khẩu hợp lệ (mật khẩu xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
+      <p class="bktv-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần nhập Pass hữu duyên hợp lệ để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
       <form id="bktv-lock-form" novalidate>
         <div class="bktv-pass-group">
           <div class="bktv-pass-wrap">
@@ -1424,9 +1460,9 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261214_xb1';document.body.appendChild(s);"></script>
-  <script src="/js/bk_tu_vi.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/bk_tu_vi.js?v=20261214_xb1';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+  <script src="/js/bk_tu_vi.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/bk_tu_vi.js?v=20261217_pct2';document.body.appendChild(s);"></script>
 </body>
 </html>

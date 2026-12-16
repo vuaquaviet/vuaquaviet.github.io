@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://media.loveitopcdn.com" crossorigin>
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261216_foot1" onerror="this.onerror=null;this.href='style.css?v=20261216_foot1';" rel="stylesheet">
+  <link href="/style.css?v=20261217_ui1" onerror="this.onerror=null;this.href='style.css?v=20261217_ui1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -163,14 +163,14 @@
     }
     .ktmt-eye-btn:hover { background: #E2E8F0; }
     .ktmt-unlock-btn {
-      height: 46px;
-      padding: 0 20px;
-      border: none;
+      min-height: 46px;
+      padding: 8px 18px;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 15px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s;
@@ -210,16 +210,18 @@
       gap: 8px;
     }
     .ktmt-lock-again-btn {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #B45309;
-      background: #FFFBEB !important;
-      color: #78350F !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
-    .ktmt-lock-again-btn:hover { background: #FEF3C7 !important; }
+    .ktmt-lock-again-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
 
     .ktmt-stats-bar {
       display: flex;
@@ -313,14 +315,15 @@
       color: #0F172A;
     }
     .ktmt-clear-btn {
-      height: 50px;
-      padding: 0 18px;
-      font-size: 15px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 13.5px;
       font-weight: 700;
-      background: #F1F5F9;
-      color: #1E293B;
-      border: 1.5px solid #94A3B8;
-      border-radius: 8px;
+      line-height: 1.3;
+      background: #FFF8E7;
+      color: #064E3B;
+      border: 1.5px solid #D9C382;
+      border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -328,9 +331,9 @@
       gap: 6px;
     }
     .ktmt-clear-btn:hover {
-      background: #FEE2E2;
-      color: #991B1B;
-      border-color: #DC2626;
+      background: #FEF3C7;
+      color: #064E3B;
+      border-color: #C9922E;
     }
 
     .ktmt-quick-wrap {
@@ -352,24 +355,27 @@
       white-space: nowrap;
     }
     .ktmt-qtag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
       font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.35;
-      padding: 5px 11px;
-      background: #F1F5F9;
-      color: #0F172A;
-      border: 1px solid #94A3B8;
-      border-radius: 16px;
+      line-height: 1.3;
+      padding: 8px 12px;
+      background: #FFF8E7;
+      color: #064E3B;
+      border: 1.5px solid #D9C382;
+      border-radius: 9px;
       cursor: pointer;
       user-select: none;
     }
-    .ktmt-qtag:hover { background: #E2E8F0; border-color: #475569; }
+    .ktmt-qtag:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
     .ktmt-qtag-star {
-      background: #FEF3C7;
-      color: #78350F;
-      border-color: #D97706;
+      background: #FFF8E7;
+      color: #064E3B;
+      border-color: #D9C382;
     }
-    .ktmt-qtag-star:hover { background: #FDE68A; color: #451A03; }
+    .ktmt-qtag-star:hover { background: #FEF3C7; color: #064E3B; border-color: #C9922E; }
 
     /* Kết quả tra cứu (hiển thị bên dưới Mục lục, ngay trên nội dung đọc) */
     .ktmt-results {
@@ -398,14 +404,15 @@
       color: #4A2B00;
     }
     .ktmt-search-btn {
-      padding: 0 16px;
-      height: 44px;
-      border-radius: 8px;
-      border: 1.5px solid #043927;
-      background: #064E3B;
-      color: #FFFFFF;
-      font-size: 14px;
-      font-weight: 800;
+      padding: 8px 14px;
+      min-height: 42px;
+      border-radius: 9px;
+      border: 1.5px solid #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -415,20 +422,23 @@
     .ktmt-search-btn:hover { background: #043927; }
     .ktmt-jump-top-btn,
     .ktmt-toc-collapse-btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
-      font-size: 13px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
       font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
     .ktmt-jump-top-btn:hover,
     .ktmt-toc-collapse-btn:hover {
-      background: #E2E8F0;
-      border-color: #64748B;
+      background: #FEF3C7;
+      border-color: #C9922E;
+      color: #064E3B;
     }
     .ktmt-reader-actions {
       display: flex;
@@ -437,17 +447,19 @@
       gap: 8px;
     }
     .ktmt-reader-copy {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1.5px solid #043927;
-      background: #064E3B;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #1E40AF;
+      background: #1565C0;
       color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
-    .ktmt-reader-copy:hover { background: #043927; }
+    .ktmt-reader-copy:hover { background: #1D4ED8; }
     .ktmt-reader { scroll-margin-top: 76px; }
     .ktmt-toc-panel { scroll-margin-top: 76px; }
     .ktmt-filter-bar {
@@ -458,20 +470,22 @@
       align-items: center;
     }
     .ktmt-ftab {
+      min-height: 42px;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 20px;
-      border: 1.5px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #1E293B;
+      line-height: 1.3;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
       cursor: pointer;
     }
-    .ktmt-ftab:hover { background: #E2E8F0; border-color: #64748B; }
+    .ktmt-ftab:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
     .ktmt-ftab.on {
-      background: #92400E;
-      color: #FFFFFF;
-      border-color: #78350F;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      border-color: #C9922E;
     }
     .ktmt-fcnt { font-weight: 800; opacity: 0.92; margin-left: 3px; }
     .ktmt-stars-row {
@@ -557,13 +571,15 @@
     .ktmt-badge-img { background: #F3E8FF; color: #5B21B6; border: 1px solid #C084FC; }
     .ktmt-badge-fulltext { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
     .ktmt-open-btn {
-      padding: 8px 14px;
-      border-radius: 7px;
-      border: none;
-      background: #064E3B;
-      color: #FFFFFF;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
@@ -592,16 +608,18 @@
     }
     .ktmt-load-more-wrap { text-align: center; margin: 14px 0 4px; }
     .ktmt-load-more-btn {
-      font-size: 14.5px;
+      min-height: 42px;
+      font-size: 13.5px;
       font-weight: 700;
-      padding: 9px 20px;
-      background: #92400E;
-      color: #FFFFFF;
-      border: 1px solid #78350F;
-      border-radius: 7px;
+      line-height: 1.3;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
+      border: 1.5px solid #C9922E;
+      border-radius: 9px;
       cursor: pointer;
     }
-    .ktmt-load-more-btn:hover { background: #78350F; }
+    .ktmt-load-more-btn:hover { background: #043927; }
     .ktmt-empty-box, .ktmt-loading-box {
       padding: 16px 18px;
       background: #FFFBEB;
@@ -644,13 +662,15 @@
       align-items: center;
     }
     .ktmt-reader-close {
-      padding: 6px 13px;
-      border-radius: 7px;
-      border: 1px solid #94A3B8;
-      background: #F1F5F9;
-      color: #0F172A;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
     .ktmt-reader-close:hover {
@@ -764,20 +784,23 @@
       gap: 10px;
     }
     .ktmt-nav-btn {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #064E3B;
-      background: #ECFDF5;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
       color: #064E3B;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       max-width: 100%;
       text-align: left;
     }
     .ktmt-nav-btn:hover {
-      background: #064E3B;
-      color: #FFFFFF;
+      background: #FEF3C7;
+      border-color: #C9922E;
+      color: #064E3B;
     }
 
     /* 15-Section TOC Panel (nằm ngay dưới hộp Tra cứu 2 chiều) */
@@ -834,21 +857,24 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 2px;
-      padding: 10px 12px;
+      min-height: 42px;
+      padding: 8px 12px;
       border-radius: 9px;
-      border: 1.5px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       text-align: left;
       transition: all 0.14s;
       min-width: 0;
     }
-    .ktmt-sec-btn:hover { border-color: #064E3B; background: #ECFDF5; }
+    .ktmt-sec-btn:hover { border-color: #C9922E; background: #FEF3C7; color: #064E3B; }
     .ktmt-sec-btn.is-active {
-      background: #064E3B;
-      border-color: #043927;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      border-color: #C9922E;
+      color: #FEF3C7;
     }
     .ktmt-sec-btn.is-empty { opacity: 0.78; }
     .ktmt-sec-num {
@@ -895,30 +921,35 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid #CBD5E1;
-      background: #F8FAFC;
-      color: #0F172A;
-      font-size: 14px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7;
+      color: #064E3B;
+      font-size: 13.5px;
       font-weight: 700;
+      line-height: 1.3;
       text-align: left;
       cursor: pointer;
       min-width: 0;
     }
     .ktmt-art-item:hover {
-      border-color: #B45309;
-      background: #FFFBEB;
+      border-color: #C9922E;
+      background: #FEF3C7;
     }
     .ktmt-art-item.is-active {
-      border-color: #064E3B;
-      background: #ECFDF5;
-      color: #064E3B;
+      border-color: #C9922E;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      color: #FEF3C7;
     }
     .ktmt-art-idx {
       font-weight: 800;
-      color: #B45309;
+      color: #064E3B;
       flex-shrink: 0;
+    }
+    .ktmt-art-item.is-active .ktmt-art-idx {
+      color: #FDE68A;
     }
     .ktmt-art-title {
       flex: 1 1 140px;
@@ -1090,14 +1121,24 @@
       color: #ECFDF5 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-lock-again-btn {
-      background: #451A03 !important;
-      color: #FEF3C7 !important;
-      border-color: #F59E0B !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border-color: #D9C382 !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-stat-pill, .ktmt-clear-btn, .ktmt-jump-top-btn, .ktmt-toc-collapse-btn, .ktmt-ftab, .ktmt-qtag, .ktmt-res-card, .ktmt-sec-btn, .ktmt-art-item, .ktmt-reader-close, .ktmt-media-section) {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-stat-pill, .ktmt-res-card, .ktmt-media-section) {
       background: #0F172A !important;
       border-color: #334155 !important;
       color: #E2E8F0 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-clear-btn, .ktmt-jump-top-btn, .ktmt-toc-collapse-btn, .ktmt-ftab, .ktmt-qtag, .ktmt-qtag-star, .ktmt-sec-btn, .ktmt-art-item, .ktmt-reader-close, .ktmt-nav-btn) {
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-clear-btn, .ktmt-jump-top-btn, .ktmt-toc-collapse-btn, .ktmt-ftab, .ktmt-qtag, .ktmt-qtag-star, .ktmt-sec-btn, .ktmt-art-item, .ktmt-nav-btn, .ktmt-lock-again-btn):hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-search-sub, .ktmt-toc-hint, .ktmt-sec-detail-sub, .ktmt-res-snippet, .ktmt-match-ctx, .ktmt-reader-body, .ktmt-para, .ktmt-media-cap) {
       color: #E2E8F0 !important;
@@ -1105,31 +1146,26 @@
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-para-subhead {
       color: #FDE68A !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-idx,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-idx {
+      color: #064E3B !important;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-item.is-active .ktmt-art-idx {
       color: #FDE68A !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-qtag-star {
-      background: #451A03 !important;
-      color: #FDE68A !important;
-      border-color: #D97706 !important;
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-ftab.on, .ktmt-load-more-btn, .ktmt-open-btn, .ktmt-search-btn, .ktmt-unlock-btn, .ktmt-sec-btn.is-active, .ktmt-art-item.is-active) {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      border-color: #C9922E !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-ftab.on, .ktmt-load-more-btn) {
-      background: #D97706 !important;
-      color: #0F172A !important;
-      border-color: #F59E0B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-open-btn, .ktmt-star-pill, .ktmt-search-btn, .ktmt-reader-copy) {
-      background: #064E3B !important;
-      border: 1px solid #10B981 !important;
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-reader-copy {
+      background: #1565C0 !important;
+      border: 1.5px solid #1E40AF !important;
       color: #FFFFFF !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-sec-btn.is-active,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-item.is-active,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-nav-btn {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-star-pill {
       background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #ECFDF5 !important;
+      border: 1px solid #C9922E !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-empty-box,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-loading-box {
@@ -1262,7 +1298,7 @@
     <section id="ktmt-lock-card" class="ktmt-lock-card" aria-label="Xác thực mật khẩu xem Kiến Thức Mật Truyền">
       <div class="ktmt-lock-badge">🔐 Kho tư liệu mật truyền có khóa bảo vệ</div>
       <h2 class="ktmt-lock-title">Nhập mật khẩu để mở khóa Kiến Thức Mật Truyền</h2>
-      <p class="ktmt-lock-notice">Nội dung chuyên sâu chỉ hiển thị sau khi xác thực mật khẩu hợp lệ (mật khẩu xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
+      <p class="ktmt-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần nhập Pass hữu duyên hợp lệ để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
       <form id="ktmt-lock-form" novalidate>
         <div class="ktmt-pass-group">
           <div class="ktmt-pass-wrap">
@@ -1414,9 +1450,9 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261214_xb1';document.body.appendChild(s);"></script>
-  <script src="/js/kt_mat_truyen.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/kt_mat_truyen.js?v=20261214_xb1';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+  <script src="/js/kt_mat_truyen.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/kt_mat_truyen.js?v=20261217_pct2';document.body.appendChild(s);"></script>
 </body>
 </html>

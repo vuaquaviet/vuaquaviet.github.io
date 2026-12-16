@@ -3302,6 +3302,9 @@
       const active = b.getAttribute('data-xq-method') === state.method;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (b.getAttribute('role') === 'tab' || b.hasAttribute('aria-selected')) {
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
     });
     const bsPanel = byId('bs-panel');
     const timePanel = byId('xq-time-panel');

@@ -25,7 +25,7 @@
 <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
 <link href="https://raw.githack.com/mrtodesigner/2022/main/blog2020.css" rel="stylesheet">
 <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-<link href="/style.css?v=20261216_foot1" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
+<link href="/style.css?v=20261217_ui1" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -215,10 +215,10 @@
   border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center;
   color: #fff; border-radius: 2px; white-space: nowrap; gap: 4px;
 }
-#tv-app .tv-btn-primary { background: #005a32; }
-#tv-app .tv-btn-save { background: #b04600; }
-#tv-app .tv-btn-copy-img { background: #6a1b9a; }
-#tv-app .tv-btn-copy { background: #0d47a1; }
+#tv-app .tv-btn-primary { background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%); color: #FEF3C7; border-color: #C9922E; }
+#tv-app .tv-btn-save { background: #B91C1C; color: #FFFFFF; border-color: #991B1B; }
+#tv-app .tv-btn-copy-img { background: #1565C0; color: #FFFFFF; border-color: #0d47a1; }
+#tv-app .tv-btn-copy { background: #1565C0; color: #FFFFFF; border-color: #0d47a1; }
 
 /* Thanh Chế Độ Xem Phi Tinh & Bật/Tắt Tùy Chọn */
 #tv-app .tv-modes-bar {
@@ -227,11 +227,12 @@
 }
 #tv-app .tv-chip {
   padding: 3px 8px; font-size: 14px; font-weight: bold; cursor: pointer;
-  border: 1px solid var(--border-light); background: #fff; color: var(--mute); border-radius: 2px;
+  border: 1px solid #D9C382; background: #FFF8E7; color: #064E3B; border-radius: 6px;
 }
-#tv-app .tv-chip.active { background: #991B1B; color: #fff; border-color: #670000; }
-#tv-app .tv-chip.btn-all { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-all.active { background: #991B1B; color: #fff; border-color: #670000; }
+#tv-app .tv-chip:hover { background: #FEF3C7; border-color: #C9922E; }
+#tv-app .tv-chip.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
+#tv-app .tv-chip.btn-all { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-all.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
 
 #tv-app .tv-toggles-group { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #tv-app .tv-luu-toggle {
@@ -381,10 +382,10 @@
 #tv-app .tv-cell.tv-hl-lite { background: #FCF4F9; }
 #tv-app .tv-cell.tv-hl .tv-hanh-kim, #tv-app .tv-cell.tv-hl-lite .tv-hanh-kim { color: #4d5660; }
 #tv-app .tv-cell.tv-hl .tv-c-th, #tv-app .tv-cell.tv-hl-lite .tv-c-th { color: #a84e00; }
-#tv-app .tv-chip.btn-easy { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-easy.active { background: #991B1B; color: #fff; border-color: #670000; }
-#tv-app .tv-chip.btn-kt { background: #fff; color: var(--mute); border-color: var(--border-light); }
-#tv-app .tv-chip.btn-kt.active { background: #991B1B; color: #fff; border-color: #670000; }
+#tv-app .tv-chip.btn-easy { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-easy.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
+#tv-app .tv-chip.btn-kt { background: #FFF8E7; color: #064E3B; border-color: #D9C382; }
+#tv-app .tv-chip.btn-kt.active { background: #991B1B; color: #FFFFFF; border-color: #670000; }
 #tv-app .tv-break { flex-basis: 100%; height: 0; }
 
 /* CÂU DANH NGÔN CUỐI LÁ SỐ */
@@ -562,7 +563,7 @@
   <div class="tv-copy-box" id="tv-copy-container">
     <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
       <span style="font-size:14px; font-weight:bold; color:#0d47a1;">Mã Dữ Liệu Lá Số (AI & Tinh Mệnh Đồ):</span>
-      <button type="button" id="tv-close-copy" style="font-size:13px; cursor:pointer;">Đóng</button>
+      <button type="button" id="tv-close-copy" style="font-size:13px;font-weight:700;cursor:pointer;background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;border-radius:6px;padding:3px 10px;">Đóng</button>
     </div>
     <textarea id="tv-copy-text" readonly></textarea>
   </div>
@@ -576,7 +577,7 @@
       <button type="button" class="tv-btn tv-btn-save" id="tv-m-share">📲 Gửi Zalo / Chia sẻ</button>
       <button type="button" class="tv-btn tv-btn-copy-img" id="tv-m-copy">📋 Copy ảnh</button>
       <button type="button" class="tv-btn tv-btn-primary" id="tv-m-down">⬇️ Tải ảnh</button>
-      <button type="button" class="tv-btn" style="background:#555" id="tv-m-close">Đóng</button>
+      <button type="button" class="tv-btn" style="background:#FFF8E7;color:#064E3B;border:1px solid #D9C382;border-radius:6px" id="tv-m-close">Đóng</button>
     </div>
     <div class="tv-modal-imgwrap"><img id="tv-modal-img" alt="Lá số Tử Vi"></div>
   </div>
@@ -1941,5 +1942,5 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 <script>document.getElementById('menu-select').onclick=function(){document.querySelector('.menu-primary-menu-container').classList.toggle('mnopen')}</script>
 <script src="/tien-doan-chi-tiet.js?v=20261216_split1" onerror="this.onerror=null;this.src='tien-doan-chi-tiet.js?v=20261216_split1';" defer></script>
-<script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+<script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
 </body></html>

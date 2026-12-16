@@ -126,20 +126,36 @@
       border: none;
       padding: 0;
     }
+    .vqv-author-info p.vqv-author-subtitle {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: #3D2000 !important;
+      font-weight: 600;
+      line-height: 1.5 !important;
+    }
     .vqv-author-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
     }
-    .vqv-tag {
-      background: #FFFFFF;
-      border: 1px solid #E5B84D;
-      color: #5D3800;
-      padding: 3px 10px;
-      border-radius: 4px;
+    html body .vqv-author-info span.vqv-tag {
+      background: #FFF8E7 !important;
+      border: 1px solid #D9C382 !important;
+      color: #064E3B !important;
+      padding: 4px 10px;
+      border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700 !important;
+      line-height: 1.35 !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    html body .vqv-author-info span.vqv-tag.vqv-tag-highlight {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     .tv-article-content h2 {
       color: #5D3800;
@@ -188,13 +204,13 @@
       background: #FFFFFF;
       font-size: 14.5px;
     }
-    .tv-table th {
-      background: #C9922E;
-      color: #FFFFFF;
+    html body .tv-table th {
+      background: #064E3B !important;
+      color: #FEF3C7 !important;
       padding: 10px 14px;
       text-align: left;
-      font-weight: 700;
-      border: 1px solid #A67520;
+      font-weight: 700 !important;
+      border: 1px solid #0A5C46;
     }
     .tv-table td {
       padding: 9px 14px;
@@ -204,6 +220,47 @@
     }
     .tv-table tr:nth-child(even) {
       background: #FFFDF8;
+    }
+    /* NÚT CTA ĐỒNG BỘ CHUẨN TOÀN WEB */
+    .vqv-table-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-decoration: none !important;
+      white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .vqv-table-btn.vqv-btn-primary {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      border: 1.5px solid #C9922E !important;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.28);
+    }
+    .vqv-table-btn.vqv-btn-primary:hover {
+      background: #064E3B !important;
+      color: #FDE68A !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.36);
+    }
+    .vqv-table-btn.vqv-btn-secondary {
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border: 1px solid #D9C382 !important;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+    }
+    .vqv-table-btn.vqv-btn-secondary:hover {
+      background: #FEF3C7 !important;
+      color: #043927 !important;
+      border-color: #C9922E !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(201, 146, 46, 0.22);
     }
     .vqv-cta-banner {
       background: linear-gradient(135deg, #5D3800 0%, #A67520 60%, #C9922E 100%);
@@ -226,28 +283,103 @@
       margin: 0 auto 16px;
       text-align: center;
     }
+    .vqv-cta-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
     .vqv-cta-btns a {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
       background: #FFF8E7;
-      color: #5D3800 !important;
+      color: #064E3B !important;
+      font-size: 13.5px;
       font-weight: 700;
-      padding: 9px 20px;
-      border-radius: 6px;
-      margin: 4px 6px;
+      line-height: 1.3;
+      padding: 8px 16px;
+      border-radius: 9px;
+      margin: 0;
       text-decoration: none !important;
-      border: 1px solid #E5B84D;
+      border: 1px solid #D9C382;
       transition: all 0.2s;
     }
     .vqv-cta-btns a:hover {
-      background: #FFFFFF;
+      background: #FEF3C7;
+      color: #043927 !important;
+      border-color: #C9922E;
       transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+    }
+    .vqv-cta-btns a.vqv-cta-primary {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      border: 1.5px solid #D4AF37 !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+    .vqv-cta-btns a.vqv-cta-primary:hover {
+      background: #064E3B !important;
+      color: #FDE68A !important;
+      border-color: #FEF3C7 !important;
+    }
+    /* DARK MODE HARMONY CHO TRANG GIỚI THIỆU */
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-header-slogan {
+      background: #161d2b !important;
+      border-color: #334155 !important;
+      border-left-color: #C9922E !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-header-slogan > div {
+      color: #FDE68A !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-author-header {
+      background: #161d2b;
+      border-color: #334155;
+      border-left-color: #C9922E;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-author-info h2 {
+      color: #F7D070 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-author-info p.vqv-author-subtitle {
+      color: #FDE68A !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-article-content :is(strong, b),
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #tv-sapo :is(strong, b) {
+      color: #FDE68A !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-table {
+      background: #161d2b;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-table td {
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-table td :is(strong, b) {
+      color: #FDE68A !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-table tr:nth-child(even) {
+      background: #1e293b;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-article-content a:not(.vqv-table-btn),
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .tv-article-content :is(strong, b) a {
+      color: #93c5fd !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #footer p {
+      color: #cbd5e1 !important;
     }
     @media (max-width: 768px) {
       .vqv-author-flex { flex-direction: column; text-align: center; }
       .vqv-author-tags { justify-content: center; }
       .vqv-header-slogan { text-align: center !important; }
       .vqv-header-quote-wrap { text-align: center !important; }
+    }
+    @media (max-width: 480px) {
+      .vqv-cta-banner { padding: 18px 14px; }
+      .vqv-cta-btns a { width: 100%; max-width: 300px; }
+      .tv-table th, .tv-table td { padding: 8px 10px; font-size: 13.5px; }
+      .vqv-table-btn { padding: 8px 12px; font-size: 13.5px; }
     }
     /* BẢNG CHUYÊN MỤC FOOTER 2 CỘT GỌN GÀNG */
     .tv-foot4 .tv-flist ul {
@@ -371,7 +503,7 @@
             </div>
             <div class="vqv-author-info">
               <h2>Tác Giả: Minh Thái Dương</h2>
-              <p style="margin:0 0 6px; font-size:15px; color:#3D2000; font-weight:600;">
+              <p class="vqv-author-subtitle">
                 Nhà nghiên cứu độc lập đa trường phái Tử Vi Đẩu Số & Lập trình Thuật toán Lý số.
               </p>
               <div class="vqv-author-tags">
@@ -379,7 +511,7 @@
                  <span class="vqv-tag"><i class="fas fa-hourglass-half"></i> 15+ Năm Nghiên Cứu</span>
                 <span class="vqv-tag"><i class="fas fa-code"></i> Thuật Toán An Sao & Phi Cung</span>
                 <span class="vqv-tag"><i class="fas fa-map-marker-alt"></i> Sống ở TP. Hồ Chí Minh</span>
-                <span class="vqv-tag" style="background:##3BB770;color:#fff;"><i class="fas fa-check-circle"></i> 100% Phi Lợi Nhuận</span>
+                <span class="vqv-tag vqv-tag-highlight"><i class="fas fa-check-circle"></i> 100% Phi Lợi Nhuận</span>
               </div>
             </div>
           </div>
@@ -448,22 +580,22 @@
                 <tr>
                   <td><strong>Lập Lá Số Trực Tuyến</strong></td>
                   <td>An sao chuẩn xác 100%, tích hợp Tứ Hóa và xuất ảnh HD sắc nét</td>
-                  <td><a href="/lap-la-so-tu-vi" style="background:#C9922E !important; color:#ffffff !important; font-weight:700; padding:6px 14px; border-radius:5px; text-decoration:none !important; display:inline-block; border:1px solid #A67520; box-shadow:0 2px 5px rgba(201,146,46,0.35);"><i class="fas fa-star" style="color:#ffffff; margin-right:4px;"></i> Lập lá số tử vi</a></td>
+                  <td><a href="/lap-la-so-tu-vi" class="vqv-table-btn vqv-btn-primary"><i class="fas fa-star"></i> Lập lá số tử vi</a></td>
                 </tr>
                 <tr>
                   <td><strong>Tổng Luận 6 Phái</strong></td>
                   <td>Đối chiếu đa chiều Nam Phái, Khâm Thiên, Lương Phái, TVUD, Hiện Đại</td>
-                  <td><a href="/tong-luan" style="background:#5D3800 !important; color:#ffffff !important; font-weight:700; padding:6px 14px; border-radius:5px; text-decoration:none !important; display:inline-block; border:1px solid #3D2000; box-shadow:0 2px 5px rgba(93,56,0,0.3);"><i class="fas fa-book-open" style="color:#ffffff; margin-right:4px;"></i> Xem tổng luận</a></td>
+                  <td><a href="/tong-luan" class="vqv-table-btn vqv-btn-secondary"><i class="fas fa-book-open"></i> Xem tổng luận</a></td>
                 </tr>
                 <tr>
                   <td><strong>Từ Điển & Phú Tử Vi</strong></td>
                   <td>Tra cứu 14 chính tinh, 100+ bàng tinh và khẩu quyết cổ nhân</td>
-                  <td><a href="/tu-dien-tu-vi" style="background:#0f172a !important; color:#ffffff !important; font-weight:700; padding:6px 14px; border-radius:5px; text-decoration:none !important; display:inline-block; border:1px solid #0a0f1d; box-shadow:0 2px 5px rgba(15,23,42,0.3);"><i class="fas fa-search" style="color:#ffffff; margin-right:4px;"></i> Tra từ điển</a></td>
+                  <td><a href="/tu-dien-tu-vi" class="vqv-table-btn vqv-btn-secondary"><i class="fas fa-search"></i> Tra từ điển</a></td>
                 </tr>
                 <tr>
                   <td><strong>48 Sự Việc & Ngày Tốt</strong></td>
                   <td>Ứng dụng tinh bàn vào công danh, tài lộc, tình cảm và chọn ngày khởi sự</td>
-                  <td><a href="/xem-48-su-viec" style="background:#005a32 !important; color:#ffffff !important; font-weight:700; padding:6px 14px; border-radius:5px; text-decoration:none !important; display:inline-block; border:1px solid #004023; box-shadow:0 2px 5px rgba(0,90,50,0.3);"><i class="fas fa-calendar-alt" style="color:#ffffff; margin-right:4px;"></i> Xem 48 sự việc</a></td>
+                  <td><a href="/xem-48-su-viec" class="vqv-table-btn vqv-btn-secondary"><i class="fas fa-calendar-alt"></i> Xem 48 sự việc</a></td>
                 </tr>
               </tbody>
             </table>
@@ -476,9 +608,9 @@
             <li><strong>Không gian học thuật đỉnh cao:</strong> Minh Thái Dương hiện đang sinh sống và làm việc tại <strong>Thành phố Hồ Chí Minh (TP.HCM)</strong>. Website kết nối anh em đồng đạo tại TP.HCM và cộng đồng yêu Tử Vi khắp cả nước cũng như kiều bào hải ngoại khi <strong>lập lá số tử vi online</strong>.</li>
           </ul>
 
-          <h2>5. Tuyên Ngôn: 100% Miễn Phí</h2>
+          <h2>5. Tuyên Ngôn: Phi Thương Mại &amp; Không Thu Tiền</h2>
           <ul>
-            <li><strong>Website HOÀN TOÀN MIỄN PHÍ, 100% không có việc đọc 1 đoạn, nếu muốn đọc tiếp thì đăng ký tài khoản như bao web khác:</strong> Mọi công cụ <strong>lập lá số tử vi online</strong>, bài viết tổng luận, tra cứu đều mở công khai 100% để mọi người đều có thể <strong>xem tử vi miễn phí</strong>.</li>
+            <li><strong>Website PHI THƯƠNG MẠI, tuyệt đối không bắt đóng tiền, không bán gói trả phí hay đòi hỏi thu tiền để đọc tiếp:</strong> Các công cụ nền tảng <strong>lập lá số tử vi online</strong>, bài viết tổng luận, tra cứu đều mở công khai 100% để mọi người đều có thể xem tử vi miễn phí. Trên web có 1 số mục cần có pass mới đọc được là vì Nội dung trong đó quá thâm sâu, thậm chí nguy hiểm cho người chưa tường tận Tử Vi và đồng thời rất dài, cần có sự đồng ý của chủ trang mới xem được, mong bạn thông cảm!</li>
             <li><strong>Website CHỈ LÀ CÔNG CỤ THAM KHẢO:</strong> Tất nhiên web chỉ lập trình để hỗ trợ trích xuất tài liệu, tổng hợp thông tin, chứ không phải nội dung khẳng định...Nên những nội dung đọc chưa hiểu, hay có ý xấu, tiêu cực đừng xem là 100% thật! Nên tìm người tư vấn kỹ, Mình từ chối mọi trách nhiệm về các hiểu lầm do đọc nội dung trên web gây ra!</li>
             <li><strong>KHÔNG TÍNH PHÍ, KHÔNG GỢI Ý THU TIỀN:</strong> Tuyệt đối không thu tiền hay gợi ý quyên góp. Nền tảng <strong>lập lá số tử vi miễn phí</strong> này là vì tri thức và lòng hướng thiện, giúp mọi người <strong>xem tử vi trọn đời</strong> bình an.</li>
           </ul>
@@ -503,9 +635,9 @@
               Khám phá bản mệnh của chính mình và người thân qua lăng kính đa trường phái đẩu số đỉnh cao.
             </p>
             <div class="vqv-cta-btns">
-              <a href="/lap-la-so-tu-vi"><i class="fas fa-compass"></i> Lập Lá Số Ngay</a>
-              <a href="/tong-luan"><i class="fas fa-scroll"></i> Đọc Tổng Luận 6 Phái</a>
-              <a href="/huu-duyen"><i class="fas fa-handshake"></i> Kết Nối Hữu Duyên</a>
+              <a href="/lap-la-so-tu-vi" class="vqv-cta-primary"><i class="fas fa-compass"></i> Lập Lá Số Ngay</a>
+              <a href="/tong-luan" class="vqv-cta-secondary"><i class="fas fa-scroll"></i> Đọc Tổng Luận 6 Phái</a>
+              <a href="/huu-duyen" class="vqv-cta-secondary"><i class="fas fa-handshake"></i> Kết Nối Hữu Duyên</a>
             </div>
           </div>
 
@@ -572,6 +704,6 @@
       document.querySelector('.menu-primary-menu-container').classList.toggle('mnopen');
     };
   </script>
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
 </body>
 </html>

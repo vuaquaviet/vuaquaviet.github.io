@@ -2143,18 +2143,24 @@
     st.textContent = `
 /* Filter tabs for BK & KT inside #tvdict-results */
 .tvdict-ftab.tvdict-ftab-vault {
-  border-color: #B45309;
-  background: #FFFBEB;
-  color: #78350F;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
 }
 .tvdict-ftab.tvdict-ftab-vault:hover {
   background: #FEF3C7;
-  border-color: #92400E;
+  border-color: #C9922E;
+  color: #064E3B;
 }
 .tvdict-ftab.tvdict-ftab-vault.on {
-  background: #064E3B;
-  color: #FFFFFF;
-  border-color: #043927;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+  color: #FEF3C7;
+  border-color: #C9922E;
 }
 
 /* Preview Callout inside "Tất cả" tab */
@@ -2212,18 +2218,21 @@
   border-top: 1px dashed #CBD5E1;
 }
 .tvvault-switch-btn {
-  padding: 7px 13px;
-  border-radius: 7px;
-  border: 1.5px solid #064E3B;
-  background: #FFFFFF;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
   color: #064E3B;
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
 }
 .tvvault-switch-btn:hover {
-  background: #064E3B;
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+  color: #FEF3C7;
+  border-color: #C9922E;
 }
 
 /* Vault Auth Pills & Dedicated Tab Bar */
@@ -2260,17 +2269,18 @@
   border-color: #DC2626;
 }
 .tvvault-logout-mini {
-  padding: 5px 11px;
-  border-radius: 7px;
-  border: 1.5px solid #B45309;
-  background: #FFFBEB;
-  color: #78350F;
-  font-size: 12.5px;
-  font-weight: 800;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
-.tvvault-logout-mini:hover { background: #FEF3C7; }
+.tvvault-logout-mini:hover { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
 
 .tvvault-tab-bar {
   display: flex;
@@ -2377,23 +2387,27 @@
 
 .tvvault-card-action { flex-shrink: 0; }
 .tvvault-open-btn {
-  padding: 8px 13px;
-  border-radius: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
   font-size: 13.5px;
-  font-weight: 800;
+  font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
   white-space: nowrap;
-  border: none;
+  border: 1.5px solid #D9C382;
   transition: background 0.15s;
 }
 .tvvault-open-btn.is-locked {
-  background: #92400E;
-  color: #FFFFFF;
+  background: #FFF8E7;
+  color: #064E3B;
+  border-color: #D9C382;
 }
-.tvvault-open-btn.is-locked:hover { background: #78350F; }
+.tvvault-open-btn.is-locked:hover { background: #FEF3C7; border-color: #C9922E; }
 .tvvault-open-btn.is-unlocked {
-  background: #064E3B;
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+  color: #FEF3C7;
+  border-color: #C9922E;
 }
 .tvvault-open-btn.is-unlocked:hover { background: #043927; }
 
@@ -2478,17 +2492,18 @@
   font-weight: 800;
 }
 .tvvault-modal-close {
-  padding: 6px 12px;
-  border-radius: 7px;
-  border: 1px solid #94A3B8;
-  background: #F1F5F9;
-  color: #0F172A;
-  font-size: 13px;
-  font-weight: 800;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #991B1B;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
-.tvvault-modal-close:hover { background: #FEE2E2; color: #991B1B; border-color: #DC2626; }
+.tvvault-modal-close:hover { background: #B91C1C; color: #FFFFFF; border-color: #7F1D1D; }
 .tvvault-pass-title {
   margin: 0 0 10px;
   font-size: 20px;
@@ -2563,14 +2578,15 @@
 }
 .tvvault-eye-btn:hover { background: #E2E8F0; }
 .tvvault-pass-submit {
+  min-height: 42px;
   height: 46px;
-  padding: 0 18px;
-  border: none;
+  padding: 8px 16px;
+  border: 1.5px solid #C9922E;
   border-radius: 9px;
-  background: #064E3B;
-  color: #FFFFFF;
-  font-size: 14.5px;
-  font-weight: 800;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+  color: #FEF3C7;
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -2618,16 +2634,17 @@
   gap: 6px;
 }
 .tvvault-reader-copy {
-  padding: 6px 11px;
-  border-radius: 7px;
-  border: 1.5px solid #043927;
-  background: #064E3B;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #1E3A8A;
+  background: #1565C0;
   color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
 }
-.tvvault-reader-copy:hover { background: #043927; }
+.tvvault-reader-copy:hover { background: #1D4ED8; }
 .tvvault-reader-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -2874,14 +2891,19 @@
 
 /* DARK MODE OVERRIDES — WCAG AA >= 4.5:1 */
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvdict-ftab.tvdict-ftab-vault {
-  background: #272011 !important;
-  color: #FDE68A !important;
-  border-color: #D97706 !important;
+  background: #FFF8E7 !important;
+  color: #064E3B !important;
+  border-color: #D9C382 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvdict-ftab.tvdict-ftab-vault:hover {
+  background: #FEF3C7 !important;
+  color: #064E3B !important;
+  border-color: #C9922E !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvdict-ftab.tvdict-ftab-vault.on {
-  background: #064E3B !important;
-  color: #ECFDF5 !important;
-  border-color: #10B981 !important;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #C9922E !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-callout,
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-tab-bar {
@@ -2913,14 +2935,19 @@
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-media-cap {
   color: #CBD5E1 !important;
 }
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-switch-btn {
-  background: #064E3B !important;
-  color: #ECFDF5 !important;
-  border-color: #10B981 !important;
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-switch-btn,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-logout-mini {
+  background: #FFF8E7 !important;
+  color: #064E3B !important;
+  border-color: #D9C382 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-switch-btn:hover {
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #C9922E !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-auth-pill.is-locked,
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-auth-pill.is-master,
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-logout-mini,
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-pass-badge {
   background: #451A03 !important;
   color: #FEF3C7 !important;
@@ -2954,10 +2981,16 @@
   background: #334155 !important; color: #E2E8F0 !important; border-color: #64748B !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-locked {
-  background: #D97706 !important; color: #0F172A !important;
+  background: #FFF8E7 !important; color: #064E3B !important; border-color: #D9C382 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-locked:hover {
+  background: #FEF3C7 !important; border-color: #C9922E !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-open-btn.is-unlocked {
-  background: #064E3B !important; color: #FFFFFF !important; border: 1px solid #10B981 !important;
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important; color: #FEF3C7 !important; border: 1.5px solid #C9922E !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-reader-copy {
+  background: #1565C0 !important; color: #FFFFFF !important; border-color: #1E3A8A !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) :is(.tvvault-pass-dialog, .tvvault-reader-dialog, .tvvault-lb-dialog) {
   background: #1E293B !important;
@@ -2988,10 +3021,15 @@
   color: #F8FAFC !important;
   border-color: #64748B !important;
 }
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) :is(.tvvault-eye-btn, .tvvault-modal-close) {
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-eye-btn {
   background: #0F172A !important;
   color: #F8FAFC !important;
   border-color: #475569 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .tvvault-modal-close {
+  background: #DC2626 !important;
+  color: #FFFFFF !important;
+  border-color: #991B1B !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) :is(.tvvault-pass-error, .tvvault-err-box, .tvvault-inline-note.is-err) {
   background: #450A0A !important;

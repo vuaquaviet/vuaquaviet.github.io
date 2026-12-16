@@ -2,7 +2,7 @@
  * TỬ VI ĐỜI SỐNG — Admin Password & Menu Access Control Dashboard (/pass)
  * - Strictly requires verified Master session (`role === 'master'`) via VQV_AUTH_LOCK
  * - Manages 3 timed viewer tiers (t1, t2, t3: password, viewMin, cooldownDays)
- * - Manages per-menu-item ACL (free, t1, t2, t3; Master always allowed) across all 26 Menu items
+ * - Manages per-menu-item ACL (free/t1/t2/t3 boolean + 0..100 percent for all 4 columns; Master always allowed) across all 26 Menu items
  * - Zero hardcoded passwords or secrets in client source
  */
 (function (global) {
@@ -24,6 +24,19 @@
   };
   const DICT_MENU_ID = 'tu-dien-tu-vi';
   const DICT_COLS = ['free', 't1', 't2', 't3'];
+  const ACL_COLS = ['free', 't1', 't2', 't3'];
+  const ACL_PCT_KEYS = {
+    free: 'freePercent',
+    t1: 't1Percent',
+    t2: 't2Percent',
+    t3: 't3Percent',
+  };
+  const ACL_COL_LABELS = {
+    free: 'Mở Miễn Phí',
+    t1: 'Gói 1',
+    t2: 'Gói 2',
+    t3: 'Gói 3',
+  };
   const DEFAULT_DICT_TAB_ITEMS = [
     { id: 's', label: 'Tra Cứu 2 Chiều' },
     { id: 't', label: 'Chọn Nhanh Theo Sao' },
@@ -227,6 +240,29 @@
     return out;
   }
 
+  function normalizePercent(rawVal, fallbackBool) {
+    if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
+      const n = Number(rawVal);
+      if (Number.isFinite(n)) {
+        return Math.max(0, Math.min(100, Math.round(n)));
+      }
+    }
+    return fallbackBool ? 100 : 0;
+  }
+
+  function createDefaultAclEntry(defaultFree) {
+    return {
+      free: Boolean(defaultFree),
+      freePercent: defaultFree ? 100 : 0,
+      t1: true,
+      t1Percent: 100,
+      t2: true,
+      t2Percent: 100,
+      t3: true,
+      t3Percent: 100,
+    };
+  }
+
   function normalizeAclFromServer(menuItems, rawAcl) {
     const out = {};
     const src = rawAcl && typeof rawAcl === 'object' ? rawAcl : {};
@@ -234,12 +270,25 @@
       const id = String(item.id);
       const row = src[id] && typeof src[id] === 'object' ? src[id] : null;
       const defaultFree = !(item.hasBuiltInLockCard || BUILTIN_LOCKED_MENU_IDS[id]);
-      const entry = {
-        free: row ? Boolean(row.free) : defaultFree,
-        t1: row ? Boolean(row.t1) : true,
-        t2: row ? Boolean(row.t2) : true,
-        t3: row ? Boolean(row.t3) : true,
-      };
+      const entry = {};
+
+      ACL_COLS.forEach(function (col) {
+        const pctKey = ACL_PCT_KEYS[col];
+        const defaultBool = col === 'free' ? defaultFree : true;
+        const fallbackBool = row && row[col] !== undefined ? Boolean(row[col]) : defaultBool;
+        const hasRawPct =
+          row &&
+          row[pctKey] !== undefined &&
+          row[pctKey] !== null &&
+          row[pctKey] !== '' &&
+          Number.isFinite(Number(row[pctKey]));
+        const pctVal = hasRawPct
+          ? normalizePercent(row[pctKey], fallbackBool)
+          : (fallbackBool ? 100 : 0);
+        entry[pctKey] = pctVal;
+        entry[col] = hasRawPct ? pctVal > 0 : fallbackBool;
+      });
+
       if (id === DICT_MENU_ID) {
         entry.dictTabs = normalizeDictTabsFromServer(row && row.dictTabs);
       }
@@ -303,33 +352,71 @@
     return false;
   }
 
+  function formatTierSummary(t1Pct, t2Pct, t3Pct) {
+    const active = [];
+    if (t1Pct > 0) active.push({ label: 'Gói 1', pct: t1Pct });
+    if (t2Pct > 0) active.push({ label: 'Gói 2', pct: t2Pct });
+    if (t3Pct > 0) active.push({ label: 'Gói 3', pct: t3Pct });
+    if (!active.length) return '';
+    const hasPartial = active.some(function (t) { return t.pct < 100; });
+    if (!hasPartial && active.length === 3) return 'Cả 3 Gói';
+    if (!hasPartial) {
+      return active.map(function (t) { return t.label; }).join(', ');
+    }
+    return active.map(function (t) { return t.label + ' (' + t.pct + '%)'; }).join(', ');
+  }
+
   function computeRowAccessChip(entry) {
     const suffix = hasAnyRestrictedDictTab(entry) ? ' · Có tab khóa 🔒' : '';
-    if (entry.free) {
+    const freePct = normalizePercent(entry.freePercent, entry.free);
+    const t1Pct = normalizePercent(entry.t1Percent, entry.t1);
+    const t2Pct = normalizePercent(entry.t2Percent, entry.t2);
+    const t3Pct = normalizePercent(entry.t3Percent, entry.t3);
+
+    if (freePct === 100) {
       return {
         cls: 'is-free',
-        text: '🌐 Mọi người đều xem được' + suffix,
+        text: '🌐 Công Khai 100%' + suffix,
       };
     }
-    const allowedTiers = [];
-    if (entry.t1) allowedTiers.push('Gói 1');
-    if (entry.t2) allowedTiers.push('Gói 2');
-    if (entry.t3) allowedTiers.push('Gói 3');
-    if (allowedTiers.length === 3) {
+
+    const tierSummary = formatTierSummary(t1Pct, t2Pct, t3Pct);
+    const allTiersFull = t1Pct === 100 && t2Pct === 100 && t3Pct === 100;
+
+    if (freePct >= 1 && freePct <= 99) {
+      if (allTiersFull) {
+        return {
+          cls: 'is-partial',
+          text: '🌓 Miễn phí ' + freePct + '% • Quá ' + freePct + '% cần Pass' + suffix,
+        };
+      }
+      if (!tierSummary) {
+        return {
+          cls: 'is-partial',
+          text: '🌓 Miễn phí ' + freePct + '% • Chỉ Cao Cấp mở 100%' + suffix,
+        };
+      }
       return {
-        cls: 'is-locked',
-        text: '🔐 Yêu cầu mật khẩu (Cả 3 Gói + Cao Cấp)' + suffix,
+        cls: 'is-partial',
+        text: '🌓 Miễn phí ' + freePct + '% • ' + tierSummary + suffix,
       };
     }
-    if (allowedTiers.length > 0) {
+
+    if (!tierSummary) {
+      return {
+        cls: 'is-master-only',
+        text: '👑 Chỉ Cao Cấp' + suffix,
+      };
+    }
+    if (allTiersFull) {
       return {
         cls: 'is-locked',
-        text: '🔐 Mở cho: ' + allowedTiers.join(', ') + ' + Cao Cấp' + suffix,
+        text: '🔐 Khóa 0% • Cả 3 Gói + Cao Cấp' + suffix,
       };
     }
     return {
-      cls: 'is-master-only',
-      text: '👑 Chỉ Mật khẩu Cao Cấp xem được' + suffix,
+      cls: 'is-locked',
+      text: '🔐 Khóa 0% • ' + tierSummary + ' + Cao Cấp' + suffix,
     };
   }
 
@@ -384,6 +471,15 @@
     });
   }
 
+  function isEntryRestricted(entry) {
+    if (!entry) return true;
+    for (let i = 0; i < ACL_COLS.length; i++) {
+      const col = ACL_COLS[i];
+      if (normalizePercent(entry[ACL_PCT_KEYS[col]], entry[col]) < 100) return true;
+    }
+    return false;
+  }
+
   function updateSingleRowChipDom(menuId) {
     const entry = adminState.acl[menuId];
     if (!entry) return;
@@ -395,30 +491,37 @@
       chip.textContent = info.text;
     }
     if (rowEl) {
-      rowEl.classList.toggle('is-restricted-row', !entry.free);
+      rowEl.classList.toggle('is-restricted-row', isEntryRestricted(entry));
     }
   }
 
   function updateSectionCounters() {
     const mainItems = adminState.menuItems.filter(function (m) { return m.group === 'main'; });
     const fullItems = adminState.menuItems.filter(function (m) { return m.group !== 'main'; });
-    const countLocked = function (list) {
-      return list.filter(function (m) {
-        return adminState.acl[m.id] && !adminState.acl[m.id].free;
-      }).length;
+    const summarizeList = function (list) {
+      let fullFree = 0;
+      let partial = 0;
+      let locked = 0;
+      list.forEach(function (m) {
+        const entry = adminState.acl[m.id];
+        const pct = entry ? normalizePercent(entry.freePercent, entry.free) : 0;
+        if (pct === 100) fullFree++;
+        else if (pct > 0) partial++;
+        else locked++;
+      });
+      const base = list.length + ' mục · ' + fullFree + ' mở 100%';
+      return partial > 0
+        ? base + ', ' + partial + ' mở một phần, ' + locked + ' khóa 0%'
+        : base + ', ' + locked + ' khóa 0%';
     };
 
     const mainMeta = byId('pass-main-group-meta');
     if (mainMeta) {
-      const locked = countLocked(mainItems);
-      mainMeta.textContent =
-        mainItems.length + ' mục · ' + (mainItems.length - locked) + ' miễn phí, ' + locked + ' khóa mật khẩu';
+      mainMeta.textContent = summarizeList(mainItems);
     }
     const fullMeta = byId('pass-full-group-meta');
     if (fullMeta) {
-      const locked = countLocked(fullItems);
-      fullMeta.textContent =
-        fullItems.length + ' mục · ' + (fullItems.length - locked) + ' miễn phí, ' + locked + ' khóa mật khẩu';
+      fullMeta.textContent = summarizeList(fullItems);
     }
   }
 
@@ -538,9 +641,35 @@
       .map(function (item) {
         const id = String(item.id);
         const escId = esc(id);
-        const entry = adminState.acl[id] || { free: false, t1: true, t2: true, t3: true };
+        const entry = adminState.acl[id] || createDefaultAclEntry(false);
         const chip = computeRowAccessChip(entry);
-        const rowCls = 'pass-acl-row' + (!entry.free ? ' is-restricted-row' : '');
+        const rowCls = 'pass-acl-row' + (isEntryRestricted(entry) ? ' is-restricted-row' : '');
+
+        const tierCellsHtml = ACL_COLS.map(function (col) {
+          const pctKey = ACL_PCT_KEYS[col];
+          const pctVal = normalizePercent(entry[pctKey], entry[col]);
+          const isChecked = pctVal > 0;
+          const colLabel = ACL_COL_LABELS[col];
+          const mobLabelHtml = col === 'free'
+            ? '<span class="pass-check-mob-lbl">Mở Miễn Phí (% Mở)</span>'
+            : '<span class="pass-check-mob-lbl"><span data-tier-col-label="' + col + '">' + esc(colLabel) + '</span> (% Mở)</span>';
+
+          return (
+            '<div class="pass-check-cell pass-tier-cell' + (col === 'free' ? ' is-free-col' : '') + '">' +
+              '<div class="pass-tier-ctl">' +
+                '<input type="checkbox" class="pass-checkbox" data-acl-menu="' + escId + '" data-acl-col="' + col + '"' +
+                  (isChecked ? ' checked' : '') + ' aria-label="Cấp quyền ' + esc(colLabel) + ' cho ' + esc(item.label) + '">' +
+                '<span class="pass-pct-wrap">' +
+                  '<input type="number" min="0" max="100" step="1" inputmode="numeric" class="pass-pct-input" ' +
+                    'data-acl-pct="' + escId + '" data-acl-tier="' + col + '" value="' + pctVal + '" ' +
+                    'aria-label="Phần trăm mở ' + esc(colLabel) + ' cho ' + esc(item.label) + '">' +
+                  '<span class="pass-pct-unit" aria-hidden="true">%</span>' +
+                '</span>' +
+              '</div>' +
+              mobLabelHtml +
+            '</div>'
+          );
+        }).join('');
 
         const rowHtml = (
           '<div id="pass-acl-row-' + escId + '" class="' + rowCls + '" data-menu-id="' + escId + '">' +
@@ -556,26 +685,7 @@
               '</div>' +
             '</div>' +
             '<div class="pass-acl-checks">' +
-              '<label class="pass-check-cell is-free-col">' +
-                '<input type="checkbox" class="pass-checkbox" data-acl-menu="' + escId + '" data-acl-col="free"' +
-                  (entry.free ? ' checked' : '') + ' aria-label="Mở miễn phí cho ' + esc(item.label) + '">' +
-                '<span class="pass-check-mob-lbl">Mở Miễn Phí</span>' +
-              '</label>' +
-              '<label class="pass-check-cell">' +
-                '<input type="checkbox" class="pass-checkbox" data-acl-menu="' + escId + '" data-acl-col="t1"' +
-                  (entry.t1 ? ' checked' : '') + ' aria-label="Cấp quyền Gói 1 cho ' + esc(item.label) + '">' +
-                '<span class="pass-check-mob-lbl" data-tier-col-label="t1">Gói 1</span>' +
-              '</label>' +
-              '<label class="pass-check-cell">' +
-                '<input type="checkbox" class="pass-checkbox" data-acl-menu="' + escId + '" data-acl-col="t2"' +
-                  (entry.t2 ? ' checked' : '') + ' aria-label="Cấp quyền Gói 2 cho ' + esc(item.label) + '">' +
-                '<span class="pass-check-mob-lbl" data-tier-col-label="t2">Gói 2</span>' +
-              '</label>' +
-              '<label class="pass-check-cell">' +
-                '<input type="checkbox" class="pass-checkbox" data-acl-menu="' + escId + '" data-acl-col="t3"' +
-                  (entry.t3 ? ' checked' : '') + ' aria-label="Cấp quyền Gói 3 cho ' + esc(item.label) + '">' +
-                '<span class="pass-check-mob-lbl" data-tier-col-label="t3">Gói 3</span>' +
-              '</label>' +
+              tierCellsHtml +
               '<div class="pass-master-col-cell">' +
                 '<span class="pass-master-fixed-pill">👑 Cao Cấp: Luôn xem</span>' +
               '</div>' +
@@ -607,6 +717,15 @@
       const entry = adminState.acl[menuId];
       if (entry && col && col in entry) {
         cb.checked = Boolean(entry[col]);
+      }
+    });
+    document.querySelectorAll('input.pass-pct-input[data-acl-pct]').forEach(function (inp) {
+      const menuId = inp.getAttribute('data-acl-pct');
+      const col = inp.getAttribute('data-acl-tier') || 'free';
+      const entry = adminState.acl[menuId];
+      const pctKey = ACL_PCT_KEYS[col];
+      if (entry && pctKey) {
+        inp.value = String(normalizePercent(entry[pctKey], entry[col]));
       }
     });
     adminState.menuItems.forEach(function (item) {
@@ -740,20 +859,48 @@
     }
 
     const aclOut = {};
-    adminState.menuItems.forEach(function (item) {
+    for (let j = 0; j < adminState.menuItems.length; j++) {
+      const item = adminState.menuItems[j];
       const id = String(item.id);
-      const cur = adminState.acl[id] || { free: false, t1: true, t2: true, t3: true };
-      const outRow = {
-        free: Boolean(cur.free),
-        t1: Boolean(cur.t1),
-        t2: Boolean(cur.t2),
-        t3: Boolean(cur.t3),
-      };
+      const cur = adminState.acl[id] || createDefaultAclEntry(false);
+      const outRow = {};
+
+      for (let k = 0; k < ACL_COLS.length; k++) {
+        const col = ACL_COLS[k];
+        const pctKey = ACL_PCT_KEYS[col];
+        const pctInp = document.querySelector(
+          'input.pass-pct-input[data-acl-pct="' + id + '"][data-acl-tier="' + col + '"]'
+        );
+        let pctVal = normalizePercent(cur[pctKey], cur[col]);
+        if (pctInp) {
+          const rawPctStr = String(pctInp.value || '').trim();
+          if (rawPctStr === '') {
+            pctVal = 0;
+          } else {
+            const parsedPct = Number(rawPctStr);
+            if (!Number.isFinite(parsedPct) || parsedPct < 0 || parsedPct > 100) {
+              pctInp.focus();
+              return {
+                error:
+                  'Tỷ lệ % Mở (' +
+                  ACL_COL_LABELS[col] +
+                  ') của "' +
+                  (item.label || id) +
+                  '" phải nằm trong khoảng 0 đến 100.',
+              };
+            }
+            pctVal = Math.round(parsedPct);
+          }
+        }
+        outRow[col] = pctVal > 0;
+        outRow[pctKey] = pctVal;
+      }
+
       if (id === DICT_MENU_ID) {
         outRow.dictTabs = normalizeDictTabsFromServer(cur.dictTabs);
       }
       aclOut[id] = outRow;
-    });
+    }
 
     return {
       payload: {
@@ -934,12 +1081,7 @@
         adminState.menuItems.forEach(function (item) {
           const id = String(item.id);
           const isBuiltInLocked = Boolean(item.hasBuiltInLockCard || BUILTIN_LOCKED_MENU_IDS[id]);
-          const entry = {
-            free: !isBuiltInLocked,
-            t1: true,
-            t2: true,
-            t3: true,
-          };
+          const entry = createDefaultAclEntry(!isBuiltInLocked);
           if (id === DICT_MENU_ID) {
             entry.dictTabs = normalizeDictTabsFromServer(null);
           }
@@ -947,7 +1089,7 @@
         });
         syncCheckboxesFromState();
         setDirty(true, '⚡ Đã chọn mẫu mặc định chuẩn — Bấm "Lưu & Áp Dụng" để kích hoạt');
-        showFeedback('warn', 'Đã đặt tích chọn theo mẫu mặc định chuẩn (20 mục miễn phí, 6 mục chuyên sâu khóa mật khẩu). Hãy bấm "💾 Lưu & Áp Dụng Ngay Lên Web" để lưu.');
+        showFeedback('warn', 'Đã đặt tích chọn theo mẫu mặc định chuẩn (20 mục mở 100%, 6 mục chuyên sâu khóa miễn phí 0%, cả 3 gói mở 100%). Hãy bấm "💾 Lưu & Áp Dụng Ngay Lên Web" để lưu.');
         return;
       }
 
@@ -955,13 +1097,19 @@
         adminState.menuItems.forEach(function (item) {
           const id = String(item.id);
           if (!adminState.acl[id]) {
-            adminState.acl[id] = { free: false, t1: true, t2: true, t3: true };
-          } else {
-            adminState.acl[id].t3 = true;
+            adminState.acl[id] = createDefaultAclEntry(false);
           }
+          const row = adminState.acl[id];
+          row.t3 = true;
+          row.t3Percent = 100;
+          ['free', 't1', 't2'].forEach(function (col) {
+            const pk = ACL_PCT_KEYS[col];
+            row[pk] = normalizePercent(row[pk], row[col]);
+            row[col] = row[pk] > 0;
+          });
         });
         syncCheckboxesFromState();
-        setDirty(true, '⚡ Đã tích tất cả Gói 3 — Bấm "Lưu & Áp Dụng" để kích hoạt');
+        setDirty(true, '⚡ Đã đặt Gói 3 = 100% cho tất cả — Bấm "Lưu & Áp Dụng" để kích hoạt');
         return;
       }
 
@@ -970,15 +1118,16 @@
           if (item.group !== 'main') {
             const id = String(item.id);
             if (!adminState.acl[id]) {
-              adminState.acl[id] = { free: false, t1: true, t2: true, t3: true };
+              adminState.acl[id] = createDefaultAclEntry(false);
             } else {
               adminState.acl[id].free = false;
+              adminState.acl[id].freePercent = 0;
             }
           }
         });
         syncCheckboxesFromState();
-        setDirty(true, '⚡ Đã bỏ miễn phí toàn bộ Menu Đầy Đủ — Bấm "Lưu & Áp Dụng"');
-        showFeedback('warn', 'Đã bỏ tích "Mở Miễn Phí" cho tất cả mục trong Menu Đầy Đủ. Hãy bấm "💾 Lưu & Áp Dụng Ngay Lên Web" để áp dụng.');
+        setDirty(true, '⚡ Đã đặt Miễn Phí 0% toàn bộ Menu Đầy Đủ — Bấm "Lưu & Áp Dụng"');
+        showFeedback('warn', 'Đã đặt Miễn Phí 0% cho tất cả mục trong Menu Đầy Đủ (giữ nguyên % của 3 Gói). Hãy bấm "💾 Lưu & Áp Dụng Ngay Lên Web" để áp dụng.');
         return;
       }
 
@@ -992,7 +1141,26 @@
       }
     });
 
-    // Live updates when editing tier passwords / minutes / cooldowns
+    function applyTierPercentUpdate(menuId, col, pct) {
+      const pctKey = ACL_PCT_KEYS[col];
+      if (!menuId || !pctKey) return;
+      if (!adminState.acl[menuId]) {
+        adminState.acl[menuId] = createDefaultAclEntry(false);
+      }
+      adminState.acl[menuId][pctKey] = pct;
+      adminState.acl[menuId][col] = pct > 0;
+      const cb = document.querySelector(
+        'input.pass-checkbox[data-acl-menu="' + menuId + '"][data-acl-col="' + col + '"]'
+      );
+      if (cb) cb.checked = pct > 0;
+      updateSingleRowChipDom(menuId);
+      if (menuId === DICT_MENU_ID) {
+        updateDictSubPanelDom();
+      }
+      updateSectionCounters();
+    }
+
+    // Live updates when editing tier passwords / minutes / cooldowns or any column's % input
     ws.addEventListener('input', function (e) {
       const t = e.target;
       if (!t) return;
@@ -1003,10 +1171,39 @@
       ) {
         syncTierHeaderLabels();
         setDirty(true);
+        return;
+      }
+
+      if (t.classList && t.classList.contains('pass-pct-input')) {
+        const menuId = t.getAttribute('data-acl-pct');
+        const col = t.getAttribute('data-acl-tier') || 'free';
+        if (!menuId || !ACL_PCT_KEYS[col]) return;
+        const rawStr = String(t.value || '').trim();
+        if (rawStr === '') {
+          setDirty(true);
+          return;
+        }
+        const parsed = Number(rawStr);
+        if (!Number.isFinite(parsed)) return;
+        const pct = Math.max(0, Math.min(100, Math.round(parsed)));
+        applyTierPercentUpdate(menuId, col, pct);
+        setDirty(true);
       }
     });
 
-    // Checkbox ACL toggles (Menu rows + 4 Từ Điển Tử Vi sub-tab checkboxes)
+    // Normalize empty/out-of-range % input on blur
+    ws.addEventListener('focusout', function (e) {
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains('pass-pct-input')) return;
+      const menuId = t.getAttribute('data-acl-pct');
+      const col = t.getAttribute('data-acl-tier') || 'free';
+      if (!menuId || !ACL_PCT_KEYS[col]) return;
+      const pct = normalizePercent(t.value, false);
+      t.value = String(pct);
+      applyTierPercentUpdate(menuId, col, pct);
+    });
+
+    // Checkbox ACL toggles & % input changes (Menu rows + 4 Từ Điển Tử Vi sub-tab checkboxes)
     ws.addEventListener('change', function (e) {
       const t = e.target;
       if (!t || !t.classList) return;
@@ -1016,13 +1213,8 @@
         const col = t.getAttribute('data-dict-col');
         if (!tabId || !col) return;
         if (!adminState.acl[DICT_MENU_ID]) {
-          adminState.acl[DICT_MENU_ID] = {
-            free: true,
-            t1: true,
-            t2: true,
-            t3: true,
-            dictTabs: normalizeDictTabsFromServer(null),
-          };
+          adminState.acl[DICT_MENU_ID] = createDefaultAclEntry(true);
+          adminState.acl[DICT_MENU_ID].dictTabs = normalizeDictTabsFromServer(null);
         }
         if (!adminState.acl[DICT_MENU_ID].dictTabs) {
           adminState.acl[DICT_MENU_ID].dictTabs = normalizeDictTabsFromServer(null);
@@ -1037,14 +1229,39 @@
         return;
       }
 
+      if (t.classList.contains('pass-pct-input')) {
+        const menuId = t.getAttribute('data-acl-pct');
+        const col = t.getAttribute('data-acl-tier') || 'free';
+        if (!menuId || !ACL_PCT_KEYS[col]) return;
+        const pct = normalizePercent(t.value, false);
+        t.value = String(pct);
+        applyTierPercentUpdate(menuId, col, pct);
+        setDirty(true);
+        return;
+      }
+
       if (!t.classList.contains('pass-checkbox')) return;
       const menuId = t.getAttribute('data-acl-menu');
       const col = t.getAttribute('data-acl-col');
-      if (!menuId || !col) return;
+      const pctKey = ACL_PCT_KEYS[col];
+      if (!menuId || !col || !pctKey) return;
       if (!adminState.acl[menuId]) {
-        adminState.acl[menuId] = { free: false, t1: true, t2: true, t3: true };
+        adminState.acl[menuId] = createDefaultAclEntry(false);
       }
-      adminState.acl[menuId][col] = Boolean(t.checked);
+
+      const isChecked = Boolean(t.checked);
+      adminState.acl[menuId][col] = isChecked;
+      if (isChecked) {
+        const curPct = normalizePercent(adminState.acl[menuId][pctKey], false);
+        adminState.acl[menuId][pctKey] = curPct > 0 ? curPct : 100;
+      } else {
+        adminState.acl[menuId][pctKey] = 0;
+      }
+      const pctInp = document.querySelector(
+        'input.pass-pct-input[data-acl-pct="' + menuId + '"][data-acl-tier="' + col + '"]'
+      );
+      if (pctInp) pctInp.value = String(adminState.acl[menuId][pctKey]);
+
       updateSingleRowChipDom(menuId);
       if (menuId === DICT_MENU_ID) {
         updateDictSubPanelDom();

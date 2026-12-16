@@ -25,6 +25,8 @@
   ];
 
   let isUnlockedState = false;
+  let isPreviewMode = false;
+  let previewFreePercent = 0;
   let tocData = null;
   // 0 = chỉ hiện lưới 15 phần lớn gọn gàng; nhấp vào 1 phần lớn sẽ sổ ra menu bài nhỏ bên dưới
   let activeSecIdx = 0;
@@ -171,6 +173,54 @@
     return document.getElementById(id);
   }
 
+  function getAuthSession() {
+    if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.getSession === 'function') {
+      return global.VQV_AUTH_LOCK.getSession() || {};
+    }
+    return {};
+  }
+
+  function isFullAccessSession() {
+    if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.isFullAccess === 'function') {
+      return Boolean(global.VQV_AUTH_LOCK.isFullAccess());
+    }
+    return Boolean(getAuthSession().authenticated);
+  }
+
+  function isPreviewSession() {
+    const sess = getAuthSession();
+    return Boolean(!isFullAccessSession() && sess && sess.previewAllowed);
+  }
+
+  function removePreviewLockBanner() {
+    const el = getEl('vqv-preview-lock-banner');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function mountPreviewLockBanner(anchorEl, position, pctInput) {
+    if (!anchorEl || !global.VQV_AUTH_LOCK || typeof global.VQV_AUTH_LOCK.renderPreviewLockBanner !== 'function') {
+      return null;
+    }
+    const sess = getAuthSession();
+    const pct = Number.isFinite(Number(pctInput)) && Number(pctInput) > 0
+      ? Math.round(Number(pctInput))
+      : (previewFreePercent || Number(sess && (sess.effectivePercent ?? sess.freePercent)) || 0);
+    return global.VQV_AUTH_LOCK.renderPreviewLockBanner(anchorEl, {
+      position: position || 'afterend',
+      freePercent: pct,
+      onUnlocked: async function () {
+        isUnlockedState = true;
+        isPreviewMode = false;
+        previewFreePercent = 100;
+        const prevArt = currentArticle ? { secIdx: currentArticle.secIdx, artIdx: currentArticle.artIdx } : null;
+        await loadTocOnUnlock();
+        if (prevArt && prevArt.secIdx && prevArt.artIdx) {
+          await openArticle(prevArt.secIdx, prevArt.artIdx);
+        }
+      }
+    });
+  }
+
   function handleUnauthorizedResponse() {
     clearAllStateAndDom();
     if (global.VQV_AUTH_LOCK && typeof global.VQV_AUTH_LOCK.handleUnauthorized === 'function') {
@@ -253,11 +303,21 @@
       signal: signal
     });
 
-    if (resp.status === 401) {
-      handleUnauthorizedResponse();
-      const err = new Error('UNAUTHORIZED');
-      err.code = 'UNAUTHORIZED';
-      throw err;
+    if (resp.status === 401 || resp.status === 403) {
+      if (isPreviewMode || isPreviewSession()) {
+        let errData = null;
+        try { errData = await resp.json(); } catch (e) { errData = null; }
+        const err = new Error((errData && errData.message) || 'Tính năng này cần Pass để mở khóa toàn bộ.');
+        err.status = resp.status;
+        err.code = (errData && errData.code) || 'PREVIEW_LOCKED';
+        throw err;
+      }
+      if (resp.status === 401) {
+        handleUnauthorizedResponse();
+        const err = new Error('UNAUTHORIZED');
+        err.code = 'UNAUTHORIZED';
+        throw err;
+      }
     }
 
     let data = null;
@@ -352,7 +412,10 @@
   // =========================================================================
   function clearAllStateAndDom() {
     isUnlockedState = false;
+    isPreviewMode = false;
+    previewFreePercent = 0;
     isComposing = false;
+    removePreviewLockBanner();
     if (debounceTimer) {
       clearTimeout(debounceTimer);
       debounceTimer = null;
@@ -501,11 +564,18 @@
       }
     }
 
+    const totalSecs = (tocData && tocData.total_sections) || 15;
+    const totalArts = (tocData && tocData.total_articles) || 588;
+    const previewHintHtml = (isPreviewMode && previewFreePercent > 0 && previewFreePercent < 100)
+      ? '<div class="ktmt-empty-box" style="margin:0 0 12px;">🔓 <b>Chế độ xem thử ' + escapeHtml(previewFreePercent) + '% miễn phí:</b> Hiển thị ' + sections.length + ' / ' + totalSecs + ' phần đầu. Nhập Pass bên dưới để mở khóa toàn bộ ' + totalArts + ' bài viết &amp; tra cứu 2 chiều.</div>'
+      : '';
+
     tocEl.innerHTML =
       '<div class="ktmt-toc-head">' +
         '<h2><i class="fas fa-layer-group" aria-hidden="true"></i> Mục Lục 15 Phần Bộ Tử Vi Ứng Dụng</h2>' +
         '<span class="ktmt-toc-hint">Nhấp vào từng phần lớn để sổ ra danh sách bài nhỏ, chọn bài để đọc nội dung ở bên dưới (tổng 588 bài)</span>' +
       '</div>' +
+      previewHintHtml +
       '<div class="ktmt-sec-grid" role="tablist" aria-label="15 phần Kiến Thức Mật Truyền">' + tabsHtml + '</div>' +
       (listHtml ? '<div class="ktmt-sec-articles-box">' + listHtml + '</div>' : '');
   }
@@ -520,6 +590,12 @@
     try {
       const data = await fetchAuthJson('/api/kt/toc', tocAbortCtrl.signal);
       if (!isUnlockedState) return;
+      const pvMeta = data && data._preview && data._preview.isPreview ? data._preview : null;
+      isPreviewMode = Boolean(pvMeta || isPreviewSession());
+      const sess = getAuthSession();
+      previewFreePercent = pvMeta && Number.isFinite(Number(pvMeta.freePercent))
+        ? Math.round(Number(pvMeta.freePercent))
+        : (isPreviewMode ? (Number(sess && (sess.effectivePercent ?? sess.freePercent)) || 0) : 100);
       tocData = data;
       renderStatsBar();
       populateSectionSelect(data.sections || []);
@@ -537,6 +613,17 @@
         );
         if (artExists) {
           await openArticle(dl.sValid, dl.aValid);
+        } else if (isPreviewMode) {
+          const readerEl = getEl('ktmt-reader');
+          if (readerEl) {
+            readerEl.hidden = false;
+            readerEl.innerHTML =
+              '<div class="ktmt-empty-box">' +
+                '🔒 Bài viết Phần ' + escapeHtml(String(dl.sValid).padStart(2, '0')) + ' · Bài ' + escapeHtml(dl.aValid) + ' nằm ngoài phạm vi xem thử ' + escapeHtml(previewFreePercent) + '% miễn phí. Nhập Pass bên dưới để đọc trọn vẹn.' +
+              '</div>';
+            mountPreviewLockBanner(readerEl, 'beforeend', previewFreePercent);
+            scrollElementSmoothly(readerEl);
+          }
         } else if (secObj) {
           activeSecIdx = dl.sValid;
           renderTocPanel();
@@ -576,15 +663,25 @@
           scrollElementSmoothly(readerEl);
         }
       } else if (dl.mode === 'section') {
-        activeSecIdx = dl.sValid;
-        renderTocPanel();
-        scrollElementSmoothly(tocEl);
+        const secExists = Array.isArray(data.sections) && data.sections.some(function (x) { return Number(x.index) === dl.sValid; });
+        if (secExists) {
+          activeSecIdx = dl.sValid;
+          renderTocPanel();
+          scrollElementSmoothly(tocEl);
+        }
+        if (isPreviewMode && tocEl) {
+          mountPreviewLockBanner(tocEl, 'afterend', previewFreePercent);
+        }
       } else if (dl.mode === 'search') {
         const secSel = getEl('ktmt-sec-select');
         if (secSel && dl.sec >= 1 && dl.sec <= 15 && secSel.querySelector('option[value="' + dl.sec + '"]')) {
           secSel.value = String(dl.sec);
         }
         triggerImmediateSearch(dl.query);
+      } else if (isPreviewMode && tocEl) {
+        mountPreviewLockBanner(tocEl, 'afterend', previewFreePercent);
+      } else if (!isPreviewMode) {
+        removePreviewLockBanner();
       }
     } catch (err) {
       if (!err || err.name === 'AbortError' || err.code === 'UNAUTHORIZED') return;
@@ -728,6 +825,19 @@
     }
 
     const sec = getSelectedSecScope();
+    if (isPreviewMode || isPreviewSession()) {
+      searchAbortCtrl = abortRequest(searchAbortCtrl);
+      if (resultsEl) {
+        resultsEl.hidden = false;
+        resultsEl.innerHTML =
+          '<div class="ktmt-empty-box">' +
+            '🔒 <b>Chức năng tra cứu 2 chiều toàn kho</b> hiện đang khóa trong chế độ xem thử. Bạn vẫn có thể mở đọc thử các bài trong Mục Lục bên dưới hoặc nhập Pass để tra cứu toàn bộ.' +
+          '</div>';
+        mountPreviewLockBanner(resultsEl, 'beforeend', previewFreePercent);
+        if (scrollMode === 'immediate') scrollElementSmoothly(resultsEl);
+      }
+      return;
+    }
     if (resultsEl) {
       resultsEl.hidden = false;
       resultsEl.innerHTML = '<div class="ktmt-loading-box">🔍 Đang tra cứu 2 chiều trong 588 bài viết...</div>';
@@ -768,8 +878,13 @@
         resultsEl.hidden = false;
         const msg = err.code === 'RATE_LIMITED'
           ? '⚠️ Bạn thao tác tra cứu quá nhanh. Vui lòng đợi giây lát rồi thử lại.'
-          : '⚠️ Lỗi tra cứu: ' + escapeHtml(err.message);
+          : (err.code === 'PREVIEW_LOCKED'
+            ? '🔒 ' + escapeHtml(err.message)
+            : '⚠️ Lỗi tra cứu: ' + escapeHtml(err.message));
         resultsEl.innerHTML = '<div class="ktmt-empty-box is-err">' + msg + '</div>';
+        if (err.code === 'PREVIEW_LOCKED') {
+          mountPreviewLockBanner(resultsEl, 'beforeend', previewFreePercent);
+        }
       }
     }
   }
@@ -931,8 +1046,13 @@
       if (!err || err.name === 'AbortError' || err.code === 'UNAUTHORIZED') return;
       const msg = err.code === 'RATE_LIMITED'
         ? '⚠️ Bạn mở bài quá nhanh. Vui lòng đợi giây lát.'
-        : '⚠️ Không tải được bài viết: ' + escapeHtml(err.message);
+        : (err.code === 'PREVIEW_LOCKED'
+          ? '🔒 ' + escapeHtml(err.message)
+          : '⚠️ Không tải được bài viết: ' + escapeHtml(err.message));
       readerEl.innerHTML = '<div class="ktmt-empty-box is-err">' + msg + '</div>';
+      if (err.code === 'PREVIEW_LOCKED') {
+        mountPreviewLockBanner(readerEl, 'beforeend', previewFreePercent);
+      }
     }
   }
 
@@ -1065,6 +1185,24 @@
       '</article>';
 
     readerEl.hidden = false;
+
+    const artPreview = art && art._preview && art._preview.isPreview ? art._preview : null;
+    if (artPreview || isPreviewMode || isPreviewSession()) {
+      const sess = getAuthSession();
+      const pvPct = (artPreview && Number.isFinite(Number(artPreview.freePercent)))
+        ? Math.round(Number(artPreview.freePercent))
+        : (previewFreePercent || Number(sess && (sess.effectivePercent ?? sess.freePercent)) || 0);
+      isPreviewMode = true;
+      if (pvPct > 0) previewFreePercent = pvPct;
+      const lastPara = readerEl.querySelector('.ktmt-reader-body .ktmt-para:last-child');
+      if (lastPara) {
+        lastPara.classList.add('vqv-preview-fade');
+      } else {
+        const bodyEl = readerEl.querySelector('.ktmt-reader-body');
+        if (bodyEl) bodyEl.classList.add('vqv-preview-fade');
+      }
+      mountPreviewLockBanner(readerEl, 'beforeend', pvPct);
+    }
 
     // Protect all rendered SVG/images against right-click & drag via VQV_SHIELD
     applyMediaShield(readerEl);
@@ -1297,6 +1435,9 @@
           currentMediaList = [];
           clearUrlQueryState();
           renderTocPanel();
+          if (isPreviewMode) {
+            mountPreviewLockBanner(getEl('ktmt-toc-panel'), 'afterend', previewFreePercent);
+          }
         }
       });
 
@@ -1374,9 +1515,24 @@
       lockBtnId: 'ktmt-lock-btn',
       l2MountId: 'ktmt-l2-mount',
       statusBarId: 'ktmt-auth-status',
-      onUnlock: function () {
+      onPreview: function (sess) {
         isUnlockedState = true;
+        isPreviewMode = true;
+        previewFreePercent = Number(sess && (sess.effectivePercent ?? sess.freePercent)) || 0;
         loadTocOnUnlock();
+      },
+      onUnlock: function () {
+        const wasPreview = isPreviewMode;
+        const prevArt = currentArticle ? { secIdx: currentArticle.secIdx, artIdx: currentArticle.artIdx } : null;
+        isUnlockedState = true;
+        isPreviewMode = false;
+        previewFreePercent = 100;
+        removePreviewLockBanner();
+        loadTocOnUnlock().then(function () {
+          if (wasPreview && prevArt && prevArt.secIdx && prevArt.artIdx) {
+            openArticle(prevArt.secIdx, prevArt.artIdx);
+          }
+        });
       },
       onLock: function () {
         clearAllStateAndDom();

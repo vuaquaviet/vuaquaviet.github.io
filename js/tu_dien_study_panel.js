@@ -384,33 +384,30 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
 }
 .pa5-study-toggle {
   display: inline-flex;
-  background: #E2E8F0;
-  border: 1px solid #94A3B8;
-  border-radius: 999px;
-  padding: 3px;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .pa5-study-toggle-btn {
-  border: none;
-  border-radius: 999px;
-  padding: 5px 13px;
-  font-size: 13px;
-  font-weight: 800;
-  background: transparent;
-  color: #334155;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
-.pa5-study-toggle-btn:hover { color: #0F172A; }
-.pa5-study-toggle-btn.is-active[data-study-school="nam"] {
-  background: #065F46;
-  color: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(6, 95, 70, 0.3);
-}
-.pa5-study-toggle-btn.is-active[data-study-school="bac"] {
-  background: #1D4ED8;
-  color: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(29, 78, 216, 0.3);
+.pa5-study-toggle-btn:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
+.pa5-study-toggle-btn.is-active[data-study-school="nam"],
+.pa5-study-toggle-btn.is-active[data-study-school="bac"],
+.pa5-study-toggle-btn.is-active {
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+  color: #FEF3C7;
+  border-color: #C9922E;
+  box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
 }
 .pa5-study-school-legend {
   font-size: 12.2px;
@@ -448,16 +445,18 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
   line-height: 1.32;
 }
 .pa5-study-back-btn {
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid #94A3B8;
-  background: #F1F5F9;
-  color: #0F172A;
-  font-size: 12.5px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
+  font-size: 13.5px;
   font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
 }
-.pa5-study-back-btn:hover { background: #E2E8F0; }
+.pa5-study-back-btn:hover { background: #FEF3C7; border-color: #C9922E; }
 .pa5-study-badges { display: flex; flex-wrap: wrap; gap: 5px; }
 .pa5-study-badge {
   display: inline-block;
@@ -536,16 +535,16 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
 .pa5-study-star-chip {
   font-size: 12.8px;
   font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 14px;
-  border: 1px solid #CBD5E1;
-  background: #FFFFFF;
-  color: #0F172A;
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.pa5-study-star-chip:hover { background: #FEF3C7; border-color: #D97706; color: #78350F; }
-.pa5-study-star-chip.is-chinh { background: #FEF3C7; border-color: #D97706; color: #78350F; }
+.pa5-study-star-chip:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
+.pa5-study-star-chip.is-chinh { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
 
 /* Cần gặp / Kỵ gặp */
 .pa5-study-ck-grid {
@@ -675,16 +674,18 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
 .pa5-study-entry-toggle:hover { text-decoration: underline; color: #451A03; }
 .pa5-study-more-btn {
   align-self: flex-start;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid #D97706;
-  background: #FEF3C7;
-  color: #78350F;
-  font-size: 12.8px;
-  font-weight: 800;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #D9C382;
+  background: #FFF8E7;
+  color: #064E3B;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
   cursor: pointer;
 }
-.pa5-study-more-btn:hover { background: #FDE68A; }
+.pa5-study-more-btn:hover { background: #FEF3C7; border-color: #C9922E; }
 
 /* DARK MODE — WCAG AA >= 4.5:1 */
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pa5-study-root,
@@ -729,12 +730,33 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
   color: #CBD5E1 !important;
 }
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle {
-  background: #1E293B !important;
-  border-color: #475569 !important;
+  background: transparent !important;
+  border-color: transparent !important;
 }
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn { color: #CBD5E1 !important; }
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn,
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-back-btn,
-:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-star-chip,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-more-btn,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-star-chip {
+  background: #FFF8E7 !important;
+  color: #064E3B !important;
+  border-color: #D9C382 !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn:hover,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-back-btn:hover,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-more-btn:hover,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-star-chip:hover,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-star-chip.is-chinh {
+  background: #FEF3C7 !important;
+  color: #064E3B !important;
+  border-color: #C9922E !important;
+}
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn.is-active,
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn.is-active[data-study-school="nam"],
+:is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-toggle-btn.is-active[data-study-school="bac"] {
+  background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+  color: #FEF3C7 !important;
+  border-color: #C9922E !important;
+}
 :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .pa5-study-badge {
   background: #1E293B !important;
   color: #E2E8F0 !important;
@@ -757,7 +779,7 @@ body[data-study-mode="1"] #pa5-detail-panel .pa5-detail-body {
 @media (max-width: 480px) {
   .pa5-study-note { padding: 10px 11px; font-size: 13px; }
   .pa5-study-toggle { width: 100%; }
-  .pa5-study-toggle-btn { flex: 1 1 50%; text-align: center; padding: 6px 8px; font-size: 12.8px; }
+  .pa5-study-toggle-btn { flex: 1 1 calc(50% - 4px); text-align: center; padding: 8px 12px; font-size: 13.5px; min-height: 42px; }
 }
 `;
     document.head.appendChild(st);

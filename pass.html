@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://media.loveitopcdn.com" crossorigin>
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261216_foot1" onerror="this.onerror=null;this.href='/style.css?v=20261216_foot1';" rel="stylesheet">
+  <link href="/style.css?v=20261217_ui1" onerror="this.onerror=null;this.href='/style.css?v=20261217_ui1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -180,15 +180,14 @@
     .pass-unlock-btn {
       height: 46px;
       padding: 0 22px;
-      border: none;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      border-bottom: 2px solid #C9922E;
     }
     .pass-unlock-btn:hover { background: #043927 !important; }
     .pass-unlock-btn:disabled { opacity: 0.65; cursor: wait; }
@@ -251,17 +250,19 @@
       gap: 8px;
     }
     .pass-logout-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #B45309;
-      background: #FFFBEB !important;
-      color: #78350F !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
-    .pass-logout-btn:hover { background: #FEF3C7 !important; }
+    .pass-logout-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
 
     /* Hộp thông báo trạng thái Lưu / Lỗi */
     .pass-feedback {
@@ -435,20 +436,20 @@
     }
     #pass-app .pass-icon-btn:hover { background: #E2E8F0 !important; }
     #pass-app .pass-copy-pw-btn {
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1.5px solid #064E3B !important;
-      background: #ECFDF5 !important;
-      color: #064E3B !important;
-      font-size: 13px;
-      font-weight: 800;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #1E40AF !important;
+      background: #1565C0 !important;
+      color: #FFFFFF !important;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
     #pass-app .pass-copy-pw-btn:hover {
-      background: #064E3B !important;
+      background: #1D4ED8 !important;
       color: #FFFFFF !important;
     }
     .pass-tier-nums {
@@ -476,19 +477,20 @@
       margin-right: 4px;
     }
     #pass-app .pass-quick-btn {
-      min-height: 38px;
-      padding: 7px 13px;
-      border-radius: 8px;
-      border: 1.5px solid #94A3B8 !important;
-      background: #FFFFFF !important;
-      color: #0F172A !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
     #pass-app .pass-quick-btn:hover {
-      border-color: #064E3B !important;
-      background: #ECFDF5 !important;
+      border-color: #C9922E !important;
+      background: #FEF3C7 !important;
       color: #064E3B !important;
     }
 
@@ -529,7 +531,7 @@
 
     .pass-acl-table-head {
       display: grid;
-      grid-template-columns: minmax(240px, 1.8fr) minmax(420px, 2.2fr);
+      grid-template-columns: minmax(210px, 1.15fr) minmax(560px, 2.85fr);
       gap: 12px;
       align-items: center;
       padding: 10px 16px;
@@ -541,14 +543,34 @@
     }
     .pass-acl-head-cols {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) 138px;
+      grid-template-columns: repeat(4, minmax(112px, 1fr)) 130px;
       gap: 8px;
       text-align: center;
       align-items: center;
     }
+    .pass-acl-head-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .pass-head-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: inherit;
+    }
+    .pass-head-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.01em;
+    }
     .pass-acl-row {
       display: grid;
-      grid-template-columns: minmax(240px, 1.8fr) minmax(420px, 2.2fr);
+      grid-template-columns: minmax(210px, 1.15fr) minmax(560px, 2.85fr);
       gap: 12px;
       align-items: center;
       padding: 11px 16px;
@@ -607,6 +629,11 @@
       border: 1px solid #10B981;
       color: #064E3B;
     }
+    .pass-access-chip.is-partial {
+      background: #EFF6FF;
+      border: 1px solid #3B82F6;
+      color: #1E3A8A;
+    }
     .pass-access-chip.is-locked {
       background: #FEF3C7;
       border: 1px solid #D97706;
@@ -620,7 +647,7 @@
 
     .pass-acl-checks {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) 138px;
+      grid-template-columns: repeat(4, minmax(112px, 1fr)) 130px;
       gap: 8px;
       align-items: center;
     }
@@ -631,19 +658,29 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 6px 8px;
+      padding: 5px 6px;
       border-radius: 8px;
       border: 1px solid transparent;
-      cursor: pointer;
       user-select: none;
+      min-width: 0;
+    }
+    .pass-sub-check-cell {
+      cursor: pointer;
     }
     .pass-check-cell:hover {
       background: #F1F5F9;
       border-color: #CBD5E1;
     }
+    .pass-tier-ctl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+    }
     .pass-checkbox {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       margin: 0 !important;
       accent-color: #064E3B;
       cursor: pointer;
@@ -651,10 +688,39 @@
     }
     .pass-check-mob-lbl {
       display: none;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #0F172A;
       line-height: 1.25;
+    }
+    .pass-pct-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .pass-pct-input {
+      width: 52px;
+      height: 32px;
+      padding: 0 4px;
+      border: 1.5px solid #94A3B8;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
+      background: #FFFFFF;
+      text-align: center;
+    }
+    .pass-pct-input:focus {
+      outline: none;
+      border-color: #064E3B;
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.15);
+    }
+    .pass-pct-unit {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1;
     }
     .pass-master-col-cell {
       display: flex;
@@ -691,10 +757,10 @@
     }
     .pass-subacl-row {
       display: grid;
-      grid-template-columns: minmax(240px, 1.8fr) minmax(420px, 2.2fr);
+      grid-template-columns: minmax(210px, 1.15fr) minmax(560px, 2.85fr);
       gap: 12px;
       align-items: center;
-      padding: 8px 16px 8px 28px;
+      padding: 8px 16px;
       border-top: 1px solid #E2E8F0;
       background: #FFFFFF;
     }
@@ -706,6 +772,7 @@
       flex-direction: column;
       gap: 4px;
       min-width: 0;
+      padding-left: 12px;
     }
     .pass-subacl-title-line {
       display: flex;
@@ -802,36 +869,35 @@
       margin-left: auto;
     }
     .pass-save-btn {
-      min-height: 46px;
-      padding: 10px 22px;
-      border: none;
+      min-height: 42px;
+      padding: 8px 18px;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 15px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      border-bottom: 3px solid #C9922E;
     }
     .pass-save-btn:hover { background: #043927 !important; }
     .pass-save-btn:disabled { opacity: 0.65; cursor: wait; }
     .pass-save-top-btn {
-      min-height: 40px;
-      padding: 8px 16px;
+      min-height: 42px;
+      padding: 8px 14px;
       font-size: 13.5px;
     }
     #pass-app .pass-reset-btn {
-      min-height: 46px;
-      padding: 10px 16px;
+      min-height: 42px;
+      padding: 8px 12px;
       border-radius: 9px;
-      border: 1.5px solid #B45309 !important;
-      background: #FFFBEB !important;
-      color: #78350F !important;
-      font-size: 14px;
-      font-weight: 800;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
     }
-    #pass-app .pass-reset-btn:hover { background: #FEF3C7 !important; }
+    #pass-app .pass-reset-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
     #pass-app .pass-reset-btn:disabled { opacity: 0.65; cursor: wait; }
 
     /* Hộp thoại xác nhận Khôi phục mặc định gốc */
@@ -877,14 +943,18 @@
     }
     .pass-modal-cancel {
       min-height: 42px;
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: 1.5px solid #94A3B8 !important;
-      background: #F1F5F9 !important;
-      color: #0F172A !important;
-      font-size: 14px;
-      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
+    }
+    .pass-modal-cancel:hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
     }
     .pass-modal-confirm {
       min-height: 42px;
@@ -949,7 +1019,7 @@
       border-color: #F59E0B !important;
       color: #FEF3C7 !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-l2-note {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-l2-note, .pass-access-chip.is-partial) {
       background: #172554 !important;
       border-color: #60A5FA !important;
       color: #DBEAFE !important;
@@ -972,10 +1042,15 @@
       border-color: #34D399 !important;
       color: #ECFDF5 !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-logout-btn, .pass-reset-btn) {
-      background: #451A03 !important;
-      border-color: #F59E0B !important;
-      color: #FEF3C7 !important;
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-logout-btn, .pass-reset-btn, .pass-quick-btn, .pass-modal-cancel) {
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-logout-btn, .pass-reset-btn, .pass-quick-btn, .pass-modal-cancel):hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-tier-card, .pass-quick-toolbar, .pass-acl-group, .pass-acl-row) {
       background: #0F172A !important;
@@ -993,33 +1068,33 @@
       border-bottom-color: #475569 !important;
       color: #FDE68A !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-login-input, .pass-input) {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-head-sub {
+      color: #CBD5E1 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-login-input, .pass-input, .pass-pct-input) {
       background: #020617 !important;
       border-color: #64748B !important;
       color: #F8FAFC !important;
     }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-eye-btn, .pass-icon-btn, .pass-acl-item-path, .pass-modal-cancel) {
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-pct-input:focus {
+      border-color: #10B981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-pct-unit {
+      color: #CBD5E1 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app :is(.pass-eye-btn, .pass-icon-btn, .pass-acl-item-path) {
       background: #1E293B !important;
       border-color: #475569 !important;
       color: #F1F5F9 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-copy-pw-btn {
-      background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #ECFDF5 !important;
+      background: #1565C0 !important;
+      border-color: #1E40AF !important;
+      color: #FFFFFF !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-quick-lbl {
       color: #FDE68A !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-quick-btn {
-      background: #1E293B !important;
-      border-color: #64748B !important;
-      color: #F8FAFC !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-quick-btn:hover {
-      background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #FFFFFF !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-check-cell:hover {
       background: #1E293B !important;
@@ -1095,6 +1170,9 @@
         gap: 10px;
         padding: 11px 14px;
       }
+      .pass-subacl-info {
+        padding-left: 0;
+      }
       .pass-acl-checks {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -1104,6 +1182,15 @@
         padding: 8px 10px;
         background: #F8FAFC;
         border: 1px solid #CBD5E1;
+      }
+      .pass-tier-cell {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 6px;
+      }
+      .pass-tier-cell .pass-check-mob-lbl {
+        order: -1;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-check-cell {
         background: #1E293B !important;
@@ -1115,6 +1202,24 @@
       .pass-master-col-cell {
         grid-column: 1 / -1;
         justify-content: flex-start;
+      }
+    }
+    @media (max-width: 520px) {
+      .pass-acl-row .pass-acl-checks {
+        grid-template-columns: 1fr;
+      }
+      .pass-tier-cell {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .pass-tier-cell .pass-check-mob-lbl {
+        order: 0;
+      }
+      .pass-pct-input {
+        width: 58px;
+        height: 32px;
       }
     }
     @media (max-width: 640px) {
@@ -1220,7 +1325,7 @@
 
     <section class="pass-hero">
       <h1>Quản Trị Mật Khẩu &amp; Phân Quyền Chuyên Mục Trên Menu</h1>
-      <p>Đổi trực tiếp <b>3 gói mật khẩu xem có thời hạn</b> và tích chọn chi tiết chuyên mục nào <b>Mở Miễn Phí</b> hoặc yêu cầu mật khẩu từng gói. Toàn bộ tên mục vẫn hiển thị đầy đủ trên Menu; khi khách bấm vào mục chưa được cấp quyền sẽ hiện khung yêu cầu nhập mật khẩu.</p>
+      <p>Đổi trực tiếp <b>3 gói mật khẩu xem có thời hạn</b>, tùy chỉnh tỷ lệ <b>% Mở (0%–100%)</b> cho cả <b>Mở Miễn Phí</b> lẫn từng gói <b>Gói 1, Gói 2, Gói 3</b> trên Menu. Website hoàn toàn phi thương mại, không thu tiền — đặt <b>0%</b> để khóa hoàn toàn với nhóm đó, <b>1%–99%</b> để đọc thử X% rồi hiện thông báo cần Pass cao hơn, hoặc <b>100%</b> để mở toàn bộ.</p>
     </section>
 
     <!-- Khung đăng nhập Quản trị Cao Cấp Nhất -->
@@ -1278,7 +1383,7 @@
           <div class="pass-section-head">
             <div>
               <h2 id="pass-sec2-title">2. Tích Chọn Phân Quyền Xem Các Mục Trên Menu Web</h2>
-              <p class="pass-section-sub">Tích <b>Mở Miễn Phí</b> để mọi người vào xem tự do; bỏ tích <b>Mở Miễn Phí</b> thì chỉ những gói mật khẩu được tích (cùng Mật khẩu Cao Cấp) mới mở xem được mục đó.</p>
+              <p class="pass-section-sub">Quy tắc <b>% Mở (0%–100%)</b> áp dụng đồng bộ cho cả <b>Mở Miễn Phí</b> và cả <b>3 Gói (Gói 1, Gói 2, Gói 3)</b>: <b>0%</b> (bỏ tích) = khóa hoàn toàn với nhóm đó; <b>1%–99%</b> = cho nhóm đó đọc thử X% nội dung rồi hiện thông báo cần Pass cao hơn; <b>100%</b> = mở toàn bộ cho nhóm đó. <b>Quyền Cao Cấp</b> luôn xem 100%.</p>
             </div>
           </div>
 
@@ -1298,11 +1403,26 @@
             <div class="pass-acl-table-head" aria-hidden="true">
               <div>Tên mục &amp; Đường dẫn trên Menu</div>
               <div class="pass-acl-head-cols">
-                <div>Mở Miễn Phí</div>
-                <div data-tier-col-label="t1">Gói 1</div>
-                <div data-tier-col-label="t2">Gói 2</div>
-                <div data-tier-col-label="t3">Gói 3</div>
-                <div>Quyền Cao Cấp</div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title">Mở Miễn Phí</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t1">Gói 1</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t2">Gói 2</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t3">Gói 3</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title">Quyền Cao Cấp</span>
+                  <span class="pass-head-sub">Luôn 100%</span>
+                </div>
               </div>
             </div>
             <div id="pass-acl-main-list"></div>
@@ -1317,11 +1437,26 @@
             <div class="pass-acl-table-head" aria-hidden="true">
               <div>Tên mục &amp; Đường dẫn trên Menu</div>
               <div class="pass-acl-head-cols">
-                <div>Mở Miễn Phí</div>
-                <div data-tier-col-label="t1">Gói 1</div>
-                <div data-tier-col-label="t2">Gói 2</div>
-                <div data-tier-col-label="t3">Gói 3</div>
-                <div>Quyền Cao Cấp</div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title">Mở Miễn Phí</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t1">Gói 1</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t2">Gói 2</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title" data-tier-col-label="t3">Gói 3</span>
+                  <span class="pass-head-sub">☑ &amp; % Mở</span>
+                </div>
+                <div class="pass-acl-head-col">
+                  <span class="pass-head-title">Quyền Cao Cấp</span>
+                  <span class="pass-head-sub">Luôn 100%</span>
+                </div>
               </div>
             </div>
             <div id="pass-acl-full-list"></div>
@@ -1400,9 +1535,9 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261214_pass1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_shield.js?v=20261214_pass1';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261216_acl2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261216_acl2';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_pass_admin.js?v=20261216_acl2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_pass_admin.js?v=20261216_acl2';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_pass_admin.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_pass_admin.js?v=20261217_pct2';document.body.appendChild(s);"></script>
 </body>
 </html>

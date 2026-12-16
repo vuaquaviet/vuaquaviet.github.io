@@ -63,28 +63,32 @@
         text-align: center;
         gap: 4px;
         margin-top: 4px;
-        min-height: 52px;
+        min-height: 42px;
         min-width: 120px;
         max-width: 150px;
-        padding: 8px 11px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
         line-height: 1.3;
         cursor: pointer;
-        border: 1px solid #047857;
-        background: #ECFDF5;
+        border: 1.5px solid #D9C382;
+        background: #FFF8E7;
         color: #064E3B;
         transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
         white-space: normal;
         box-sizing: border-box;
       }
       .vqv-hdd-yr-btn:hover,
-      .vqv-hdd-yr-btn:focus-visible,
+      .vqv-hdd-yr-btn:focus-visible {
+        background: #FEF3C7;
+        border-color: #C9922E;
+        color: #064E3B;
+      }
       .vqv-hdd-yr-btn[aria-expanded="true"] {
-        background: #064E3B;
-        border-color: #043927;
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+        border-color: #C9922E;
+        color: #FEF3C7;
       }
       .vqv-hdd-yr-btn:focus-visible {
         outline: 2px solid #D97706;
@@ -96,25 +100,29 @@
         align-items: center;
         justify-content: center;
         text-align: center;
-        min-height: 52px;
+        min-height: 42px;
         min-width: 120px;
         max-width: 150px;
-        padding: 8px 11px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
         line-height: 1.3;
         white-space: normal;
-        background: #ECFDF5 !important;
-        border: 1px solid #047857 !important;
+        background: #FFF8E7 !important;
+        border: 1.5px solid #D9C382 !important;
         color: #064E3B !important;
       }
       #nt-app .nt-han-th-meta .vqv-hdd-yr-btn:hover,
-      #nt-app .nt-han-th-meta .vqv-hdd-yr-btn:focus-visible,
+      #nt-app .nt-han-th-meta .vqv-hdd-yr-btn:focus-visible {
+        background: #FEF3C7 !important;
+        border-color: #C9922E !important;
+        color: #064E3B !important;
+      }
       #nt-app .nt-han-th-meta .vqv-hdd-yr-btn[aria-expanded="true"] {
-        background: #064E3B !important;
-        border-color: #043927 !important;
-        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        border-color: #C9922E !important;
+        color: #FEF3C7 !important;
       }
 
       #doso-app .doso-year-table td .vqv-hdd-yr-btn {
@@ -123,25 +131,29 @@
         justify-content: center;
         text-align: center;
         margin-top: 5px;
-        min-height: 52px;
+        min-height: 42px;
         min-width: 120px;
         max-width: 150px;
-        padding: 8px 11px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-weight: 700;
         line-height: 1.3;
         white-space: normal;
-        background: #ECFDF5 !important;
-        border: 1px solid #047857 !important;
+        background: #FFF8E7 !important;
+        border: 1.5px solid #D9C382 !important;
         color: #064E3B !important;
       }
       #doso-app .doso-year-table td .vqv-hdd-yr-btn:hover,
-      #doso-app .doso-year-table td .vqv-hdd-yr-btn:focus-visible,
+      #doso-app .doso-year-table td .vqv-hdd-yr-btn:focus-visible {
+        background: #FEF3C7 !important;
+        border-color: #C9922E !important;
+        color: #064E3B !important;
+      }
       #doso-app .doso-year-table td .vqv-hdd-yr-btn[aria-expanded="true"] {
-        background: #064E3B !important;
-        border-color: #043927 !important;
-        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        border-color: #C9922E !important;
+        color: #FEF3C7 !important;
       }
 
       [data-hdd-year] {
@@ -155,22 +167,26 @@
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-hdd-yr-btn,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-han-th-meta .vqv-hdd-yr-btn,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn {
-        background: #064E3B !important;
-        border-color: #34D399 !important;
-        color: #ECFDF5 !important;
+        background: #FFF8E7 !important;
+        border-color: #D9C382 !important;
+        color: #064E3B !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-hdd-yr-btn:hover,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-hdd-yr-btn:focus-visible,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-hdd-yr-btn[aria-expanded="true"],
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-han-th-meta .vqv-hdd-yr-btn:hover,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-han-th-meta .vqv-hdd-yr-btn:focus-visible,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-han-th-meta .vqv-hdd-yr-btn[aria-expanded="true"],
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn:hover,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn:focus-visible,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn[aria-expanded="true"] {
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn:focus-visible {
         background: #FEF3C7 !important;
-        border-color: #F59E0B !important;
-        color: #043927 !important;
+        border-color: #C9922E !important;
+        color: #064E3B !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .vqv-hdd-yr-btn[aria-expanded="true"],
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-han-th-meta .vqv-hdd-yr-btn[aria-expanded="true"],
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-year-table td .vqv-hdd-yr-btn[aria-expanded="true"] {
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        border-color: #C9922E !important;
+        color: #FEF3C7 !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) [data-hdd-year].is-hdd-active {
         outline-color: #34D399;
@@ -261,9 +277,9 @@
       .vqv-hdd-close {
         width: 34px;
         height: 34px;
-        border-radius: 8px;
-        border: 1px solid rgba(254, 243, 199, 0.5);
-        background: #043927;
+        border-radius: 9px;
+        border: 1px solid #FCA5A5;
+        background: #DC2626;
         color: #FFFFFF;
         font-size: 16px;
         font-weight: 800;
@@ -276,7 +292,7 @@
       .vqv-hdd-close:hover,
       .vqv-hdd-close:focus-visible {
         background: #991B1B;
-        border-color: #FCA5A5;
+        border-color: #FECACA;
       }
       .vqv-hdd-close:focus-visible {
         outline: 2px solid #FEF3C7;
@@ -329,12 +345,12 @@
         gap: 3px;
         width: 100%;
         min-width: 0;
-        min-height: 44px;
-        padding: 8px 9px;
-        border-radius: 10px;
-        border: 1px solid #CBD5E1;
-        background: #F8FAFC;
-        color: #0F172A;
+        min-height: 42px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        border: 1.5px solid #D9C382;
+        background: #FFF8E7;
+        color: #064E3B;
         text-align: left;
         cursor: pointer;
         overflow: hidden;
@@ -343,17 +359,19 @@
       }
       .vqv-hdd-m-card:hover,
       .vqv-hdd-m-card:focus-visible {
-        border-color: #047857;
-        background: #ECFDF5;
+        border-color: #C9922E;
+        background: #FEF3C7;
+        color: #064E3B;
       }
       .vqv-hdd-m-card:focus-visible {
         outline: 2px solid #047857;
         outline-offset: 1px;
       }
       .vqv-hdd-m-card.is-active {
-        border: 2px solid #064E3B;
-        background: #ECFDF5;
-        box-shadow: 0 0 0 2px rgba(6, 78, 59, 0.14);
+        border: 1.5px solid #C9922E;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+        color: #FEF3C7;
+        box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
       }
       .vqv-hdd-m-top {
         width: 100%;
@@ -364,25 +382,33 @@
         gap: 2px 4px;
       }
       .vqv-hdd-m-num {
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 800;
         color: #064E3B;
       }
       .vqv-hdd-m-cc {
         font-size: 11.5px;
         font-weight: 700;
-        color: #334155;
+        color: #064E3B;
       }
       .vqv-hdd-m-palace {
         font-size: 11.5px;
         font-weight: 600;
-        color: #1E293B;
+        color: #064E3B;
         line-height: 1.3;
       }
       .vqv-hdd-m-solar {
         font-size: 11px;
         font-weight: 600;
-        color: #475569;
+        color: #047857;
+      }
+      .vqv-hdd-m-card.is-active .vqv-hdd-m-num {
+        color: #FDE68A;
+      }
+      .vqv-hdd-m-card.is-active .vqv-hdd-m-cc,
+      .vqv-hdd-m-card.is-active .vqv-hdd-m-palace,
+      .vqv-hdd-m-card.is-active .vqv-hdd-m-solar {
+        color: #FEF3C7;
       }
       .vqv-hdd-m-leap-tag {
         display: inline-block;
@@ -465,25 +491,31 @@
       .vqv-hdd-leap-switch {
         display: inline-flex;
         align-items: center;
-        padding: 2px;
-        border-radius: 999px;
-        background: #F1F5F9;
-        border: 1px solid #CBD5E1;
-        gap: 2px;
+        padding: 3px;
+        border-radius: 9px;
+        background: #FAF7F0;
+        border: 1px solid #D9C382;
+        gap: 4px;
       }
       .vqv-hdd-leap-btn {
-        border: none;
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-size: 11.5px;
-        font-weight: 800;
-        background: transparent;
-        color: #334155;
+        border: 1px solid #D9C382;
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 8px 12px;
+        font-size: 13.5px;
+        font-weight: 700;
+        background: #FFF8E7;
+        color: #064E3B;
         cursor: pointer;
       }
+      .vqv-hdd-leap-btn:hover {
+        background: #FEF3C7;
+        border-color: #C9922E;
+      }
       .vqv-hdd-leap-btn.is-active {
-        background: #064E3B;
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+        color: #FEF3C7;
+        border-color: #C9922E;
       }
 
       /* 29/30 Lunar Days Calendar Grid */
@@ -504,9 +536,9 @@
         min-height: 44px;
         padding: 5px 4px;
         border-radius: 8px;
-        border: 1px solid #CBD5E1;
-        background: #FFFFFF;
-        color: #0F172A;
+        border: 1px solid #D9C382;
+        background: #FFF8E7;
+        color: #064E3B;
         cursor: pointer;
         text-align: center;
         overflow: hidden;
@@ -514,13 +546,14 @@
       }
       .vqv-hdd-d-cell:hover,
       .vqv-hdd-d-cell:focus-visible {
-        border-color: #047857;
-        background: #ECFDF5;
+        border-color: #C9922E;
+        background: #FEF3C7;
       }
       .vqv-hdd-d-cell.is-active {
-        border: 2px solid #064E3B;
-        background: #ECFDF5;
-        box-shadow: 0 0 0 2px rgba(6, 78, 59, 0.15);
+        border: 1.5px solid #C9922E;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+        color: #FEF3C7;
+        box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
       }
       .vqv-hdd-d-cell.is-good {
         border-color: #86EFAC;
@@ -531,14 +564,20 @@
       .vqv-hdd-d-al {
         font-size: 12px;
         font-weight: 800;
-        color: #0F172A;
+        color: #064E3B;
         line-height: 1.2;
       }
       .vqv-hdd-d-dl {
         font-size: 10.5px;
         font-weight: 600;
-        color: #475569;
+        color: #047857;
         line-height: 1.2;
+      }
+      .vqv-hdd-d-cell.is-active .vqv-hdd-d-al {
+        color: #FEF3C7;
+      }
+      .vqv-hdd-d-cell.is-active .vqv-hdd-d-dl {
+        color: #FDE68A;
       }
       .vqv-hdd-d-pct {
         display: inline-block;
@@ -687,25 +726,38 @@
         color: #FECACA !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card {
-        background: #1E293B !important;
-        border-color: #475569 !important;
-        color: #F1F5F9 !important;
+        background: #FFF8E7 !important;
+        border-color: #D9C382 !important;
+        color: #064E3B !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card:hover,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card:focus-visible,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active {
-        background: #064E3B !important;
-        border-color: #34D399 !important;
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card:focus-visible {
+        background: #FEF3C7 !important;
+        border-color: #C9922E !important;
+        color: #064E3B !important;
       }
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-num,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-days-title,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-day-detail-title {
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active {
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        border-color: #C9922E !important;
         color: #FEF3C7 !important;
       }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-num,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-cc,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-palace,
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-solar {
-        color: #E2E8F0 !important;
+        color: #064E3B !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active .vqv-hdd-m-num {
+        color: #FDE68A !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active .vqv-hdd-m-cc,
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active .vqv-hdd-m-palace,
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-card.is-active .vqv-hdd-m-solar {
+        color: #FEF3C7 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-days-title,
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-day-detail-title {
+        color: #FEF3C7 !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-m-leap-tag {
         background: #451A03 !important;
@@ -740,31 +792,48 @@
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-leap-switch {
         background: #1E293B !important;
-        border-color: #475569 !important;
+        border-color: #D9C382 !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-leap-btn {
-        color: #E2E8F0 !important;
+        background: #FFF8E7 !important;
+        color: #064E3B !important;
+        border-color: #D9C382 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-leap-btn:hover {
+        background: #FEF3C7 !important;
+        border-color: #C9922E !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-leap-btn.is-active {
-        background: #047857 !important;
-        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        color: #FEF3C7 !important;
+        border-color: #C9922E !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell {
-        background: #1E293B !important;
-        border-color: #475569 !important;
-        color: #F1F5F9 !important;
+        background: #FFF8E7 !important;
+        border-color: #D9C382 !important;
+        color: #064E3B !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell:hover,
-      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell:focus-visible,
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell:focus-visible {
+        background: #FEF3C7 !important;
+        border-color: #C9922E !important;
+      }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell.is-active {
-        background: #064E3B !important;
-        border-color: #34D399 !important;
+        background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+        border-color: #C9922E !important;
+        color: #FEF3C7 !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-al {
-        color: #F8FAFC !important;
+        color: #064E3B !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-dl {
-        color: #CBD5E1 !important;
+        color: #047857 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell.is-active .vqv-hdd-d-al {
+        color: #FEF3C7 !important;
+      }
+      :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-d-cell.is-active .vqv-hdd-d-dl {
+        color: #FDE68A !important;
       }
       :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #vqv-han-drilldown-popover .vqv-hdd-day-detail {
         background: #1E293B !important;

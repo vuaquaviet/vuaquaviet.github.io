@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261216_foot1" onerror="this.onerror=null;this.href='/style.css?v=20261216_foot1';" rel="stylesheet">
+  <link href="/style.css?v=20261217_ui1" onerror="this.onerror=null;this.href='/style.css?v=20261217_ui1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -173,14 +173,14 @@
     .doso-eye-btn:hover { background: #E2E8F0; }
     #nt-app .doso-unlock-btn,
     #nt-app .doso-unlock-btn * {
-      height: 46px;
-      padding: 0 20px;
-      border: none;
+      min-height: 46px;
+      padding: 8px 18px;
+      border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 15px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       transition: background 0.15s;
@@ -230,16 +230,18 @@
     }
     #nt-app .doso-lock-again-btn,
     #nt-app .doso-lock-again-btn * {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #B45309;
-      background: #FFFBEB !important;
-      color: #78350F !important;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #D9C382;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
+      line-height: 1.3;
       cursor: pointer;
     }
-    #nt-app .doso-lock-again-btn:hover { background: #FEF3C7 !important; }
+    #nt-app .doso-lock-again-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
 
     .doso-form-card {
       background: #FFFFFF;
@@ -308,37 +310,37 @@
     .doso-cal-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #F1F5F9;
-      border: 1px solid #CBD5E1;
+      background: #FFF8E7;
+      border: 1px solid #D9C382;
       border-radius: 8px;
       padding: 2px;
       height: 38px;
+      gap: 2px;
     }
     #nt-app .doso-cal-pill {
       border: none;
-      background: transparent !important;
-      color: #334155 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
       font-size: 13.5px;
       font-weight: 700;
       border-radius: 6px;
       cursor: pointer;
     }
     #nt-app .doso-cal-pill.is-active {
-      background: #064E3B !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
     }
     #nt-app .doso-submit-btn,
     #nt-app .doso-submit-btn * {
       width: 100%;
-      height: 38px;
-      border: none;
-      border-radius: 8px;
-      background: #064E3B !important;
-      color: #FFFFFF !important;
-      font-size: 14.5px;
-      font-weight: 800;
+      min-height: 42px;
+      border: 1.5px solid #C9922E;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
-      border-bottom: 2px solid #C9922E;
     }
     #nt-app .doso-submit-btn:hover { background: #043927 !important; }
     .doso-leap-box {
@@ -870,24 +872,25 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 800;
-      line-height: 1.35;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
       text-decoration: none;
       max-width: 100%;
       overflow-wrap: anywhere;
-      background: #ECFDF5;
-      border: 1.5px solid #047857;
+      background: #FFF8E7;
+      border: 1.5px solid #D9C382;
       color: #064E3B;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     #nt-app .nt-emp-kt-link:hover,
     #nt-app .nt-emp-kt-link:focus-visible {
-      background: #064E3B;
-      border-color: #064E3B;
-      color: #FFFFFF;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      border-color: #C9922E;
+      color: #FEF3C7;
       text-decoration: none;
     }
     #nt-app .nt-emp-kt-link:focus-visible {
@@ -1128,16 +1131,21 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      border: 1px solid #94a3b8;
-      background: #ffffff !important;
-      color: #1e293b !important;
-      border-radius: 5px;
+      border: 1px solid #D9C382;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border-radius: 6px;
       white-space: nowrap;
     }
+    #nt-app #tv-app .tv-chip:hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
+    }
     #nt-app #tv-app .tv-chip.active {
-      background: #991b1b !important;
-      color: #ffffff !important;
-      border-color: #670000 !important;
+      background: #991B1B !important;
+      color: #FFFFFF !important;
+      border-color: #7F1D1D !important;
     }
     #nt-app #tv-app .tv-viewport {
       width: 100%;
@@ -1429,30 +1437,31 @@
       align-items: stretch;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump {
-      min-height: 44px;
+      min-height: 42px;
       width: 100%;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 8px 12px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: flex-start;
       text-align: left;
       white-space: normal;
-      line-height: 1.35;
+      line-height: 1.3;
       font-size: 13.5px !important;
-      font-weight: 800 !important;
-      background: rgba(4, 39, 28, 0.56);
-      border: 1.5px solid rgba(254, 243, 199, 0.48);
-      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      background: #FFF8E7 !important;
+      border: 1.5px solid #D9C382 !important;
+      color: #064E3B !important;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump:hover {
-      background: rgba(4, 39, 28, 0.82);
-      border-color: #FEF3C7;
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump.is-active {
-      background: #FEF3C7;
-      border-color: #FDE68A;
-      color: #043927 !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     #nt-app #nt-tong-luan-6 .pa5-tl-pillars-grid {
       display: grid;
@@ -1468,13 +1477,13 @@
     }
     #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle {
       width: 100%;
-      min-height: 52px;
+      min-height: 48px;
       appearance: none;
       margin: 0;
-      padding: 14px 18px;
+      padding: 12px 16px;
       border: none;
-      border-bottom: 1.5px solid #CBD5E1;
-      background: #ECFDF5;
+      border-bottom: 1.5px solid #D9C382;
+      background: #FFF8E7;
       color: #064E3B;
       display: flex;
       align-items: center;
@@ -1486,7 +1495,7 @@
       transition: background 0.15s ease;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle:hover {
-      background: #D1FAE5;
+      background: #FEF3C7;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle:focus-visible {
       outline: 2.5px solid #047857;
@@ -1495,11 +1504,19 @@
     #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle[aria-expanded="false"] {
       border-bottom-color: transparent;
     }
+    #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle[aria-expanded="true"] {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
+      border-bottom-color: #C9922E;
+      color: #FEF3C7;
+    }
     #nt-app #nt-tong-luan-6 .nt-tl-sec-title {
       font-size: 16px;
       font-weight: 800;
       color: #064E3B;
       line-height: 1.38;
+    }
+    #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle[aria-expanded="true"] .nt-tl-sec-title {
+      color: #FEF3C7;
     }
     #nt-app #nt-tong-luan-6 .nt-tl-sec-meta {
       display: inline-flex;
@@ -1515,8 +1532,8 @@
       width: 26px;
       height: 26px;
       border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid #A7F3D0;
+      background: #FFF8E7;
+      border: 1px solid #D9C382;
       color: #064E3B;
       font-size: 13px;
       font-weight: 800;
@@ -2197,15 +2214,16 @@
       color: #F8FAFC !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-cal-switch {
-      background: #0F172A !important;
-      border-color: #475569 !important;
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-cal-pill {
-      color: #CBD5E1 !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-cal-pill.is-active {
-      background: #047857 !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-top-bar,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-loading-banner,
@@ -2219,9 +2237,9 @@
       color: #ECFDF5 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-lock-again-btn {
-      background: #451A03 !important;
-      color: #FEF3C7 !important;
-      border-color: #F59E0B !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border-color: #D9C382 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-pass-error {
       background: #450A0A !important;
@@ -2363,38 +2381,47 @@
     }
     /* Dark mode cho Khối 4 Tổng Luận 6 Phần Nâng Cấp */
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump {
-      background: #0F172A !important;
-      border-color: #475569 !important;
-      color: #F8FAFC !important;
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump:hover {
-      background: #1E293B !important;
-      border-color: #94A3B8 !important;
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-jumpbar .pa5-tl-jump.is-active {
-      background: #FEF3C7 !important;
-      border-color: #FDE68A !important;
-      color: #043927 !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-pillar {
       background: #0F172A !important;
       border-color: #334155 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle {
-      background: #1E293B !important;
-      border-bottom-color: #334155 !important;
-      color: #FDE68A !important;
+      background: #FFF8E7 !important;
+      border-bottom-color: #D9C382 !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle:hover {
-      background: #273449 !important;
+      background: #FEF3C7 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle[aria-expanded="true"] {
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-bottom-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-title {
-      color: #FDE68A !important;
+      color: #064E3B !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-toggle[aria-expanded="true"] .nt-tl-sec-title {
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-tl-sec-chevron {
-      background: #0F172A !important;
-      border-color: #10B981 !important;
-      color: #6EE7B7 !important;
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #nt-tong-luan-6 .nt-sub-box {
       background: #1E293B !important;
@@ -2589,15 +2616,15 @@
     /* Dark mode cho liên kết mở kho Kiến Thức Mật Truyền & nhãn hồ sơ riêng */
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-emp-kt-link,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-emp-kt-link:visited {
-      background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #ECFDF5 !important;
+      background: #FFF8E7 !important;
+      border-color: #D9C382 !important;
+      color: #064E3B !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-emp-kt-link:hover,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-emp-kt-link:focus-visible {
-      background: #047857 !important;
-      border-color: #34D399 !important;
-      color: #FFFFFF !important;
+      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      border-color: #C9922E !important;
+      color: #FEF3C7 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .nt-emp-kt-unavailable {
       background: #0F172A !important;
@@ -2621,14 +2648,18 @@
       color: #E2E8F0 !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #tv-app .tv-chip {
-      background: #0F172A !important;
-      color: #F1F5F9 !important;
-      border-color: #64748B !important;
+      background: #FFF8E7 !important;
+      color: #064E3B !important;
+      border-color: #D9C382 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #tv-app .tv-chip:hover {
+      background: #FEF3C7 !important;
+      border-color: #C9922E !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #tv-app .tv-chip.active {
       background: #991B1B !important;
       color: #FFFFFF !important;
-      border-color: #F87171 !important;
+      border-color: #7F1D1D !important;
     }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app #tv-app .tv-luu-toggle {
       background: #134E4A !important;
@@ -2881,7 +2912,7 @@
     <section id="nt-lock-card" class="doso-lock-card" aria-label="Xác thực mật khẩu xem Nội Truyền">
       <div class="doso-lock-badge">🔐 Khu vực Nội Truyền có khóa bảo vệ 2 lớp</div>
       <h2 class="doso-lock-title">Nhập mật khẩu để mở khóa mục Nội Truyền</h2>
-      <p class="doso-lock-notice">Nội dung chuyên sâu chỉ hiển thị sau khi xác thực mật khẩu hợp lệ (mật khẩu xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
+      <p class="doso-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần nhập Pass hữu duyên hợp lệ để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
       <form id="nt-lock-form" novalidate>
         <div class="doso-pass-group">
           <div class="doso-pass-wrap">
@@ -3083,11 +3114,11 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261216_brand1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261216_brand1';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261214_xb1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261214_xb1';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
   <script src="/js/doso_board_ui.js?v=20261206_nt1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/doso_board_ui.js?v=20261206_nt1';document.body.appendChild(s);"></script>
   <script src="/js/han_drilldown_ui.js?v=20261209_hdd2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/han_drilldown_ui.js?v=20261209_hdd2';document.body.appendChild(s);"></script>
-  <script src="/js/noi_truyen_ui.js?v=20261209_4p2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/noi_truyen_ui.js?v=20261209_4p2';document.body.appendChild(s);"></script>
+  <script src="/js/noi_truyen_ui.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/noi_truyen_ui.js?v=20261217_pct2';document.body.appendChild(s);"></script>
 </body>
 </html>
