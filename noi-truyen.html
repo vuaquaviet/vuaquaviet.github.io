@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261217_gl3" onerror="this.onerror=null;this.href='/style.css?v=20261217_gl3';" rel="stylesheet">
+  <link href="/style.css?v=20261217_inp1" onerror="this.onerror=null;this.href='/style.css?v=20261217_inp1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -281,6 +281,24 @@
       font-size: 14.5px;
       font-weight: 600;
       width: 100%;
+    }
+    .doso-field input::placeholder {
+      color: #9CA3AF !important;
+      opacity: 1 !important;
+      font-weight: 400 !important;
+    }
+    .doso-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    .doso-field select.vqv-sample-dflt,
+    .doso-field select.vqv-sample-dflt option:checked {
+      color: #9CA3AF !important;
+      font-weight: 400 !important;
+    }
+    .doso-field select.vqv-sample-dflt option {
+      color: #0F172A;
+      font-weight: 600;
     }
     .doso-col-name { grid-column: span 3; }
     .doso-col-gender { grid-column: span 2; }
@@ -2209,6 +2227,25 @@
       color: #F8FAFC !important;
       border-color: #64748B !important;
     }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-field input::placeholder {
+      color: rgba(226, 232, 240, 0.45) !important;
+      opacity: 1 !important;
+      font-weight: 400 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-field select.vqv-sample-dflt,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-field select.vqv-sample-dflt option:checked {
+      color: rgba(226, 232, 240, 0.48) !important;
+      font-weight: 400 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-field select.vqv-sample-dflt option {
+      color: #F8FAFC;
+      background: #0F172A;
+      font-weight: 600;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #nt-app .doso-eye-btn {
       background: #1E293B !important;
       color: #F8FAFC !important;
@@ -2940,7 +2977,7 @@
         <div class="doso-form-grid">
           <div class="doso-field doso-col-name">
             <label for="nt-name">Họ Tên (tùy chọn)</label>
-            <input type="text" id="nt-name" placeholder="Bạn" autocomplete="name" maxlength="60">
+            <input type="text" id="nt-name" value="" placeholder="Bạn" data-vqv-sample="Bạn" autocomplete="name" maxlength="60">
           </div>
           <div class="doso-field doso-col-gender">
             <label for="nt-gender">Giới tính</label>
@@ -2958,7 +2995,7 @@
           </div>
           <div class="doso-field doso-col-vyear">
             <label for="nt-view-year">Năm xem</label>
-            <input type="number" id="nt-view-year" min="1950" max="2100" value="2026">
+            <input type="number" id="nt-view-year" min="1950" max="2100" value="" placeholder="2026" data-vqv-sample="2026">
           </div>
           <div class="doso-field doso-col-bang">
             <label for="nt-bang-th">Bảng Tứ Hóa</label>
@@ -2972,22 +3009,22 @@
         <div class="doso-date-row" id="nt-solar-panel">
           <div class="doso-field doso-c-d">
             <label for="nt-d">Ngày Dương</label>
-            <input type="number" id="nt-d" min="1" max="31" value="5">
+            <input type="number" id="nt-d" min="1" max="31" value="" placeholder="5" data-vqv-sample="5">
           </div>
           <div class="doso-field doso-c-m">
             <label for="nt-m">Tháng Dương</label>
-            <input type="number" id="nt-m" min="1" max="12" value="8">
+            <input type="number" id="nt-m" min="1" max="12" value="" placeholder="8" data-vqv-sample="8">
           </div>
           <div class="doso-field doso-c-y">
             <label for="nt-y">Năm Dương</label>
-            <input type="number" id="nt-y" min="1850" max="2150" value="1968">
+            <input type="number" id="nt-y" min="1850" max="2150" value="" placeholder="1968" data-vqv-sample="1968">
           </div>
           <div class="doso-field doso-c-time">
             <label for="nt-hour">Giờ : Phút sinh (24h)</label>
             <div class="doso-time-pair">
-              <select id="nt-hour" aria-label="Giờ sinh"></select>
+              <select id="nt-hour" class="vqv-sample-dflt" aria-label="Giờ sinh"></select>
               <span>:</span>
-              <select id="nt-min" aria-label="Phút sinh"></select>
+              <select id="nt-min" class="vqv-sample-dflt" aria-label="Phút sinh"></select>
             </div>
           </div>
           <div class="doso-field doso-c-submit">
@@ -2998,15 +3035,15 @@
         <div class="doso-date-row is-hidden" id="nt-lunar-panel">
           <div class="doso-field doso-c-d">
             <label for="nt-ld">Ngày Âm</label>
-            <input type="number" id="nt-ld" min="1" max="30" value="13">
+            <input type="number" id="nt-ld" min="1" max="30" value="" placeholder="13" data-vqv-sample="13">
           </div>
           <div class="doso-field doso-c-m">
             <label for="nt-lm">Tháng Âm</label>
-            <input type="number" id="nt-lm" min="1" max="12" value="7">
+            <input type="number" id="nt-lm" min="1" max="12" value="" placeholder="7" data-vqv-sample="7">
           </div>
           <div class="doso-field doso-c-y">
             <label for="nt-ly">Năm Âm</label>
-            <input type="number" id="nt-ly" min="1850" max="2150" value="1968">
+            <input type="number" id="nt-ly" min="1850" max="2150" value="" placeholder="1968" data-vqv-sample="1968">
           </div>
           <div class="doso-field doso-c-leap">
             <label class="doso-leap-box" for="nt-leap">
@@ -3016,7 +3053,7 @@
           </div>
           <div class="doso-field doso-c-ltime">
             <label for="nt-ltime">Giờ sinh (Địa Chi)</label>
-            <select id="nt-ltime">
+            <select id="nt-ltime" class="vqv-sample-dflt">
               <option value="0">Tảo Tý (00:00 – 00:59)</option>
               <option value="1">Sửu (01:00 – 02:59)</option>
               <option value="3">Dần (03:00 – 04:59)</option>
@@ -3114,11 +3151,11 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261217_gl4" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_gl4';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_inp1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_inp1';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
   <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
   <script src="/js/doso_board_ui.js?v=20261206_nt1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/doso_board_ui.js?v=20261206_nt1';document.body.appendChild(s);"></script>
   <script src="/js/han_drilldown_ui.js?v=20261209_hdd2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/han_drilldown_ui.js?v=20261209_hdd2';document.body.appendChild(s);"></script>
-  <script src="/js/noi_truyen_ui.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/noi_truyen_ui.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+  <script src="/js/noi_truyen_ui.js?v=20261217_inp1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/noi_truyen_ui.js?v=20261217_inp1';document.body.appendChild(s);"></script>
 </body>
 </html>

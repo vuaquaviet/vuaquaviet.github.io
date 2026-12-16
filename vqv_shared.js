@@ -2286,6 +2286,16 @@
     const tsRaw = Number(src.updatedAt);
     const updatedAt = Number.isFinite(tsRaw) && tsRaw > 0 ? tsRaw : 0;
 
+    const isSampleCoords =
+      isPlaceholderSubjectName(cleanName) &&
+      solD === 5 && solM === 8 && solY === 1968 &&
+      timeH === 23 && (timeM === 35 || (calMode === 'lunar' && timeM === 30)) &&
+      genderNum === 1 &&
+      viewYear === 2026;
+    const resolvedIsUserSubmitted = (src.isUserSubmitted !== undefined)
+      ? Boolean(src.isUserSubmitted)
+      : !isSampleCoords;
+
     return {
       name: cleanName,
       gender: genderNum,
@@ -2327,7 +2337,7 @@
       isDeceased: src.isDeceased === true,
       showLuu: Boolean(src.showLuu),
       userToggledShowLuu: Boolean(src.userToggledShowLuu),
-      isUserSubmitted: src.isUserSubmitted !== undefined ? Boolean(src.isUserSubmitted) : true,
+      isUserSubmitted: resolvedIsUserSubmitted,
       updatedAt: updatedAt,
       _priority: priority || 0
     };
@@ -2468,6 +2478,16 @@
         ? Number(inputData.updatedAt)
         : Date.now();
 
+      const normIsSample =
+        isPlaceholderSubjectName(norm.name) &&
+        norm.d === 5 && norm.m === 8 && norm.y === 1968 &&
+        norm.timeH === 23 && (norm.timeM === 35 || (norm.calMode === 'lunar' && norm.timeM === 30)) &&
+        norm.gender === 1 &&
+        norm.viewYear === 2026;
+      const resolvedSubmitted = (inputData && inputData.isUserSubmitted !== undefined)
+        ? Boolean(inputData.isUserSubmitted)
+        : (!normIsSample || Boolean(prevActive && prevActive.isUserSubmitted));
+
       const activeChartData = {
         name: norm.name,
         gender: norm.gender,
@@ -2508,7 +2528,7 @@
         isDeceased: finalIsDeceased,
         showLuu: showLuuVal,
         userToggledShowLuu: isUserToggledShowLuu,
-        isUserSubmitted: (inputData && inputData.isUserSubmitted !== undefined) ? Boolean(inputData.isUserSubmitted) : true,
+        isUserSubmitted: resolvedSubmitted,
         updatedAt: nowTs
       };
       if (ntBang !== undefined) {
@@ -2545,6 +2565,7 @@
         bangTH: bangTH,
         kvlMode: kvlVal,
         isDeceased: finalIsDeceased,
+        isUserSubmitted: resolvedSubmitted,
         cuc: (inputData && inputData.cuc) || (resultMatchesCoords ? (chartResult.cuc || chartResult.cucTen) : (sameBirthCoords ? prevProfRaw.cuc : undefined)) || 3,
         cucTen: (inputData && inputData.cucTen) || (resultMatchesCoords ? (chartResult.cucTen || String(chartResult.cuc)) : (sameBirthCoords ? prevProfRaw.cucTen : undefined)) || 'Mộc tam cục',
         menh: (inputData && inputData.menh) || (resultMatchesCoords ? (chartResult.menhChi || chartResult.napAmMenh) : (sameBirthCoords ? prevProfRaw.menh : undefined)) || 'Dần',
@@ -2576,6 +2597,7 @@
         bangTH: bangTH,
         kvlMode: kvlVal,
         isDeceased: finalIsDeceased,
+        isUserSubmitted: resolvedSubmitted,
         updatedAt: nowTs
       };
 
@@ -2598,6 +2620,591 @@
     } catch (e) {
       return null;
     }
+  }
+
+  // ============================================================================
+  // 7B. SHARED SAMPLE-HINT CONTROLLER & GLOBAL PLACEHOLDER / SELECT STYLING
+  // ============================================================================
+  function ensureSampleHintStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('vqv-sample-hint-style')) return;
+    const style = document.createElement('style');
+    style.id = 'vqv-sample-hint-style';
+    style.textContent =
+      /* Light mode soft muted grey-white placeholders */
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint)::placeholder{' +
+      'color:#9CA3AF !important;-webkit-text-fill-color:#9CA3AF !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint)::-webkit-input-placeholder{' +
+      'color:#9CA3AF !important;-webkit-text-fill-color:#9CA3AF !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint)::-moz-placeholder{' +
+      'color:#9CA3AF !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      /* Dark mode #tv-form inputs/selects + soft muted grey-white placeholders */
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body #tv-app #tv-form :is(input[type="text"],input[type="number"],select),' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) #tv-app #tv-form :is(input[type="text"],input[type="number"],select){' +
+      'background:#0F172A !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;border-color:#475569 !important;color-scheme:dark;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body #tv-app #tv-form :is(input[type="text"],input[type="number"],select):focus,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) #tv-app #tv-form :is(input[type="text"],input[type="number"],select):focus{' +
+      'background:#0F172A !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;border-color:#34D399 !important;box-shadow:0 0 0 3px rgba(52,211,153,0.18) !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body #tv-app #tv-form select option,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) #tv-app #tv-form select option{' +
+      'background:#0F172A !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint)::placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint)::placeholder{' +
+      'color:rgba(226,232,240,0.45) !important;-webkit-text-fill-color:rgba(226,232,240,0.45) !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint)::-webkit-input-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint)::-webkit-input-placeholder{' +
+      'color:rgba(226,232,240,0.45) !important;-webkit-text-fill-color:rgba(226,232,240,0.45) !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint)::-moz-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint)::-moz-placeholder{' +
+      'color:rgba(226,232,240,0.45) !important;opacity:1 !important;font-weight:400 !important;' +
+      '}' +
+      /* Disappear on focus */
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint):focus::placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint):focus::placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint):focus::placeholder{' +
+      'color:transparent !important;-webkit-text-fill-color:transparent !important;opacity:0 !important;' +
+      '}' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-webkit-input-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-webkit-input-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-webkit-input-placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint):focus::-webkit-input-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint):focus::-webkit-input-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint):focus::-webkit-input-placeholder{' +
+      'color:transparent !important;-webkit-text-fill-color:transparent !important;opacity:0 !important;' +
+      '}' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-moz-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-moz-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:focus::-moz-placeholder,' +
+      'html body input:is([data-vqv-sample],.vqv-sample-hint):focus::-moz-placeholder,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input:is([data-vqv-sample],.vqv-sample-hint):focus::-moz-placeholder,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input:is([data-vqv-sample],.vqv-sample-hint):focus::-moz-placeholder{' +
+      'color:transparent !important;opacity:0 !important;' +
+      '}' +
+      /* Crisp solid ink for entered/restored values */
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),' +
+      'html body input[data-vqv-sample]:not(:placeholder-shown){' +
+      'color:#111827 !important;-webkit-text-fill-color:#111827 !important;font-weight:600 !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body input[data-vqv-sample]:not(:placeholder-shown),' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) input[data-vqv-sample]:not(:placeholder-shown){' +
+      'color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;font-weight:600 !important;' +
+      '}' +
+      /* Untouched default selects */
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt),' +
+      'html body select:is(.tv-dflt,.vqv-sample-dflt){' +
+      'color:#9CA3AF !important;-webkit-text-fill-color:#9CA3AF !important;font-weight:400 !important;' +
+      '}' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option,' +
+      'html body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option:checked,' +
+      'html body select:is(.tv-dflt,.vqv-sample-dflt) option,' +
+      'html body select:is(.tv-dflt,.vqv-sample-dflt) option:checked{' +
+      'color:#111827 !important;-webkit-text-fill-color:#111827 !important;background:#FFFFFF !important;font-weight:500 !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt),' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt),' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body select:is(.tv-dflt,.vqv-sample-dflt),' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) select:is(.tv-dflt,.vqv-sample-dflt){' +
+      'color:rgba(226,232,240,0.48) !important;-webkit-text-fill-color:rgba(226,232,240,0.48) !important;font-weight:400 !important;' +
+      '}' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option:checked,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) :is(#tv-app #tv-form,#doso-app #doso-form,#nt-app #nt-form,#ktls-form,.tv-ctrl) select:is(.tv-dflt,.vqv-sample-dflt) option:checked,' +
+      ':is(html.dark,html.vqv-dark,[data-theme="dark"],.dark-mode) body select:is(.tv-dflt,.vqv-sample-dflt) option,' +
+      'html body:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode) select:is(.tv-dflt,.vqv-sample-dflt) option:checked{' +
+      'color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;background:#0F172A !important;font-weight:500 !important;' +
+      '}';
+    document.head.appendChild(style);
+  }
+
+  function resolveSampleFieldEl(ref, rootEl) {
+    if (!ref) return null;
+    if (typeof ref === 'object' && ref.nodeType === 1) return ref;
+    if (typeof ref !== 'string' || typeof document === 'undefined') return null;
+    const key = ref.trim();
+    if (!key) return null;
+    if (key.charAt(0) === '#' || key.charAt(0) === '.' || key.indexOf('[') !== -1 || key.indexOf(' ') !== -1) {
+      return (rootEl && rootEl.querySelector ? rootEl.querySelector(key) : null) || document.querySelector(key);
+    }
+    return document.getElementById(key) || (rootEl && rootEl.querySelector ? rootEl.querySelector('#' + key + ',[name="' + key + '"]') : null);
+  }
+
+  function isSampleHintManagedTarget(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const tag = el.tagName;
+    if (tag === 'SELECT') {
+      return el.classList.contains('tv-dflt') ||
+        el.classList.contains('vqv-sample-dflt') ||
+        el.hasAttribute('data-vqv-sample') ||
+        !!(el.closest && el.closest('#tv-form, #doso-form, #nt-form, #ktls-form'));
+    }
+    if (tag !== 'INPUT') return false;
+    const t = (el.type || 'text').toLowerCase();
+    if (t === 'hidden' || t === 'checkbox' || t === 'radio' || t === 'button' || t === 'submit' || t === 'reset' || t === 'file' || t === 'password') {
+      return false;
+    }
+    return el.hasAttribute('data-vqv-sample') ||
+      el.classList.contains('vqv-sample-hint') ||
+      !!(el.closest && el.closest('#tv-form, #doso-form, #nt-form, #ktls-form'));
+  }
+
+  // Safely read entered value OR sample hint (even while focused & placeholder is stashed in dataset.vqvSample)
+  function readFieldOrSample(el, fallback) {
+    const target = (typeof el === 'string') ? resolveSampleFieldEl(el, null) : el;
+    const fbStr = (fallback !== undefined && fallback !== null) ? String(fallback) : '';
+    if (!target) return fbStr;
+    const val = (typeof target.value === 'string') ? target.value.trim() : '';
+    if (val !== '') return val;
+    const ds = (target.dataset && typeof target.dataset.vqvSample === 'string') ? target.dataset.vqvSample.trim() : '';
+    if (ds !== '') return ds;
+    const attrSample = (target.getAttribute && target.getAttribute('data-vqv-sample')) ? String(target.getAttribute('data-vqv-sample')).trim() : '';
+    if (attrSample !== '') return attrSample;
+    const ph = (typeof target.placeholder === 'string') ? target.placeholder.trim() : '';
+    if (ph !== '') return ph;
+    return fbStr;
+  }
+
+  function ensureGlobalSampleHintListeners() {
+    if (typeof document === 'undefined' || document._vqv_sample_hint_wired) return;
+    document._vqv_sample_hint_wired = true;
+
+    document.addEventListener('focusin', function (e) {
+      const el = e && e.target;
+      if (!isSampleHintManagedTarget(el) || el.tagName !== 'INPUT') return;
+      // Only hide placeholder when input is empty; NEVER clear user-entered or profile-restored text!
+      if (el.value.trim() === '') {
+        if (el.placeholder) {
+          el.dataset.vqvSample = el.placeholder;
+          el.setAttribute('data-vqv-sample', el.placeholder);
+          el.placeholder = '';
+        }
+      }
+    }, true);
+
+    document.addEventListener('focusout', function (e) {
+      const el = e && e.target;
+      if (!isSampleHintManagedTarget(el) || el.tagName !== 'INPUT') return;
+      if (el.value.trim() === '') {
+        const hint = (el.dataset && el.dataset.vqvSample) || (el.getAttribute && el.getAttribute('data-vqv-sample')) || '';
+        if (hint && !el.placeholder) {
+          el.placeholder = hint;
+        }
+        el.classList.add('vqv-sample-hint');
+      } else {
+        el.classList.remove('vqv-sample-hint');
+      }
+    }, true);
+
+    document.addEventListener('input', function (e) {
+      const el = e && e.target;
+      if (!isSampleHintManagedTarget(el)) return;
+      if (el.tagName === 'INPUT') {
+        if (el.value.trim() !== '') {
+          el.classList.remove('vqv-sample-hint');
+        } else if (document.activeElement !== el) {
+          el.classList.add('vqv-sample-hint');
+        }
+      }
+      if (!isRestoring && !(el.dataset && el.dataset.vqvApplyingSample === '1')) {
+        const hostForm = el.closest && el.closest('#tv-form, #doso-form, #nt-form, #ktls-form');
+        if (hostForm) {
+          hostForm.dataset.vqvUserEdited = 'true';
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
+          if (hostForm.id === 'tv-form') userModifiedForm = true;
+        }
+      }
+    }, true);
+
+    document.addEventListener('change', function (e) {
+      const el = e && e.target;
+      if (!isSampleHintManagedTarget(el)) return;
+      if (!isRestoring && !(el.dataset && el.dataset.vqvApplyingSample === '1')) {
+        if (el.tagName === 'SELECT') {
+          el.classList.remove('tv-dflt', 'vqv-sample-dflt');
+        } else if (el.tagName === 'INPUT') {
+          if (el.value.trim() !== '') {
+            el.classList.remove('vqv-sample-hint');
+          } else if (document.activeElement !== el) {
+            const hint = (el.dataset && el.dataset.vqvSample) || (el.getAttribute && el.getAttribute('data-vqv-sample')) || '';
+            if (hint && !el.placeholder) el.placeholder = hint;
+            el.classList.add('vqv-sample-hint');
+          }
+        }
+        const hostForm = el.closest && el.closest('#tv-form, #doso-form, #nt-form, #ktls-form');
+        if (hostForm) {
+          hostForm.dataset.vqvUserEdited = 'true';
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
+          if (hostForm.id === 'tv-form') userModifiedForm = true;
+        }
+      }
+    }, true);
+  }
+
+  function isSampleChartState(formEl) {
+    if (typeof document === 'undefined') return false;
+    let form = null;
+    if (typeof formEl === 'string') {
+      form = resolveSampleFieldEl(formEl, null);
+    } else if (formEl && formEl.nodeType === 1) {
+      form = formEl;
+    } else {
+      form = document.getElementById('tv-form') ||
+        document.getElementById('doso-form') ||
+        document.getElementById('nt-form') ||
+        document.getElementById('ktls-form');
+    }
+    if (!form) return false;
+
+    if (form._vqv_sample_cfg) {
+      const cfg = form._vqv_sample_cfg;
+      if (form.dataset && form.dataset.vqvUserEdited === 'true') return false;
+      for (let i = 0; i < cfg.inputFields.length; i++) {
+        const f = cfg.inputFields[i];
+        if (f.el && f.el.value && f.el.value.trim() !== '') return false;
+      }
+      for (let j = 0; j < cfg.selectFields.length; j++) {
+        const s = cfg.selectFields[j];
+        if (!s.el) continue;
+        if (!s.el.classList.contains('vqv-sample-dflt') && !s.el.classList.contains('tv-dflt')) {
+          return false;
+        }
+        if (s.sample !== undefined && s.sample !== '' && String(s.el.value) !== String(s.sample)) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (form.id === 'tv-form') {
+      if (form.dataset && form.dataset.vqvUserEdited === 'true') return false;
+      const inputIds = ['tv-name', 'tv-view-year', 'tv-namxem', 'tv-d', 'tv-day', 'tv-m', 'tv-month', 'tv-y', 'tv-year', 'tv-ld', 'tv-lm', 'tv-ly'];
+      for (let i = 0; i < inputIds.length; i++) {
+        const inp = document.getElementById(inputIds[i]);
+        if (inp && inp.value && inp.value.trim() !== '') return false;
+      }
+      const genderEl = document.getElementById('tv-gender');
+      if (genderEl && genderEl.value !== '' && genderEl.value !== '1') return false;
+      const tH = document.getElementById('tv-time-h');
+      const tM = document.getElementById('tv-time-m');
+      const lTime = document.getElementById('tv-ltime');
+      if (tH && ((!tH.classList.contains('tv-dflt') && !tH.classList.contains('vqv-sample-dflt')) || (tH.value !== '' && tH.value !== '23'))) return false;
+      if (tM && ((!tM.classList.contains('tv-dflt') && !tM.classList.contains('vqv-sample-dflt')) || (tM.value !== '' && tM.value !== '35'))) return false;
+      if (lTime && ((!lTime.classList.contains('tv-dflt') && !lTime.classList.contains('vqv-sample-dflt')) || (lTime.value !== '' && lTime.value !== '23'))) return false;
+      const kvlEl = document.getElementById('tv-kvl-tvvn');
+      const showLuuEl = document.getElementById('tv-show-luu');
+      const leapEl = document.getElementById('tv-leap');
+      if ((kvlEl && kvlEl.checked) || (showLuuEl && showLuuEl.checked) || (leapEl && leapEl.checked)) return false;
+      return true;
+    }
+
+    if (form.dataset && form.dataset.vqvUserEdited === 'true') return false;
+    const inputs = form.querySelectorAll('input[data-vqv-sample], input.vqv-sample-hint');
+    for (let i = 0; i < inputs.length; i++) {
+      if (inputs[i].value && inputs[i].value.trim() !== '') return false;
+    }
+    const selects = form.querySelectorAll('select.tv-dflt, select.vqv-sample-dflt');
+    if (selects.length === 0 && inputs.length === 0) return false;
+    return true;
+  }
+
+  function initTvFormSampleHints() {
+    if (typeof document === 'undefined') return;
+    const form = document.getElementById('tv-form');
+    if (!form) return;
+    ensureSampleHintStyles();
+    ensureGlobalSampleHintListeners();
+
+    const defaults = [
+      ['tv-name', 'Bạn'],
+      ['tv-view-year', '2026'],
+      ['tv-namxem', '2026'],
+      ['tv-d', '5'],
+      ['tv-day', '5'],
+      ['tv-m', '8'],
+      ['tv-month', '8'],
+      ['tv-y', '1968'],
+      ['tv-year', '1968'],
+      ['tv-ld', '13'],
+      ['tv-lm', '7'],
+      ['tv-ly', '1968']
+    ];
+    for (let i = 0; i < defaults.length; i++) {
+      const el = document.getElementById(defaults[i][0]);
+      if (!el) continue;
+      const defVal = defaults[i][1];
+      if (!el.getAttribute('data-vqv-sample')) {
+        el.dataset.vqvSample = el.placeholder || defVal;
+        el.setAttribute('data-vqv-sample', el.dataset.vqvSample);
+      }
+      if (!el.placeholder && document.activeElement !== el) {
+        el.placeholder = el.dataset.vqvSample || defVal;
+      }
+      if (el.value.trim() === '') {
+        el.classList.add('vqv-sample-hint');
+      } else {
+        el.classList.remove('vqv-sample-hint');
+      }
+    }
+
+    const selectIds = ['tv-time-h', 'tv-time-m', 'tv-ltime'];
+    const isFresh = isSampleChartState(form) || (form.dataset.vqvUserEdited !== 'true' && !userModifiedForm);
+    for (let j = 0; j < selectIds.length; j++) {
+      const sel = document.getElementById(selectIds[j]);
+      if (!sel) continue;
+      if (isFresh && (sel.classList.contains('tv-dflt') || sel.id === 'tv-ltime')) {
+        if ((sel.id === 'tv-time-h' && sel.value === '23') ||
+            (sel.id === 'tv-time-m' && sel.value === '35') ||
+            (sel.id === 'tv-ltime' && sel.value === '23')) {
+          sel.classList.add('tv-dflt', 'vqv-sample-dflt');
+        }
+      }
+    }
+  }
+
+  function attachSampleHintForm(cfg) {
+    if (typeof document === 'undefined' || !cfg || typeof cfg !== 'object') return null;
+    ensureSampleHintStyles();
+    ensureGlobalSampleHintListeners();
+
+    const formEl = resolveSampleFieldEl(cfg.form, null);
+    if (!formEl) return null;
+
+    if (formEl._vqv_sample_ctrl && typeof formEl._vqv_sample_ctrl.destroy === 'function') {
+      formEl._vqv_sample_ctrl.destroy();
+    }
+
+    const inputFields = [];
+    const selectFields = [];
+    const seenEls = new Set();
+
+    function addFieldEntry(el, sampleVal, forceIsSelect) {
+      if (!el || seenEls.has(el)) return;
+      seenEls.add(el);
+      const isSel = forceIsSelect || el.tagName === 'SELECT';
+      const sampleStr = (sampleVal !== undefined && sampleVal !== null) ? String(sampleVal) : '';
+      if (isSel) {
+        if (sampleStr !== '') {
+          el.dataset.vqvSample = sampleStr;
+          el.setAttribute('data-vqv-sample', sampleStr);
+        }
+        selectFields.push({ el: el, sample: sampleStr });
+      } else {
+        const effectiveSample = sampleStr || el.getAttribute('data-vqv-sample') || el.placeholder || '';
+        if (effectiveSample !== '') {
+          el.dataset.vqvSample = effectiveSample;
+          el.setAttribute('data-vqv-sample', effectiveSample);
+          if (!el.placeholder && document.activeElement !== el) {
+            el.placeholder = effectiveSample;
+          }
+        }
+        inputFields.push({ el: el, sample: effectiveSample });
+      }
+    }
+
+    if (Array.isArray(cfg.fields)) {
+      cfg.fields.forEach(function (item) {
+        if (!item) return;
+        const el = resolveSampleFieldEl(item.el || item.id || item.selector, formEl);
+        addFieldEntry(el, item.sample !== undefined ? item.sample : item.defaultValue, Boolean(item.isSelect));
+      });
+    } else if (cfg.fields && typeof cfg.fields === 'object') {
+      Object.keys(cfg.fields).forEach(function (key) {
+        const val = cfg.fields[key];
+        if (val && typeof val === 'object' && val.nodeType !== 1) {
+          const el = resolveSampleFieldEl(val.el || key, formEl);
+          addFieldEntry(el, val.sample !== undefined ? val.sample : val.defaultValue, Boolean(val.isSelect));
+        } else {
+          const el = resolveSampleFieldEl(key, formEl);
+          addFieldEntry(el, val, false);
+        }
+      });
+    }
+
+    if (Array.isArray(cfg.selects)) {
+      cfg.selects.forEach(function (selItem) {
+        if (selItem && typeof selItem === 'object' && selItem.nodeType !== 1) {
+          const el = resolveSampleFieldEl(selItem.el || selItem.id || selItem.selector, formEl);
+          addFieldEntry(el, selItem.sample !== undefined ? selItem.sample : selItem.defaultValue, true);
+        } else {
+          const el = resolveSampleFieldEl(selItem, formEl);
+          addFieldEntry(el, el ? (el.getAttribute('data-vqv-sample') || el.value) : '', true);
+        }
+      });
+    }
+
+    if (cfg.selectDefaults && typeof cfg.selectDefaults === 'object') {
+      Object.keys(cfg.selectDefaults).forEach(function (key) {
+        const el = resolveSampleFieldEl(key, formEl);
+        addFieldEntry(el, cfg.selectDefaults[key], true);
+      });
+    }
+
+    formEl._vqv_sample_cfg = {
+      inputFields: inputFields,
+      selectFields: selectFields,
+      onUserEdit: typeof cfg.onUserEdit === 'function' ? cfg.onUserEdit : null
+    };
+
+    const isTvForm = formEl.id === 'tv-form';
+
+    function applySampleState(isSample, valuesMap) {
+      const flag = Boolean(isSample);
+      inputFields.forEach(function (f) {
+        const el = f.el;
+        if (!el) return;
+        el.dataset.vqvApplyingSample = '1';
+        try {
+          if (f.sample !== '') {
+            el.dataset.vqvSample = f.sample;
+            el.setAttribute('data-vqv-sample', f.sample);
+          }
+          if (flag) {
+            el.value = '';
+            if (f.sample !== '' && document.activeElement !== el) {
+              el.placeholder = f.sample;
+            }
+            el.classList.add('vqv-sample-hint');
+          } else {
+            if (valuesMap && typeof valuesMap === 'object') {
+              const overrideVal = (el.id && valuesMap[el.id] !== undefined) ? valuesMap[el.id] : undefined;
+              if (overrideVal !== undefined) el.value = String(overrideVal);
+            }
+            if (f.sample !== '' && !el.placeholder && document.activeElement !== el) {
+              el.placeholder = f.sample;
+            }
+            if (el.value.trim() !== '') {
+              el.classList.remove('vqv-sample-hint');
+            } else {
+              el.classList.add('vqv-sample-hint');
+            }
+          }
+        } finally {
+          delete el.dataset.vqvApplyingSample;
+        }
+      });
+
+      selectFields.forEach(function (s) {
+        const el = s.el;
+        if (!el) return;
+        el.dataset.vqvApplyingSample = '1';
+        try {
+          if (flag) {
+            if (s.sample !== '') {
+              for (let i = 0; i < el.options.length; i++) {
+                if (String(el.options[i].value) === String(s.sample)) {
+                  el.value = String(s.sample);
+                  break;
+                }
+              }
+            }
+            el.classList.add('vqv-sample-dflt');
+            if (isTvForm || el.id.indexOf('tv-') === 0) el.classList.add('tv-dflt');
+          } else {
+            if (valuesMap && typeof valuesMap === 'object' && el.id && valuesMap[el.id] !== undefined) {
+              el.value = String(valuesMap[el.id]);
+            }
+            el.classList.remove('vqv-sample-dflt', 'tv-dflt');
+          }
+        } finally {
+          delete el.dataset.vqvApplyingSample;
+        }
+      });
+
+      if (flag) {
+        formEl.dataset.vqvUserEdited = 'false';
+        if (isTvForm) {
+          userModifiedForm = false;
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = false;
+        }
+      }
+    }
+
+    function syncFromValues() {
+      inputFields.forEach(function (f) {
+        const el = f.el;
+        if (!el) return;
+        if (el.value.trim() !== '') {
+          el.classList.remove('vqv-sample-hint');
+        } else {
+          if (f.sample !== '' && !el.placeholder && document.activeElement !== el) {
+            el.placeholder = f.sample;
+          }
+          el.classList.add('vqv-sample-hint');
+        }
+      });
+    }
+
+    function onFormEdit(e) {
+      const target = e && e.target;
+      if (!target || isRestoring || (target.dataset && target.dataset.vqvApplyingSample === '1')) return;
+      if (e.type === 'change' && target.tagName === 'SELECT') {
+        target.classList.remove('vqv-sample-dflt', 'tv-dflt');
+      }
+      formEl.dataset.vqvUserEdited = 'true';
+      if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
+      if (isTvForm) userModifiedForm = true;
+      if (formEl._vqv_sample_cfg && formEl._vqv_sample_cfg.onUserEdit) {
+        try { formEl._vqv_sample_cfg.onUserEdit(target, e); } catch (err) {}
+      }
+    }
+
+    formEl.addEventListener('input', onFormEdit);
+    formEl.addEventListener('change', onFormEdit);
+
+    if (cfg.isSample !== undefined) {
+      applySampleState(Boolean(cfg.isSample));
+    } else {
+      syncFromValues();
+    }
+
+    const ctrl = {
+      applySampleState: applySampleState,
+      syncFromValues: syncFromValues,
+      isSampleState: function () { return isSampleChartState(formEl); },
+      markUserEdited: function () {
+        formEl.dataset.vqvUserEdited = 'true';
+        if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
+        if (isTvForm) userModifiedForm = true;
+      },
+      resetUserEdited: function () {
+        formEl.dataset.vqvUserEdited = 'false';
+        if (isTvForm) {
+          userModifiedForm = false;
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = false;
+        }
+      },
+      readField: readFieldOrSample,
+      destroy: function () {
+        formEl.removeEventListener('input', onFormEdit);
+        formEl.removeEventListener('change', onFormEdit);
+        delete formEl._vqv_sample_cfg;
+        delete formEl._vqv_sample_ctrl;
+      }
+    };
+    formEl._vqv_sample_ctrl = ctrl;
+    return ctrl;
   }
 
   // Synchronize #tv-time <-> (#tv-time-h, #tv-time-m) and active Solar <-> Lunar inputs before reading or running #tv-form
@@ -2630,9 +3237,9 @@
                     (lunarRow && lunarRow.classList.contains('active-cal'));
 
     if (isLunar && lD && lM && lY) {
-      const ld = toFiniteInt(lD.value || lD.placeholder) || 13;
-      const lm = toFiniteInt(lM.value || lM.placeholder) || 7;
-      const ly = toFiniteInt(lY.value || lY.placeholder) || 1968;
+      const ld = toFiniteInt(readFieldOrSample(lD, 13)) || 13;
+      const lm = toFiniteInt(readFieldOrSample(lM, 7)) || 7;
+      const ly = toFiniteInt(readFieldOrSample(lY, 1968)) || 1968;
       const leap = lLeap ? !!lLeap.checked : false;
       const lHour = (lTime && lTime.value !== '') ? (toFiniteInt(lTime.value) ?? 23) : 23;
       if (isValidLunarYMD(ld, lm, ly)) {
@@ -2642,10 +3249,16 @@
             sD.value = String(S.d);
             sM.value = String(S.m);
             sY.value = String(S.y);
+            sD.classList.remove('vqv-sample-hint');
+            sM.classList.remove('vqv-sample-hint');
+            sY.classList.remove('vqv-sample-hint');
           } else {
-            sD.placeholder = String(S.d);
-            sM.placeholder = String(S.m);
-            sY.placeholder = String(S.y);
+            sD.dataset.vqvSample = String(S.d); sD.setAttribute('data-vqv-sample', String(S.d));
+            sM.dataset.vqvSample = String(S.m); sM.setAttribute('data-vqv-sample', String(S.m));
+            sY.dataset.vqvSample = String(S.y); sY.setAttribute('data-vqv-sample', String(S.y));
+            if (document.activeElement !== sD) sD.placeholder = String(S.d);
+            if (document.activeElement !== sM) sM.placeholder = String(S.m);
+            if (document.activeElement !== sY) sY.placeholder = String(S.y);
           }
         }
         if (sTime) {
@@ -2660,9 +3273,9 @@
         }
       }
     } else if (sD && sM && sY) {
-      const d = toFiniteInt(sD.value || sD.placeholder) || 5;
-      const m = toFiniteInt(sM.value || sM.placeholder) || 8;
-      const y = toFiniteInt(sY.value || sY.placeholder) || 1968;
+      const d = toFiniteInt(readFieldOrSample(sD, 5)) || 5;
+      const m = toFiniteInt(readFieldOrSample(sM, 8)) || 8;
+      const y = toFiniteInt(readFieldOrSample(sY, 1968)) || 1968;
       const tParts = ((sTime && sTime.value) || '23:35').split(':');
       const gio = toFiniteInt(tParts[0]) ?? 0;
       if (isValidSolarYMD(d, m, y)) {
@@ -2672,10 +3285,16 @@
             lD.value = String(L.d);
             lM.value = String(L.m);
             lY.value = String(L.y);
+            lD.classList.remove('vqv-sample-hint');
+            lM.classList.remove('vqv-sample-hint');
+            lY.classList.remove('vqv-sample-hint');
           } else {
-            lD.placeholder = String(L.d);
-            lM.placeholder = String(L.m);
-            lY.placeholder = String(L.y);
+            lD.dataset.vqvSample = String(L.d); lD.setAttribute('data-vqv-sample', String(L.d));
+            lM.dataset.vqvSample = String(L.m); lM.setAttribute('data-vqv-sample', String(L.m));
+            lY.dataset.vqvSample = String(L.y); lY.setAttribute('data-vqv-sample', String(L.y));
+            if (document.activeElement !== lD) lD.placeholder = String(L.d);
+            if (document.activeElement !== lM) lM.placeholder = String(L.m);
+            if (document.activeElement !== lY) lY.placeholder = String(L.y);
           }
           if (lLeap) lLeap.checked = !!L.leap;
           if (lTime) lTime.value = hourToLunarVal(gio);
@@ -2787,22 +3406,45 @@
         rawGender = normalizeGenderFemale(genderEl.value) ? 0 : 1;
       }
 
-      const viewYear = (viewYearEl && (viewYearEl.value || viewYearEl.placeholder))
-        ? (toFiniteInt(viewYearEl.value || viewYearEl.placeholder) || 2026)
+      const viewYear = (viewYearEl && readFieldOrSample(viewYearEl, 2026))
+        ? (toFiniteInt(readFieldOrSample(viewYearEl, 2026)) || 2026)
         : 2026;
       const bangTH = (bangThEl && bangThEl.value === 'pho') ? 'pho' : 'luong';
 
-      const dVal = dEl ? (toFiniteInt(dEl.value || dEl.placeholder) || 5) : 5;
-      const mVal = mEl ? (toFiniteInt(mEl.value || mEl.placeholder) || 8) : 8;
-      const yVal = yEl ? (toFiniteInt(yEl.value || yEl.placeholder) || 1968) : 1968;
+      const dVal = dEl ? (toFiniteInt(readFieldOrSample(dEl, 5)) || 5) : 5;
+      const mVal = mEl ? (toFiniteInt(readFieldOrSample(mEl, 8)) || 8) : 8;
+      const yVal = yEl ? (toFiniteInt(readFieldOrSample(yEl, 1968)) || 1968) : 1968;
 
-      const ldVal = ldEl ? (toFiniteInt(ldEl.value || ldEl.placeholder) || 13) : 13;
-      const lmVal = lmEl ? (toFiniteInt(lmEl.value || lmEl.placeholder) || 7) : 7;
-      const lyVal = lyEl ? (toFiniteInt(lyEl.value || lyEl.placeholder) || 1968) : 1968;
+      const ldVal = ldEl ? (toFiniteInt(readFieldOrSample(ldEl, 13)) || 13) : 13;
+      const lmVal = lmEl ? (toFiniteInt(readFieldOrSample(lmEl, 7)) || 7) : 7;
+      const lyVal = lyEl ? (toFiniteInt(readFieldOrSample(lyEl, 1968)) || 1968) : 1968;
       const leapVal = leapEl ? !!leapEl.checked : false;
       const ltimeVal = (ltimeEl && ltimeEl.value !== '')
         ? (toFiniteInt(ltimeEl.value) ?? parseInt(hourToLunarVal(timeH), 10))
         : parseInt(hourToLunarVal(timeH), 10);
+
+      // ONLY mark isUserSubmitted: true when user actually modified form or non-sample values exist
+      const isSampleNow = isSampleChartState(form);
+      const userEditedFlag = Boolean(
+        userModifiedForm ||
+        (typeof window !== 'undefined' && window.__VQV_USER_EDITED_FORM) ||
+        (form && form.dataset && form.dataset.vqvUserEdited === 'true')
+      );
+      let resolvedUserSubmitted = userEditedFlag || !isSampleNow;
+      if (customData && typeof customData === 'object') {
+        if (customData.isUserSubmitted !== undefined) {
+          resolvedUserSubmitted = Boolean(customData.isUserSubmitted);
+        } else if (
+          (customData.name !== undefined && !isPlaceholderSubjectName(customData.name)) ||
+          (customData.d !== undefined && toFiniteInt(customData.d) !== 5) ||
+          (customData.m !== undefined && toFiniteInt(customData.m) !== 8) ||
+          (customData.y !== undefined && toFiniteInt(customData.y) !== 1968) ||
+          (customData.gender !== undefined && (normalizeGenderFemale(customData.gender) ? 0 : 1) !== 1) ||
+          (customData.viewYear !== undefined && toFiniteInt(customData.viewYear) !== 2026)
+        ) {
+          resolvedUserSubmitted = true;
+        }
+      }
 
       const payload = {
         name: rawName,
@@ -2823,7 +3465,7 @@
         ltime: ltimeVal,
         kvlMode: kvlEl ? !!kvlEl.checked : false,
         showLuu: showLuuEl ? !!showLuuEl.checked : false,
-        isUserSubmitted: true
+        isUserSubmitted: resolvedUserSubmitted
       };
 
       if (customData && typeof customData === 'object') {
@@ -2935,8 +3577,13 @@
 
   function restoreActiveChart(forceRun) {
     try {
+      ensureSampleHintStyles();
+      ensureGlobalSampleHintListeners();
       const cached = getUnifiedProfile();
-      if (!cached) return false;
+      if (!cached) {
+        if (hasTvChartForm()) initTvFormSampleHints();
+        return false;
+      }
 
       if (!hasTvChartForm()) {
         hydrateAuxPageInputs(cached);
@@ -2963,10 +3610,9 @@
       const isDefaultChart = (!cached.isUserSubmitted) &&
         isPlaceholderSubjectName(cached.name) &&
         solD === 5 && solM === 8 && solY === 1968 &&
-        hVal === 23 && mVal === 35 &&
+        hVal === 23 && (mVal === 35 || (cached.calMode === 'lunar' && mVal === 30)) &&
         cached.gender === 1 &&
-        cached.viewYear === 2026 &&
-        cached.calMode !== 'lunar';
+        cached.viewYear === 2026;
 
       const targetSig = buildChartRestoreSig(cached);
       const alreadyHydrated = !forceRun && lastRestoredSig === targetSig && !!window.TV_R;
@@ -2976,8 +3622,16 @@
       // 1. Name & Gender
       const nameEl = document.getElementById('tv-name');
       if (nameEl) {
-        nameEl.value = (!isDefaultChart && !isPlaceholderSubjectName(cached.name)) ? cached.name.trim() : '';
-        nameEl.placeholder = 'Bạn';
+        nameEl.dataset.vqvSample = 'Bạn';
+        nameEl.setAttribute('data-vqv-sample', 'Bạn');
+        if (!isDefaultChart && !isPlaceholderSubjectName(cached.name)) {
+          nameEl.value = cached.name.trim();
+          nameEl.classList.remove('vqv-sample-hint');
+        } else {
+          nameEl.value = '';
+          nameEl.classList.add('vqv-sample-hint');
+        }
+        if (document.activeElement !== nameEl) nameEl.placeholder = 'Bạn';
       }
 
       const genderEl = document.getElementById('tv-gender');
@@ -2988,13 +3642,16 @@
       // 2. View Year & Tu Hoa mode
       const viewYearEl = document.getElementById('tv-view-year') || document.getElementById('tv-namxem');
       if (viewYearEl) {
+        viewYearEl.dataset.vqvSample = '2026';
+        viewYearEl.setAttribute('data-vqv-sample', '2026');
         if (isDefaultChart) {
           viewYearEl.value = '';
-          viewYearEl.placeholder = '2026';
+          viewYearEl.classList.add('vqv-sample-hint');
         } else if (cached.viewYear) {
           viewYearEl.value = String(cached.viewYear);
-          viewYearEl.placeholder = '2026';
+          viewYearEl.classList.remove('vqv-sample-hint');
         }
+        if (document.activeElement !== viewYearEl) viewYearEl.placeholder = '2026';
       }
 
       const bangThEl = document.getElementById('tv-bang-th');
@@ -3011,16 +3668,25 @@
       const tM = document.getElementById('tv-time-m');
 
       if (sD) {
-        if (isDefaultChart) { sD.value = ''; sD.placeholder = '5'; }
-        else if (solD) { sD.value = String(solD); sD.placeholder = '5'; }
+        sD.dataset.vqvSample = '5';
+        sD.setAttribute('data-vqv-sample', '5');
+        if (isDefaultChart) { sD.value = ''; sD.classList.add('vqv-sample-hint'); }
+        else if (solD) { sD.value = String(solD); sD.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== sD) sD.placeholder = '5';
       }
       if (sM) {
-        if (isDefaultChart) { sM.value = ''; sM.placeholder = '8'; }
-        else if (solM) { sM.value = String(solM); sM.placeholder = '8'; }
+        sM.dataset.vqvSample = '8';
+        sM.setAttribute('data-vqv-sample', '8');
+        if (isDefaultChart) { sM.value = ''; sM.classList.add('vqv-sample-hint'); }
+        else if (solM) { sM.value = String(solM); sM.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== sM) sM.placeholder = '8';
       }
       if (sY) {
-        if (isDefaultChart) { sY.value = ''; sY.placeholder = '1968'; }
-        else if (solY) { sY.value = String(solY); sY.placeholder = '1968'; }
+        sY.dataset.vqvSample = '1968';
+        sY.setAttribute('data-vqv-sample', '1968');
+        if (isDefaultChart) { sY.value = ''; sY.classList.add('vqv-sample-hint'); }
+        else if (solY) { sY.value = String(solY); sY.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== sY) sY.placeholder = '1968';
       }
       if (sTime && solTime) { sTime.value = solTime; }
 
@@ -3034,11 +3700,11 @@
         tH.value = String(hVal);
         tM.value = String(mVal);
         if (isDefaultChart) {
-          tH.classList.add('tv-dflt');
-          tM.classList.add('tv-dflt');
+          tH.classList.add('tv-dflt', 'vqv-sample-dflt');
+          tM.classList.add('tv-dflt', 'vqv-sample-dflt');
         } else {
-          tH.classList.remove('tv-dflt');
-          tM.classList.remove('tv-dflt');
+          tH.classList.remove('tv-dflt', 'vqv-sample-dflt');
+          tM.classList.remove('tv-dflt', 'vqv-sample-dflt');
         }
       }
 
@@ -3056,24 +3722,33 @@
       const lunTimeOpt = hourToLunarVal(cached.ltime !== undefined ? cached.ltime : hVal);
 
       if (lD) {
-        if (isDefaultChart) { lD.value = ''; lD.placeholder = '13'; }
-        else if (lunD) { lD.value = String(lunD); lD.placeholder = '13'; }
+        lD.dataset.vqvSample = '13';
+        lD.setAttribute('data-vqv-sample', '13');
+        if (isDefaultChart) { lD.value = ''; lD.classList.add('vqv-sample-hint'); }
+        else if (lunD) { lD.value = String(lunD); lD.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== lD) lD.placeholder = '13';
       }
       if (lM) {
-        if (isDefaultChart) { lM.value = ''; lM.placeholder = '7'; }
-        else if (lunM) { lM.value = String(lunM); lM.placeholder = '7'; }
+        lM.dataset.vqvSample = '7';
+        lM.setAttribute('data-vqv-sample', '7');
+        if (isDefaultChart) { lM.value = ''; lM.classList.add('vqv-sample-hint'); }
+        else if (lunM) { lM.value = String(lunM); lM.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== lM) lM.placeholder = '7';
       }
       if (lY) {
-        if (isDefaultChart) { lY.value = ''; lY.placeholder = '1968'; }
-        else if (lunY) { lY.value = String(lunY); lY.placeholder = '1968'; }
+        lY.dataset.vqvSample = '1968';
+        lY.setAttribute('data-vqv-sample', '1968');
+        if (isDefaultChart) { lY.value = ''; lY.classList.add('vqv-sample-hint'); }
+        else if (lunY) { lY.value = String(lunY); lY.classList.remove('vqv-sample-hint'); }
+        if (document.activeElement !== lY) lY.placeholder = '1968';
       }
       if (lLeap) { lLeap.checked = !!lunLeap; }
       if (lTime) {
         lTime.value = lunTimeOpt;
         if (isDefaultChart) {
-          lTime.classList.add('tv-dflt');
+          lTime.classList.add('tv-dflt', 'vqv-sample-dflt');
         } else {
-          lTime.classList.remove('tv-dflt');
+          lTime.classList.remove('tv-dflt', 'vqv-sample-dflt');
         }
       }
 
@@ -3111,6 +3786,8 @@
       }
       lastRestoredSig = targetSig;
       userModifiedForm = false;
+      form.dataset.vqvUserEdited = 'false';
+      if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = false;
 
       // Lightweight deferred check for subpage panels that initialize late
       setTimeout(() => {
@@ -5148,6 +5825,8 @@
 
   // 10. INITIALIZATION & RE-RENDER LISTENERS
   function init() {
+    ensureSampleHintStyles();
+    ensureGlobalSampleHintListeners();
     isTongLuanPage = isTongLuanContext();
     upgradeSubpageChrome();
     syncFixedNavSpacer();
@@ -5179,15 +5858,28 @@
 
       tvForm.addEventListener('submit', function () {
         clearTimeout(formAutoSaveTimer);
-        userModifiedForm = true;
+        const hasEdit = Boolean(
+          userModifiedForm ||
+          (typeof window !== 'undefined' && window.__VQV_USER_EDITED_FORM) ||
+          (tvForm.dataset && tvForm.dataset.vqvUserEdited === 'true') ||
+          !isSampleChartState(tvForm)
+        );
+        userModifiedForm = hasEdit;
         saveActiveChart(null, { writeHandoff: true });
         userModifiedForm = false;
       }, true);
 
       // Save immediately on committed field change (both real user & automated programmatic change)
-      tvForm.addEventListener('change', function () {
+      tvForm.addEventListener('change', function (e) {
         if (isRestoring) return;
+        const target = e && e.target;
+        if (target && target.dataset && target.dataset.vqvApplyingSample === '1') return;
         clearTimeout(formAutoSaveTimer);
+        if (target && target.tagName === 'SELECT') {
+          target.classList.remove('tv-dflt', 'vqv-sample-dflt');
+        }
+        tvForm.dataset.vqvUserEdited = 'true';
+        if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
         userModifiedForm = true;
         if (isTvFormDateReadyForSave()) {
           saveActiveChart();
@@ -5195,8 +5887,12 @@
       });
 
       // Debounced auto-save while typing into text/number inputs
-      tvForm.addEventListener('input', function () {
+      tvForm.addEventListener('input', function (e) {
         if (isRestoring) return;
+        const target = e && e.target;
+        if (target && target.dataset && target.dataset.vqvApplyingSample === '1') return;
+        tvForm.dataset.vqvUserEdited = 'true';
+        if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
         userModifiedForm = true;
         clearTimeout(formAutoSaveTimer);
         formAutoSaveTimer = setTimeout(() => {
@@ -5210,7 +5906,11 @@
       document.querySelectorAll('.pa5-cal-pill').forEach(btn => {
         btn.addEventListener('click', function () {
           if (isRestoring) return;
-          userModifiedForm = true;
+          if (!isSampleChartState(tvForm)) {
+            tvForm.dataset.vqvUserEdited = 'true';
+            if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
+            userModifiedForm = true;
+          }
           setTimeout(() => {
             if (!isRestoring && isTvFormDateReadyForSave()) saveActiveChart();
           }, 0);
@@ -5223,9 +5923,13 @@
           try {
             sessionStorage.setItem('vqv_user_toggled_show_luu', 'true');
           } catch (err) {}
+          tvForm.dataset.vqvUserEdited = 'true';
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
           userModifiedForm = true;
           saveActiveChart();
         } else if (e.target.id === 'tv-kvl-tvvn') {
+          tvForm.dataset.vqvUserEdited = 'true';
+          if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = true;
           userModifiedForm = true;
           saveActiveChart();
         }
@@ -5271,6 +5975,7 @@
       if (!e || (e.key !== CHART_CACHE_KEY && e.key !== PROFILE_KEY && e.key !== LEGACY_CHART_CACHE_KEY)) return;
       if (!isRestoring) {
         userModifiedForm = false;
+        if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = false;
         restoreActiveChart();
         applyViewerName();
       }
@@ -5278,6 +5983,7 @@
     window.addEventListener('pageshow', () => {
       if (!isRestoring) {
         userModifiedForm = false;
+        if (typeof window !== 'undefined') window.__VQV_USER_EDITED_FORM = false;
         restoreActiveChart();
         applyViewerName();
       }
@@ -5717,6 +6423,9 @@
     saveActiveChart: saveActiveChart,
     restoreActiveChart: restoreActiveChart,
     getActiveChart: getActiveChart,
+    attachSampleHintForm: attachSampleHintForm,
+    readFieldOrSample: readFieldOrSample,
+    isSampleChartState: isSampleChartState,
     applyViewerName: applyViewerName,
     injectName: applyViewerName,
     formatNameWithHonorific: formatNameWithHonorific,
@@ -5736,6 +6445,9 @@
     getGroupLink: getGroupLink
   };
   _global.VQV_SHARED = Object.assign(_global.VQV_SHARED || {}, {
+    attachSampleHintForm: attachSampleHintForm,
+    readFieldOrSample: readFieldOrSample,
+    isSampleChartState: isSampleChartState,
     createPreviewLockBannerEl: createPreviewLockBannerEl,
     renderPreviewLockBanner: renderPreviewLockBanner,
     bindPreviewLockBanner: bindPreviewLockBanner,
@@ -5761,6 +6473,9 @@
     window.VQV = _global.VQV;
     window.VQV_SHARED = _global.VQV_SHARED;
   }
+
+  ensureSampleHintStyles();
+  ensureGlobalSampleHintListeners();
 
   if (document.body) {
     collapseSeoSections();

@@ -30,7 +30,7 @@
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://raw.githack.com/mrtodesigner/2022/main/blog2020.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261217_gl3" rel="stylesheet">
+  <link href="/style.css?v=20261217_inp1" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -348,6 +348,25 @@
       outline: 2px solid #0D6340;
       outline-offset: 1px;
       border-color: #0D6340;
+    }
+    /* Sample hint styling: muted grey-white hint that vanishes on focus; user-entered text stays crisp ink */
+    .ktls-field input::placeholder {
+      color: #9CA3AF;
+      font-weight: 500;
+      opacity: 1;
+    }
+    .ktls-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    .ktls-field select.vqv-sample-dflt {
+      color: #9CA3AF;
+      font-weight: 500;
+    }
+    .ktls-field select.vqv-sample-dflt:focus,
+    .ktls-field select.vqv-sample-dflt option {
+      color: #0F172A;
+      font-weight: 600;
     }
     .ktls-col-name { grid-column: span 3; }
     .ktls-col-gender { grid-column: span 2; }
@@ -2744,6 +2763,25 @@
       border-color: #475569 !important;
       color: #F8FAFC !important;
     }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-field input::placeholder {
+      color: rgba(226, 232, 240, 0.45) !important;
+      font-weight: 500;
+      opacity: 1 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-field select.vqv-sample-dflt {
+      color: rgba(226, 232, 240, 0.45) !important;
+      font-weight: 500;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-field select.vqv-sample-dflt:focus,
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-field select.vqv-sample-dflt option {
+      color: #F8FAFC !important;
+      background: #0F172A;
+      font-weight: 600;
+    }
     :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .ktls-cal-switch {
       background: #FFF8E7 !important;
       border-color: #D9C382 !important;
@@ -3522,7 +3560,7 @@
         <div class="ktls-form-grid">
           <div class="ktls-field ktls-col-name">
             <label for="ktls-name">Họ Tên (tùy chọn)</label>
-            <input type="text" id="ktls-name" placeholder="Nhập tên của bạn" autocomplete="name">
+            <input type="text" id="ktls-name" value="" placeholder="Nhập tên của bạn" data-vqv-sample="Nhập tên của bạn" autocomplete="name">
           </div>
           <div class="ktls-field ktls-col-gender">
             <label for="ktls-gender">Giới tính</label>
@@ -3540,7 +3578,7 @@
           </div>
           <div class="ktls-field ktls-col-vyear">
             <label for="ktls-view-year">Năm xem</label>
-            <input type="number" id="ktls-view-year" min="1950" max="2100" value="2026">
+            <input type="number" id="ktls-view-year" min="1950" max="2100" value="" placeholder="2026" data-vqv-sample="2026">
           </div>
           <div class="ktls-field ktls-col-bang">
             <label for="ktls-bang-th">Bảng Tứ Hóa</label>
@@ -3555,22 +3593,22 @@
         <div class="ktls-date-row" id="ktls-solar-panel">
           <div class="ktls-field ktls-c-d">
             <label for="ktls-d">Ngày Dương</label>
-            <input type="number" id="ktls-d" min="1" max="31" value="5">
+            <input type="number" id="ktls-d" min="1" max="31" value="" placeholder="5" data-vqv-sample="5">
           </div>
           <div class="ktls-field ktls-c-m">
             <label for="ktls-m">Tháng Dương</label>
-            <input type="number" id="ktls-m" min="1" max="12" value="8">
+            <input type="number" id="ktls-m" min="1" max="12" value="" placeholder="8" data-vqv-sample="8">
           </div>
           <div class="ktls-field ktls-c-y">
             <label for="ktls-y">Năm Dương</label>
-            <input type="number" id="ktls-y" min="1850" max="2150" value="1988">
+            <input type="number" id="ktls-y" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
           </div>
           <div class="ktls-field ktls-c-time">
             <label for="ktls-hour">Giờ : Phút sinh (24h)</label>
             <div class="ktls-time-pair">
-              <select id="ktls-hour" aria-label="Giờ sinh"></select>
+              <select id="ktls-hour" class="vqv-sample-dflt" aria-label="Giờ sinh"></select>
               <span>:</span>
-              <select id="ktls-min" aria-label="Phút sinh"></select>
+              <select id="ktls-min" class="vqv-sample-dflt" aria-label="Phút sinh"></select>
             </div>
           </div>
         </div>
@@ -3579,15 +3617,15 @@
         <div class="ktls-date-row is-hidden" id="ktls-lunar-panel">
           <div class="ktls-field ktls-c-d">
             <label for="ktls-ld">Ngày Âm</label>
-            <input type="number" id="ktls-ld" min="1" max="30" value="23">
+            <input type="number" id="ktls-ld" min="1" max="30" value="" placeholder="23" data-vqv-sample="23">
           </div>
           <div class="ktls-field ktls-c-m">
             <label for="ktls-lm">Tháng Âm</label>
-            <input type="number" id="ktls-lm" min="1" max="12" value="6">
+            <input type="number" id="ktls-lm" min="1" max="12" value="" placeholder="6" data-vqv-sample="6">
           </div>
           <div class="ktls-field ktls-c-y">
             <label for="ktls-ly">Năm Âm</label>
-            <input type="number" id="ktls-ly" min="1850" max="2150" value="1988">
+            <input type="number" id="ktls-ly" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
           </div>
           <div class="ktls-field ktls-c-leap">
             <label class="ktls-leap-box" for="ktls-leap">
@@ -3597,7 +3635,7 @@
           </div>
           <div class="ktls-field ktls-c-ltime">
             <label for="ktls-ltime">Giờ sinh (Địa Chi)</label>
-            <select id="ktls-ltime">
+            <select id="ktls-ltime" class="vqv-sample-dflt">
               <option value="0">Tý sớm (00:00 – 00:59)</option>
               <option value="1">Sửu (01:00 – 02:59)</option>
               <option value="3">Dần (03:00 – 04:59)</option>
@@ -3634,7 +3672,7 @@
             <div class="ktls-mode2-subgrid">
               <div class="ktls-field ktls-m2-span-4">
                 <label for="ktls-a-name">Họ Tên Lá A</label>
-                <input type="text" id="ktls-a-name" placeholder="Ví dụ: Lá A" autocomplete="off">
+                <input type="text" id="ktls-a-name" value="" placeholder="Ví dụ: Lá A" data-vqv-sample="Ví dụ: Lá A" autocomplete="off">
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-a-gender">Giới tính</label>
@@ -3652,7 +3690,7 @@
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-a-view-year">Năm xem</label>
-                <input type="number" id="ktls-a-view-year" min="1950" max="2100" value="2026">
+                <input type="number" id="ktls-a-view-year" min="1950" max="2100" value="" placeholder="2026" data-vqv-sample="2026">
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-a-bang-th">Bảng Tứ Hóa</label>
@@ -3666,30 +3704,30 @@
             <div class="ktls-date-row" id="ktls-a-solar-panel">
               <div class="ktls-field ktls-m2-span-2 ktls-m2-d">
                 <label for="ktls-a-d">Ngày Dương</label>
-                <input type="number" id="ktls-a-d" min="1" max="31" value="5">
+                <input type="number" id="ktls-a-d" min="1" max="31" value="" placeholder="5" data-vqv-sample="5">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-m">
                 <label for="ktls-a-m">Tháng Dương</label>
-                <input type="number" id="ktls-a-m" min="1" max="12" value="8">
+                <input type="number" id="ktls-a-m" min="1" max="12" value="" placeholder="8" data-vqv-sample="8">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-y">
                 <label for="ktls-a-y">Năm Dương</label>
-                <input type="number" id="ktls-a-y" min="1850" max="2150" value="1988">
+                <input type="number" id="ktls-a-y" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
               </div>
             </div>
 
             <div class="ktls-date-row is-hidden" id="ktls-a-lunar-panel" hidden>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-d">
                 <label for="ktls-a-ld">Ngày Âm</label>
-                <input type="number" id="ktls-a-ld" min="1" max="30" value="23">
+                <input type="number" id="ktls-a-ld" min="1" max="30" value="" placeholder="23" data-vqv-sample="23">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-m">
                 <label for="ktls-a-lm">Tháng Âm</label>
-                <input type="number" id="ktls-a-lm" min="1" max="12" value="6">
+                <input type="number" id="ktls-a-lm" min="1" max="12" value="" placeholder="6" data-vqv-sample="6">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-y">
                 <label for="ktls-a-ly">Năm Âm</label>
-                <input type="number" id="ktls-a-ly" min="1850" max="2150" value="1988">
+                <input type="number" id="ktls-a-ly" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
               </div>
               <div class="ktls-field ktls-m2-span-6">
                 <label class="ktls-leap-box" for="ktls-a-leap">
@@ -3703,7 +3741,7 @@
             <div class="ktls-date-row">
               <div class="ktls-field ktls-m2-span-3">
                 <label for="ktls-a-chi-gio">Chọn nhanh Giờ Địa Chi</label>
-                <select id="ktls-a-chi-gio">
+                <select id="ktls-a-chi-gio" class="vqv-sample-dflt">
                   <option value="0">Tý sớm (00:00 – 00:59)</option>
                   <option value="1">Sửu (01:00 – 02:59)</option>
                   <option value="3">Dần (03:00 – 04:59)</option>
@@ -3722,9 +3760,9 @@
               <div class="ktls-field ktls-m2-span-3">
                 <label for="ktls-a-hour">Giờ : Phút (24h)</label>
                 <div class="ktls-time-pair">
-                  <select id="ktls-a-hour" aria-label="Giờ sinh Lá A"></select>
+                  <select id="ktls-a-hour" class="vqv-sample-dflt" aria-label="Giờ sinh Lá A"></select>
                   <span>:</span>
-                  <select id="ktls-a-min" aria-label="Phút sinh Lá A"></select>
+                  <select id="ktls-a-min" class="vqv-sample-dflt" aria-label="Phút sinh Lá A"></select>
                 </div>
               </div>
             </div>
@@ -3739,7 +3777,7 @@
             <div class="ktls-mode2-subgrid">
               <div class="ktls-field ktls-m2-span-4">
                 <label for="ktls-b-name">Họ Tên Lá B</label>
-                <input type="text" id="ktls-b-name" placeholder="Ví dụ: Lá B" autocomplete="off">
+                <input type="text" id="ktls-b-name" value="" placeholder="Ví dụ: Lá B" data-vqv-sample="Ví dụ: Lá B" autocomplete="off">
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-b-gender">Giới tính</label>
@@ -3757,7 +3795,7 @@
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-b-view-year">Năm xem</label>
-                <input type="number" id="ktls-b-view-year" min="1950" max="2100" value="2026">
+                <input type="number" id="ktls-b-view-year" min="1950" max="2100" value="" placeholder="2026" data-vqv-sample="2026">
               </div>
               <div class="ktls-field ktls-m2-span-2">
                 <label for="ktls-b-bang-th">Bảng Tứ Hóa</label>
@@ -3771,30 +3809,30 @@
             <div class="ktls-date-row" id="ktls-b-solar-panel">
               <div class="ktls-field ktls-m2-span-2 ktls-m2-d">
                 <label for="ktls-b-d">Ngày Dương</label>
-                <input type="number" id="ktls-b-d" min="1" max="31" value="5">
+                <input type="number" id="ktls-b-d" min="1" max="31" value="" placeholder="5" data-vqv-sample="5">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-m">
                 <label for="ktls-b-m">Tháng Dương</label>
-                <input type="number" id="ktls-b-m" min="1" max="12" value="8">
+                <input type="number" id="ktls-b-m" min="1" max="12" value="" placeholder="8" data-vqv-sample="8">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-y">
                 <label for="ktls-b-y">Năm Dương</label>
-                <input type="number" id="ktls-b-y" min="1850" max="2150" value="1988">
+                <input type="number" id="ktls-b-y" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
               </div>
             </div>
 
             <div class="ktls-date-row is-hidden" id="ktls-b-lunar-panel" hidden>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-d">
                 <label for="ktls-b-ld">Ngày Âm</label>
-                <input type="number" id="ktls-b-ld" min="1" max="30" value="23">
+                <input type="number" id="ktls-b-ld" min="1" max="30" value="" placeholder="23" data-vqv-sample="23">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-m">
                 <label for="ktls-b-lm">Tháng Âm</label>
-                <input type="number" id="ktls-b-lm" min="1" max="12" value="6">
+                <input type="number" id="ktls-b-lm" min="1" max="12" value="" placeholder="6" data-vqv-sample="6">
               </div>
               <div class="ktls-field ktls-m2-span-2 ktls-m2-y">
                 <label for="ktls-b-ly">Năm Âm</label>
-                <input type="number" id="ktls-b-ly" min="1850" max="2150" value="1988">
+                <input type="number" id="ktls-b-ly" min="1850" max="2150" value="" placeholder="1988" data-vqv-sample="1988">
               </div>
               <div class="ktls-field ktls-m2-span-6">
                 <label class="ktls-leap-box" for="ktls-b-leap">
@@ -3808,7 +3846,7 @@
             <div class="ktls-date-row">
               <div class="ktls-field ktls-m2-span-3">
                 <label for="ktls-b-chi-gio">Chọn nhanh Giờ Địa Chi</label>
-                <select id="ktls-b-chi-gio">
+                <select id="ktls-b-chi-gio" class="vqv-sample-dflt">
                   <option value="0">Tý sớm (00:00 – 00:59)</option>
                   <option value="1">Sửu (01:00 – 02:59)</option>
                   <option value="3">Dần (03:00 – 04:59)</option>
@@ -3827,9 +3865,9 @@
               <div class="ktls-field ktls-m2-span-3">
                 <label for="ktls-b-hour">Giờ : Phút (24h)</label>
                 <div class="ktls-time-pair">
-                  <select id="ktls-b-hour" aria-label="Giờ sinh Lá B"></select>
+                  <select id="ktls-b-hour" class="vqv-sample-dflt" aria-label="Giờ sinh Lá B"></select>
                   <span>:</span>
-                  <select id="ktls-b-min" aria-label="Phút sinh Lá B"></select>
+                  <select id="ktls-b-min" class="vqv-sample-dflt" aria-label="Phút sinh Lá B"></select>
                 </div>
               </div>
             </div>
@@ -3905,8 +3943,8 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261217_gl4" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_gl4';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_inp1" onerror="this.onerror=null;var s=document.createElement('script');s.src='../vqv_shared.js?v=20261217_inp1';document.head.appendChild(s);"></script>
   <script src="/js/ktls_diagnostics.js?v=20261209"></script>
-  <script src="../js/kiem_tra_la_so.js?v=20261217_quick1"></script>
+  <script src="../js/kiem_tra_la_so.js?v=20261217_inp1"></script>
 </body>
 </html>

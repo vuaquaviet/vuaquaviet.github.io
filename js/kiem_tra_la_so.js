@@ -621,8 +621,8 @@ if (opts.kvlMode) {
 
     let baseD, baseM, baseY, baseH, baseMin;
     if (calMode === 'lunar') {
-      const ld = Math.max(1, Math.min(30, parseInt(input.ld, 10) || 13));
-      const lm = Math.max(1, Math.min(12, parseInt(input.lm, 10) || 7));
+      const ld = Math.max(1, Math.min(30, parseInt(input.ld, 10) || 23));
+      const lm = Math.max(1, Math.min(12, parseInt(input.lm, 10) || 6));
       const ly = Math.max(1850, Math.min(2150, parseInt(input.ly, 10) || 1988));
       const leap = (input.leap && isValidLunarLeap(lm, ly)) ? 1 : 0;
       const rawLH = input.lHour !== undefined ? parseInt(input.lHour, 10) : parseInt(input.hour, 10);
@@ -672,8 +672,8 @@ if (opts.kvlMode) {
         y: normBase.getUTCFullYear(),
         hour: normBase.getUTCHours(),
         min: normBase.getUTCMinutes(),
-        ld: parseInt(input.ld, 10) || 13,
-        lm: parseInt(input.lm, 10) || 7,
+        ld: parseInt(input.ld, 10) || 23,
+        lm: parseInt(input.lm, 10) || 6,
         ly: parseInt(input.ly, 10) || 1988,
         leap: Boolean(input.leap)
       }
@@ -2090,6 +2090,20 @@ if (opts.kvlMode) {
     return Number.isFinite(n) ? n : null;
   }
 
+  // Safely read user input or fall back to sample placeholder without returning NaN
+  function readInputOrSample(el, fallback) {
+    if (!el) return fallback !== undefined ? String(fallback) : '';
+    const raw = (el.value !== undefined && el.value !== null) ? String(el.value).trim() : '';
+    if (raw !== '') return raw;
+    const sample = (el.dataset && el.dataset.vqvSample) || el.getAttribute('placeholder') || '';
+    return sample !== '' ? sample : (fallback !== undefined ? String(fallback) : '');
+  }
+
+  function readIntOrSample(el, fallback) {
+    const n = parseInt(readInputOrSample(el, fallback), 10);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
   function readStoredProfile() {
     let data = null;
     try {
@@ -2192,7 +2206,8 @@ if (opts.kvlMode) {
       leap: lunLeap,
       ltime: ltimeNum,
       viewYear: toFiniteIntKtls(data.viewYear) || 2026,
-      bang: (data.bangTH === 'pho' || data.bang === 'pho') ? 'pho' : 'luong'
+      bang: (data.bangTH === 'pho' || data.bang === 'pho') ? 'pho' : 'luong',
+      isUserSubmitted: data.isUserSubmitted !== undefined ? Boolean(data.isUserSubmitted) : true
     };
   }
 
@@ -2242,6 +2257,7 @@ if (opts.kvlMode) {
         leap: !!payload.leap,
         ltime: ltimeNum,
         isDeceased: false,
+        isUserSubmitted: payload.isUserSubmitted !== undefined ? Boolean(payload.isUserSubmitted) : true,
         updatedAt: nowTs
       };
       localStorage.setItem('vqv_active_chart', JSON.stringify(chartObj));
@@ -2320,7 +2336,8 @@ if (opts.kvlMode) {
       leap: !!item.lunar.leap,
       ltime: parseInt(hourToLunarVal(item.solar.hour), 10),
       menh: itemR.menhChi,
-      than: itemR.thanChi
+      than: itemR.thanChi,
+      isUserSubmitted: true
     });
   }
 
@@ -4207,6 +4224,58 @@ if (opts.kvlMode) {
     let currentMode = '3h';
     let currentCalMode = 'solar';
 
+    // Sample-hint helpers: keep untouched defaults as muted placeholders that vanish on focus
+    function setInputAsSample(el, sampleVal) {
+      if (!el) return;
+      const s = String(sampleVal !== undefined && sampleVal !== null ? sampleVal : '');
+      el.value = '';
+      if (el.dataset) el.dataset.vqvSample = s;
+      el.placeholder = (typeof document !== 'undefined' && document.activeElement === el) ? '' : s;
+    }
+
+    function setSelectSampleState(sel, isSample) {
+      if (!sel) return;
+      sel.classList.toggle('vqv-sample-dflt', Boolean(isSample));
+    }
+
+    function hasAnyInputValue(els) {
+      return els.some(el => el && String(el.value || '').trim() !== '');
+    }
+
+    // Wire vanish-on-focus & restore-on-blur across Mode 1 and Mode 2 inputs, plus select sample state
+    form.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT' || (t.type !== 'text' && t.type !== 'number')) return;
+      const sample = (t.dataset && t.dataset.vqvSample) || t.getAttribute('placeholder') || '';
+      if (sample && t.dataset && !t.dataset.vqvSample) t.dataset.vqvSample = sample;
+      if (t.value === '') t.placeholder = '';
+    });
+
+    form.addEventListener('focusout', (e) => {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT' || (t.type !== 'text' && t.type !== 'number')) return;
+      if (t.value.trim() === '') {
+        t.value = '';
+        const sample = (t.dataset && t.dataset.vqvSample) || '';
+        if (sample) t.placeholder = sample;
+      }
+    });
+
+    form.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT' || (t.type !== 'text' && t.type !== 'number')) return;
+      if (t.value !== '' && t.dataset && !t.dataset.vqvSample && t.placeholder) {
+        t.dataset.vqvSample = t.placeholder;
+      }
+    });
+
+    form.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t && t.tagName === 'SELECT' && t.classList.contains('vqv-sample-dflt')) {
+        t.classList.remove('vqv-sample-dflt');
+      }
+    });
+
     function setCalMode(mode, skipSync) {
       currentCalMode = mode === 'lunar' ? 'lunar' : 'solar';
       calPills.forEach(p => p.classList.toggle('is-active', p.getAttribute('data-cal') === currentCalMode));
@@ -4228,10 +4297,10 @@ if (opts.kvlMode) {
     }
 
     function syncSolarToLunarInputs() {
-      const d = Math.max(1, Math.min(31, parseInt(elD.value, 10) || 5));
-      const m = Math.max(1, Math.min(12, parseInt(elM.value, 10) || 8));
-      const y = Math.max(1850, Math.min(2150, parseInt(elY.value, 10) || 1988));
-      const h = parseInt(elHour.value, 10) || 0;
+      const d = Math.max(1, Math.min(31, readIntOrSample(elD, 5)));
+      const m = Math.max(1, Math.min(12, readIntOrSample(elM, 8)));
+      const y = Math.max(1850, Math.min(2150, readIntOrSample(elY, 1988)));
+      const h = toFiniteIntKtls(elHour.value) ?? 0;
       let L;
       if (h === 23) {
         const nextDt = new Date(Date.UTC(y, m - 1, d + 1));
@@ -4239,38 +4308,78 @@ if (opts.kvlMode) {
       } else {
         L = solar2lunar(d, m, y);
       }
-      elLD.value = String(L.d);
-      elLM.value = String(L.m);
-      elLY.value = String(L.y);
+      // Keep lunar boxes as sample placeholders while both solar & lunar date inputs remain empty
+      const inSampleMode = !hasAnyInputValue([elD, elM, elY]) && !hasAnyInputValue([elLD, elLM, elLY]);
+      if (inSampleMode) {
+        setInputAsSample(elLD, L.d);
+        setInputAsSample(elLM, L.m);
+        setInputAsSample(elLY, L.y);
+      } else {
+        elLD.value = String(L.d);
+        elLM.value = String(L.m);
+        elLY.value = String(L.y);
+      }
       elLeap.checked = !!L.leap;
       elLTime.value = hourToLunarVal(h);
+      setSelectSampleState(elLTime, elHour.classList.contains('vqv-sample-dflt'));
     }
 
     function syncLunarToSolarInputs(fromTimeChange) {
-      const ld = Math.max(1, Math.min(30, parseInt(elLD.value, 10) || 13));
-      const lm = Math.max(1, Math.min(12, parseInt(elLM.value, 10) || 7));
-      const ly = Math.max(1850, Math.min(2150, parseInt(elLY.value, 10) || 1988));
+      const ld = Math.max(1, Math.min(30, readIntOrSample(elLD, 23)));
+      const lm = Math.max(1, Math.min(12, readIntOrSample(elLM, 6)));
+      const ly = Math.max(1850, Math.min(2150, readIntOrSample(elLY, 1988)));
       const leap = (elLeap.checked && isValidLunarLeap(lm, ly)) ? 1 : 0;
       if (elLeap.checked && !leap) elLeap.checked = false;
-      const lHour = parseInt(elLTime.value, 10) || 0;
+      const lHour = toFiniteIntKtls(elLTime.value) ?? 0;
       let S = lunar2solar(ld, lm, ly, leap);
       if (lHour === 23) {
         const prevDt = new Date(Date.UTC(S.y, S.m - 1, S.d - 1));
         S = { d: prevDt.getUTCDate(), m: prevDt.getUTCMonth() + 1, y: prevDt.getUTCFullYear() };
       }
-      elD.value = String(S.d);
-      elM.value = String(S.m);
-      elY.value = String(S.y);
-      const curH = parseInt(elHour.value, 10) || 0;
+      const inSampleMode = !hasAnyInputValue([elLD, elLM, elLY]) && !hasAnyInputValue([elD, elM, elY]);
+      if (inSampleMode) {
+        setInputAsSample(elD, S.d);
+        setInputAsSample(elM, S.m);
+        setInputAsSample(elY, S.y);
+      } else {
+        elD.value = String(S.d);
+        elM.value = String(S.m);
+        elY.value = String(S.y);
+      }
+      const curH = toFiniteIntKtls(elHour.value) ?? 0;
       if (fromTimeChange || hourToLunarVal(curH) !== String(lHour)) {
         elHour.value = String(lHour);
         elMin.value = (lHour === 0 || lHour === 23) ? '30' : '0';
+        const isLTimeSample = !fromTimeChange && elLTime.classList.contains('vqv-sample-dflt');
+        if (fromTimeChange) setSelectSampleState(elLTime, false);
+        setSelectSampleState(elHour, isLTimeSample);
+        setSelectSampleState(elMin, isLTimeSample);
       }
     }
 
+    function applyMode1SampleDefaults() {
+      setInputAsSample(elName, 'Nhập tên của bạn');
+      elGender.value = '1';
+      setInputAsSample(elViewYear, '2026');
+      elBang.value = 'luong';
+      setInputAsSample(elD, '5');
+      setInputAsSample(elM, '8');
+      setInputAsSample(elY, '1988');
+      elHour.value = '9';
+      elMin.value = '30';
+      setInputAsSample(elLD, '23');
+      setInputAsSample(elLM, '6');
+      setInputAsSample(elLY, '1988');
+      elLeap.checked = false;
+      elLTime.value = '9';
+      [elHour, elMin, elLTime].forEach(sel => setSelectSampleState(sel, true));
+      setCalMode('solar', true);
+    }
+
     function applyStoredProfileToForm(stored) {
-      if (!stored) return false;
+      if (!stored || !stored.isUserSubmitted) return false;
       elName.value = stored.name || '';
+      if (!elName.value) setInputAsSample(elName, 'Nhập tên của bạn');
       elGender.value = String(stored.gender);
       elD.value = String(stored.d);
       elM.value = String(stored.m);
@@ -4284,6 +4393,7 @@ if (opts.kvlMode) {
       elLTime.value = hourToLunarVal(stored.ltime !== undefined ? stored.ltime : stored.hour);
       elViewYear.value = String(stored.viewYear);
       elBang.value = stored.bang;
+      [elHour, elMin, elLTime].forEach(sel => setSelectSampleState(sel, false));
       if (stored.calMode === 'lunar') {
         setCalMode('lunar', true);
       } else {
@@ -4293,19 +4403,11 @@ if (opts.kvlMode) {
       return true;
     }
 
-    // Khởi tạo Mode 1 từ localStorage
+    // Khởi tạo Mode 1 từ localStorage (chỉ điền .value khi là hồ sơ người dùng đã nhập)
     const stored = readStoredProfile();
+    const hasUserProfile = Boolean(stored && stored.isUserSubmitted);
     if (!applyStoredProfileToForm(stored)) {
-      elName.value = '';
-      elGender.value = '1';
-      elD.value = '5';
-      elM.value = '8';
-      elY.value = '1988';
-      elHour.value = '9';
-      elMin.value = '30';
-      elViewYear.value = '2026';
-      elBang.value = 'luong';
-      syncSolarToLunarInputs();
+      applyMode1SampleDefaults();
     }
 
     calPills.forEach(p => {
@@ -4323,7 +4425,7 @@ if (opts.kvlMode) {
     // =======================================================================
     // MODE 2 CONTROLLER (Lá A & Lá B độc lập hoàn toàn)
     // =======================================================================
-    function createMode2Side(prefix, defaultVals) {
+    function createMode2Side(prefix, defaultVals, initOpts) {
       const side = {
         prefix,
         calMode: 'solar',
@@ -4365,15 +4467,15 @@ if (opts.kvlMode) {
 
       function syncSolarToLunar() {
         if (!side.d || !side.m || !side.y || !side.ld || !side.lm || !side.ly) return;
-        const d = parseInt(side.d.value, 10) || 5;
-        const m = parseInt(side.m.value, 10) || 8;
-        const y = parseInt(side.y.value, 10) || 1988;
+        const d = readIntOrSample(side.d, 5);
+        const m = readIntOrSample(side.m, 8);
+        const y = readIntOrSample(side.y, 1988);
         if (!isValidSolarDate(d, m, y)) {
           showWarn('Ngày Dương lịch không hợp lệ (' + d + '/' + m + '/' + y + ').');
           return;
         }
         showWarn('');
-        const h = side.hour ? (parseInt(side.hour.value, 10) || 0) : 9;
+        const h = side.hour ? (toFiniteIntKtls(side.hour.value) ?? 9) : 9;
         let L;
         if (h === 23) {
           const nextDt = new Date(Date.UTC(y, m - 1, d + 1));
@@ -4381,24 +4483,31 @@ if (opts.kvlMode) {
         } else {
           L = solar2lunar(d, m, y);
         }
-        side.ld.value = String(L.d);
-        side.lm.value = String(L.m);
-        side.ly.value = String(L.y);
+        const inSampleMode = !hasAnyInputValue([side.d, side.m, side.y]) && !hasAnyInputValue([side.ld, side.lm, side.ly]);
+        if (inSampleMode) {
+          setInputAsSample(side.ld, L.d);
+          setInputAsSample(side.lm, L.m);
+          setInputAsSample(side.ly, L.y);
+        } else {
+          side.ld.value = String(L.d);
+          side.lm.value = String(L.m);
+          side.ly.value = String(L.y);
+        }
         if (side.leap) side.leap.checked = !!L.leap;
       }
 
       function syncLunarToSolar() {
         if (!side.ld || !side.lm || !side.ly || !side.d || !side.m || !side.y) return;
-        const ld = parseInt(side.ld.value, 10) || 1;
-        const lm = parseInt(side.lm.value, 10) || 1;
-        const ly = parseInt(side.ly.value, 10) || 1990;
+        const ld = readIntOrSample(side.ld, 23);
+        const lm = readIntOrSample(side.lm, 6);
+        const ly = readIntOrSample(side.ly, 1988);
         const wantLeap = side.leap ? side.leap.checked : false;
         const chk = validateLunarInput(ld, lm, ly, wantLeap);
         if (wantLeap && !chk.fixedLeap && side.leap) {
           side.leap.checked = false;
         }
         showWarn(chk.ok ? '' : chk.message);
-        const h = side.hour ? (parseInt(side.hour.value, 10) || 0) : 9;
+        const h = side.hour ? (toFiniteIntKtls(side.hour.value) ?? 9) : 9;
         const safeD = Math.max(1, Math.min(30, ld));
         const safeM = Math.max(1, Math.min(12, lm));
         const safeY = Math.max(1850, Math.min(2150, ly));
@@ -4407,9 +4516,16 @@ if (opts.kvlMode) {
           const prevDt = new Date(Date.UTC(S.y, S.m - 1, S.d - 1));
           S = { d: prevDt.getUTCDate(), m: prevDt.getUTCMonth() + 1, y: prevDt.getUTCFullYear() };
         }
-        side.d.value = String(S.d);
-        side.m.value = String(S.m);
-        side.y.value = String(S.y);
+        const inSampleMode = !hasAnyInputValue([side.ld, side.lm, side.ly]) && !hasAnyInputValue([side.d, side.m, side.y]);
+        if (inSampleMode) {
+          setInputAsSample(side.d, S.d);
+          setInputAsSample(side.m, S.m);
+          setInputAsSample(side.y, S.y);
+        } else {
+          side.d.value = String(S.d);
+          side.m.value = String(S.m);
+          side.y.value = String(S.y);
+        }
       }
 
       function setSideCalMode(mode, skipSync) {
@@ -4439,36 +4555,55 @@ if (opts.kvlMode) {
           side.hour.value = String(hm[0]);
           side.min.value = String(hm[1]);
         }
+        [side.chiGio, side.hour, side.min].forEach(sel => setSelectSampleState(sel, false));
         if (side.calMode === 'solar') syncSolarToLunar();
         else syncLunarToSolar();
       }
 
       function onHourMinChange() {
         if (!side.hour || !side.chiGio) return;
-        const h = parseInt(side.hour.value, 10) || 0;
+        const h = toFiniteIntKtls(side.hour.value) ?? 0;
         side.chiGio.value = hourToLunarVal(h);
+        [side.chiGio, side.hour, side.min].forEach(sel => setSelectSampleState(sel, false));
         if (side.calMode === 'solar') syncSolarToLunar();
         else syncLunarToSolar();
       }
 
-      function applyValues(vals) {
+      function applyValues(vals, opts) {
         if (!vals) return;
-        if (side.name) side.name.value = vals.name || '';
+        const asSample = Boolean(opts && opts.asSample);
+        const defaultNameHint = prefix === 'a' ? 'Ví dụ: Lá A' : 'Ví dụ: Lá B';
         if (side.gender) side.gender.value = String(vals.gender === 0 ? 0 : 1);
         if (side.bang) side.bang.value = vals.bang === 'pho' ? 'pho' : 'luong';
-        if (side.viewYear) side.viewYear.value = String(vals.viewYear || 2026);
-        if (side.d) side.d.value = String(vals.d || 5);
-        if (side.m) side.m.value = String(vals.m || 8);
-        if (side.y) side.y.value = String(vals.y || 1988);
-        if (side.ld) side.ld.value = String(vals.ld || 23);
-        if (side.lm) side.lm.value = String(vals.lm || 6);
-        if (side.ly) side.ly.value = String(vals.ly || 1988);
         if (side.leap) side.leap.checked = !!vals.leap;
         const h = Number.isFinite(Number(vals.hour)) ? Math.max(0, Math.min(23, Number(vals.hour))) : 9;
         const mn = Number.isFinite(Number(vals.min)) ? Math.max(0, Math.min(59, Number(vals.min))) : 0;
         if (side.hour) side.hour.value = String(h);
         if (side.min) side.min.value = String(mn);
         if (side.chiGio) side.chiGio.value = hourToLunarVal(h);
+        [side.chiGio, side.hour, side.min].forEach(sel => setSelectSampleState(sel, asSample));
+        if (asSample) {
+          setInputAsSample(side.name, defaultNameHint);
+          setInputAsSample(side.viewYear, vals.viewYear || 2026);
+          setInputAsSample(side.d, vals.d || 5);
+          setInputAsSample(side.m, vals.m || 8);
+          setInputAsSample(side.y, vals.y || 1988);
+          setInputAsSample(side.ld, vals.ld || 23);
+          setInputAsSample(side.lm, vals.lm || 6);
+          setInputAsSample(side.ly, vals.ly || 1988);
+        } else {
+          if (side.name) {
+            if (vals.name) side.name.value = vals.name;
+            else setInputAsSample(side.name, defaultNameHint);
+          }
+          if (side.viewYear) side.viewYear.value = String(vals.viewYear || 2026);
+          if (side.d) side.d.value = String(vals.d || 5);
+          if (side.m) side.m.value = String(vals.m || 8);
+          if (side.y) side.y.value = String(vals.y || 1988);
+          if (side.ld) side.ld.value = String(vals.ld || 23);
+          if (side.lm) side.lm.value = String(vals.lm || 6);
+          if (side.ly) side.ly.value = String(vals.ly || 1988);
+        }
         setSideCalMode(vals.calMode === 'lunar' ? 'lunar' : 'solar', true);
         if (side.calMode === 'lunar') syncLunarToSolar();
         else syncSolarToLunar();
@@ -4477,19 +4612,19 @@ if (opts.kvlMode) {
       function readValues() {
         return {
           name: side.name ? side.name.value.trim() : '',
-          gender: side.gender ? parseInt(side.gender.value, 10) : 1,
-          bang: side.bang ? side.bang.value : 'luong',
-          viewYear: side.viewYear ? (parseInt(side.viewYear.value, 10) || 2026) : 2026,
+          gender: side.gender ? (toFiniteIntKtls(side.gender.value) === 0 ? 0 : 1) : 1,
+          bang: side.bang ? (side.bang.value === 'pho' ? 'pho' : 'luong') : 'luong',
+          viewYear: readIntOrSample(side.viewYear, 2026),
           calMode: side.calMode,
-          d: side.d ? parseInt(side.d.value, 10) : 5,
-          m: side.m ? parseInt(side.m.value, 10) : 8,
-          y: side.y ? parseInt(side.y.value, 10) : 1988,
-          ld: side.ld ? parseInt(side.ld.value, 10) : 23,
-          lm: side.lm ? parseInt(side.lm.value, 10) : 6,
-          ly: side.ly ? parseInt(side.ly.value, 10) : 1988,
+          d: readIntOrSample(side.d, 5),
+          m: readIntOrSample(side.m, 8),
+          y: readIntOrSample(side.y, 1988),
+          ld: readIntOrSample(side.ld, 23),
+          lm: readIntOrSample(side.lm, 6),
+          ly: readIntOrSample(side.ly, 1988),
           leap: side.leap ? side.leap.checked : false,
-          hour: side.hour ? parseInt(side.hour.value, 10) : 9,
-          min: side.min ? parseInt(side.min.value, 10) : 0
+          hour: side.hour ? (toFiniteIntKtls(side.hour.value) ?? 9) : 9,
+          min: side.min ? (toFiniteIntKtls(side.min.value) ?? 0) : 0
         };
       }
 
@@ -4520,7 +4655,7 @@ if (opts.kvlMode) {
       if (side.hour) side.hour.addEventListener('change', onHourMinChange);
       if (side.min) side.min.addEventListener('change', onHourMinChange);
 
-      applyValues(defaultVals);
+      applyValues(defaultVals, initOpts);
 
       return {
         side,
@@ -4531,39 +4666,41 @@ if (opts.kvlMode) {
       };
     }
 
+    const mode2InitOpts = { asSample: !hasUserProfile };
+    const mode2Seed = hasUserProfile ? stored : null;
     const sideA = mode2Panel ? createMode2Side('a', {
-      name: (stored && stored.name) || '',
-      gender: stored ? stored.gender : 1,
-      bang: stored ? stored.bang : 'luong',
-      viewYear: stored ? stored.viewYear : 2026,
-      calMode: stored ? stored.calMode : 'solar',
-      d: stored ? stored.d : 5,
-      m: stored ? stored.m : 8,
-      y: stored ? stored.y : 1988,
-      ld: stored ? stored.ld : 23,
-      lm: stored ? stored.lm : 6,
-      ly: stored ? stored.ly : 1988,
-      leap: stored ? stored.leap : false,
+      name: (mode2Seed && mode2Seed.name) || '',
+      gender: mode2Seed ? mode2Seed.gender : 1,
+      bang: mode2Seed ? mode2Seed.bang : 'luong',
+      viewYear: mode2Seed ? mode2Seed.viewYear : 2026,
+      calMode: mode2Seed ? mode2Seed.calMode : 'solar',
+      d: mode2Seed ? mode2Seed.d : 5,
+      m: mode2Seed ? mode2Seed.m : 8,
+      y: mode2Seed ? mode2Seed.y : 1988,
+      ld: mode2Seed ? mode2Seed.ld : 23,
+      lm: mode2Seed ? mode2Seed.lm : 6,
+      ly: mode2Seed ? mode2Seed.ly : 1988,
+      leap: mode2Seed ? mode2Seed.leap : false,
       hour: 0,
       min: 30
-    }) : null;
+    }, mode2InitOpts) : null;
 
     const sideB = mode2Panel ? createMode2Side('b', {
-      name: (stored && stored.name) || '',
-      gender: stored ? stored.gender : 1,
-      bang: stored ? stored.bang : 'luong',
-      viewYear: stored ? stored.viewYear : 2026,
-      calMode: stored ? stored.calMode : 'solar',
-      d: stored ? stored.d : 5,
-      m: stored ? stored.m : 8,
-      y: stored ? stored.y : 1988,
-      ld: stored ? stored.ld : 23,
-      lm: stored ? stored.lm : 6,
-      ly: stored ? stored.ly : 1988,
-      leap: stored ? stored.leap : false,
+      name: (mode2Seed && mode2Seed.name) || '',
+      gender: mode2Seed ? mode2Seed.gender : 1,
+      bang: mode2Seed ? mode2Seed.bang : 'luong',
+      viewYear: mode2Seed ? mode2Seed.viewYear : 2026,
+      calMode: mode2Seed ? mode2Seed.calMode : 'solar',
+      d: mode2Seed ? mode2Seed.d : 5,
+      m: mode2Seed ? mode2Seed.m : 8,
+      y: mode2Seed ? mode2Seed.y : 1988,
+      ld: mode2Seed ? mode2Seed.ld : 23,
+      lm: mode2Seed ? mode2Seed.lm : 6,
+      ly: mode2Seed ? mode2Seed.ly : 1988,
+      leap: mode2Seed ? mode2Seed.leap : false,
       hour: 6,
       min: 0
-    }) : null;
+    }, mode2InitOpts) : null;
 
     const btnCopyProfileToA = document.getElementById('ktls-copy-profile-to-a');
     if (btnCopyProfileToA && sideA) {
@@ -4645,19 +4782,19 @@ if (opts.kvlMode) {
     function runCompare() {
       const input = {
         name: elName.value.trim(),
-        gender: parseInt(elGender.value, 10),
+        gender: toFiniteIntKtls(elGender.value) === 0 ? 0 : 1,
         calMode: currentCalMode,
-        d: parseInt(elD.value, 10) || 5,
-        m: parseInt(elM.value, 10) || 8,
-        y: parseInt(elY.value, 10) || 1988,
-        hour: parseInt(elHour.value, 10) || 0,
-        min: parseInt(elMin.value, 10) || 0,
-        ld: parseInt(elLD.value, 10) || 13,
-        lm: parseInt(elLM.value, 10) || 7,
-        ly: parseInt(elLY.value, 10) || 1988,
+        d: readIntOrSample(elD, 5),
+        m: readIntOrSample(elM, 8),
+        y: readIntOrSample(elY, 1988),
+        hour: toFiniteIntKtls(elHour.value) ?? 0,
+        min: toFiniteIntKtls(elMin.value) ?? 0,
+        ld: readIntOrSample(elLD, 23),
+        lm: readIntOrSample(elLM, 6),
+        ly: readIntOrSample(elLY, 1988),
         leap: elLeap.checked,
-        lHour: parseInt(elLTime.value, 10) || 0,
-        viewYear: parseInt(elViewYear.value, 10) || 2026,
+        lHour: toFiniteIntKtls(elLTime.value) ?? 0,
+        viewYear: readIntOrSample(elViewYear, 2026),
         bang: elBang.value || 'luong'
       };
       const bundle = computeThreeCharts(input);
@@ -4687,18 +4824,19 @@ if (opts.kvlMode) {
         name: cleanSubjectName(elName.value.trim()),
         gender: toFiniteIntKtls(elGender.value) === 0 ? 0 : 1,
         calMode: currentCalMode,
-        d: toFiniteIntKtls(elD.value) || 5,
-        m: toFiniteIntKtls(elM.value) || 8,
-        y: toFiniteIntKtls(elY.value) || 1988,
+        d: readIntOrSample(elD, 5),
+        m: readIntOrSample(elM, 8),
+        y: readIntOrSample(elY, 1988),
         timeH: Math.max(0, Math.min(23, hVal)),
         timeM: Math.max(0, Math.min(59, mVal)),
-        ld: toFiniteIntKtls(elLD.value) || 13,
-        lm: toFiniteIntKtls(elLM.value) || 7,
-        ly: toFiniteIntKtls(elLY.value) || 1988,
+        ld: readIntOrSample(elLD, 23),
+        lm: readIntOrSample(elLM, 6),
+        ly: readIntOrSample(elLY, 1988),
         leap: elLeap.checked,
         ltime: toFiniteIntKtls(elLTime.value) ?? parseInt(hourToLunarVal(hVal), 10),
-        viewYear: toFiniteIntKtls(elViewYear.value) || 2026,
-        bangTH: elBang.value || 'luong'
+        viewYear: readIntOrSample(elViewYear, 2026),
+        bangTH: elBang.value || 'luong',
+        isUserSubmitted: true
       });
     }
 

@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261217_gl3" onerror="this.onerror=null;this.href='style.css?v=20261217_gl3';" rel="stylesheet">
+  <link href="/style.css?v=20261217_inp1" onerror="this.onerror=null;this.href='style.css?v=20261217_inp1';" rel="stylesheet">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -319,6 +319,24 @@
       font-size: 14.5px;
       font-weight: 600;
       width: 100%;
+    }
+    .doso-field input::placeholder {
+      color: #9CA3AF !important;
+      opacity: 1 !important;
+      font-weight: 400 !important;
+    }
+    .doso-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    .doso-field select.vqv-sample-dflt,
+    .doso-field select.vqv-sample-dflt option:checked {
+      color: #9CA3AF !important;
+      font-weight: 400 !important;
+    }
+    .doso-field select.vqv-sample-dflt option {
+      color: #0F172A;
+      font-weight: 600;
     }
     .doso-col-name { grid-column: span 3; }
     .doso-col-gender { grid-column: span 2; }
@@ -2138,6 +2156,25 @@
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field select {
       background: #0F172A !important; color: #F8FAFC !important; border-color: #64748B !important;
     }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field input::placeholder {
+      color: rgba(226, 232, 240, 0.45) !important;
+      opacity: 1 !important;
+      font-weight: 400 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field input:focus::placeholder {
+      color: transparent !important;
+      opacity: 0 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field select.vqv-sample-dflt,
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field select.vqv-sample-dflt option:checked {
+      color: rgba(226, 232, 240, 0.48) !important;
+      font-weight: 400 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field select.vqv-sample-dflt option {
+      color: #F8FAFC;
+      background: #0F172A;
+      font-weight: 600;
+    }
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field label,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-field-lbl,
     :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #doso-app .doso-leap-box {
@@ -2882,7 +2919,7 @@
         <div class="doso-form-grid">
           <div class="doso-field doso-col-name">
             <label for="doso-name">Họ Tên (tùy chọn)</label>
-            <input type="text" id="doso-name" placeholder="Bạn" autocomplete="name">
+            <input type="text" id="doso-name" value="" placeholder="Bạn" data-vqv-sample="Bạn" autocomplete="name">
           </div>
           <div class="doso-field doso-col-gender">
             <label for="doso-gender">Giới tính</label>
@@ -2900,7 +2937,7 @@
           </div>
           <div class="doso-field doso-col-vyear">
             <label for="doso-view-year">Năm xem</label>
-            <input type="number" id="doso-view-year" min="1950" max="2100" value="2026">
+            <input type="number" id="doso-view-year" min="1950" max="2100" value="" placeholder="2026" data-vqv-sample="2026">
           </div>
           <div class="doso-field doso-col-bang">
             <label for="doso-bang-th">Bảng Tứ Hóa</label>
@@ -2914,22 +2951,22 @@
         <div class="doso-date-row" id="doso-solar-panel">
           <div class="doso-field doso-c-d">
             <label for="doso-d">Ngày Dương</label>
-            <input type="number" id="doso-d" min="1" max="31" value="5">
+            <input type="number" id="doso-d" min="1" max="31" value="" placeholder="5" data-vqv-sample="5">
           </div>
           <div class="doso-field doso-c-m">
             <label for="doso-m">Tháng Dương</label>
-            <input type="number" id="doso-m" min="1" max="12" value="8">
+            <input type="number" id="doso-m" min="1" max="12" value="" placeholder="8" data-vqv-sample="8">
           </div>
           <div class="doso-field doso-c-y">
             <label for="doso-y">Năm Dương</label>
-            <input type="number" id="doso-y" min="1800" max="2200" value="1968">
+            <input type="number" id="doso-y" min="1800" max="2200" value="" placeholder="1968" data-vqv-sample="1968">
           </div>
           <div class="doso-field doso-c-time">
             <label for="doso-hour">Giờ : Phút sinh (24h)</label>
             <div class="doso-time-pair">
-              <select id="doso-hour" aria-label="Giờ sinh"></select>
+              <select id="doso-hour" class="vqv-sample-dflt" aria-label="Giờ sinh"></select>
               <span>:</span>
-              <select id="doso-min" aria-label="Phút sinh"></select>
+              <select id="doso-min" class="vqv-sample-dflt" aria-label="Phút sinh"></select>
             </div>
           </div>
           <div class="doso-field doso-c-submit">
@@ -2940,15 +2977,15 @@
         <div class="doso-date-row is-hidden" id="doso-lunar-panel">
           <div class="doso-field doso-c-d">
             <label for="doso-ld">Ngày Âm</label>
-            <input type="number" id="doso-ld" min="1" max="30" value="13">
+            <input type="number" id="doso-ld" min="1" max="30" value="" placeholder="13" data-vqv-sample="13">
           </div>
           <div class="doso-field doso-c-m">
             <label for="doso-lm">Tháng Âm</label>
-            <input type="number" id="doso-lm" min="1" max="12" value="7">
+            <input type="number" id="doso-lm" min="1" max="12" value="" placeholder="7" data-vqv-sample="7">
           </div>
           <div class="doso-field doso-c-y">
             <label for="doso-ly">Năm Âm</label>
-            <input type="number" id="doso-ly" min="1800" max="2200" value="1968">
+            <input type="number" id="doso-ly" min="1800" max="2200" value="" placeholder="1968" data-vqv-sample="1968">
           </div>
           <div class="doso-field doso-c-leap">
             <label class="doso-leap-box" for="doso-leap">
@@ -2958,7 +2995,7 @@
           </div>
           <div class="doso-field doso-c-ltime">
             <label for="doso-ltime">Giờ sinh (Địa Chi)</label>
-            <select id="doso-ltime">
+            <select id="doso-ltime" class="vqv-sample-dflt">
               <option value="0">Tý sớm (00:00 – 00:59)</option>
               <option value="1">Sửu (01:00 – 02:59)</option>
               <option value="3">Dần (03:00 – 04:59)</option>
@@ -3039,7 +3076,7 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261217_gl4" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_gl4';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_inp1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_inp1';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
   <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
   <script src="/js/doso_board_ui.js?v=20261206_mt2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/doso_board_ui.js?v=20261206_mt2';document.body.appendChild(s);"></script>
@@ -3214,16 +3251,130 @@
       return `${sy}-${sm}-${sd}-${hh}:${mm}-${gender}`;
     }
 
+    function readFieldOrSample(el, fallback) {
+      if (!el) return fallback !== undefined ? String(fallback) : '';
+      const v = String(el.value != null ? el.value : '').trim();
+      if (v) return v;
+      const smp = el.dataset && el.dataset.vqvSample ? String(el.dataset.vqvSample).trim() : '';
+      if (smp) return smp;
+      const ph = el.getAttribute ? String(el.getAttribute('placeholder') || el.placeholder || '').trim() : String(el.placeholder || '').trim();
+      if (ph) return ph;
+      return fallback !== undefined ? String(fallback) : '';
+    }
+
+    function setSampleHintInput(el, defaultSample, realValue, useSampleHint) {
+      if (!el) return;
+      const smp = String(defaultSample != null ? defaultSample : '');
+      if (el.dataset) el.dataset.vqvSample = smp;
+      el.placeholder = smp;
+      el.value = useSampleHint ? '' : (realValue != null ? String(realValue) : '');
+    }
+
+    function setTimeSelectDflt(isSampleDflt) {
+      ['doso-hour', 'doso-min', 'doso-ltime'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('vqv-sample-dflt', Boolean(isSampleDflt));
+      });
+    }
+
+    function isSampleFormState() {
+      const inputIds = ['doso-name', 'doso-view-year', 'doso-d', 'doso-m', 'doso-y', 'doso-ld', 'doso-lm', 'doso-ly'];
+      for (let i = 0; i < inputIds.length; i++) {
+        const el = document.getElementById(inputIds[i]);
+        if (el && String(el.value || '').trim() !== '') return false;
+      }
+      const gEl = document.getElementById('doso-gender');
+      const hEl = document.getElementById('doso-hour');
+      const mEl = document.getElementById('doso-min');
+      const ltEl = document.getElementById('doso-ltime');
+      const leapEl = document.getElementById('doso-leap');
+      if (gEl && gEl.value !== '1') return false;
+      if (hEl && hEl.value !== '23') return false;
+      if (mEl && mEl.value !== '35') return false;
+      if (ltEl && ltEl.value !== '23') return false;
+      if (leapEl && leapEl.checked) return false;
+      return true;
+    }
+
+    function wireSampleHintForm(formEl) {
+      if (!formEl || (formEl.dataset && formEl.dataset.vqvSampleWired === '1')) return;
+      if (formEl.dataset) formEl.dataset.vqvSampleWired = '1';
+      const sampleInputIds = new Set(['doso-name', 'doso-view-year', 'doso-d', 'doso-m', 'doso-y', 'doso-ld', 'doso-lm', 'doso-ly']);
+      const timeSelectIds = new Set(['doso-hour', 'doso-min', 'doso-ltime']);
+
+      formEl.addEventListener('focusin', function (e) {
+        const t = e && e.target;
+        if (!t || t.tagName !== 'INPUT' || !sampleInputIds.has(t.id)) return;
+        // Ẩn placeholder ngay khi click vào ô mẫu trống; tuyệt đối không xóa dữ liệu người dùng đã nhập
+        if (String(t.value || '') === '') {
+          if (t.dataset && !t.dataset.vqvSample && t.placeholder) {
+            t.dataset.vqvSample = t.placeholder;
+          }
+          t.placeholder = '';
+        }
+      });
+
+      formEl.addEventListener('focusout', function (e) {
+        const t = e && e.target;
+        if (!t || t.tagName !== 'INPUT' || !sampleInputIds.has(t.id)) return;
+        if (String(t.value || '').trim() === '') {
+          t.value = '';
+          t.placeholder = (t.dataset && t.dataset.vqvSample) ? t.dataset.vqvSample : '';
+        }
+      });
+
+      formEl.addEventListener('input', function (e) {
+        const t = e && e.target;
+        if (!t || isHydratingProfile) return;
+        if (e.isTrusted) {
+          window.__VQV_USER_EDITED_FORM = !isSampleFormState();
+        }
+      });
+
+      formEl.addEventListener('change', function (e) {
+        const t = e && e.target;
+        if (!t || isHydratingProfile) return;
+        if (timeSelectIds.has(t.id)) {
+          t.classList.remove('vqv-sample-dflt');
+        }
+        if (e.isTrusted) {
+          window.__VQV_USER_EDITED_FORM = !isSampleFormState();
+        }
+      });
+
+      if (window.VQV && typeof window.VQV.attachSampleHintForm === 'function') {
+        try {
+          window.VQV.attachSampleHintForm({
+            form: formEl,
+            fields: {
+              'doso-name': 'Bạn',
+              'doso-view-year': '2026',
+              'doso-d': '5',
+              'doso-m': '8',
+              'doso-y': '1968',
+              'doso-ld': '13',
+              'doso-lm': '7',
+              'doso-ly': '1968',
+            },
+            selects: ['doso-hour', 'doso-min', 'doso-ltime'],
+            selectDefaults: { 'doso-hour': '23', 'doso-min': '35', 'doso-ltime': '23' },
+          });
+        } catch (err) {}
+      }
+    }
+
     function populateTimeSelects() {
       const hEl = document.getElementById('doso-hour');
       const mEl = document.getElementById('doso-min');
       if (hEl && !hEl.options.length) {
         for (let i = 0; i < 24; i++) hEl.add(new Option(pad2(i), String(i)));
         hEl.value = '23';
+        hEl.classList.add('vqv-sample-dflt');
       }
       if (mEl && !mEl.options.length) {
         for (let i = 0; i < 60; i++) mEl.add(new Option(pad2(i), String(i)));
         mEl.value = '35';
+        mEl.classList.add('vqv-sample-dflt');
       }
     }
 
@@ -3392,6 +3543,7 @@
           }
           setCalendarMode('solar');
         }
+        setTimeSelectDflt(false);
       } finally {
         isHydratingProfile = false;
       }
@@ -3568,19 +3720,25 @@
           ? raw.updatedAt
           : (toFiniteInt(raw.updatedAt) || 0));
       const updatedAt = rawTs > 0 ? rawTs : 0;
-      const isUnsubmittedDefault = Boolean(
-        raw.isUserSubmitted === false &&
+      const matchesDefaultSample = Boolean(
         displayName === '' &&
         !isLunar &&
         !isDeceased &&
+        gender === 1 &&
+        viewYear === 2026 &&
         sd === 5 && sm === 8 && sy === 1968 &&
         hh === 23 && mm === 35
       );
+      const isUserSubmitted = (raw.isUserSubmitted !== undefined)
+        ? Boolean(raw.isUserSubmitted)
+        : !matchesDefaultSample;
+      const isUnsubmittedDefault = Boolean(!isUserSubmitted);
 
       return {
         sourceKey,
         priority,
         updatedAt,
+        isUserSubmitted,
         isUnsubmittedDefault,
         displayName,
         name: displayName || 'Bạn',
@@ -3664,13 +3822,17 @@
       return { isDeceased: false, deceasedCoordSig: '' };
     }
 
-    function saveUnifiedProfileFromDoSo(opts, chartR) {
+    function saveUnifiedProfileFromDoSo(opts, chartR, saveMeta) {
       // Bảo vệ tuyệt đối: không bao giờ ghi localStorage khi đang ở chế độ xem mẫu (?preview=1)
       if (isPreviewMode) return;
       if (!opts || typeof opts !== 'object') return;
       try {
         const ls = (typeof window !== 'undefined' && window.localStorage) ? window.localStorage : null;
         if (!ls) return;
+
+        const markSubmitted = (saveMeta && saveMeta.isUserSubmitted !== undefined)
+          ? Boolean(saveMeta.isUserSubmitted)
+          : (!isSampleFormState() || Boolean(hasUserEditedOnDoSo));
 
         const hh = Number.isFinite(opts.hour) ? Math.max(0, Math.min(23, Math.trunc(opts.hour))) : 0;
         const mm = Number.isFinite(opts.min) ? Math.max(0, Math.min(59, Math.trunc(opts.min))) : 0;
@@ -3717,22 +3879,35 @@
             const yEl = document.getElementById('doso-y');
             const hEl = document.getElementById('doso-hour');
             const minEl = document.getElementById('doso-min');
-            if (dEl && solarCoords.d) dEl.value = String(solarCoords.d);
-            if (mEl && solarCoords.m) mEl.value = String(solarCoords.m);
-            if (yEl && solarCoords.y) yEl.value = String(solarCoords.y);
-            if (hEl) hEl.value = String(hh);
-            if (minEl) minEl.value = String(mm);
+            if (markSubmitted) {
+              if (dEl && solarCoords.d) dEl.value = String(solarCoords.d);
+              if (mEl && solarCoords.m) mEl.value = String(solarCoords.m);
+              if (yEl && solarCoords.y) yEl.value = String(solarCoords.y);
+              if (hEl) { hEl.value = String(hh); hEl.classList.remove('vqv-sample-dflt'); }
+              if (minEl) { minEl.value = String(mm); minEl.classList.remove('vqv-sample-dflt'); }
+            } else {
+              if (dEl && solarCoords.d) setSampleHintInput(dEl, String(solarCoords.d), '', true);
+              if (mEl && solarCoords.m) setSampleHintInput(mEl, String(solarCoords.m), '', true);
+              if (yEl && solarCoords.y) setSampleHintInput(yEl, String(solarCoords.y), '', true);
+            }
           } else {
             const ldEl = document.getElementById('doso-ld');
             const lmEl = document.getElementById('doso-lm');
             const lyEl = document.getElementById('doso-ly');
             const leapEl = document.getElementById('doso-leap');
             const ltEl = document.getElementById('doso-ltime');
-            if (ldEl && lunarCoords.d) ldEl.value = String(lunarCoords.d);
-            if (lmEl && lunarCoords.m) lmEl.value = String(lunarCoords.m);
-            if (lyEl && lunarCoords.y) lyEl.value = String(lunarCoords.y);
-            if (leapEl) leapEl.checked = Boolean(lunarCoords.leap);
-            if (ltEl) ltEl.value = String(ltimeVal);
+            if (markSubmitted) {
+              if (ldEl && lunarCoords.d) ldEl.value = String(lunarCoords.d);
+              if (lmEl && lunarCoords.m) lmEl.value = String(lunarCoords.m);
+              if (lyEl && lunarCoords.y) lyEl.value = String(lunarCoords.y);
+              if (leapEl) leapEl.checked = Boolean(lunarCoords.leap);
+              if (ltEl) { ltEl.value = String(ltimeVal); ltEl.classList.remove('vqv-sample-dflt'); }
+            } else {
+              if (ldEl && lunarCoords.d) setSampleHintInput(ldEl, String(lunarCoords.d), '', true);
+              if (lmEl && lunarCoords.m) setSampleHintInput(lmEl, String(lunarCoords.m), '', true);
+              if (lyEl && lunarCoords.y) setSampleHintInput(lyEl, String(lunarCoords.y), '', true);
+              if (leapEl) leapEl.checked = Boolean(lunarCoords.leap);
+            }
           }
         } finally {
           isHydratingProfile = false;
@@ -3810,7 +3985,7 @@
           kvlMode: Boolean(opts.kvlMode),
           isDeceased: decFlag,
           deceasedCoordSig: decSig,
-          isUserSubmitted: true,
+          isUserSubmitted: markSubmitted,
           updatedAt: nowTs
         });
         ls.setItem('vqv_active_chart', JSON.stringify(nextActive));
@@ -3839,6 +4014,7 @@
           viewYear: opts.viewYear,
           isDeceased: decFlag,
           deceasedCoordSig: decSig,
+          isUserSubmitted: markSubmitted,
           updatedAt: nowTs
         });
         if (chartR) {
@@ -3873,6 +4049,7 @@
           kvlMode: Boolean(opts.kvlMode),
           isDeceased: decFlag,
           deceasedCoordSig: decSig,
+          isUserSubmitted: markSubmitted,
           updatedAt: nowTs
         };
         ls.setItem('vqv_chart_cache', JSON.stringify(nextCache));
@@ -3893,21 +4070,58 @@
       try {
         populateTimeSelects();
         const src = pickLatestUnifiedProfile();
-        if (!src) {
-          setCalendarMode('solar');
-          return;
-        }
-
-        lastHydratedUpdatedAt = src.updatedAt || 0;
 
         const nameEl = document.getElementById('doso-name');
         const genderEl = document.getElementById('doso-gender');
         const vYearEl = document.getElementById('doso-view-year');
         const bangEl = document.getElementById('doso-bang-th');
+        const dEl = document.getElementById('doso-d');
+        const mEl = document.getElementById('doso-m');
+        const yEl = document.getElementById('doso-y');
+        const hEl = document.getElementById('doso-hour');
+        const minEl = document.getElementById('doso-min');
+        const ldEl = document.getElementById('doso-ld');
+        const lmEl = document.getElementById('doso-lm');
+        const lyEl = document.getElementById('doso-ly');
+        const leapEl = document.getElementById('doso-leap');
+        const ltimeEl = document.getElementById('doso-ltime');
 
-        if (nameEl) nameEl.value = src.displayName;
+        if (!src || src.isUnsubmittedDefault) {
+          lastHydratedUpdatedAt = src ? (src.updatedAt || 0) : 0;
+          setSampleHintInput(nameEl, 'Bạn', '', true);
+          setSampleHintInput(vYearEl, '2026', '', true);
+          setSampleHintInput(dEl, '5', '', true);
+          setSampleHintInput(mEl, '8', '', true);
+          setSampleHintInput(yEl, '1968', '', true);
+          setSampleHintInput(ldEl, '13', '', true);
+          setSampleHintInput(lmEl, '7', '', true);
+          setSampleHintInput(lyEl, '1968', '', true);
+          if (genderEl) genderEl.value = (src && src.gender === 0) ? '0' : '1';
+          if (bangEl) bangEl.value = (src && src.bang === 'pho') ? 'pho' : 'luong';
+          if (src && src.kvlMode !== null) {
+            kvlModeState = Boolean(src.kvlMode);
+            const kvlCb = document.getElementById('tv-kvl-tvvn');
+            if (kvlCb) kvlCb.checked = kvlModeState;
+          }
+          if (hEl) hEl.value = (src && Number.isFinite(src.hh)) ? String(src.hh) : '23';
+          if (minEl) minEl.value = (src && Number.isFinite(src.mm)) ? String(src.mm) : '35';
+          if (leapEl) leapEl.checked = Boolean(src && src.leap);
+          if (ltimeEl) {
+            ltimeEl.value = (src && Number.isFinite(src.ltime))
+              ? String(VALID_LTIME_VALUES.includes(src.ltime) ? src.ltime : hourToLtimeValue(src.ltime))
+              : '23';
+          }
+          setTimeSelectDflt(true);
+          setCalendarMode((src && src.isLunar) ? 'lunar' : 'solar');
+          hasUserEditedOnDoSo = false;
+          return;
+        }
+
+        lastHydratedUpdatedAt = src.updatedAt || 0;
+
+        setSampleHintInput(nameEl, 'Bạn', src.displayName, false);
         if (genderEl) genderEl.value = src.gender === 0 ? '0' : '1';
-        if (vYearEl && Number.isFinite(src.viewYear)) vYearEl.value = String(src.viewYear);
+        setSampleHintInput(vYearEl, '2026', Number.isFinite(src.viewYear) ? src.viewYear : 2026, false);
         if (bangEl) bangEl.value = src.bang === 'pho' ? 'pho' : 'luong';
         if (src.kvlMode !== null) {
           kvlModeState = Boolean(src.kvlMode);
@@ -3915,31 +4129,20 @@
           if (kvlCb) kvlCb.checked = kvlModeState;
         }
 
-        const dEl = document.getElementById('doso-d');
-        const mEl = document.getElementById('doso-m');
-        const yEl = document.getElementById('doso-y');
-        const hEl = document.getElementById('doso-hour');
-        const minEl = document.getElementById('doso-min');
-
-        if (dEl && src.sd !== null) dEl.value = String(src.sd);
-        if (mEl && src.sm !== null) mEl.value = String(src.sm);
-        if (yEl && src.sy !== null) yEl.value = String(src.sy);
+        setSampleHintInput(dEl, '5', src.sd !== null ? src.sd : '', src.sd === null);
+        setSampleHintInput(mEl, '8', src.sm !== null ? src.sm : '', src.sm === null);
+        setSampleHintInput(yEl, '1968', src.sy !== null ? src.sy : '', src.sy === null);
         if (hEl && Number.isFinite(src.hh)) hEl.value = String(src.hh);
         if (minEl && Number.isFinite(src.mm)) minEl.value = String(src.mm);
 
-        const ldEl = document.getElementById('doso-ld');
-        const lmEl = document.getElementById('doso-lm');
-        const lyEl = document.getElementById('doso-ly');
-        const leapEl = document.getElementById('doso-leap');
-        const ltimeEl = document.getElementById('doso-ltime');
-
-        if (ldEl && src.ld !== null) ldEl.value = String(src.ld);
-        if (lmEl && src.lm !== null) lmEl.value = String(src.lm);
-        if (lyEl && src.ly !== null) lyEl.value = String(src.ly);
+        setSampleHintInput(ldEl, '13', src.ld !== null ? src.ld : '', src.ld === null);
+        setSampleHintInput(lmEl, '7', src.lm !== null ? src.lm : '', src.lm === null);
+        setSampleHintInput(lyEl, '1968', src.ly !== null ? src.ly : '', src.ly === null);
         if (leapEl) leapEl.checked = Boolean(src.leap);
         if (ltimeEl && Number.isFinite(src.ltime)) {
           ltimeEl.value = String(VALID_LTIME_VALUES.includes(src.ltime) ? src.ltime : hourToLtimeValue(src.ltime));
         }
+        setTimeSelectDflt(false);
 
         setCalendarMode(src.isLunar ? 'lunar' : 'solar');
       } finally {
@@ -3949,18 +4152,18 @@
 
     function readFormOpts() {
       populateTimeSelects();
-      const nameRaw = (document.getElementById('doso-name').value || '').trim();
+      const nameRaw = String(document.getElementById('doso-name').value || '').trim();
       const gender = toFiniteInt(document.getElementById('doso-gender').value) === 0 ? 0 : 1;
-      const rawVy = toFiniteInt(document.getElementById('doso-view-year').value);
+      const rawVy = toFiniteInt(readFieldOrSample(document.getElementById('doso-view-year'), 2026));
       const viewYear = (rawVy !== null && rawVy >= 1900 && rawVy <= 2200) ? rawVy : 2026;
       const bang = document.getElementById('doso-bang-th').value === 'pho' ? 'pho' : 'luong';
 
       if (calMode === 'lunar') {
-        const rawLtime = toFiniteInt(document.getElementById('doso-ltime').value);
+        const rawLtime = toFiniteInt(readFieldOrSample(document.getElementById('doso-ltime'), 23));
         const ltime = rawLtime !== null ? Math.max(0, Math.min(23, rawLtime)) : 23;
-        const rawLd = toFiniteInt(document.getElementById('doso-ld').value);
-        const rawLm = toFiniteInt(document.getElementById('doso-lm').value);
-        const rawLy = toFiniteInt(document.getElementById('doso-ly').value);
+        const rawLd = toFiniteInt(readFieldOrSample(document.getElementById('doso-ld'), 13));
+        const rawLm = toFiniteInt(readFieldOrSample(document.getElementById('doso-lm'), 7));
+        const rawLy = toFiniteInt(readFieldOrSample(document.getElementById('doso-ly'), 1968));
         return {
           name: nameRaw || 'Bạn',
           gender,
@@ -3977,13 +4180,13 @@
           kvlMode: kvlModeState
         };
       }
-      const rawHh = toFiniteInt(document.getElementById('doso-hour').value);
-      const rawMm = toFiniteInt(document.getElementById('doso-min').value);
-      const hh = rawHh !== null ? Math.max(0, Math.min(23, rawHh)) : 0;
-      const mm = rawMm !== null ? Math.max(0, Math.min(59, rawMm)) : 0;
-      const rawSd = toFiniteInt(document.getElementById('doso-d').value);
-      const rawSm = toFiniteInt(document.getElementById('doso-m').value);
-      const rawSy = toFiniteInt(document.getElementById('doso-y').value);
+      const rawHh = toFiniteInt(readFieldOrSample(document.getElementById('doso-hour'), 23));
+      const rawMm = toFiniteInt(readFieldOrSample(document.getElementById('doso-min'), 35));
+      const hh = rawHh !== null ? Math.max(0, Math.min(23, rawHh)) : 23;
+      const mm = rawMm !== null ? Math.max(0, Math.min(59, rawMm)) : 35;
+      const rawSd = toFiniteInt(readFieldOrSample(document.getElementById('doso-d'), 5));
+      const rawSm = toFiniteInt(readFieldOrSample(document.getElementById('doso-m'), 8));
+      const rawSy = toFiniteInt(readFieldOrSample(document.getElementById('doso-y'), 1968));
       return {
         name: nameRaw || 'Bạn',
         gender,
@@ -5249,6 +5452,8 @@
       const bangSel = document.getElementById('doso-bang-th');
       const exitPvBtn = document.getElementById('doso-exit-preview-btn');
 
+      wireSampleHintForm(dosoForm);
+
       if (exitPvBtn) {
         exitPvBtn.addEventListener('click', exitPreviewMode);
       }
@@ -5260,18 +5465,19 @@
           formAutoSaveTimer = null;
         }
         if (isPreviewMode) return;
-        if (hadPendingTimer && hasUserEditedOnDoSo && !isHydratingProfile) {
+        if (hadPendingTimer && hasUserEditedOnDoSo && !isHydratingProfile && !isSampleFormState()) {
           saveUnifiedProfileFromDoSo(readFormOpts(), currentR);
         }
       };
 
       const scheduleAutoSaveDoSoEdit = () => {
         if (isHydratingProfile || isPreviewMode) return;
-        hasUserEditedOnDoSo = true;
+        hasUserEditedOnDoSo = !isSampleFormState();
+        if (!hasUserEditedOnDoSo) return;
         if (formAutoSaveTimer) clearTimeout(formAutoSaveTimer);
         formAutoSaveTimer = setTimeout(() => {
           formAutoSaveTimer = null;
-          if (!isHydratingProfile && !isPreviewMode && hasUserEditedOnDoSo) {
+          if (!isHydratingProfile && !isPreviewMode && hasUserEditedOnDoSo && !isSampleFormState()) {
             saveUnifiedProfileFromDoSo(readFormOpts());
           }
         }, 220);
@@ -5291,24 +5497,45 @@
         sBtn.addEventListener('click', function () {
           resetChartViewPrefs();
           if (calMode !== 'solar') {
-            const ld = toFiniteInt(document.getElementById('doso-ld')?.value);
-            const lm = toFiniteInt(document.getElementById('doso-lm')?.value);
-            const ly = toFiniteInt(document.getElementById('doso-ly')?.value);
+            const ldEl = document.getElementById('doso-ld');
+            const lmEl = document.getElementById('doso-lm');
+            const lyEl = document.getElementById('doso-ly');
+            const hasLunarInputValue = Boolean(
+              (ldEl && ldEl.value.trim()) ||
+              (lmEl && lmEl.value.trim()) ||
+              (lyEl && lyEl.value.trim())
+            );
+            const ld = toFiniteInt(readFieldOrSample(ldEl, 13));
+            const lm = toFiniteInt(readFieldOrSample(lmEl, 7));
+            const ly = toFiniteInt(readFieldOrSample(lyEl, 1968));
             const leap = Boolean(document.getElementById('doso-leap')?.checked);
-            const lt = toFiniteInt(document.getElementById('doso-ltime')?.value);
+            const lt = toFiniteInt(readFieldOrSample(document.getElementById('doso-ltime'), 23));
             const hhFromLt = lt !== null ? Math.max(0, Math.min(23, lt)) : 23;
             if (ld && lm && ly) {
               const calcS = convertLunarToSolarCoords(ld, lm, ly, leap, hhFromLt);
               if (calcS) {
                 isHydratingProfile = true;
                 try {
-                  document.getElementById('doso-d').value = String(calcS.d);
-                  document.getElementById('doso-m').value = String(calcS.m);
-                  document.getElementById('doso-y').value = String(calcS.y);
-                  const curH = toFiniteInt(document.getElementById('doso-hour')?.value);
-                  if (curH === null || hourToLtimeValue(curH) !== hourToLtimeValue(hhFromLt)) {
-                    document.getElementById('doso-hour').value = String(hhFromLt);
-                    document.getElementById('doso-min').value = '0';
+                  const dEl = document.getElementById('doso-d');
+                  const mEl = document.getElementById('doso-m');
+                  const yEl = document.getElementById('doso-y');
+                  const hEl = document.getElementById('doso-hour');
+                  const minEl = document.getElementById('doso-min');
+                  if (hasLunarInputValue || !isSampleFormState()) {
+                    if (dEl) dEl.value = String(calcS.d);
+                    if (mEl) mEl.value = String(calcS.m);
+                    if (yEl) yEl.value = String(calcS.y);
+                    const curH = toFiniteInt(hEl?.value);
+                    if (curH === null || hourToLtimeValue(curH) !== hourToLtimeValue(hhFromLt)) {
+                      if (hEl) hEl.value = String(hhFromLt);
+                      if (minEl) minEl.value = '0';
+                    }
+                    if (hEl) hEl.classList.remove('vqv-sample-dflt');
+                    if (minEl) minEl.classList.remove('vqv-sample-dflt');
+                  } else {
+                    setSampleHintInput(dEl, String(calcS.d), '', true);
+                    setSampleHintInput(mEl, String(calcS.m), '', true);
+                    setSampleHintInput(yEl, String(calcS.y), '', true);
                   }
                 } finally {
                   isHydratingProfile = false;
@@ -5327,21 +5554,45 @@
         lBtn.addEventListener('click', function () {
           resetChartViewPrefs();
           if (calMode !== 'lunar') {
-            const sd = toFiniteInt(document.getElementById('doso-d')?.value);
-            const sm = toFiniteInt(document.getElementById('doso-m')?.value);
-            const sy = toFiniteInt(document.getElementById('doso-y')?.value);
-            const hh = toFiniteInt(document.getElementById('doso-hour')?.value);
-            const safeH = hh !== null ? Math.max(0, Math.min(23, hh)) : 0;
+            const dEl = document.getElementById('doso-d');
+            const mEl = document.getElementById('doso-m');
+            const yEl = document.getElementById('doso-y');
+            const hasSolarInputValue = Boolean(
+              (dEl && dEl.value.trim()) ||
+              (mEl && mEl.value.trim()) ||
+              (yEl && yEl.value.trim())
+            );
+            const sd = toFiniteInt(readFieldOrSample(dEl, 5));
+            const sm = toFiniteInt(readFieldOrSample(mEl, 8));
+            const sy = toFiniteInt(readFieldOrSample(yEl, 1968));
+            const hh = toFiniteInt(readFieldOrSample(document.getElementById('doso-hour'), 23));
+            const safeH = hh !== null ? Math.max(0, Math.min(23, hh)) : 23;
             if (sd && sm && sy) {
               const calcL = convertSolarToLunarCoords(sd, sm, sy, safeH);
               if (calcL) {
                 isHydratingProfile = true;
                 try {
-                  document.getElementById('doso-ld').value = String(calcL.d);
-                  document.getElementById('doso-lm').value = String(calcL.m);
-                  document.getElementById('doso-ly').value = String(calcL.y);
-                  document.getElementById('doso-leap').checked = Boolean(calcL.leap);
-                  document.getElementById('doso-ltime').value = String(hourToLtimeValue(safeH));
+                  const ldEl = document.getElementById('doso-ld');
+                  const lmEl = document.getElementById('doso-lm');
+                  const lyEl = document.getElementById('doso-ly');
+                  const leapEl = document.getElementById('doso-leap');
+                  const ltEl = document.getElementById('doso-ltime');
+                  if (hasSolarInputValue || !isSampleFormState()) {
+                    if (ldEl) ldEl.value = String(calcL.d);
+                    if (lmEl) lmEl.value = String(calcL.m);
+                    if (lyEl) lyEl.value = String(calcL.y);
+                    if (leapEl) leapEl.checked = Boolean(calcL.leap);
+                    if (ltEl) {
+                      ltEl.value = String(hourToLtimeValue(safeH));
+                      ltEl.classList.remove('vqv-sample-dflt');
+                    }
+                  } else {
+                    setSampleHintInput(ldEl, String(calcL.d), '', true);
+                    setSampleHintInput(lmEl, String(calcL.m), '', true);
+                    setSampleHintInput(lyEl, String(calcL.y), '', true);
+                    if (leapEl) leapEl.checked = Boolean(calcL.leap);
+                    if (ltEl) ltEl.value = String(hourToLtimeValue(safeH));
+                  }
                 } finally {
                   isHydratingProfile = false;
                 }
@@ -5358,11 +5609,14 @@
       if (bangSel) {
         bangSel.addEventListener('change', function () {
           if (isHydratingProfile) return;
+          const isSample = isSampleFormState();
           if (!isPreviewMode) {
-            hasUserEditedOnDoSo = true;
-            saveUnifiedProfileFromDoSo(readFormOpts());
+            hasUserEditedOnDoSo = !isSample;
+            if (!isSample) {
+              saveUnifiedProfileFromDoSo(readFormOpts());
+            }
           }
-          if (isSessionUnlocked()) renderReport({ fromUserAction: !isPreviewMode });
+          if (isSessionUnlocked()) renderReport({ fromUserAction: !isPreviewMode && !isSample });
         });
       }
 
@@ -5382,11 +5636,14 @@
             formAutoSaveTimer = null;
           }
           resetChartViewPrefs();
+          const isSample = isSampleFormState();
           if (!isPreviewMode) {
-            hasUserEditedOnDoSo = true;
-            saveUnifiedProfileFromDoSo(readFormOpts());
+            hasUserEditedOnDoSo = !isSample;
+            if (!isSample) {
+              saveUnifiedProfileFromDoSo(readFormOpts());
+            }
           }
-          if (isSessionUnlocked()) renderReport({ fromUserAction: !isPreviewMode });
+          if (isSessionUnlocked()) renderReport({ fromUserAction: !isPreviewMode && !isSample });
         });
       }
 

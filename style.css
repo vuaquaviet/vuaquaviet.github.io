@@ -8300,27 +8300,161 @@ body:is(.vqv-pa5-home, .vqv-pa5-subpage):is(.dark, [data-theme="dark"], .dark-mo
   color: #FFFFFF !important; /* 7.09:1 */
 }
 
-/* Item 11 (Gap 3): Input Placeholders & Default Select Contrast (/xem-que.html & #tv-form) */
-/* Keep standard ::placeholder and vendor ::-webkit-input-placeholder in separate rules */
-#tv-app .tv-ctrl input::placeholder,
-#tv-app #tv-form input::placeholder {
-  color: #475569 !important; /* 7.24:1 on #F8FAFC */
-  -webkit-text-fill-color: #475569 !important;
+/* Item 11 (Gap 3): Sample-Hint Placeholders & Default Selects (#tv-form, #doso-form, #nt-form, #ktls-form, [data-vqv-sample]) */
+/* Keep standard ::placeholder, ::-webkit-input-placeholder, and ::-moz-placeholder in separate rules */
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint)::placeholder {
+  color: #9CA3AF !important;
+  -webkit-text-fill-color: #9CA3AF !important;
   opacity: 1 !important;
+  font-weight: 400 !important;
 }
-#tv-app .tv-ctrl input::-webkit-input-placeholder,
-#tv-app #tv-form input::-webkit-input-placeholder {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint)::-webkit-input-placeholder {
+  color: #9CA3AF !important;
+  -webkit-text-fill-color: #9CA3AF !important;
   opacity: 1 !important;
+  font-weight: 400 !important;
 }
-/* Override #tv-injected-style (#tv-app .tv-ctrl select.tv-dflt, specificity 1-2-1) */
-html body #tv-app #tv-form select.tv-dflt,
-html body #tv-app #tv-form select.tv-dflt option:checked,
-html body #tv-app .tv-ctrl select.tv-dflt,
-html body #tv-app .tv-ctrl select.tv-dflt option:checked {
-  color: #475569 !important; /* 7.24:1 on #F8FAFC */
-  -webkit-text-fill-color: #475569 !important;
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint)::-moz-placeholder {
+  color: #9CA3AF !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+
+/* Dark Mode: #tv-form inputs/selects + soft muted grey-white sample placeholders */
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body #tv-app #tv-form :is(input[type="text"], input[type="number"], select),
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-app #tv-form :is(input[type="text"], input[type="number"], select) {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  border-color: #475569 !important;
+  color-scheme: dark;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body #tv-app #tv-form :is(input[type="text"], input[type="number"], select):focus,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-app #tv-form :is(input[type="text"], input[type="number"], select):focus {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  border-color: #34D399 !important;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body #tv-app #tv-form select option,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) #tv-app #tv-form select option {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+}
+
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint)::placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint)::placeholder {
+  color: rgba(226, 232, 240, 0.45) !important;
+  -webkit-text-fill-color: rgba(226, 232, 240, 0.45) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-webkit-input-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint)::-webkit-input-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint)::-webkit-input-placeholder {
+  color: rgba(226, 232, 240, 0.45) !important;
+  -webkit-text-fill-color: rgba(226, 232, 240, 0.45) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])::-moz-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint)::-moz-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint)::-moz-placeholder {
+  color: rgba(226, 232, 240, 0.45) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+}
+
+/* Disappear immediately on focus (Light + Dark Mode) */
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint):focus::placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint):focus::placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint):focus::placeholder {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  opacity: 0 !important;
+}
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-webkit-input-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-webkit-input-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-webkit-input-placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint):focus::-webkit-input-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint):focus::-webkit-input-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint):focus::-webkit-input-placeholder {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  opacity: 0 !important;
+}
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-moz-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-moz-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:focus::-moz-placeholder,
+html body input:is([data-vqv-sample], .vqv-sample-hint):focus::-moz-placeholder,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input:is([data-vqv-sample], .vqv-sample-hint):focus::-moz-placeholder,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input:is([data-vqv-sample], .vqv-sample-hint):focus::-moz-placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+
+/* Crisp solid ink for user-entered or profile-restored values */
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),
+html body input[data-vqv-sample]:not(:placeholder-shown) {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  font-weight: 600 !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(:placeholder-shown),
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body input[data-vqv-sample]:not(:placeholder-shown),
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) input[data-vqv-sample]:not(:placeholder-shown) {
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  font-weight: 600 !important;
+}
+
+/* Untouched default <select> (tv-dflt / vqv-sample-dflt): muted closed trigger, crisp dropdown options */
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt),
+html body select:is(.tv-dflt, .vqv-sample-dflt) {
+  color: #9CA3AF !important;
+  -webkit-text-fill-color: #9CA3AF !important;
+  font-weight: 400 !important;
+}
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option,
+html body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option:checked,
+html body select:is(.tv-dflt, .vqv-sample-dflt) option,
+html body select:is(.tv-dflt, .vqv-sample-dflt) option:checked {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  background: #FFFFFF !important;
+  font-weight: 500 !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt),
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt),
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body select:is(.tv-dflt, .vqv-sample-dflt),
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) select:is(.tv-dflt, .vqv-sample-dflt) {
+  color: rgba(226, 232, 240, 0.48) !important;
+  -webkit-text-fill-color: rgba(226, 232, 240, 0.48) !important;
+  font-weight: 400 !important;
+}
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option:checked,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) :is(#tv-app #tv-form, #doso-app #doso-form, #nt-app #nt-form, #ktls-form, .tv-ctrl) select:is(.tv-dflt, .vqv-sample-dflt) option:checked,
+:is(html.dark, html.vqv-dark, [data-theme="dark"], .dark-mode) body select:is(.tv-dflt, .vqv-sample-dflt) option,
+html body:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) select:is(.tv-dflt, .vqv-sample-dflt) option:checked {
+  color: #F8FAFC !important;
+  -webkit-text-fill-color: #F8FAFC !important;
+  background: #0F172A !important;
+  font-weight: 500 !important;
 }
 #xq-app :is(input, textarea)::placeholder {
   color: #475569 !important; /* 7.58:1 on #FFFFFF */

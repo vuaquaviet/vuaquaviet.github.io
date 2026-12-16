@@ -31,6 +31,8 @@
   let lastRenderedSig = '';
   let hasActiveUnlockedChart = false;
   let lastSavedUpdatedAt = 0;
+  let isHydratingNtProfile = false;
+  let hasUserEditedOnNt = false;
 
   function byId(id) {
     return id ? document.getElementById(id) : null;
@@ -411,11 +413,26 @@
 
     const rawTs = Number(raw.updatedAt);
     const updatedAt = (Number.isFinite(rawTs) && rawTs > 0) ? rawTs : 0;
+    const matchesDefaultSample = Boolean(
+      customName === '' &&
+      !isLunar &&
+      raw.isDeceased !== true &&
+      gender === 1 &&
+      viewYear === 2026 &&
+      sd === 5 && sm === 8 && sy === 1968 &&
+      hh === 23 && mm === 35
+    );
+    const isUserSubmitted = (raw.isUserSubmitted !== undefined)
+      ? Boolean(raw.isUserSubmitted)
+      : !matchesDefaultSample;
+    const isUnsubmittedDefault = Boolean(!isUserSubmitted);
 
     return {
       sourceKey,
       priority,
       updatedAt,
+      isUserSubmitted,
+      isUnsubmittedDefault,
       hasNameProp,
       name: customName || 'Bạn',
       inputName: customName,
@@ -483,10 +500,128 @@
 
     if (!candidates.length) return null;
     candidates.sort(function (a, b) {
+      if (a.isUnsubmittedDefault !== b.isUnsubmittedDefault) {
+        return a.isUnsubmittedDefault ? 1 : -1;
+      }
       if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
       return b.priority - a.priority;
     });
     return candidates[0];
+  }
+
+  // Read input value or fallback to sample hint (data-vqv-sample / placeholder)
+  function readFieldOrSample(el, fallback) {
+    if (!el) return fallback !== undefined ? String(fallback) : '';
+    const v = String(el.value != null ? el.value : '').trim();
+    if (v) return v;
+    const smp = el.dataset && el.dataset.vqvSample ? String(el.dataset.vqvSample).trim() : '';
+    if (smp) return smp;
+    const ph = el.getAttribute ? String(el.getAttribute('placeholder') || el.placeholder || '').trim() : String(el.placeholder || '').trim();
+    if (ph) return ph;
+    return fallback !== undefined ? String(fallback) : '';
+  }
+
+  function setSampleHintInput(el, defaultSample, realValue, useSampleHint) {
+    if (!el) return;
+    const smp = String(defaultSample != null ? defaultSample : '');
+    if (el.dataset) el.dataset.vqvSample = smp;
+    el.placeholder = smp;
+    el.value = useSampleHint ? '' : (realValue != null ? String(realValue) : '');
+  }
+
+  function setNtTimeSelectDflt(isSampleDflt) {
+    ['nt-hour', 'nt-min', 'nt-ltime'].forEach(function (id) {
+      const el = byId(id);
+      if (el) el.classList.toggle('vqv-sample-dflt', Boolean(isSampleDflt));
+    });
+  }
+
+  function isNtSampleFormState() {
+    const inputIds = ['nt-name', 'nt-view-year', 'nt-d', 'nt-m', 'nt-y', 'nt-ld', 'nt-lm', 'nt-ly'];
+    for (let i = 0; i < inputIds.length; i++) {
+      const el = byId(inputIds[i]);
+      if (el && String(el.value || '').trim() !== '') return false;
+    }
+    const gEl = byId('nt-gender');
+    const hEl = byId('nt-hour');
+    const mEl = byId('nt-min');
+    const ltEl = byId('nt-ltime');
+    const leapEl = byId('nt-leap');
+    if (gEl && gEl.value !== '1') return false;
+    if (hEl && hEl.value !== '23') return false;
+    if (mEl && mEl.value !== '35') return false;
+    if (ltEl && ltEl.value !== '23') return false;
+    if (leapEl && leapEl.checked) return false;
+    return true;
+  }
+
+  function wireSampleHintForm(formEl) {
+    if (!formEl || (formEl.dataset && formEl.dataset.vqvSampleWired === '1')) return;
+    if (formEl.dataset) formEl.dataset.vqvSampleWired = '1';
+    const sampleInputIds = new Set(['nt-name', 'nt-view-year', 'nt-d', 'nt-m', 'nt-y', 'nt-ld', 'nt-lm', 'nt-ly']);
+    const timeSelectIds = new Set(['nt-hour', 'nt-min', 'nt-ltime']);
+
+    formEl.addEventListener('focusin', function (e) {
+      const t = e && e.target;
+      if (!t || t.tagName !== 'INPUT' || !sampleInputIds.has(t.id)) return;
+      // Only vanish sample placeholder when box is empty; never clear user-entered text
+      if (String(t.value || '') === '') {
+        if (t.dataset && !t.dataset.vqvSample && t.placeholder) {
+          t.dataset.vqvSample = t.placeholder;
+        }
+        t.placeholder = '';
+      }
+    });
+
+    formEl.addEventListener('focusout', function (e) {
+      const t = e && e.target;
+      if (!t || t.tagName !== 'INPUT' || !sampleInputIds.has(t.id)) return;
+      if (String(t.value || '').trim() === '') {
+        t.value = '';
+        t.placeholder = (t.dataset && t.dataset.vqvSample) ? t.dataset.vqvSample : '';
+      }
+    });
+
+    formEl.addEventListener('input', function (e) {
+      const t = e && e.target;
+      if (!t || isHydratingNtProfile) return;
+      if (e.isTrusted) {
+        hasUserEditedOnNt = !isNtSampleFormState();
+        global.__VQV_USER_EDITED_FORM = hasUserEditedOnNt;
+      }
+    });
+
+    formEl.addEventListener('change', function (e) {
+      const t = e && e.target;
+      if (!t || isHydratingNtProfile) return;
+      if (timeSelectIds.has(t.id)) {
+        t.classList.remove('vqv-sample-dflt');
+      }
+      if (e.isTrusted) {
+        hasUserEditedOnNt = !isNtSampleFormState();
+        global.__VQV_USER_EDITED_FORM = hasUserEditedOnNt;
+      }
+    });
+
+      if (global.VQV && typeof global.VQV.attachSampleHintForm === 'function') {
+        try {
+          global.VQV.attachSampleHintForm({
+            form: formEl,
+            fields: {
+              'nt-name': 'Bạn',
+              'nt-view-year': '2026',
+              'nt-d': '5',
+              'nt-m': '8',
+              'nt-y': '1968',
+              'nt-ld': '13',
+              'nt-lm': '7',
+              'nt-ly': '1968',
+            },
+            selects: ['nt-hour', 'nt-min', 'nt-ltime'],
+            selectDefaults: { 'nt-hour': '23', 'nt-min': '35', 'nt-ltime': '23' },
+          });
+        } catch (err) {}
+      }
   }
 
   function populateTimeSelects() {
@@ -498,12 +633,14 @@
         hEl.add(new Option(lbl, String(i)));
       }
       hEl.value = '23';
+      hEl.classList.add('vqv-sample-dflt');
     }
     if (mEl && !mEl.options.length) {
       for (let i = 0; i < 60; i++) {
         mEl.add(new Option(pad2(i), String(i)));
       }
       mEl.value = '35';
+      mEl.classList.add('vqv-sample-dflt');
     }
   }
 
@@ -520,86 +657,123 @@
   }
 
   function syncFormFromProfile() {
-    populateTimeSelects();
-    const src = pickLatestUnifiedProfile();
-    if (!src) return null;
+    isHydratingNtProfile = true;
+    try {
+      populateTimeSelects();
+      const src = pickLatestUnifiedProfile();
 
-    const nameEl = byId('nt-name');
-    const genderEl = byId('nt-gender');
-    const vYearEl = byId('nt-view-year');
-    const bangEl = byId('nt-bang-th');
+      const nameEl = byId('nt-name');
+      const genderEl = byId('nt-gender');
+      const vYearEl = byId('nt-view-year');
+      const bangEl = byId('nt-bang-th');
+      const dEl = byId('nt-d');
+      const mEl = byId('nt-m');
+      const yEl = byId('nt-y');
+      const hEl = byId('nt-hour');
+      const minEl = byId('nt-min');
+      const ldEl = byId('nt-ld');
+      const lmEl = byId('nt-lm');
+      const lyEl = byId('nt-ly');
+      const leapEl = byId('nt-leap');
+      const ltimeEl = byId('nt-ltime');
 
-    // Sync name accurately (clear stale custom name when newer chart uses 'Bạn' or blank)
-    if (nameEl) {
-      nameEl.value = src.inputName || '';
-      nameEl.placeholder = 'Bạn';
-    }
-    if (genderEl) {
-      genderEl.value = src.gender === 0 ? '0' : '1';
-    }
-    if (vYearEl && Number.isFinite(src.viewYear)) {
-      vYearEl.value = String(src.viewYear);
-    }
-    // Default Lương Phái on /noi-truyen unless user explicitly stored pho
-    if (bangEl) {
-      bangEl.value = src.ntBang === 'pho' ? 'pho' : 'luong';
-    }
-    if (src.kvlMode !== undefined) {
-      kvlModeState = Boolean(src.kvlMode);
-      const kvlCb = byId('tv-kvl-tvvn');
-      if (kvlCb) kvlCb.checked = kvlModeState;
-    }
-
-    if (Number.isFinite(src.sd) && byId('nt-d')) byId('nt-d').value = String(src.sd);
-    if (Number.isFinite(src.sm) && byId('nt-m')) byId('nt-m').value = String(src.sm);
-    if (Number.isFinite(src.sy) && byId('nt-y')) byId('nt-y').value = String(src.sy);
-
-    const hEl = byId('nt-hour');
-    const mEl = byId('nt-min');
-    if (hEl && Number.isFinite(src.hour)) hEl.value = String(Math.max(0, Math.min(23, src.hour)));
-    if (mEl && Number.isFinite(src.min)) mEl.value = String(Math.max(0, Math.min(59, src.min)));
-
-    if (Number.isFinite(src.ld) && byId('nt-ld')) byId('nt-ld').value = String(src.ld);
-    if (Number.isFinite(src.lm) && byId('nt-lm')) byId('nt-lm').value = String(src.lm);
-    if (Number.isFinite(src.ly) && byId('nt-ly')) byId('nt-ly').value = String(src.ly);
-
-    const leapEl = byId('nt-leap');
-    if (leapEl) leapEl.checked = Boolean(src.leap);
-
-    const ltimeEl = byId('nt-ltime');
-    if (ltimeEl && src.ltimeStr) {
-      if (Array.from(ltimeEl.options).some(o => o.value === src.ltimeStr)) {
-        ltimeEl.value = src.ltimeStr;
+      if (!src || src.isUnsubmittedDefault) {
+        setSampleHintInput(nameEl, 'Bạn', '', true);
+        setSampleHintInput(vYearEl, '2026', '', true);
+        setSampleHintInput(dEl, '5', '', true);
+        setSampleHintInput(mEl, '8', '', true);
+        setSampleHintInput(yEl, '1968', '', true);
+        setSampleHintInput(ldEl, '13', '', true);
+        setSampleHintInput(lmEl, '7', '', true);
+        setSampleHintInput(lyEl, '1968', '', true);
+        if (genderEl) genderEl.value = (src && src.gender === 0) ? '0' : '1';
+        if (bangEl) bangEl.value = (src && src.ntBang === 'pho') ? 'pho' : 'luong';
+        if (src && src.kvlMode !== undefined) {
+          kvlModeState = Boolean(src.kvlMode);
+          const kvlCb = byId('tv-kvl-tvvn');
+          if (kvlCb) kvlCb.checked = kvlModeState;
+        }
+        if (hEl) hEl.value = (src && Number.isFinite(src.hour)) ? String(Math.max(0, Math.min(23, src.hour))) : '23';
+        if (minEl) minEl.value = (src && Number.isFinite(src.min)) ? String(Math.max(0, Math.min(59, src.min))) : '35';
+        if (leapEl) leapEl.checked = Boolean(src && src.leap);
+        if (ltimeEl) {
+          const ltVal = (src && src.ltimeStr && Array.from(ltimeEl.options).some(o => o.value === src.ltimeStr))
+            ? src.ltimeStr
+            : '23';
+          ltimeEl.value = ltVal;
+        }
+        setNtTimeSelectDflt(true);
+        setCalendarMode((src && src.calMode === 'lunar') ? 'lunar' : 'solar');
+        hasUserEditedOnNt = false;
+        return src || null;
       }
-    }
 
-    setCalendarMode(src.calMode === 'lunar' ? 'lunar' : 'solar');
+      // Real user-submitted profile: populate solid values and clear muted sample classes
+      setSampleHintInput(nameEl, 'Bạn', src.inputName || '', false);
+      if (genderEl) {
+        genderEl.value = src.gender === 0 ? '0' : '1';
+      }
+      setSampleHintInput(vYearEl, '2026', Number.isFinite(src.viewYear) ? src.viewYear : 2026, false);
+      // Default Lương Phái on /noi-truyen unless user explicitly stored pho
+      if (bangEl) {
+        bangEl.value = src.ntBang === 'pho' ? 'pho' : 'luong';
+      }
+      if (src.kvlMode !== undefined) {
+        kvlModeState = Boolean(src.kvlMode);
+        const kvlCb = byId('tv-kvl-tvvn');
+        if (kvlCb) kvlCb.checked = kvlModeState;
+      }
 
-    // Reconcile any stale localStorage keys whose updatedAt is strictly older than the winning record
-    if (src.updatedAt > 0 && global.localStorage) {
-      try {
-        let needsHeal = false;
-        const checkKeys = ['vqv_active_chart', 'vqv_tuvi_profile', 'vqv_chart_cache'];
-        for (let i = 0; i < checkKeys.length; i++) {
-          const rawStr = global.localStorage.getItem(checkKeys[i]);
-          if (!rawStr) {
-            needsHeal = true;
-            break;
-          }
-          const parsed = JSON.parse(rawStr);
-          const ts = parsed && Number.isFinite(Number(parsed.updatedAt)) ? Number(parsed.updatedAt) : 0;
-          if (ts < src.updatedAt) {
-            needsHeal = true;
-            break;
-          }
+      setSampleHintInput(dEl, '5', Number.isFinite(src.sd) ? src.sd : '', !Number.isFinite(src.sd));
+      setSampleHintInput(mEl, '8', Number.isFinite(src.sm) ? src.sm : '', !Number.isFinite(src.sm));
+      setSampleHintInput(yEl, '1968', Number.isFinite(src.sy) ? src.sy : '', !Number.isFinite(src.sy));
+
+      if (hEl && Number.isFinite(src.hour)) hEl.value = String(Math.max(0, Math.min(23, src.hour)));
+      if (minEl && Number.isFinite(src.min)) minEl.value = String(Math.max(0, Math.min(59, src.min)));
+
+      setSampleHintInput(ldEl, '13', Number.isFinite(src.ld) ? src.ld : '', !Number.isFinite(src.ld));
+      setSampleHintInput(lmEl, '7', Number.isFinite(src.lm) ? src.lm : '', !Number.isFinite(src.lm));
+      setSampleHintInput(lyEl, '1968', Number.isFinite(src.ly) ? src.ly : '', !Number.isFinite(src.ly));
+
+      if (leapEl) leapEl.checked = Boolean(src.leap);
+
+      if (ltimeEl && src.ltimeStr) {
+        if (Array.from(ltimeEl.options).some(o => o.value === src.ltimeStr)) {
+          ltimeEl.value = src.ltimeStr;
         }
-        if (needsHeal) {
-          saveProfileSafely(readFormOpts(), { updatedAt: src.updatedAt });
-        }
-      } catch (e) {}
-    }
+      }
+      setNtTimeSelectDflt(false);
 
-    return src;
+      setCalendarMode(src.calMode === 'lunar' ? 'lunar' : 'solar');
+
+      // Reconcile any stale localStorage keys whose updatedAt is strictly older than the winning record
+      if (src.isUserSubmitted && src.updatedAt > 0 && global.localStorage) {
+        try {
+          let needsHeal = false;
+          const checkKeys = ['vqv_active_chart', 'vqv_tuvi_profile', 'vqv_chart_cache'];
+          for (let i = 0; i < checkKeys.length; i++) {
+            const rawStr = global.localStorage.getItem(checkKeys[i]);
+            if (!rawStr) {
+              needsHeal = true;
+              break;
+            }
+            const parsed = JSON.parse(rawStr);
+            const ts = parsed && Number.isFinite(Number(parsed.updatedAt)) ? Number(parsed.updatedAt) : 0;
+            if (ts < src.updatedAt) {
+              needsHeal = true;
+              break;
+            }
+          }
+          if (needsHeal) {
+            saveProfileSafely(readFormOpts(), { updatedAt: src.updatedAt, isUserSubmitted: true });
+          }
+        } catch (e) {}
+      }
+
+      return src;
+    } finally {
+      isHydratingNtProfile = false;
+    }
   }
 
   function areBirthCoordsMatching(normRec, opts, solarCoords, lunarCoords) {
@@ -663,6 +837,10 @@
         areBirthCoordsMatching(prevActiveNorm, opts, solarCoords, lunarCoords)
       );
 
+      const markSubmitted = (saveMeta && saveMeta.isUserSubmitted !== undefined)
+        ? Boolean(saveMeta.isUserSubmitted)
+        : (!isNtSampleFormState() || Boolean(hasUserEditedOnNt));
+
       const nextProf = Object.assign({}, prevProf, {
         name: cleanName,
         gender: opts.gender === 0 ? 'nu' : 'nam',
@@ -683,6 +861,7 @@
         leap: Boolean(lunarCoords.leap),
         ltime: ltimeNum,
         viewYear: opts.viewYear,
+        isUserSubmitted: markSubmitted,
         updatedAt: nowTs,
       });
       global.localStorage.setItem('vqv_tuvi_profile', JSON.stringify(nextProf));
@@ -728,7 +907,7 @@
         kvlMode: Boolean(opts.kvlMode),
         kvl: Boolean(opts.kvlMode),
         isDeceased: keepIsDeceased,
-        isUserSubmitted: true,
+        isUserSubmitted: markSubmitted,
         updatedAt: nowTs,
       });
       global.localStorage.setItem('vqv_active_chart', JSON.stringify(nextActive));
@@ -752,7 +931,7 @@
         leap: lunarCoords.leap ? 1 : 0,
         ltime: ltimeNum,
         viewYear: opts.viewYear,
-        isUserSubmitted: true,
+        isUserSubmitted: markSubmitted,
         updatedAt: nowTs,
       });
       global.localStorage.setItem('vqv_chart_cache', JSON.stringify(nextCache));
@@ -769,16 +948,16 @@
     const nameRaw = nameEl ? String(nameEl.value || '').trim() : '';
     const gVal = genderEl ? parseFiniteInt(genderEl.value, 0, 1) : 1;
     const gender = gVal === 0 ? 0 : 1;
-    const viewYear = (vYearEl ? parseFiniteInt(vYearEl.value, 1800, 2200) : null) || 2026;
+    const viewYear = parseFiniteInt(readFieldOrSample(vYearEl, 2026), 1800, 2200) || 2026;
     const bang = (bangEl && bangEl.value === 'pho') ? 'pho' : 'luong';
 
     if (calMode === 'lunar') {
       const ltimeEl = byId('nt-ltime');
-      const ltParsed = ltimeEl ? parseFiniteInt(ltimeEl.value, 0, 23) : null;
+      const ltParsed = parseFiniteInt(readFieldOrSample(ltimeEl, 23), 0, 23);
       const ltime = ltParsed !== null ? ltParsed : 23;
-      const day = (byId('nt-ld') ? parseFiniteInt(byId('nt-ld').value, 1, 30) : null) || 13;
-      const month = (byId('nt-lm') ? parseFiniteInt(byId('nt-lm').value, 1, 12) : null) || 7;
-      const year = (byId('nt-ly') ? parseFiniteInt(byId('nt-ly').value, 1800, 2200) : null) || 1968;
+      const day = parseFiniteInt(readFieldOrSample(byId('nt-ld'), 13), 1, 30) || 13;
+      const month = parseFiniteInt(readFieldOrSample(byId('nt-lm'), 7), 1, 12) || 7;
+      const year = parseFiniteInt(readFieldOrSample(byId('nt-ly'), 1968), 1800, 2200) || 1968;
       return {
         name: (!isPlaceholderName(nameRaw)) ? nameRaw : 'Bạn',
         gender,
@@ -801,13 +980,13 @@
 
     const hEl = byId('nt-hour');
     const mEl = byId('nt-min');
-    const hParsed = hEl ? parseFiniteInt(hEl.value, 0, 23) : null;
-    const mParsed = mEl ? parseFiniteInt(mEl.value, 0, 59) : null;
+    const hParsed = parseFiniteInt(readFieldOrSample(hEl, 23), 0, 23);
+    const mParsed = parseFiniteInt(readFieldOrSample(mEl, 35), 0, 59);
     const hh = hParsed !== null ? hParsed : 23;
     const mm = mParsed !== null ? mParsed : 35;
-    const day = (byId('nt-d') ? parseFiniteInt(byId('nt-d').value, 1, 31) : null) || 5;
-    const month = (byId('nt-m') ? parseFiniteInt(byId('nt-m').value, 1, 12) : null) || 8;
-    const year = (byId('nt-y') ? parseFiniteInt(byId('nt-y').value, 1800, 2200) : null) || 1968;
+    const day = parseFiniteInt(readFieldOrSample(byId('nt-d'), 5), 1, 31) || 5;
+    const month = parseFiniteInt(readFieldOrSample(byId('nt-m'), 8), 1, 12) || 8;
+    const year = parseFiniteInt(readFieldOrSample(byId('nt-y'), 1968), 1800, 2200) || 1968;
     return {
       name: (!isPlaceholderName(nameRaw)) ? nameRaw : 'Bạn',
       gender,
@@ -2324,8 +2503,16 @@
     lastRenderedSig = buildOptsSignature(opts);
     if (global.VQV_HAN_DRILLDOWN) global.VQV_HAN_DRILLDOWN.reset();
     if (!meta.skipSave) {
-      hasActiveUnlockedChart = true;
-      saveProfileSafely(opts, { updatedAt: meta.preserveUpdatedAt });
+      const markSubmitted = (meta.isUserSubmitted !== undefined)
+        ? Boolean(meta.isUserSubmitted)
+        : (!isNtSampleFormState() || Boolean(hasUserEditedOnNt));
+      if (markSubmitted) {
+        hasActiveUnlockedChart = true;
+        saveProfileSafely(opts, {
+          updatedAt: meta.preserveUpdatedAt,
+          isUserSubmitted: true,
+        });
+      }
     }
 
     analyzeSeq += 1;
@@ -2483,31 +2670,168 @@
     const lBtn = byId('nt-cal-lunar');
     const bangSel = byId('nt-bang-th');
 
-    if (sBtn) sBtn.addEventListener('click', function () { setCalendarMode('solar'); });
-    if (lBtn) lBtn.addEventListener('click', function () { setCalendarMode('lunar'); });
+    wireSampleHintForm(form);
+
+    if (sBtn) {
+      sBtn.addEventListener('click', function () {
+        if (calMode !== 'solar') {
+          const ldEl = byId('nt-ld');
+          const lmEl = byId('nt-lm');
+          const lyEl = byId('nt-ly');
+          const ltEl = byId('nt-ltime');
+          const leapEl = byId('nt-leap');
+          const hasLunarInputValue = Boolean(
+            (ldEl && ldEl.value.trim()) ||
+            (lmEl && lmEl.value.trim()) ||
+            (lyEl && lyEl.value.trim())
+          );
+          const ld = parseFiniteInt(readFieldOrSample(ldEl, 13), 1, 30);
+          const lm = parseFiniteInt(readFieldOrSample(lmEl, 7), 1, 12);
+          const ly = parseFiniteInt(readFieldOrSample(lyEl, 1968), 1800, 2200);
+          const leap = Boolean(leapEl && leapEl.checked);
+          const lt = parseFiniteInt(readFieldOrSample(ltEl, 23), 0, 23);
+          const hhFromLt = lt !== null ? Math.max(0, Math.min(23, lt)) : 23;
+          if (ld && lm && ly) {
+            const conv = convertSolarAndLunarCoords(true, ld, lm, ly, leap, hhFromLt);
+            const calcS = conv && conv.solarCoords;
+            if (calcS && calcS.d && calcS.m && calcS.y) {
+              isHydratingNtProfile = true;
+              try {
+                const dEl = byId('nt-d');
+                const mEl = byId('nt-m');
+                const yEl = byId('nt-y');
+                const hEl = byId('nt-hour');
+                const minEl = byId('nt-min');
+                if (hasLunarInputValue || !isNtSampleFormState()) {
+                  if (dEl) dEl.value = String(calcS.d);
+                  if (mEl) mEl.value = String(calcS.m);
+                  if (yEl) yEl.value = String(calcS.y);
+                  const curH = parseFiniteInt(hEl && hEl.value, 0, 23);
+                  if (curH === null || hourToLunarVal(curH) !== hourToLunarVal(hhFromLt)) {
+                    if (hEl) hEl.value = String(hhFromLt);
+                    if (minEl) minEl.value = '0';
+                  }
+                  if (hEl) hEl.classList.remove('vqv-sample-dflt');
+                  if (minEl) minEl.classList.remove('vqv-sample-dflt');
+                } else {
+                  setSampleHintInput(dEl, String(calcS.d), '', true);
+                  setSampleHintInput(mEl, String(calcS.m), '', true);
+                  setSampleHintInput(yEl, String(calcS.y), '', true);
+                }
+              } finally {
+                isHydratingNtProfile = false;
+              }
+            }
+          }
+          setCalendarMode('solar');
+          if (isSessionUnlocked() && !isNtSampleFormState()) {
+            hasUserEditedOnNt = true;
+            hasActiveUnlockedChart = true;
+            saveProfileSafely(readFormOpts(), { isUserSubmitted: true });
+          }
+        } else {
+          setCalendarMode('solar');
+        }
+      });
+    }
+    if (lBtn) {
+      lBtn.addEventListener('click', function () {
+        if (calMode !== 'lunar') {
+          const dEl = byId('nt-d');
+          const mEl = byId('nt-m');
+          const yEl = byId('nt-y');
+          const hEl = byId('nt-hour');
+          const hasSolarInputValue = Boolean(
+            (dEl && dEl.value.trim()) ||
+            (mEl && mEl.value.trim()) ||
+            (yEl && yEl.value.trim())
+          );
+          const sd = parseFiniteInt(readFieldOrSample(dEl, 5), 1, 31);
+          const sm = parseFiniteInt(readFieldOrSample(mEl, 8), 1, 12);
+          const sy = parseFiniteInt(readFieldOrSample(yEl, 1968), 1800, 2200);
+          const hh = parseFiniteInt(readFieldOrSample(hEl, 23), 0, 23);
+          const safeH = hh !== null ? Math.max(0, Math.min(23, hh)) : 23;
+          if (sd && sm && sy) {
+            const conv = convertSolarAndLunarCoords(false, sd, sm, sy, false, safeH);
+            const calcL = conv && conv.lunarCoords;
+            if (calcL && calcL.d && calcL.m && calcL.y) {
+              isHydratingNtProfile = true;
+              try {
+                const ldEl = byId('nt-ld');
+                const lmEl = byId('nt-lm');
+                const lyEl = byId('nt-ly');
+                const leapEl = byId('nt-leap');
+                const ltEl = byId('nt-ltime');
+                if (hasSolarInputValue || !isNtSampleFormState()) {
+                  if (ldEl) ldEl.value = String(calcL.d);
+                  if (lmEl) lmEl.value = String(calcL.m);
+                  if (lyEl) lyEl.value = String(calcL.y);
+                  if (leapEl) leapEl.checked = Boolean(calcL.leap);
+                  if (ltEl) {
+                    ltEl.value = hourToLunarVal(safeH);
+                    ltEl.classList.remove('vqv-sample-dflt');
+                  }
+                } else {
+                  setSampleHintInput(ldEl, String(calcL.d), '', true);
+                  setSampleHintInput(lmEl, String(calcL.m), '', true);
+                  setSampleHintInput(lyEl, String(calcL.y), '', true);
+                  if (leapEl) leapEl.checked = Boolean(calcL.leap);
+                  if (ltEl) ltEl.value = hourToLunarVal(safeH);
+                }
+              } finally {
+                isHydratingNtProfile = false;
+              }
+            }
+          }
+          setCalendarMode('lunar');
+          if (isSessionUnlocked() && !isNtSampleFormState()) {
+            hasUserEditedOnNt = true;
+            hasActiveUnlockedChart = true;
+            saveProfileSafely(readFormOpts(), { isUserSubmitted: true });
+          }
+        } else {
+          setCalendarMode('lunar');
+        }
+      });
+    }
     if (bangSel) {
       bangSel.addEventListener('change', function () {
-        if (isSessionUnlocked()) fetchAndRenderReport();
+        if (isHydratingNtProfile) return;
+        const isSample = isNtSampleFormState() && !hasUserEditedOnNt;
+        if (isSessionUnlocked()) {
+          fetchAndRenderReport({ skipSave: isSample, isUserSubmitted: !isSample });
+        }
       });
     }
 
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (isSessionUnlocked()) fetchAndRenderReport();
+        const isSample = isNtSampleFormState();
+        hasUserEditedOnNt = !isSample;
+        if (isSessionUnlocked()) {
+          fetchAndRenderReport({ skipSave: isSample, isUserSubmitted: !isSample });
+        }
       });
       form.addEventListener('change', function (e) {
-        if (e && e.isTrusted && isSessionUnlocked() && e.target && e.target.id !== 'nt-bang-th') {
-          hasActiveUnlockedChart = true;
-          saveProfileSafely(readFormOpts());
+        if (e && e.isTrusted && !isHydratingNtProfile && isSessionUnlocked() && e.target && e.target.id !== 'nt-bang-th') {
+          const isSample = isNtSampleFormState();
+          hasUserEditedOnNt = !isSample;
+          if (!isSample) {
+            hasActiveUnlockedChart = true;
+            saveProfileSafely(readFormOpts(), { isUserSubmitted: true });
+          }
         }
       });
     }
 
     // Protect active /noi-truyen chart (especially Lunar / 00:00 midnight) if vqv_shared.js runs saveActiveChart without #tv-form on navigation/unload
     const guardActiveProfileOnExit = function () {
-      if (isSessionUnlocked() && hasActiveUnlockedChart) {
-        saveProfileSafely(readFormOpts(), { updatedAt: lastSavedUpdatedAt > 0 ? lastSavedUpdatedAt : Date.now() });
+      if (isSessionUnlocked() && hasActiveUnlockedChart && (!isNtSampleFormState() || hasUserEditedOnNt)) {
+        saveProfileSafely(readFormOpts(), {
+          updatedAt: lastSavedUpdatedAt > 0 ? lastSavedUpdatedAt : Date.now(),
+          isUserSubmitted: true,
+        });
       }
     };
     document.addEventListener('click', function (e) {
@@ -2602,16 +2926,20 @@
         statusBarId: 'nt-auth-status',
         onPreview: function () {
           const hydrated = syncFormFromProfile();
+          const shouldSkipSave = !hydrated || !hydrated.isUserSubmitted;
           fetchAndRenderReport({
-            skipSave: !hydrated,
+            skipSave: shouldSkipSave,
+            isUserSubmitted: Boolean(hydrated && hydrated.isUserSubmitted),
             preserveUpdatedAt: (hydrated && hydrated.updatedAt > 0) ? hydrated.updatedAt : undefined,
           });
         },
         onUnlock: function () {
           removePreviewLockBanner();
           const hydrated = syncFormFromProfile();
+          const shouldSkipSave = !hydrated || !hydrated.isUserSubmitted;
           fetchAndRenderReport({
-            skipSave: !hydrated,
+            skipSave: shouldSkipSave,
+            isUserSubmitted: Boolean(hydrated && hydrated.isUserSubmitted),
             preserveUpdatedAt: (hydrated && hydrated.updatedAt > 0) ? hydrated.updatedAt : undefined,
           });
         },

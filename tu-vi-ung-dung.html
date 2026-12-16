@@ -25,7 +25,7 @@
 <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
 <link href="https://raw.githack.com/mrtodesigner/2022/main/blog2020.css" rel="stylesheet">
 <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-<link href="/style.css?v=20261217_gl3" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
+<link href="/style.css?v=20261217_inp1" rel="stylesheet"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -473,14 +473,14 @@
 <form class="tv-ctrl" id="tv-form">
   <!-- HÀNG 1: THÔNG TIN CHUNG & BẢNG TỨ HÓA -->
   <div class="tv-row">
-    <label class="lbl-name" style="flex:2 1 180px;">Họ Tên <input id="tv-name" type="text" placeholder="Bạn" value=""></label>
+    <label class="lbl-name" style="flex:2 1 180px;">Họ Tên <input id="tv-name" type="text" placeholder="Bạn" data-vqv-sample="Bạn" value=""></label>
     <label class="lbl-gender" style="flex:0 1 80px;">Giới tính
       <select id="tv-gender">
         <option value="1">Nam</option>
         <option value="0">Nữ</option>
       </select>
     </label>
-    <label class="lbl-vyear" style="flex:0 1 85px;">Năm xem <input id="tv-view-year" type="number" min="1800" max="2200" placeholder="2026" value=""></label>
+    <label class="lbl-vyear" style="flex:0 1 85px;">Năm xem <input id="tv-view-year" type="number" min="1800" max="2200" placeholder="2026" data-vqv-sample="2026" value=""></label>
     <label class="lbl-th" style="flex:2 1 260px;">Tứ Hóa
       <select id="tv-bang-th">
         <option value="pho">Phổ thông (Canh: Nhật Vũ Âm Đồng)</option>
@@ -492,9 +492,9 @@
   <!-- HÀNG 2: NHẬP DƯƠNG LỊCH -->
   <div class="tv-row tv-cal-row active-cal" id="tv-solar-row">
     <div class="tv-row-badge">☀️ DƯƠNG LỊCH:</div>
-    <label class="lbl-d">Ngày DL <input id="tv-d" type="number" min="1" max="31" placeholder="5" value=""></label>
-    <label class="lbl-m">Tháng DL <input id="tv-m" type="number" min="1" max="12" placeholder="8" value=""></label>
-    <label class="lbl-y">Năm DL <input id="tv-y" type="number" min="1800" max="2200" placeholder="1968" value=""></label>
+    <label class="lbl-d">Ngày DL <input id="tv-d" type="number" min="1" max="31" placeholder="5" data-vqv-sample="5" value=""></label>
+    <label class="lbl-m">Tháng DL <input id="tv-m" type="number" min="1" max="12" placeholder="8" data-vqv-sample="8" value=""></label>
+    <label class="lbl-y">Năm DL <input id="tv-y" type="number" min="1800" max="2200" placeholder="1968" data-vqv-sample="1968" value=""></label>
     <label class="lbl-time" style="flex:1 1 120px;">Giờ sinh (DL)
   <span class="tv-time24">
     <select id="tv-time-h" class="tv-dflt"></select><b>:</b><select id="tv-time-m" class="tv-dflt"></select>
@@ -506,14 +506,14 @@
   <!-- HÀNG 3: NHẬP ÂM LỊCH (KẾ HÀNG DƯƠNG LỊCH - ĐỒNG BỘ 2 CHIỀU) -->
   <div class="tv-row tv-cal-row tv-lunar-row" id="tv-lunar-row">
     <div class="tv-row-badge">🌙 ÂM LỊCH:</div>
-    <label class="lbl-ld">Ngày ÂL <input id="tv-ld" type="number" min="1" max="30" placeholder="13" value=""></label>
-    <label class="lbl-lm">Tháng ÂL <input id="tv-lm" type="number" min="1" max="12" placeholder="7" value=""></label>
-    <label class="lbl-ly">Năm ÂL <input id="tv-ly" type="number" min="1800" max="2200" placeholder="1968" value=""></label>
+    <label class="lbl-ld">Ngày ÂL <input id="tv-ld" type="number" min="1" max="30" placeholder="13" data-vqv-sample="13" value=""></label>
+    <label class="lbl-lm">Tháng ÂL <input id="tv-lm" type="number" min="1" max="12" placeholder="7" data-vqv-sample="7" value=""></label>
+    <label class="lbl-ly">Năm ÂL <input id="tv-ly" type="number" min="1800" max="2200" placeholder="1968" data-vqv-sample="1968" value=""></label>
     <label class="tv-leap-lbl" title="Tick nếu tháng sinh Âm lịch là tháng Nhuận">
       <input id="tv-leap" type="checkbox"> Nhuận
     </label>
     <label class="lbl-ltime" style="flex:1 1 160px;">Giờ Âm Lịch
-      <select id="tv-ltime">
+      <select id="tv-ltime" class="tv-dflt">
         <option value="0">Tý Sớm (00:00 - 00:59)</option>
         <option value="1">Sửu (01:00 - 02:59)</option>
         <option value="3">Dần (03:00 - 04:59)</option>
@@ -1437,13 +1437,63 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     return String(Math.floor((h + 1) / 2) * 2 - 1);
   }
 
+  var userTouchedForm = false;
+  function markUserTouched(e) {
+    if (e && e.isTrusted === false) return;
+    userTouchedForm = true;
+    window.__VQV_USER_EDITED_FORM = true;
+  }
+  if (form) {
+    form.addEventListener('input', markUserTouched, true);
+    form.addEventListener('change', markUserTouched, true);
+    form.addEventListener('focusin', function(e) {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT') return;
+      if (t.type === 'checkbox' || t.type === 'hidden' || t.type === 'submit' || t.type === 'button') return;
+      if (!t.value || !t.value.trim()) {
+        const smp = t.placeholder || t.getAttribute('data-vqv-sample') || '';
+        if (smp) t.setAttribute('data-vqv-sample', smp);
+        t.placeholder = '';
+      }
+    });
+    form.addEventListener('focusout', function(e) {
+      const t = e.target;
+      if (!t || t.tagName !== 'INPUT') return;
+      if (t.type === 'checkbox' || t.type === 'hidden' || t.type === 'submit' || t.type === 'button') return;
+      if (!t.value || !t.value.trim()) {
+        if (t.value !== '') t.value = '';
+        const smp = t.getAttribute('data-vqv-sample') || '';
+        if (smp) t.placeholder = smp;
+      }
+    });
+  }
+
+  function readSampleInput(el, fallback) {
+    if (!el) return fallback;
+    const v = (el.value || '').trim();
+    if (v !== '') return v;
+    const s = el.getAttribute('data-vqv-sample');
+    if (s !== null && s !== '') return s;
+    if (el.placeholder) return el.placeholder;
+    return fallback;
+  }
+
+  function setSampleHint(el, val) {
+    if (!el) return;
+    const str = String(val);
+    el.setAttribute('data-vqv-sample', str);
+    if (document.activeElement !== el) {
+      el.placeholder = str;
+    }
+  }
+
   // ĐỒNG BỘ 1: Khi người dùng chỉnh Hàng Dương Lịch -> Tự động tính sang Hàng Âm Lịch
   function syncSolarToLunar() {
     solarRow.classList.add('active-cal');
     lunarRow.classList.remove('active-cal');
-    const d = +(sD.value || sD.placeholder || 5);
-    const m = +(sM.value || sM.placeholder || 8);
-    const y = +(sY.value || sY.placeholder || 1968);
+    const d = +readSampleInput(sD, 5);
+    const m = +readSampleInput(sM, 8);
+    const y = +readSampleInput(sY, 1968);
     const tParts = (sTime.value || '23:35').split(':');
     const gio = +tParts[0] || 0;
 
@@ -1455,26 +1505,36 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       L = solar2lunar(d, m, y);
     }
 
-    if (sD.value || sM.value || sY.value) {
+    const hasSolarVal = !!(sD.value.trim() || sM.value.trim() || sY.value.trim());
+    const hasLunarVal = !!(lD.value.trim() || lM.value.trim() || lY.value.trim());
+    if (hasSolarVal) {
       lD.value = L.d;
       lM.value = L.m;
       lY.value = L.y;
-    } else {
-      lD.placeholder = L.d;
-      lM.placeholder = L.m;
-      lY.placeholder = L.y;
+      lD.classList.remove('tv-dflt', 'vqv-sample-hint');
+      lM.classList.remove('tv-dflt', 'vqv-sample-hint');
+      lY.classList.remove('tv-dflt', 'vqv-sample-hint');
+      if (lTime) lTime.classList.remove('tv-dflt', 'vqv-sample-dflt');
+    } else if (!hasLunarVal) {
+      // Trạng thái mẫu (chưa nhập ngày): chỉ cập nhật placeholder / data-vqv-sample
+      setSampleHint(lD, L.d);
+      setSampleHint(lM, L.m);
+      setSampleHint(lY, L.y);
     }
     lLeap.checked = !!L.leap;
     lTime.value = hourToLunarVal(gio);
+    if (userTouchedForm && lTime) {
+      lTime.classList.remove('tv-dflt', 'vqv-sample-dflt');
+    }
   }
 
   // ĐỒNG BỘ 2: Khi người dùng chỉnh Hàng Âm Lịch -> Tự động quy đổi ngược ra Hàng Dương Lịch
   function syncLunarToSolar(fromLunarTimeOnly) {
     lunarRow.classList.add('active-cal');
     solarRow.classList.remove('active-cal');
-    const ld = +(lD.value || lD.placeholder || 13);
-    const lm = +(lM.value || lM.placeholder || 7);
-    const ly = +(lY.value || lY.placeholder || 1968);
+    const ld = +readSampleInput(lD, 13);
+    const lm = +readSampleInput(lM, 7);
+    const ly = +readSampleInput(lY, 1968);
     const leap = lLeap.checked ? 1 : 0;
     const lHour = +lTime.value;
 
@@ -1485,14 +1545,20 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       S = { d: prevDt.getDate(), m: prevDt.getMonth() + 1, y: prevDt.getFullYear() };
     }
 
-    if (lD.value || lM.value || lY.value) {
+    const hasLunarVal = !!(lD.value.trim() || lM.value.trim() || lY.value.trim());
+    const hasSolarVal = !!(sD.value.trim() || sM.value.trim() || sY.value.trim());
+    if (hasLunarVal) {
       sD.value = S.d;
       sM.value = S.m;
       sY.value = S.y;
-    } else {
-      sD.placeholder = S.d;
-      sM.placeholder = S.m;
-      sY.placeholder = S.y;
+      sD.classList.remove('tv-dflt', 'vqv-sample-hint');
+      sM.classList.remove('tv-dflt', 'vqv-sample-hint');
+      sY.classList.remove('tv-dflt', 'vqv-sample-hint');
+    } else if (!hasSolarVal) {
+      // Trạng thái mẫu (chưa nhập ngày): chỉ cập nhật placeholder / data-vqv-sample
+      setSampleHint(sD, S.d);
+      setSampleHint(sM, S.m);
+      setSampleHint(sY, S.y);
     }
 
     const curH = +(sTime.value.split(':')[0] || 0);
@@ -1500,7 +1566,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       const hh = String(lHour).padStart(2, '0');
       const mm = lHour === 0 || lHour === 23 ? '30' : '00';
       sTime.value = `${hh}:${mm}`;
-            setTimeUI();
+      setTimeUI();
+      if ((hasLunarVal || fromLunarTimeOnly || userTouchedForm) && tH && tM) {
+        tH.classList.remove('tv-dflt', 'vqv-sample-dflt');
+        tM.classList.remove('tv-dflt', 'vqv-sample-dflt');
+      }
     }
   }
 
@@ -1543,14 +1613,14 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     else syncSolarToLunar();
     const tParts = (sTime.value || '23:35').split(':');
     // Chuẩn hóa tên placeholder sang 'Bạn' trước khi lập lá số
-    const rawNameVal = document.getElementById('tv-name').value.trim() || document.getElementById('tv-name').placeholder || 'Bạn';
+    const rawNameVal = readSampleInput(document.getElementById('tv-name'), 'Bạn');
     const nameVal = (!rawNameVal || /^(đương số|nguyễn văn a|bạn|nhật vượng)$/i.test(rawNameVal)) ? 'Bạn' : rawNameVal;
-    const sDVal = +(sD.value || sD.placeholder || 5);
-    const sMVal = +(sM.value || sM.placeholder || 8);
-    const sYVal = +(sY.value || sY.placeholder || 1968);
-    const lDVal = +(lD.value || lD.placeholder || 13);
-    const lMVal = +(lM.value || lM.placeholder || 7);
-    const lYVal = +(lY.value || lY.placeholder || 1968);
+    const sDVal = +readSampleInput(sD, 5);
+    const sMVal = +readSampleInput(sM, 8);
+    const sYVal = +readSampleInput(sY, 1968);
+    const lDVal = +readSampleInput(lD, 13);
+    const lMVal = +readSampleInput(lM, 7);
+    const lYVal = +readSampleInput(lY, 1968);
 
     const opts = {
       name: nameVal,
@@ -1566,7 +1636,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       gio: +tParts[0] || 0,
       timeStr: sTime.value || '23:35',
       gender: +document.getElementById('tv-gender').value,
-      viewYear: +(document.getElementById('tv-view-year').value || document.getElementById('tv-view-year').placeholder || 2026),
+      viewYear: +readSampleInput(document.getElementById('tv-view-year'), 2026),
       bang: bangThSelect ? bangThSelect.value : 'luong',
       kvlMode: kvlTvvnCheckbox ? kvlTvvnCheckbox.checked : false
     };
@@ -1876,6 +1946,9 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   const allInputs = [nameInp, sD, sM, sY, lD, lM, lY, document.getElementById('tv-view-year')];
   allInputs.forEach(el => {
     if (!el) return;
+    if (!el.getAttribute('data-vqv-sample') && el.placeholder) {
+      el.setAttribute('data-vqv-sample', el.placeholder);
+    }
     el.addEventListener('focus', function() {
       if (this.value) {
         try { this.select(); } catch(e) {}
@@ -1894,13 +1967,13 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
   }
   function onTimePick() {
     sTime.value = String(tH.value).padStart(2, '0') + ':' + String(tM.value).padStart(2, '0');
-    tH.classList.remove('tv-dflt');
-    tM.classList.remove('tv-dflt');
+    tH.classList.remove('tv-dflt', 'vqv-sample-dflt');
+    tM.classList.remove('tv-dflt', 'vqv-sample-dflt');
     sTime.dispatchEvent(new Event('change'));
   }
   tH.addEventListener('change', onTimePick);
   tM.addEventListener('change', onTimePick);
-  if (lTime) lTime.addEventListener('change', function() { this.classList.remove('tv-dflt'); });
+  if (lTime) lTime.addEventListener('change', function() { this.classList.remove('tv-dflt', 'vqv-sample-dflt'); });
   setTimeUI();
 
   syncSolarToLunar();
@@ -5478,7 +5551,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 <div id="footer" class="tv-foot4"><style>.tv-foot4 .tv-flist ul{list-style:none;margin:0;padding:0;column-count:2;column-gap:20px}.tv-foot4 .tv-flist li{break-inside:avoid;margin:0 0 8px;padding:0;list-style:none}.tv-foot4 .tv-flist a{font-weight:700;color:#1b2350;text-decoration:none;font-size:15px}.tv-foot4 .tv-flist a:hover{text-decoration:underline;text-decoration-color:#c99a2e}.tv-foot4 .footer{margin-bottom:18px}.tv-foot4 .tv-fb p{margin:8px 0 0}@media(max-width:420px){.tv-foot4 .tv-flist ul{column-count:1}}</style><div class="ct-wrapper"><div class="footer col-md-4 col-sm-6 col-xs-12"><h2>CHUYÊN MỤC</h2><div class="tv-flist"><ul><li><a href="/">Trang Chủ</a></li><li><a href="/gioi-thieu">Giới Thiệu</a></li><li><a href="/xem-que">Xem Quẻ Dịch</a></li><li><a href="/xem-ngay-tot">Xem Ngày Tốt</a></li><li><a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a></li><li><a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a></li><li><a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a></li><li><a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a></li><li><a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a></li><li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li><li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li><li><a href="/xem-48-su-viec">48 Sự Việc</a></li><li><a href="/huu-duyen">Hữu Duyên Giao Lưu</a></li><li><a href="/phu-tu-vi">Phú Tử Vi</a></li><li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li><li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li><li><a href="/hoc-tu-vi">Học Tử Vi</a></li><li><a href="/tong-luan">Lưu Trữ</a></li><li><a href="/blog">Blog/Bài Viết Hay</a></li></ul></div></div><div class="footer col-md-4 col-sm-6 col-xs-12 tv-fb"><h2>THEO DÕI FANPAGE</h2><iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe><p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh</p><p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm Zalo</a></p></div><div class="footer col-md-4 col-sm-12 col-xs-12"><h2 style="margin-bottom:8px;color:#A67520;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2><h2 style="margin:0 0 14px;color:#A67520;text-transform:none">Sự Vật “Tĩnh” Là Vô Cát Vô Hung</h2><p style="margin:0;color:#262a3d;font-size:15px;line-height:1.75">Tiên đoán: là việc thông qua sự ảnh hưởng của cơ chế nào đó (như Tử Vi, Chiêm tinh học, Tứ trụ, Quẻ Dịch…) xuyên qua Thời gian và Không gian để suy đoán ra cảnh tượng của tương lai. Bất kể chọn cách dự đoán nào thì “Ý Thức”, “Tâm Cảnh (không gian tâm lý)” và “Hoàn Cảnh” của bạn mới chính là sự biến hóa của Vận Mệnh.</p></div><div class="clr"></div></div></div>
 <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 <script>document.getElementById('menu-select').onclick=function(){document.querySelector('.menu-primary-menu-container').classList.toggle('mnopen')}</script>
-<script src="/vqv_shared.js?v=20261217_gl4" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_gl4';document.head.appendChild(s);"></script>
+<script src="/vqv_shared.js?v=20261217_inp1" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_inp1';document.head.appendChild(s);"></script>
 <script>
 // Unified Cross-Page Birth Chart & Profile Sync (delegated to vqv_shared.js)
 (function() {
