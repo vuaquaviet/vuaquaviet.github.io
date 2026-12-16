@@ -286,20 +286,20 @@
     { path: '/hoc-tu-vi', label: 'Học Tử Vi Miễn Phí', matchPrefix: true },
     { path: '/tong-luan', label: 'Lưu Trữ' }
   ];
-  // Danh sách mục con bên trong dropdown Menu Đầy Đủ (18 mục: Tiên Đoán Đến Từng Giờ ngay sau 48 Sự Việc; Độ Số 12 Cung ngay sau Độ Số Tài Chính (BĐS))
+  // Danh sách mục con bên trong dropdown Menu Đầy Đủ (18 mục: Tử Vi Hiện Đại ngay sau Tử Vi Cụ Từ; Tiên Đoán Đến Từng Giờ ngay sau Blog/Bài Viết Hay; Độ Số 12 Cung ngay sau Độ Số Tài Chính (BĐS))
   const PA5_LEGACY_17_LINKS = [
     { path: '/tu-vi-phi-tinh-luong-phai', label: 'Phi Tinh Lương Phái' },
     { path: '/tu-vi-kham-thien-tu-hoa', label: 'Khâm Thiên Tứ Hóa' },
     { path: '/tu-vi-ung-dung', label: 'Tử Vi Ứng Dụng' },
-    { path: '/tu-vi-hien-dai', label: 'Tử Vi Hiện Đại' },
     { path: '/tu-vi-nam-phai', label: 'Tử Vi Nam Phái' },
     { path: '/tu-vi-mien-phi', label: 'Tử Vi Cụ Từ' },
+    { path: '/tu-vi-hien-dai', label: 'Tử Vi Hiện Đại' },
     { path: '/xem-48-su-viec', label: '48 Sự Việc' },
-    { path: '/tien-doan-chi-tiet', label: 'Tiên Đoán Đến Từng Giờ' },
     { path: '/huu-duyen', label: 'Hữu Duyên Giao Lưu' },
     { path: '/phu-tu-vi', label: 'Phú Tử Vi' },
     { path: '/lap-la-so-tu-vi', label: 'Lập Lá Số Tử Vi' },
     { path: '/blog', label: 'Blog/Bài Viết Hay', matchPrefix: true },
+    { path: '/tien-doan-chi-tiet', label: 'Tiên Đoán Đến Từng Giờ' },
     { path: '/bi-kip-tu-vi', label: 'Nội Công Nam Bắc Phái' },
     { path: '/kien-thuc-mat-truyen', label: 'Nội Công Tử Vi' },
     { path: '/noi-truyen', label: 'Nội Truyền' },
