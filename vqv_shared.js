@@ -320,6 +320,121 @@
   let pa5LockedPathsSet = new Set(PA5_DEFAULT_PASS_LOCKED_PATHS);
   let pa5PartialPathsSet = new Set();
 
+  // Link Nhóm Hữu Duyên mặc định & cơ chế đồng bộ 3 vị trí trên DOM (ưu tiên server /api/public/menu-acl)
+  const DEFAULT_GROUP_LINK_URL = 'https://zalo.me/g/cmjdtd074';
+  const GROUP_LINK_STORAGE_KEY = 'vqv_group_link_url';
+
+  function sanitizeGroupLinkUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.length > 500) return '';
+    if (/[\s<>"'`]/.test(trimmed)) return '';
+    if (!/^https?:\/\/.+/i.test(trimmed)) return '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      return trimmed;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function readCachedGroupLinkUrl() {
+    try {
+      if (typeof localStorage === 'undefined') return '';
+      return sanitizeGroupLinkUrl(localStorage.getItem(GROUP_LINK_STORAGE_KEY) || '');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  let activeGroupLinkUrl = readCachedGroupLinkUrl() || DEFAULT_GROUP_LINK_URL;
+
+  function getGroupLink() {
+    return activeGroupLinkUrl || DEFAULT_GROUP_LINK_URL;
+  }
+
+  // Đồng bộ đồng thời cả 3 vị trí Link Nhóm Hữu Duyên trên DOM (mục 4 /gioi-thieu, nút CTA /gioi-thieu, và #footer)
+  function applyGroupLink(url, opts) {
+    const options = opts && typeof opts === 'object' ? opts : {};
+    let nextUrl = '';
+    if (typeof url === 'string' && url.trim()) {
+      const sanitized = sanitizeGroupLinkUrl(url);
+      if (sanitized) {
+        nextUrl = sanitized;
+      } else {
+        // Chống XSS: từ chối URL không hợp lệ, giữ nguyên URL an toàn hiện có
+        nextUrl = activeGroupLinkUrl || DEFAULT_GROUP_LINK_URL;
+      }
+    } else if (options.useDefault) {
+      nextUrl = DEFAULT_GROUP_LINK_URL;
+    } else {
+      nextUrl = activeGroupLinkUrl || DEFAULT_GROUP_LINK_URL;
+    }
+
+    activeGroupLinkUrl = nextUrl;
+
+    if (options.persistCache !== false && typeof url === 'string' && sanitizeGroupLinkUrl(url)) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(GROUP_LINK_STORAGE_KEY, activeGroupLinkUrl);
+        }
+      } catch (e) {}
+    }
+
+    if (typeof document === 'undefined') return activeGroupLinkUrl;
+
+    // Vị trí 1, 2 & các thẻ đã đánh dấu: mọi <a data-vqv-group-link>
+    document.querySelectorAll('a[data-vqv-group-link]').forEach((a) => {
+      if (!a) return;
+      a.setAttribute('href', activeGroupLinkUrl);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener noreferrer');
+    });
+
+    // Vị trí 3a: trong #footer .tv-flist (link huu-duyen hoặc data-vqv-group-link)
+    document
+      .querySelectorAll('#footer .tv-flist a[href*="huu-duyen"], #footer .tv-flist a[data-vqv-group-link]')
+      .forEach((a) => {
+        if (!a) return;
+        a.setAttribute('href', activeGroupLinkUrl);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+        a.setAttribute('data-vqv-group-link', '1');
+        a.textContent = 'Hữu Duyên Tham Gia Nhóm';
+      });
+
+    // Vị trí 3b: trong #footer .tv-fb thẻ <p> chứa "Liên Hệ:"
+    document.querySelectorAll('#footer .tv-fb p').forEach((p) => {
+      if (!p) return;
+      const txt = p.textContent || '';
+      if (txt.indexOf('Liên Hệ:') === -1 && txt.indexOf('Liên hệ:') === -1) return;
+      let linkEl = p.querySelector('a[data-vqv-group-link], a[href*="huu-duyen"]');
+      if (!linkEl) {
+        const iconEl = p.querySelector('i');
+        const iconClone = iconEl ? iconEl.cloneNode(true) : null;
+        p.textContent = '';
+        if (iconClone) {
+          p.appendChild(iconClone);
+          p.appendChild(document.createTextNode(' '));
+        }
+        const b = document.createElement('b');
+        b.textContent = 'Liên Hệ:';
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(' '));
+        linkEl = document.createElement('a');
+        p.appendChild(linkEl);
+      }
+      linkEl.setAttribute('href', activeGroupLinkUrl);
+      linkEl.setAttribute('target', '_blank');
+      linkEl.setAttribute('rel', 'noopener noreferrer');
+      linkEl.setAttribute('data-vqv-group-link', '1');
+      linkEl.textContent = 'Hữu Duyên Tham Gia Nhóm';
+    });
+
+    return activeGroupLinkUrl;
+  }
+
   // Normalize URL pathname so both clean URLs (/gioi-thieu) and static .html (/gioi-thieu.html) match cleanly
   function normalizeNavPath(rawPath) {
     let p = (rawPath || '/').toLowerCase().split('?')[0].split('#')[0];
@@ -369,6 +484,11 @@
           pa5LockedPathsSet = new Set(nextFull);
           pa5PartialPathsSet = new Set(nextPartial);
           markPassLockedMenuLinks();
+        }
+        // Luôn ưu tiên groupLinkUrl từ server (nguồn chuẩn) khi /api/public/menu-acl phản hồi
+        if (Object.prototype.hasOwnProperty.call(data, 'groupLinkUrl')) {
+          const serverGroupUrl = sanitizeGroupLinkUrl(data.groupLinkUrl) || DEFAULT_GROUP_LINK_URL;
+          applyGroupLink(serverGroupUrl, { persistCache: true });
         }
       })
       .catch(() => {});
@@ -778,6 +898,7 @@
     syncFixedNavSpacer();
     upgradeSubpageChartUI();
     ensureFooterDoSoLink();
+    applyGroupLink(activeGroupLinkUrl, { persistCache: false });
   }
 
   // R6: Đồng bộ link "Độ Số Của Lá Số", "Độ Số Tài Chính (BĐS)" & "Độ Số 12 Cung" ở cuối danh sách footer (.tv-flist ul) toàn trang
@@ -4994,6 +5115,7 @@
       window.requestAnimationFrame(syncFixedNavSpacer);
     }
     ensureFooterDoSoLink();
+    applyGroupLink(activeGroupLinkUrl, { persistCache: false });
     // Pre-create toast so copy button click never causes childList DOM mutations
     getOrCreateToast();
 
@@ -5548,7 +5670,10 @@
     renderPreviewLockBanner: renderPreviewLockBanner,
     bindPreviewLockBanner: bindPreviewLockBanner,
     enforceClientPreviewTruncation: enforceClientPreviewTruncation,
-    getEffectivePreviewPct: getEffectivePreviewPct
+    getEffectivePreviewPct: getEffectivePreviewPct,
+    DEFAULT_GROUP_LINK_URL: DEFAULT_GROUP_LINK_URL,
+    applyGroupLink: applyGroupLink,
+    getGroupLink: getGroupLink
   };
   _global.VQV_SHARED = Object.assign(_global.VQV_SHARED || {}, {
     createPreviewLockBannerEl: createPreviewLockBannerEl,

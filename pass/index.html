@@ -182,7 +182,8 @@
       padding: 0 22px;
       border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      background-color: #064E3B !important;
+      background-image: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
       color: #FEF3C7 !important;
       font-size: 15px;
       font-weight: 800;
@@ -456,6 +457,39 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
+    }
+
+    /* Khối cấu hình Link Nhóm Hữu Duyên */
+    .pass-group-link-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pass-group-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .pass-group-link-input {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .pass-group-link-hint {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .pass-group-link-hint code {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 2px 6px;
+      color: #064E3B;
+      font-weight: 700;
+      word-break: break-all;
     }
 
     /* Khối 2: Thanh thao tác nhanh & Bảng phân quyền 26 mục Menu */
@@ -873,7 +907,8 @@
       padding: 8px 18px;
       border: 1.5px solid #C9922E;
       border-radius: 9px;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
+      background-color: #064E3B !important;
+      background-image: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
       color: #FEF3C7 !important;
       font-size: 14px;
       font-weight: 700;
@@ -1146,6 +1181,14 @@
       background: #047857 !important;
       color: #FFFFFF !important;
     }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-group-link-hint {
+      color: #CBD5E1 !important;
+    }
+    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #pass-app .pass-group-link-hint code {
+      background: #020617 !important;
+      border-color: #475569 !important;
+      color: #FDE68A !important;
+    }
 
     /* =====================================================================
        RESPONSIVE TABLET (<= 960px / 768px) & MOBILE (<= 640px / 375px)
@@ -1249,7 +1292,7 @@
         width: 100%;
         flex-direction: column;
       }
-      .pass-save-btn, .pass-reset-btn {
+      .pass-save-btn, .pass-reset-btn, #pass-group-link-default-btn {
         width: 100%;
         text-align: center;
       }
@@ -1376,6 +1419,27 @@
             <button type="button" id="pass-save-top-btn" class="pass-save-btn pass-save-top-btn">💾 Lưu &amp; Áp Dụng Ngay</button>
           </div>
           <div id="pass-tiers-grid" class="pass-tiers-grid"></div>
+        </section>
+
+        <!-- Khối cấu hình Link Nhóm Hữu Duyên (đồng bộ 3 vị trí trên web) -->
+        <section class="pass-section-card" id="pass-group-link-section" aria-labelledby="pass-group-link-title">
+          <div class="pass-section-head">
+            <div>
+              <h2 id="pass-group-link-title">🔗 Link Nhóm Hữu Duyên (đồng bộ 3 vị trí trên web)</h2>
+              <p class="pass-section-sub">Cập nhật một lần để đồng bộ tức thì cả 3 vị trí: cuối mục 4 trang <b>Giới Thiệu</b>, nút CTA <b>Kết Nối Hữu Duyên</b>, và phần chân trang <b>#footer</b> (Chuyên Mục + Liên Hệ) trên toàn bộ website.</p>
+            </div>
+            <button type="button" id="pass-save-group-link-btn" class="pass-save-btn pass-save-top-btn" data-pass-save-trigger="1">💾 Lưu Link &amp; Cấu Hình</button>
+          </div>
+          <div class="pass-group-link-box">
+            <div class="pass-field">
+              <label for="pass-group-link-input">Đường dẫn nhóm Zalo / cộng đồng (bắt đầu bằng http:// hoặc https://)</label>
+              <div class="pass-group-link-row">
+                <input type="url" id="pass-group-link-input" class="pass-input pass-group-link-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="500" value="https://zalo.me/g/cmjdtd074" placeholder="https://zalo.me/g/cmjdtd074">
+                <button type="button" id="pass-group-link-default-btn" class="pass-quick-btn">↺ Khôi phục link mặc định</button>
+              </div>
+              <p class="pass-group-link-hint">Mặc định gốc: <code>https://zalo.me/g/cmjdtd074</code></p>
+            </div>
+          </div>
         </section>
 
         <!-- Khối 2: Bảng tích chọn phân quyền 26 mục trên Menu -->
@@ -1506,7 +1570,7 @@
             <li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li>
             <li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
             <li><a href="/xem-48-su-viec">48 Sự Việc</a></li>
-            <li><a href="/huu-duyen">Hữu Duyên</a></li>
+            <li><a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm</a></li>
             <li><a href="/phu-tu-vi">Phú Tử Vi</a></li>
             <li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li>
             <li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li>
@@ -1523,7 +1587,7 @@
         <h2>THEO DÕI FANPAGE</h2>
         <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe>
         <p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh</p>
-        <p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> Hữu Duyên</p>
+        <p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm</a></p>
       </div>
       <div class="footer col-md-4 col-sm-12 col-xs-12">
         <h2 style="margin-bottom:8px;color:#14802a;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2>
@@ -1535,9 +1599,9 @@
   </div>
   <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
 
-  <script src="/vqv_shared.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/vqv_shared.js?v=20261217_pct2';document.head.appendChild(s);"></script>
+  <script src="/vqv_shared.js?v=20261217_gl1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/vqv_shared.js?v=20261217_gl1';document.head.appendChild(s);"></script>
   <script src="/js/vqv_shield.js?v=20261214_pass1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_shield.js?v=20261214_pass1';document.body.appendChild(s);"></script>
   <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_pass_admin.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_pass_admin.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+  <script src="/js/vqv_pass_admin.js?v=20261217_gl1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_pass_admin.js?v=20261217_gl1';document.body.appendChild(s);"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
   'use strict';
 
   const TIER_IDS = ['t1', 't2', 't3'];
+  const DEFAULT_GROUP_LINK_URL = 'https://zalo.me/g/cmjdtd074';
   const TIER_DEFAULT_LABELS = {
     t1: 'Gói 1',
     t2: 'Gói 2',
@@ -56,6 +57,7 @@
     menuItems: [],
     dictTabItems: DEFAULT_DICT_TAB_ITEMS.slice(),
     acl: {},
+    groupLinkUrl: DEFAULT_GROUP_LINK_URL,
     updatedAt: null,
   };
 
@@ -192,14 +194,17 @@
       menuItems: [],
       dictTabItems: DEFAULT_DICT_TAB_ITEMS.slice(),
       acl: {},
+      groupLinkUrl: DEFAULT_GROUP_LINK_URL,
       updatedAt: null,
     };
     const tiersGrid = byId('pass-tiers-grid');
     const mainBody = byId('pass-acl-main-list');
     const fullBody = byId('pass-acl-full-list');
+    const groupLinkInp = byId('pass-group-link-input');
     if (tiersGrid) tiersGrid.innerHTML = '';
     if (mainBody) mainBody.innerHTML = '';
     if (fullBody) fullBody.innerHTML = '';
+    if (groupLinkInp) groupLinkInp.value = DEFAULT_GROUP_LINK_URL;
     showFeedback('', '');
     setDirty(false);
     closeResetModal();
@@ -735,12 +740,34 @@
     updateSectionCounters();
   }
 
+  function normalizeGroupLinkUrlInput(raw) {
+    const trimmed = String(raw == null ? '' : raw).trim();
+    if (!trimmed || trimmed.length > 500) return '';
+    if (/[\s<>"'`]/.test(trimmed)) return '';
+    if (!/^https?:\/\/.+/i.test(trimmed)) return '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      return trimmed;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderGroupLinkField() {
+    const inp = byId('pass-group-link-input');
+    if (inp) {
+      inp.value = adminState.groupLinkUrl || DEFAULT_GROUP_LINK_URL;
+    }
+  }
+
   function renderFullDashboard() {
     const updatedEl = byId('pass-updated-at');
     if (updatedEl) {
       updatedEl.textContent = formatTimestampVi(adminState.updatedAt);
     }
     renderTierCards();
+    renderGroupLinkField();
     renderAclTables();
   }
 
@@ -753,9 +780,13 @@
     }
     adminState.tiers = normalizeTiersFromServer(data.tiers);
     adminState.acl = normalizeAclFromServer(adminState.menuItems, data.acl);
+    adminState.groupLinkUrl = normalizeGroupLinkUrlInput(data && data.groupLinkUrl) || DEFAULT_GROUP_LINK_URL;
     adminState.updatedAt = typeof data.updatedAt === 'number' ? data.updatedAt : null;
     renderFullDashboard();
     setDirty(false);
+    if (global.VQV && typeof global.VQV.applyGroupLink === 'function') {
+      global.VQV.applyGroupLink(adminState.groupLinkUrl);
+    }
   }
 
   async function loadAdminConfig() {
@@ -902,10 +933,22 @@
       aclOut[id] = outRow;
     }
 
+    const groupLinkInp = byId('pass-group-link-input');
+    const rawGroupLink = groupLinkInp ? String(groupLinkInp.value || '').trim() : DEFAULT_GROUP_LINK_URL;
+    const validGroupLink = normalizeGroupLinkUrlInput(rawGroupLink);
+    if (!validGroupLink) {
+      if (groupLinkInp) groupLinkInp.focus();
+      return {
+        error:
+          'Link Nhóm Hữu Duyên phải là URL hợp lệ bắt đầu bằng http:// hoặc https:// (không chứa khoảng trắng, tối đa 500 ký tự).',
+      };
+    }
+
     return {
       payload: {
         tiers: tiersOut,
         acl: aclOut,
+        groupLinkUrl: validGroupLink,
       },
     };
   }
@@ -921,8 +964,10 @@
     isSavingConfig = true;
     const saveBtn = byId('pass-save-btn');
     const saveTopBtn = byId('pass-save-top-btn');
+    const extraSaveBtns = document.querySelectorAll('[data-pass-save-trigger]');
     if (saveBtn) saveBtn.disabled = true;
     if (saveTopBtn) saveTopBtn.disabled = true;
+    extraSaveBtns.forEach(function (btn) { btn.disabled = true; });
     showFeedback('', '');
 
     try {
@@ -950,9 +995,12 @@
         return;
       }
 
+      if (!data.groupLinkUrl && check && check.payload && check.payload.groupLinkUrl) {
+        data.groupLinkUrl = check.payload.groupLinkUrl;
+      }
       applyConfigPayload(data);
       const stamp = formatTimestampVi(data.updatedAt || Date.now());
-      showFeedback('ok', '✅ Đã lưu & áp dụng phân quyền thành công trên toàn website! (' + stamp + ')');
+      showFeedback('ok', '✅ Đã lưu & áp dụng phân quyền và Link Nhóm Hữu Duyên thành công trên toàn website! (' + stamp + ')');
       if (typeof global.showToast === 'function') {
         global.showToast('Đã lưu & áp dụng cấu hình lên web!');
       }
@@ -962,6 +1010,7 @@
       isSavingConfig = false;
       if (saveBtn) saveBtn.disabled = false;
       if (saveTopBtn) saveTopBtn.disabled = false;
+      extraSaveBtns.forEach(function (btn) { btn.disabled = false; });
     }
   }
 
@@ -1013,6 +1062,9 @@
         return;
       }
 
+      if (!data.groupLinkUrl) {
+        data.groupLinkUrl = DEFAULT_GROUP_LINK_URL;
+      }
       applyConfigPayload(data);
       showFeedback(
         'ok',
@@ -1131,7 +1183,23 @@
         return;
       }
 
-      if (target.closest('#pass-save-btn') || target.closest('#pass-save-top-btn')) {
+      if (target.closest('#pass-group-link-default-btn')) {
+        const inp = byId('pass-group-link-input');
+        adminState.groupLinkUrl = DEFAULT_GROUP_LINK_URL;
+        if (inp) {
+          inp.value = DEFAULT_GROUP_LINK_URL;
+          inp.focus();
+        }
+        setDirty(true, '⚡ Đã điền link mặc định — Bấm "Lưu & Áp Dụng" để cập nhật');
+        showFeedback('warn', 'Đã điền Link Nhóm Hữu Duyên mặc định (' + DEFAULT_GROUP_LINK_URL + '). Hãy bấm "💾 Lưu & Áp Dụng Ngay Lên Web" để lưu.');
+        return;
+      }
+
+      if (
+        target.closest('#pass-save-btn') ||
+        target.closest('#pass-save-top-btn') ||
+        target.closest('[data-pass-save-trigger]')
+      ) {
         handleSaveConfig();
         return;
       }
@@ -1164,6 +1232,12 @@
     ws.addEventListener('input', function (e) {
       const t = e.target;
       if (!t) return;
+      if (t.id === 'pass-group-link-input') {
+        adminState.groupLinkUrl = String(t.value || '');
+        setDirty(true, '⚡ Đã thay đổi Link Nhóm Hữu Duyên — Bấm "Lưu & Áp Dụng" để lưu');
+        return;
+      }
+
       if (
         t.hasAttribute('data-tier-pw') ||
         t.hasAttribute('data-tier-min') ||

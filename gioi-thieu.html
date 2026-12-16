@@ -369,6 +369,38 @@
     :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #footer p {
       color: #cbd5e1 !important;
     }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) #footer .tv-fb a {
+      color: #93c5fd !important;
+    }
+    .vqv-group-join-line {
+      background: #FFFDF8;
+      border: 1px solid #E5B84D;
+      border-left: 4px solid #C9922E;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0 22px;
+      color: #111111;
+    }
+    .vqv-group-join-line a {
+      color: #064E3B;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .vqv-group-join-line a:hover {
+      color: #A67520;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-group-join-line {
+      background: #161d2b !important;
+      border-color: #334155 !important;
+      border-left-color: #C9922E !important;
+      color: #e2e8f0 !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-group-join-line a {
+      color: #93c5fd !important;
+    }
+    :is(html.dark, body.dark, [data-theme="dark"], .dark-mode) .vqv-group-join-line a:hover {
+      color: #FDE68A !important;
+    }
     @media (max-width: 768px) {
       .vqv-author-flex { flex-direction: column; text-align: center; }
       .vqv-author-tags { justify-content: center; }
@@ -492,7 +524,7 @@
 
         <!-- ĐOẠN SAPO NỔI BẬT ĐẦU TRANG -->
         <div class="tv-sapo" id="tv-sapo">
-          <strong>Chào mừng bạn hữu duyên đã ghé thăm website!</strong> Nền tảng <em>vuaquaviet.com</em> ra đời không phải là web thương mại, mà là kết tinh từ hơn 15 năm miệt mài nghiên cứu, nghiệm lý và viết code của tác giả <strong>Minh Thái Dương</strong>. Với tâm nguyện mang Tử Vi Đẩu Số trở về đúng bản chất khoa học nhân văn, website cung cấp công cụ <strong>lập lá số tử vi online</strong> chuẩn xác 6 trường phái. Giờ đây, bạn có thể tự do <strong>xem tử vi miễn phí</strong>, chủ động <strong>lập lá số tử vi miễn phí</strong> và chiêm nghiệm con đường <strong>xem tử vi trọn đời</strong> trong sự an vui và sáng suốt.
+          <strong>Chào mừng bạn hữu duyên đã ghé thăm website!</strong> Nền tảng <strong>"Tử Vi Đời Sống"</strong> ra đời là kết tinh từ hơn 15 năm miệt mài nghiên cứu, nghiệm lý và viết code của tác giả <strong>Minh Thái Dương</strong>. Với tâm nguyện mang Tử Vi Đẩu Số trở về đúng bản chất khoa học nhân văn, website cung cấp công cụ <strong>lập lá số tử vi online</strong> chuẩn xác 6 trường phái. Giờ đây, bạn có thể tự do <strong>xem tử vi miễn phí</strong>, chủ động <strong>lập lá số tử vi miễn phí</strong> và chiêm nghiệm con đường <strong>xem tử vi trọn đời</strong> trong sự an vui và sáng suốt.
         </div>
 
         <!-- PROFILE CARD MINH THÁI DƯƠNG -->
@@ -511,7 +543,6 @@
                  <span class="vqv-tag"><i class="fas fa-hourglass-half"></i> 15+ Năm Nghiên Cứu</span>
                 <span class="vqv-tag"><i class="fas fa-code"></i> Thuật Toán An Sao & Phi Cung</span>
                 <span class="vqv-tag"><i class="fas fa-map-marker-alt"></i> Sống ở TP. Hồ Chí Minh</span>
-                <span class="vqv-tag vqv-tag-highlight"><i class="fas fa-check-circle"></i> 100% Phi Lợi Nhuận</span>
               </div>
             </div>
           </div>
@@ -524,11 +555,11 @@
             Hành trình học đạo không hề bằng phẳng. Khi mới bắt đầu, Minh Thái Dương từng rơi vào bế tắc tột cùng vì sách vở cổ kim tràn ngập dị bản tam sao thất bản, câu từ ước lệ và đầy rẫy mâu thuẫn giữa các trường phái: cùng một lá số, phái này đoán phú quý, phái khác lại bảo bần hàn. Có những đêm dài trước hàng chục tinh bàn, đầu óc hỗn độn bế tắc, hoang mang đến mức muốn gập sách từ bỏ tất cả.
           </p>
           <p>
-            Nhưng chính ngọn lửa đam mê của " Hội Tử Vi Ẩn Danh" và lòng biết ơn sâu sắc đã giữ chân người lữ khách:
+            Nhưng chính ngọn lửa đam mê của <strong>Hội Tử Vi Bình Dân</strong> (nghĩa là người nào cũng học được, hiểu được, không ma mị, không dị đoan cổ xúy, và gần gũi ứng dụng sát vào cuộc sống) và lòng biết ơn sâu sắc đã giữ chân người lữ khách:
           </p>
           <ul>
             <li>Ghi tạc công ơn <strong>Thầy Sa Trung Kim</strong> – người thầy đầu tiên đáng kính dạy cách nhìn nhận số phận bằng đôi mắt nhìn thẳng vào sự thật. Và Bí pháp thâm sâu khi <strong>xem tử vi trọn đời</strong> của Thầy là "Xem Số" là "Xem 12 cung", cung nào cũng là của mình, vì lá số này là của chính mình mà!</li>
-            <li>Tri ân chân thành đến <strong>Anh 2</strong> – người anh tri kỷ suốt hơn 15 năm qua bên bàn cà phê cùng đàm đạo với 1 phương châm đậm chất Thực chiến phong trần là: "Vui vẻ với Hỏa Linh, dạo chơi với Kình Đà và đè đầu mấy Th Không Kiếp"; cùng Bạn Toại đã gieo nhân Duyên Mình đến với Người Thầy đầu tiên! Và các Anh Em trong Hội Tử Vi Ẩn Danh.</li>
+            <li>Tri ân chân thành đến <strong>Anh 2</strong> – người anh tri kỷ suốt hơn 15 năm qua bên bàn cà phê cùng đàm đạo với 1 phương châm đậm chất Thực chiến phong trần là: "Vui vẻ với Hỏa Linh, dạo chơi với Kình Đà và đè đầu mấy Th Không Kiếp"; cùng Bạn Toại đã gieo nhân Duyên Mình đến với Người Thầy đầu tiên! Và các Anh Em trong Hội Tử Vi Bình Dân.</li>
           </ul>
           <p>
             Sự kiên định kiểm chứng trên hàng ngàn lá số thực tế và người nổi tiếng đã giúp Minh Thái Dương bóc tách các lớp vỏ mê tín, chắt lọc kinh nghiệm thực chiến quý giá của từng phái, hoàn thiện công cụ <strong>lập lá số tử vi online</strong> chính xác hôm nay.
@@ -585,7 +616,7 @@
                 <tr>
                   <td><strong>Tổng Luận 6 Phái</strong></td>
                   <td>Đối chiếu đa chiều Nam Phái, Khâm Thiên, Lương Phái, TVUD, Hiện Đại</td>
-                  <td><a href="/tong-luan" class="vqv-table-btn vqv-btn-secondary"><i class="fas fa-book-open"></i> Xem tổng luận</a></td>
+                  <td><a href="/" class="vqv-table-btn vqv-btn-secondary"><i class="fas fa-book-open"></i> Xem tổng luận</a></td>
                 </tr>
                 <tr>
                   <td><strong>Từ Điển & Phú Tử Vi</strong></td>
@@ -607,6 +638,9 @@
             <li><strong>Dẫn đường người mới học:</strong> Tiếp cận lộ trình học thuật từ A đến Z bài bản. Không còn băn khoăn học tử vi dễ hay khó, nên theo phái nào, vì hệ thống tổng hợp đầy đủ từ <a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a>, <a href="/phu-tu-vi">Phú Tử Vi</a>, chuyên đề <a href="/xem-48-su-viec">48 Sự Việc</a> đến bài tổng luận có giải thích, giúp việc <strong>xem tử vi miễn phí</strong> trở nên chuẩn xác khi <strong>lập lá số tử vi miễn phí</strong>.</li>
             <li><strong>Không gian học thuật đỉnh cao:</strong> Minh Thái Dương hiện đang sinh sống và làm việc tại <strong>Thành phố Hồ Chí Minh (TP.HCM)</strong>. Website kết nối anh em đồng đạo tại TP.HCM và cộng đồng yêu Tử Vi khắp cả nước cũng như kiều bào hải ngoại khi <strong>lập lá số tử vi online</strong>.</li>
           </ul>
+          <p class="vqv-group-join-line">
+            <i class="fas fa-users"></i> <strong>Kết nối cộng đồng học thuật:</strong> Giao lưu, trao đổi và học hỏi Tử Vi Đời Sống cùng mọi người tại <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm</a>.
+          </p>
 
           <h2>5. Các Lưu Ý Khi Xem và Đọc Web:</h2>
           <ul>
@@ -636,7 +670,7 @@
             <div class="vqv-cta-btns">
               <a href="/lap-la-so-tu-vi" class="vqv-cta-primary"><i class="fas fa-compass"></i> Lập Lá Số Ngay</a>
               <a href="/tong-luan" class="vqv-cta-secondary"><i class="fas fa-scroll"></i> Đọc Tổng Luận 6 Phái</a>
-              <a href="/huu-duyen" class="vqv-cta-secondary"><i class="fas fa-handshake"></i> Kết Nối Hữu Duyên</a>
+              <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1" class="vqv-cta-secondary"><i class="fas fa-handshake"></i> Kết Nối Hữu Duyên</a>
             </div>
           </div>
 
@@ -665,7 +699,7 @@
             <li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li>
             <li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
             <li><a href="/xem-48-su-viec">48 Sự Việc</a></li>
-            <li><a href="/huu-duyen">Hữu Duyên</a></li>
+            <li><a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm</a></li>
             <li><a href="/phu-tu-vi">Phú Tử Vi</a></li>
             <li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li>
             <li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li>
@@ -679,7 +713,7 @@
         <h2>THEO DÕI FANPAGE</h2>
         <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe>
         <p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh (TP.HCM)</p>
-        <p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> Hữu Duyên</p>
+        <p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm</a></p>
       </div>
       <div class="footer col-md-4 col-sm-12 col-xs-12">
         <h2 style="margin-bottom:8px;color:#A67520;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2>
