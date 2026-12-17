@@ -695,8 +695,68 @@
     };
 
     // -----------------------------------------------------------------------
-    // 8. WEALTH & CAREER (Tu tai vs Luan chuyen vs Hao tan kiem soat + 3 tang Khong Kiep)
+    // 8. WEALTH & CAREER (Tu tai vs Luan chuyen vs Hao tan kiem soat + 3 tang Khong Kiep + Phan Vi Ky)
     // -----------------------------------------------------------------------
+    const NHI_HOP_IDX = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+    const PVK_PALACES = new Set(['Điền Trạch', 'Tài Bạch', 'Mệnh', 'Quan Lộc']);
+    const detectSongLocNH = (cellIdx) => {
+      if (!R.cells || R.cells.length < 12) return { hasSongLoc: false, mode: 'none', nhCung: '' };
+      const i = mod12(cellIdx);
+      const cell = R.cells[i];
+      const tptc = [R.cells[i], R.cells[mod12(i + 4)], R.cells[mod12(i + 8)], R.cells[mod12(i + 6)]];
+      const nh = R.cells[NHI_HOP_IDX[i]];
+      const hasS = (cl, st) => !!(cl && getCellStarSet(cl).has(st));
+      const ltT = tptc.find(c => hasS(c, 'Lộc Tồn')) || null;
+      const hlT = tptc.find(c => hasS(c, 'Hóa Lộc')) || null;
+      const ltN = hasS(nh, 'Lộc Tồn') ? nh : null;
+      const hlN = hasS(nh, 'Hóa Lộc') ? nh : null;
+      const bothTptc = !!(ltT && hlT);
+      const viaNhiHop = !bothTptc && !!((ltT && hlN) || (hlT && ltN));
+      const ltCell = bothTptc ? ltT : (ltT || ltN || null);
+      const hlCell = bothTptc ? hlT : (hlT || hlN || null);
+      const hasRaw = bothTptc || viaNhiHop;
+      const clean = !!(
+        hasRaw && cell && !(cell.tuan && cell.triet) &&
+        (!viaNhiHop || (nh && !(nh.tuan && nh.triet))) &&
+        ltCell && !hasS(ltCell, 'Hóa Kỵ') && !(ltCell.tuan && ltCell.triet) &&
+        hlCell && !hasS(hlCell, 'Hóa Kỵ') && !(hlCell.tuan && hlCell.triet)
+      );
+      return {
+        hasSongLoc: !!(hasRaw && clean),
+        mode: bothTptc ? 'tptc' : (viaNhiHop ? 'nhi_hop' : 'none'),
+        nhCung: nh ? nh.cungKey : ''
+      };
+    };
+    const detectDiagPVK = (cell) => {
+      if (!cell || !R.cells || R.cells.length < 12 || !PVK_PALACES.has(cell.cungKey)) {
+        return { isPhanViKy: false, songLocInfo: { hasSongLoc: false, mode: 'none', nhCung: '' }, hasKhoaSelf: false };
+      }
+      const idx = mod12(cell.idx);
+      const tptc = [R.cells[idx], R.cells[mod12(idx + 4)], R.cells[mod12(idx + 8)], R.cells[mod12(idx + 6)]];
+      const nh = R.cells[NHI_HOP_IDX[idx]];
+      const hasS = (cl, st) => !!(cl && getCellStarSet(cl).has(st));
+      const hasAnyS = (cl, arr) => !!(cl && arr.some(s => getCellStarSet(cl).has(s)));
+      const hasTamKhong = tptc.some(c => !!(c && c.tuan)) &&
+        tptc.some(c => !!(c && c.triet)) &&
+        tptc.some(c => hasAnyS(c, ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'])) &&
+        !!(cell.tuan || cell.triet || hasAnyS(cell, ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)']));
+      const songLocInfo = detectSongLocNH(idx);
+      const hasKhoaSelf = hasS(cell, 'Hóa Khoa');
+      const hasKhoaTptc = tptc.some(c => hasS(c, 'Hóa Khoa')) || hasS(nh, 'Hóa Khoa');
+      const chinh = Array.isArray(cell.chinh) ? cell.chinh : [];
+      const brightAvg = chinh.length
+        ? chinh.reduce((acc, st) => acc + (BRIGHT[st] ? BRIGHT[st][idx] : 1), 0) / (4 * chinh.length)
+        : 0.30;
+      const hasMainBright = !!(chinh.length > 0 && (hasKhoaSelf || brightAvg >= 0.50));
+      const hasSupport = tptc.some(c => hasAnyS(c, ['Ân Quang', 'Thiên Quý', 'Thiên Khôi', 'Thiên Việt', 'Tả Phụ', 'Hữu Bật', 'Tử Vi', 'Thiên Phủ', 'Vũ Khúc']));
+      const notBroken = !(cell.tuan && cell.triet) && !(cell.tuHoa || []).some(t => t.type === 'Kỵ' || t.code === 'D');
+      return {
+        isPhanViKy: !!(hasTamKhong && songLocInfo.hasSongLoc && hasKhoaTptc && hasMainBright && hasSupport && notBroken),
+        songLocInfo,
+        hasKhoaSelf
+      };
+    };
+
     const getKtlsKKTier = (cell) => {
       if (!cell || !R.cells) return 0;
       const ownS = getCellStarSet(cell);
@@ -719,9 +779,14 @@
     };
 
     const taiStars = getCellStarSet(tai);
-    const taiKKTier = getKtlsKKTier(tai);
-    const dienKKTier = getKtlsKKTier(dien);
-    const quanKKTier = getKtlsKKTier(quan);
+    const taiPVK = detectDiagPVK(tai);
+    const dienPVK = detectDiagPVK(dien);
+    const quanPVK = detectDiagPVK(quan);
+    const taiSongLoc = detectSongLocNH(tai.idx);
+    const dienSongLoc = detectSongLocNH(dien.idx);
+    const taiKKTier = taiPVK.isPhanViKy ? 1 : getKtlsKKTier(tai);
+    const dienKKTier = dienPVK.isPhanViKy ? 1 : getKtlsKKTier(dien);
+    const quanKKTier = quanPVK.isPhanViKy ? 1 : getKtlsKKTier(quan);
     const wealthEvCandidates = [];
     let ownerScore = 50;
     let accumulateScore = 50;
@@ -739,17 +804,29 @@
     ['Thiên Phủ', 'Vũ Khúc', 'Thái Âm', 'Lộc Tồn', 'Hóa Lộc'].forEach(st => {
       if (taiStars.has(st) || dienStars.has(st)) { accumulateScore += 12; wealthEvCandidates.push(st); }
     });
+    if (dienPVK.isPhanViKy) {
+      accumulateScore += 18;
+      if (dienPVK.hasKhoaSelf) accumulateScore += 6;
+      wealthEvCandidates.push('Hóa Khoa', 'Lộc Tồn', 'Hóa Lộc');
+    } else if (dienSongLoc.hasSongLoc && dienSongLoc.mode === 'nhi_hop') {
+      accumulateScore += 10;
+      wealthEvCandidates.push('Lộc Tồn', 'Hóa Lộc');
+    }
+    if (taiSongLoc.hasSongLoc && taiSongLoc.mode === 'nhi_hop') {
+      accumulateScore += 8;
+      wealthEvCandidates.push('Lộc Tồn', 'Hóa Lộc');
+    }
     ['Đại Hao', 'Tiểu Hao', 'Địa Không', 'Địa Kiếp', 'Phá Quân', 'Thiên Mã', 'Hóa Kỵ'].forEach(st => {
       if (taiStars.has(st)) {
         if (st === 'Địa Không' || st === 'Địa Kiếp') {
           accumulateScore -= (taiKKTier === 1 ? 3 : (taiKKTier === 3 ? 18 : 12));
-        } else {
+        } else if (!taiPVK.isPhanViKy) {
           accumulateScore -= 12;
         }
         wealthEvCandidates.push(st);
       }
     });
-    if (tai.triet || tai.tuan) { accumulateScore -= 8; wealthEvCandidates.push(tai.triet ? 'Triệt' : 'Tuần'); }
+    if ((tai.triet || tai.tuan) && !taiPVK.isPhanViKy) { accumulateScore -= 8; wealthEvCandidates.push(tai.triet ? 'Triệt' : 'Tuần'); }
 
     ownerScore = clamp(ownerScore, 15, 88);
     accumulateScore = clamp(accumulateScore, 10, 92);
@@ -757,11 +834,29 @@
     const wealthEvidence = collectActualEvidence(R, [tai, quan, dien], wealthEvCandidates.concat(effTai.stars), 5);
     let kkWealthNote = '';
     if (taiStars.has('Địa Không') || taiStars.has('Địa Kiếp')) {
-      if (taiKKTier === 1) kkWealthNote = ' Tài có Không Kiếp Tầng 1 (chưa hẳn xấu): ban đầu vất vả đổ mồ hôi mới bền, biết "Dụng" dễ vay ngân hàng / vay đầu tư.';
+      if (taiPVK.isPhanViKy) kkWealthNote = ' Tài Bạch đạt Phản Vi Kỳ Cách (Tam Không + Song Lộc + Hóa Khoa chế sát): đòn bẩy vốn vay được tiết chế chặt, kết quả có lợi.';
+      else if (taiKKTier === 1) kkWealthNote = ' Tài có Không Kiếp Tầng 1 (chưa hẳn xấu): ban đầu vất vả đổ mồ hôi mới bền, biết "Dụng" dễ vay ngân hàng / vay đầu tư.';
       else if (taiKKTier === 2) kkWealthNote = ' Tài có Không Kiếp + Lục sát + Hao Bại (Tầng 2): mới xấu, dễ hao tán nếu thiếu kiểm soát.';
       else kkWealthNote = ' Tài có Không Kiếp + Sát Hao + Kỵ/Hình (Tầng 3): xấu nhất, tuyệt đối tránh làm liều hay vi phạm pháp luật.';
     }
-    if (dienStars.has('Địa Không') || dienStars.has('Địa Kiếp')) {
+    if (dienPVK.isPhanViKy) {
+      const dienPvkTptc = getScopeStarSet(R, dien.idx);
+      const dienPvkHasDebt = (dienPvkTptc.has('Địa Không') || dienPvkTptc.has('Địa Kiếp')) &&
+        ['Hỏa Tinh', 'Linh Tinh', 'Kình Dương', 'Đà La', 'Thiên Hư', 'Tuế Phá', 'Thiên Hình', 'Đại Hao', 'Tiểu Hao'].some(s => dienPvkTptc.has(s));
+      const dienPvkHasLiving = Boolean(
+        dienStars.has('Phá Quân') &&
+        (dienPvkTptc.has('Địa Không') || dienPvkTptc.has('Địa Kiếp')) &&
+        [0, 4, 6, 8].some(off => Boolean(R.cells[mod12(dien.idx + off)] && R.cells[mod12(dien.idx + off)].triet)) &&
+        ['Hỏa Tinh', 'Linh Tinh', 'Thiên Hư', 'Tuế Phá', 'Thiên Hình'].some(s => dienPvkTptc.has(s))
+      );
+      kkWealthNote += ' Điền Trạch đạt Phản Vi Kỳ Cách (Tam Không đắc Song Lộc' +
+        (dienSongLoc.mode === 'nhi_hop' ? ' Minh Lộc Ám Lộc qua Nhị hợp ' + dienSongLoc.nhCung : '') +
+        ' + Hóa Khoa chế sát): giàu nhờ nhà đất nhưng không nhàn hạ — ' +
+        (dienPvkHasDebt ? 'vẫn vất vả xoay vốn vay ngân hàng và chịu áp lực trả nợ' : 'khéo xoay vốn vay ngân hàng và mua bán sửa chữa nhiều lần') +
+        (dien.triet ? '; Triệt làm "van giảm nhiệt" kìm hung sát nhưng dễ khiến giai đoạn đầu chuyển trọ, đổi chỗ ở nhiều lần mới ổn định' : '') +
+        (dienPvkHasLiving ? '; nơi ở dù khang trang vẫn dễ vướng tỳ vết sinh hoạt nhỏ như hàng xóm khó ưa/ồn ào hoặc nhà cửa hay bừa bộn dù chăm dọn' : '') +
+        '; nhờ Hóa Khoa kiểm soát rủi ro nên kết quả tích lũy có lợi.';
+    } else if (dienStars.has('Địa Không') || dienStars.has('Địa Kiếp')) {
       if (dienKKTier === 1) kkWealthNote += ' Điền có Không Kiếp Tầng 1: biết "Dụng" dễ vay tiền mua nhà, mua đất.';
     }
     const wealthSummary = (moneyStyle === 'tu_tai'

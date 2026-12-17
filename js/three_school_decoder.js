@@ -1258,7 +1258,7 @@
       'Thiên Đồng', 'Cự Môn', 'Tham Lang', 'Hữu Bật',
       'Văn Xương', 'Văn Khúc', 'Tả Phụ', 'Thiên Khôi'
     ],
-    // NAM PHÁI CHUNG Good (0..25 <= 31, 5 bits) — deduplicated Nam Phái + Ứng Dụng + Hiện Đại/Bửu Đình
+    // NAM PHÁI CHUNG Good (0..27 <= 31, 5 bits) — deduplicated Nam Phái + Ứng Dụng + Hiện Đại/Bửu Đình
     NPC_GOOD: [
       { cat: 'binhHoa', stars: 'Bình hòa cung hạn', delta: 0 },
       { cat: 'songLoc', stars: 'Hóa Lộc và Lộc Tồn (Song Lộc)', delta: 12 },
@@ -1288,7 +1288,10 @@
       { cat: 'khoaRescue', stars: 'Tuần sạch sát kìm giữ tại cung Tật Ách', delta: 8 },
       { cat: 'khoaRescue', stars: 'Tuần Triệt chế sát giữ nền ổn định', delta: 6 },
       // 3-tier Khong Kiep: Dụng Không Kiếp đơn thuần (vay đầu tư / mua nhà đất)
-      { cat: 'thienMa', stars: 'Dụng Không Kiếp đơn thuần (vay đầu tư hoặc mua nhà đất)', delta: 4 }
+      { cat: 'thienMa', stars: 'Dụng Không Kiếp đơn thuần (vay đầu tư hoặc mua nhà đất)', delta: 4 },
+      // Phản Vi Kỳ Cách & Minh Lộc Ám Lộc (giữ nguyên bitmask 5-bit 0..31)
+      { cat: 'songLoc', stars: 'Phản Vi Kỳ Cách: Tam Không đắc Song Lộc, Hóa Khoa chế sát; vất vả xoay vốn trước mới tụ bền', delta: 10 },
+      { cat: 'songLoc', stars: 'Minh Lộc Ám Lộc / Mạch Lộc chuyển Kỵ về cung nội tại', delta: 11 }
     ],
     // NAM PHÁI CHUNG Bad (0..27 <= 31, 5 bits) — deduplicated Nam Phái + Ứng Dụng + Hiện Đại/Bửu Đình
     NPC_BAD: [

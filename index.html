@@ -6150,15 +6150,47 @@ function tCach(){
  h+=bad.length?`<div class="g2">${bad.map(c=>`<div class="cd tb"><div><b>${cpos(c)}</b> · ĐV ${c.hang}t<br>${cellLine(c)}</div><div class="kl">✖ Quần tụ sát tinh: thận trọng khi hạn qua.</div></div>`).join('')}</div>`:'<p class="kl">✔ Sát tinh phân tán, không quần tụ.</p>';
  // d. Phân tầng 3 mức độ Không Kiếp & Hạn "2 Không 3 Sát 1 Hình"
  h+='<h4>4. Không Kiếp 3 Tầng &amp; Hạn “2 Không 3 Sát 1 Hình”</h4>';
+ const isPhanViKyTK_idx=(c)=>{
+  if(!c||!['Điền Trạch','Tài Bạch','Mệnh','Quan Lộc'].includes(c.cungKey))return null;
+  if((c.tuan&&c.triet)||(c.tuHoa&&c.tuHoa.some(t=>t.type==='Kỵ'||t.code==='D')))return null;
+  const tpIdx=[c.idx,m12(c.idx+4),m12(c.idx+8),m12(c.idx+6)];
+  const tpCells=tpIdx.map(j=>R.cells[j]).filter(Boolean);
+  const nhCell=R.cells[m12(1-c.idx)];
+  const hasTuan=tpCells.some(x=>x.tuan),hasTriet=tpCells.some(x=>x.triet);
+  const hasKK=tpCells.some(x=>stars(x).some(s=>s==='Địa Không'||s==='Địa Kiếp'));
+  const selfKhong=c.tuan||c.triet||stars(c).some(s=>s==='Địa Không'||s==='Địa Kiếp');
+  if(!(hasTuan&&hasTriet&&hasKK&&selfKhong))return null;
+  const ltT=tpCells.find(x=>stars(x).includes('Lộc Tồn'))||null;
+  const hlT=tpCells.find(x=>stars(x).includes('Hóa Lộc'))||null;
+  const ltN=(nhCell&&stars(nhCell).includes('Lộc Tồn'))?nhCell:null;
+  const hlN=(nhCell&&stars(nhCell).includes('Hóa Lộc'))?nhCell:null;
+  const bothT=!!(ltT&&hlT),viaNH=!bothT&&!!((ltT&&hlN)||(hlT&&ltN));
+  if(!bothT&&!viaNH)return null;
+  const ltC=bothT?ltT:(ltT||ltN),hlC=bothT?hlT:(hlT||hlN);
+  if((viaNH&&nhCell&&nhCell.tuan&&nhCell.triet)||(ltC&&(stars(ltC).includes('Hóa Kỵ')||(ltC.tuan&&ltC.triet)))||(hlC&&(stars(hlC).includes('Hóa Kỵ')||(hlC.tuan&&hlC.triet))))return null;
+  const hasKhoaSelf=stars(c).includes('Hóa Khoa');
+  const hasKhoa=tpCells.some(x=>stars(x).includes('Hóa Khoa'))||(nhCell&&stars(nhCell).includes('Hóa Khoa'));
+  if(!hasKhoa)return null;
+  const chinh=c.chinh||[];
+  if(!chinh.length)return null;
+  const brightAvg=chinh.reduce((acc,s)=>acc+Math.max(0,br(s,c.idx)),0)/(4*chinh.length);
+  if(!hasKhoaSelf&&brightAvg<0.5)return null;
+  const hasSupport=tpCells.some(x=>stars(x).some(s=>['Ân Quang','Thiên Quý','Thiên Khôi','Thiên Việt','Tả Phụ','Hữu Bật','Tử Vi','Thiên Phủ','Vũ Khúc'].includes(s)));
+  if(!hasSupport)return null;
+  return {mode:bothT?'tptc':'nhi_hop',nhCung:nhCell?nhCell.cungKey:''};
+ };
  const dv231Cards=[];
  R.cells.slice().sort((a,b)=>a.aStart-b.aStart).forEach(c=>{
+  const pvk=isPhanViKyTK_idx(c);
   const st=[];reach(c.idx).filter(x=>x.l<=3).forEach(x=>stars(R.cells[x.j]).forEach(s=>{if(!st.includes(s))st.push(s)}));
   const hasAnyKK=st.includes('Địa Không')||st.includes('Địa Kiếp'),kk=st.includes('Địa Không')&&st.includes('Địa Kiếp');
   const s3=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'].filter(s=>st.includes(s));
   const haoBai=['Đại Hao','Tiểu Hao','Phá Toái','Thiên Hư'].filter(s=>st.includes(s));
   const kyHinh=['Hóa Kỵ','Thiên Hình'].filter(s=>st.includes(s));
   const hh=st.includes('Thiên Hình');
-  if(hasAnyKK&&(s3.length>=1&&haoBai.length>=1||(st.includes('Hóa Kỵ')&&hh))){
+  if(pvk){
+   dv231Cards.push(`<div class="cd tg"><div><b>ĐV ${c.hang}t · ${cpos(c)} (Phản Vi Kỳ Cách)</b><br><span class="mu">Tam Không đắc Song Lộc${pvk.mode==='nhi_hop'?' (Minh Lộc Ám Lộc qua Nhị hợp '+pvk.nhCung+')':''} + Hóa Khoa chế sát</span></div><div class="kl">✔ Phản Vi Kỳ Cách: khởi đầu vất vả, biết dùng đòn bẩy vay ngân hàng &amp; mua bán sửa chữa nhiều lần mà tụ tài; Hóa Khoa giúp tính toán kỹ, tiết chế rủi ro.</div></div>`);
+  }else if(hasAnyKK&&(s3.length>=1&&haoBai.length>=1||(st.includes('Hóa Kỵ')&&hh))){
    const isTier3=(s3.length>=1&&haoBai.length>=1&&kyHinh.length>=1)||(st.includes('Hóa Kỵ')&&hh);
    const full=kk&&s3.length>=3&&hh;
    const desc3=full?'✖ Tầng 3 (Đủ 2 Không 3 Sát 1 Hình — Xấu nhất): dễ vi phạm pháp luật, bất chấp làm liều, tuyệt đối tránh mạo hiểm.':(isTier3?'✖ Tầng 3 (Không Kiếp + Sát/Hao + Kỵ/Hình — Xấu nhất): dễ vi phạm pháp luật, bất chấp làm liều.':'⚠️ Tầng 2 (Không Kiếp tụ Lục sát + Hao Bại mới xấu): biến động mạnh, hao tán tài chính.');
@@ -9002,29 +9034,76 @@ watch();
         const hasHinhBD = tpBag.includes('Thiên Hình');
         const isTier3BD = (otherSatBD.length > 0 && haoBaiBD.length > 0 && (hasKyBD || hasHinhBD)) || (hasKyBD && hasHinhBD);
         const isTier2BD = !isTier3BD && otherSatBD.length > 0 && (haoBaiBD.some(s => s === 'Đại Hao' || s === 'Tiểu Hao') || haoBaiBD.length >= 2);
-        const tierLabelBD = isTier3BD
-          ? 'Tầng 3 (Xấu nhất — hội thêm Sát/Hao + Hóa Kỵ/Thiên Hình): dễ vi phạm pháp luật, bất chấp làm liều.'
-          : (isTier2BD
-            ? 'Tầng 2 (Mới xấu — tụ thêm Lục sát ' + otherSatBD.join(', ') + ' + Hao Bại ' + haoBaiBD.join(', ') + '): biến động mạnh, hao tán tài vận.'
-            : 'Tầng 1 (Đơn thuần — chưa hẳn xấu): thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền; nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng (' + (c.cungKey === 'Điền Trạch' ? 'Điền có Không Kiếp: vay tiền mua nhà, mua đất' : (c.cungKey === 'Tài Bạch' ? 'Tài có Không Kiếp: vay đầu tư' : 'Tài = vay đầu tư, Điền = vay mua nhà đất')) + ').');
-        const canPlay = (ch.includes('Phá Quân') && (c.tuan || c.triet))
+        // Kiểm tra Phản Vi Kỳ Cách chuẩn Bửu Đình (Tam Không + Song Lộc Tam/Nhị hợp sạch + Hóa Khoa chế sát + Chính tinh sáng; loại trừ Tật Ách)
+        const BD_BRIGHT_MAP = {
+          'Tử Vi':[1,2,3,1,3,1,4,2,3,1,2,1],'Thiên Cơ':[2,2,3,4,0,3,4,2,3,4,0,3],
+          'Thái Dương':[0,0,3,3,3,4,4,2,2,1,0,0],'Vũ Khúc':[3,4,2,1,4,1,3,4,2,1,4,1],
+          'Thiên Đồng':[3,0,2,4,1,1,2,0,1,4,0,3],'Liêm Trinh':[1,4,2,0,2,3,1,4,2,0,2,3],
+          'Thiên Phủ':[4,4,3,1,4,1,3,4,3,1,4,2],'Thái Âm':[3,2,0,0,0,0,0,1,2,3,4,4],
+          'Tham Lang':[0,3,1,0,4,0,0,3,1,0,4,0],'Cự Môn':[3,0,3,4,0,0,3,0,3,4,1,3],
+          'Thiên Tướng':[3,4,3,0,3,1,3,4,3,0,3,1],'Thiên Lương':[3,3,4,4,3,0,4,3,0,4,0,0],
+          'Thất Sát':[3,4,4,0,1,0,3,4,4,0,1,0],'Phá Quân':[3,3,0,1,4,0,3,3,0,1,4,0]
+        };
+        const nhCellBD = cells[mod12(1 - cIdx)];
+        const nhStarsBD = nhCellBD ? getStars(nhCellBD) : [];
+        const hasTamKhongBD = tpBag.includes('Tuần') && tpBag.includes('Triệt') && (tpBag.includes('Thiên Không') || tpBag.includes('Địa Kiếp')) &&
+          (c.tuan || c.triet || hasThienKhong || hasDiaKiep);
+        const ltTpBD = tpCells.find(x => getStars(x).includes('Lộc Tồn')) || null;
+        const hlTpBD = tpCells.find(x => getStars(x).includes('Hóa Lộc')) || null;
+        const ltNhBD = (nhCellBD && nhStarsBD.includes('Lộc Tồn')) ? nhCellBD : null;
+        const hlNhBD = (nhCellBD && nhStarsBD.includes('Hóa Lộc')) ? nhCellBD : null;
+        const bothTpSLBD = !!(ltTpBD && hlTpBD);
+        const viaNhSLBD = !bothTpSLBD && !!((ltTpBD && hlNhBD) || (hlTpBD && ltNhBD));
+        const ltCellBD = bothTpSLBD ? ltTpBD : (ltTpBD || ltNhBD);
+        const hlCellBD = bothTpSLBD ? hlTpBD : (hlTpBD || hlNhBD);
+        const cleanSLBD = (bothTpSLBD || viaNhSLBD) && !(c.tuan && c.triet) &&
+          (!viaNhSLBD || (nhCellBD && !(nhCellBD.tuan && nhCellBD.triet))) &&
+          ltCellBD && !getStars(ltCellBD).includes('Hóa Kỵ') && !(ltCellBD.tuan && ltCellBD.triet) &&
+          hlCellBD && !getStars(hlCellBD).includes('Hóa Kỵ') && !(hlCellBD.tuan && hlCellBD.triet);
+        const hasKhoaSelfBD = st.includes('Hóa Khoa');
+        const hasKhoaBD = tpBag.includes('Hóa Khoa') || nhStarsBD.includes('Hóa Khoa');
+        const brightAvgBD = ch.length ? ch.reduce((acc, s) => acc + (BD_BRIGHT_MAP[s] ? BD_BRIGHT_MAP[s][cIdx] : 1), 0) / (4 * ch.length) : 0.3;
+        const hasSupportBD = ['Ân Quang','Thiên Quý','Thiên Khôi','Thiên Việt','Tả Phụ','Hữu Bật','Tử Vi','Thiên Phủ','Vũ Khúc'].some(s => tpBag.includes(s));
+        const notTuKyBD = !(c.tuHoa && c.tuHoa.some(t => t.type === 'Kỵ' || t.code === 'D'));
+        const isPhanViKyBD = ['Điền Trạch', 'Tài Bạch', 'Mệnh', 'Quan Lộc'].includes(c.cungKey || item.key) &&
+          hasTamKhongBD && cleanSLBD && hasKhoaBD && ch.length > 0 && (hasKhoaSelfBD || brightAvgBD >= 0.50) && hasSupportBD && !(c.tuan && c.triet) && notTuKyBD;
+        const ckBD = c.cungKey || item.key || '';
+        const pvkHasDebtBD = isPhanViKyBD && (otherSatBD.length > 0 || haoBaiBD.length > 0 || tpBag.includes('Tuế Phá') || tpBag.includes('Thiên Hình'));
+        const pvkHasTrietBD = isPhanViKyBD && !!c.triet;
+        const pvkHasLivingBD = isPhanViKyBD && ckBD === 'Điền Trạch' && ch.includes('Phá Quân') && (c.triet || tpBag.includes('Triệt')) && ['Hỏa Tinh', 'Linh Tinh', 'Thiên Hư', 'Tuế Phá', 'Thiên Hình'].some(s => tpBag.includes(s));
+        const tierLabelBD = isPhanViKyBD
+          ? (ckBD === 'Điền Trạch'
+            ? ('Phản Vi Kỳ Cách (Tam Không đắc Song Lộc' + (viaNhSLBD && nhCellBD ? (' — Minh Lộc Ám Lộc qua Nhị hợp ' + nhCellBD.cungKey) : '') + ' + Hóa Khoa chế sát): khởi đầu mua nhà đất vất vả, ' + (pvkHasDebtBD ? 'chịu áp lực vay ngân hàng, trả nợ' : 'dùng đòn bẩy vay ngân hàng') + ' và mua bán sửa chữa nhiều lần' + (pvkHasTrietBD ? '; Triệt làm "van giảm nhiệt" giảm sát nhưng dễ chuyển trọ/đổi nhà nhiều lần mới yên' : '') + (pvkHasLivingBD ? '; lưu ý dễ vướng hàng xóm ồn/khó ưa hoặc nhà hay bừa bộn' : '') + '; nhờ Hóa Khoa tiết chế rủi ro nên kết quả có lợi.')
+            : ('Phản Vi Kỳ Cách (Tam Không đắc Song Lộc' + (viaNhSLBD && nhCellBD ? (' — Minh Lộc Ám Lộc qua Nhị hợp ' + nhCellBD.cungKey) : '') + ' + Hóa Khoa chế sát): bước đầu tự lập vất vả, chịu áp lực xoay vốn vay và tài chính' + (pvkHasTrietBD ? '; Triệt làm "van giảm nhiệt" kìm sát và tạo nhịp xoay chuyển hướng làm ăn/môi trường làm việc bước đầu' : '') + '; nhờ Hóa Khoa kiểm soát rủi ro nên kết quả tích lũy có lợi.'))
+          : (isTier3BD
+            ? 'Tầng 3 (Xấu nhất — hội thêm Sát/Hao + Hóa Kỵ/Thiên Hình): dễ vi phạm pháp luật, bất chấp làm liều.'
+            : (isTier2BD
+              ? 'Tầng 2 (Mới xấu — tụ thêm Lục sát ' + otherSatBD.join(', ') + ' + Hao Bại ' + haoBaiBD.join(', ') + '): biến động mạnh, hao tán tài vận.'
+              : 'Tầng 1 (Đơn thuần — chưa hẳn xấu): thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền; nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng (' + (ckBD === 'Điền Trạch' ? 'Điền có Không Kiếp: vay tiền mua nhà, mua đất' : (ckBD === 'Tài Bạch' ? 'Tài có Không Kiếp: vay đầu tư' : 'Tài = vay đầu tư, Điền = vay mua nhà đất')) + ').'));
+        const canPlay = isPhanViKyBD
+          || (ch.includes('Phá Quân') && (c.tuan || c.triet))
           || (ch.includes('Phá Quân') && ['Hóa Khoa','Thiên Hình','Văn Xương','Văn Khúc'].some(s => tpBag.includes(s)))
           || (ch.includes('Phá Quân') && tpBag.includes('Thái Tuế') && tpBag.includes('Phượng Các'))
           || (['Thất Sát','Phá Quân','Tham Lang'].some(s => tpBag.includes(s)) && tpBag.includes('Thiên Tướng') && ['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'].some(s => tpBag.includes(s)))
           || ((tpBag.includes('Hóa Khoa') || tpBag.includes('Hóa Quyền')) && ['Long Trì','Phượng Các','Bạch Hổ','Hoa Cái'].every(s => tpBag.includes(s)))
           || (tpBag.includes('Thái Âm') && tpBag.includes('Thiên Lương'));
+        const pvkConclFullBD = ckBD === 'Điền Trạch'
+          ? ('⭐ Phản Vi Kỳ Cách: dù khởi đầu mua nhà đất vất vả, ' + (pvkHasDebtBD ? 'chịu áp lực vay ngân hàng và trả nợ, ' : 'cần vay ngân hàng và ') + 'mua bán sửa chữa nhiều lần' + (pvkHasTrietBD ? '; Triệt làm "van giảm nhiệt" giảm hung sát nhưng khiến giai đoạn đầu chuyển trọ, đổi chỗ ở nhiều lần mới yên' : '') + (pvkHasLivingBD ? '; ở nhà tốt vẫn dễ vướng tỳ vết sinh hoạt nhỏ (hàng xóm ồn ào/khó ưa hoặc nhà hay bừa bộn dù chăm dọn)' : '') + '; nhờ Hóa Khoa tính toán kỹ, tiết chế khoản vay nên kết quả tích lũy có lợi.')
+          : ('⭐ Phản Vi Kỳ Cách: bước đầu vất vả xoay vốn vay' + (pvkHasTrietBD ? '; Triệt đóng vai trò "van giảm nhiệt" kìm hung sát và tạo nhịp xoay chuyển hướng làm ăn/môi trường làm việc trước khi ổn định' : '') + '; nhờ Hóa Khoa tính toán kỹ, tiết chế rủi ro nên kết quả tích lũy có lợi.');
         bdNotes.push({
           title: `Thiên Không (BĐ) vs Địa Kiếp & Quy Tắc 3 Tầng Không Kiếp:`,
           theory: '• <b>Chuẩn Bửu Đình:</b> Dùng <b>Thiên Không (BĐ) (Âm Hỏa)</b> & <b>Địa Kiếp (Dương Hỏa)</b> an theo giờ sinh (phân biệt với Thiên Không sao năm). <b>Tam Không = Tuần – Triệt – Thiên Không</b>.<br>' +
-                  '• <b>Phân tầng tại ' + (c.cungKey || item.key) + ':</b> ' + tierLabelBD + '<br>' +
-                  '• <b>Chơi được Không Kiếp:</b> Phá Quân + Tuần Triệt / Khoa Hình Xương Khúc / Tuế Hổ Phù Phượng; Tứ Hung + Sát Phá Tham Tướng; Khoa Quyền + Tứ Linh; hoặc Âm Lương đắc.',
-          concl: isTier3BD
-            ? '⚠️ Cảnh báo Tầng 3: tuyệt đối giữ kỷ luật pháp lý, tránh bất chấp làm liều hoặc đầu cơ lách luật!'
-            : (isTier2BD
-              ? '⚠️ Tầng 2 (tụ Sát + Hao): cần kiểm soát rủi ro và giữ quỹ dự phòng chặt.'
-              : (canPlay
-                ? '<span class="vqv-person-name">Bạn</span> đủ bản lĩnh "Dụng" Không Kiếp đơn thuần — chịu vất vả ban đầu và quản lý dòng vốn tốt sẽ biến đòn bẩy thành cơ hội lớn!'
-                : 'Tầng 1 chưa hẳn xấu: chịu khó đổ mồ hôi ban đầu, quản lý dòng vốn chặt thì tận dụng tốt đòn bẩy ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất).'))
+                  '• <b>Phân tầng tại ' + ckBD + ':</b> ' + tierLabelBD + '<br>' +
+                  '• <b>Chơi được Không Kiếp:</b> Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa); Phá Quân + Tuần Triệt / Khoa Hình Xương Khúc / Tuế Hổ Phù Phượng; Tứ Hung + Sát Phá Tham Tướng; Khoa Quyền + Tứ Linh; hoặc Âm Lương đắc.',
+          concl: isPhanViKyBD
+            ? pvkConclFullBD
+            : (isTier3BD
+              ? '⚠️ Cảnh báo Tầng 3: tuyệt đối giữ kỷ luật pháp lý, tránh bất chấp làm liều hoặc đầu cơ lách luật!'
+              : (isTier2BD
+                ? '⚠️ Tầng 2 (tụ Sát + Hao): cần kiểm soát rủi ro và giữ quỹ dự phòng chặt.'
+                : (canPlay
+                  ? '<span class="vqv-person-name">Bạn</span> đủ bản lĩnh "Dụng" Không Kiếp đơn thuần — chịu vất vả ban đầu và quản lý dòng vốn tốt sẽ biến đòn bẩy thành cơ hội lớn!'
+                  : 'Tầng 1 chưa hẳn xấu: chịu khó đổ mồ hôi ban đầu, quản lý dòng vốn chặt thì tận dụng tốt đòn bẩy ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất).')))
         });
       }
 
@@ -9292,7 +9371,16 @@ watch();
     if (songLoc) locTonNotes.push('Có Hóa Lộc hội Lộc Tồn (<b>Song Lộc</b>): giàu sang, nổi tiếng (mạnh nhất khi đi Vũ Phủ).');
     if (catXuTangHung) locTonNotes.push('Hội Cự/Phá (<b>Cát xứ tàng hung</b>): nên chuyển tiền nhàn rỗi sang tài sản khó rút (nhà đất, vàng, kỳ hạn).');
     if (hasKhongKiep) {
-      if ((hasOtherSatLoc && hasHaoLoc && hasAnyKyHinhLoc) || hasKyHinh) {
+      const isLocAllowedPvk = ['Điền Trạch', 'Tài Bạch', 'Mệnh', 'Quan Lộc'].includes(locTonCell.cungKey);
+      const locNhCell = cells[mod12(1 - locTonCell.idx)];
+      const locNhStars = locNhCell ? getStars(locNhCell) : [];
+      const locHasPVK = isLocAllowedPvk &&
+        locTpBag.includes('Tuần') && locTpBag.includes('Triệt') && (locTonCell.tuan || locTonCell.triet || hasStarIn(locTonCell, 'Thiên Không') || hasStarIn(locTonCell, 'Địa Kiếp')) &&
+        (songLoc || locNhStars.includes('Hóa Lộc')) && !(locTonCell.tuan && locTonCell.triet) && !locTpBag.includes('Hóa Kỵ') &&
+        (locTpBag.includes('Hóa Khoa') || locNhStars.includes('Hóa Khoa')) && (locTonCell.chinh || []).length > 0;
+      if (locHasPVK) {
+        locTonNotes.push('Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): biết mượn đòn bẩy vốn vay có kiểm soát để tích lũy tài sản lớn nhờ Hóa Khoa tiết chế rủi ro.');
+      } else if ((hasOtherSatLoc && hasHaoLoc && hasAnyKyHinhLoc) || hasKyHinh) {
         locTonNotes.push('Không Kiếp + Sát/Hao + Kỵ/Hình (Tầng 3 — Xấu nhất): tuyệt đối giữ kỷ luật pháp lý, tránh đầu cơ hay làm liều.');
       } else if (hasOtherSatLoc && hasHaoLoc) {
         locTonNotes.push('Không Kiếp tụ Lục sát + Hao Bại (Tầng 2 — Mới xấu): dòng tiền biến động mạnh, cần quỹ dự phòng chặt.');
@@ -13505,6 +13593,263 @@ paint();
   var KK_HAO_BAI = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'];
   var KK_KY_HINH = ['Hóa Kỵ', 'Thiên Hình'];
   var KK_REGULATION_STARS = ['Hóa Lộc', 'Lộc Tồn', 'Tả Phụ', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt', 'Ân Quang', 'Thiên Quý', 'Hóa Khoa'];
+  var PA5_NHI_HOP_IDX = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+  var PA5_PHAN_VI_KY_PALACES = { 'Điền Trạch': true, 'Tài Bạch': true, 'Mệnh': true, 'Quan Lộc': true };
+
+  function hasCellStarPa5(cell, st) {
+    if (!cell) return false;
+    if (st === 'Tuần') return !!cell.tuan;
+    if (st === 'Triệt') return !!cell.triet;
+    return (cell.chinh || []).indexOf(st) !== -1 || (cell.phu || []).indexOf(st) !== -1;
+  }
+
+  function hasAnyCellStarPa5(cell, list) {
+    if (!cell || !Array.isArray(list)) return false;
+    for (var i = 0; i < list.length; i++) {
+      if (hasCellStarPa5(cell, list[i])) return true;
+    }
+    return false;
+  }
+
+  function hasCellTuHoaPa5(cell, typeOrCode) {
+    if (!cell || !Array.isArray(cell.tuHoa)) return false;
+    var map = { A: 'Lộc', B: 'Quyền', C: 'Khoa', D: 'Kỵ' };
+    var tp = map[typeOrCode] || typeOrCode;
+    return cell.tuHoa.some(function (t) {
+      return t && (t.code === typeOrCode || t.type === tp || t.type === typeOrCode);
+    });
+  }
+
+  function calcBrightAvgPa5(R, cell) {
+    if (!cell) return 0.30;
+    var isVcd = !cell.chinh || !cell.chinh.length;
+    var opp = (isValidPa5Chart(R) && typeof cell.idx === 'number') ? R.cells[M12(cell.idx + 6)] : null;
+    var stars = isVcd ? ((opp && opp.chinh) || []) : cell.chinh;
+    var bi = isVcd ? M12(cell.idx + 6) : cell.idx;
+    if (!stars.length) return 0.30;
+    var total = 0;
+    for (var i = 0; i < stars.length; i++) {
+      total += PA5_BRIGHT[stars[i]] ? PA5_BRIGHT[stars[i]][bi] : 1;
+    }
+    return total / (4 * stars.length);
+  }
+
+  // Nhận diện Song Lộc qua TPTC hoặc Tam Hợp + Nhị Hợp (Minh Lộc Ám Lộc) kèm điều kiện sạch
+  function detectSongLocWithNhiHopPa5(R, idx) {
+    if (!isValidPa5Chart(R) || typeof idx !== 'number' || !isFinite(idx)) {
+      return { hasSongLoc: false, mode: 'none', clean: false, ltCung: '', hlCung: '', nhCung: '' };
+    }
+    var i = M12(idx);
+    var cell = R.cells[i];
+    var tptc = [R.cells[i], R.cells[M12(i + 4)], R.cells[M12(i + 8)], R.cells[M12(i + 6)]];
+    var nh = R.cells[PA5_NHI_HOP_IDX[i]];
+    var ltInTptc = tptc.find(function (x) { return hasCellStarPa5(x, 'Lộc Tồn'); }) || null;
+    var hlInTptc = tptc.find(function (x) { return hasCellStarPa5(x, 'Hóa Lộc'); }) || null;
+    var ltInNh = hasCellStarPa5(nh, 'Lộc Tồn') ? nh : null;
+    var hlInNh = hasCellStarPa5(nh, 'Hóa Lộc') ? nh : null;
+    var bothTptc = !!(ltInTptc && hlInTptc);
+    var viaNhiHop = !bothTptc && !!((ltInTptc && hlInNh) || (hlInTptc && ltInNh));
+    var ltCell = bothTptc ? ltInTptc : (ltInTptc || ltInNh || null);
+    var hlCell = bothTptc ? hlInTptc : (hlInTptc || hlInNh || null);
+    var hasRaw = bothTptc || viaNhiHop;
+    var clean = !!(
+      hasRaw &&
+      cell && !(cell.tuan && cell.triet) &&
+      (!viaNhiHop || (nh && !(nh.tuan && nh.triet))) &&
+      ltCell && !hasCellStarPa5(ltCell, 'Hóa Kỵ') && !(ltCell.tuan && ltCell.triet) &&
+      hlCell && !hasCellStarPa5(hlCell, 'Hóa Kỵ') && !(hlCell.tuan && hlCell.triet)
+    );
+    return {
+      hasSongLoc: !!(hasRaw && clean),
+      mode: bothTptc ? 'tptc' : (viaNhiHop ? 'nhi_hop' : 'none'),
+      clean: clean,
+      ltCung: ltCell ? ltCell.cungKey : '',
+      hlCung: hlCell ? hlCell.cungKey : '',
+      nhCung: nh ? nh.cungKey : ''
+    };
+  }
+
+  // Nhận diện Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát + Chính tinh sáng, loại trừ Tật Ách)
+  function detectPhanViKyCachPa5(R, cell, opts) {
+    if (!isValidPa5Chart(R) || !cell || typeof cell.idx !== 'number') {
+      return {
+        isPhanViKy: false, isStrongest: false, isDienPhaQuanTrietKK: false,
+        songLocInfo: detectSongLocWithNhiHopPa5(R, 0), hasKhoaSelf: false, hasKhoaTptc: false, brightAvg: 0
+      };
+    }
+    var o = opts || {};
+    var idx = M12(cell.idx);
+    var tptc = [R.cells[idx], R.cells[M12(idx + 4)], R.cells[M12(idx + 8)], R.cells[M12(idx + 6)]];
+    var nh = R.cells[PA5_NHI_HOP_IDX[idx]];
+    var kkStars = o.school === 'buu_dinh'
+      ? ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)', 'Thiên Không']
+      : ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'];
+    var hasTuanTptc = tptc.some(function (x) { return !!(x && x.tuan); });
+    var hasTrietTptc = tptc.some(function (x) { return !!(x && x.triet); });
+    var hasKKTptc = tptc.some(function (x) { return hasAnyCellStarPa5(x, kkStars); });
+    var hasSelfKhong = !!(cell.tuan || cell.triet || hasAnyCellStarPa5(cell, kkStars));
+    var hasTamKhong = hasTuanTptc && hasTrietTptc && hasKKTptc && hasSelfKhong;
+    var songLocInfo = detectSongLocWithNhiHopPa5(R, idx);
+    var hasKhoaSelf = hasCellStarPa5(cell, 'Hóa Khoa');
+    var hasKhoaTptc = tptc.some(function (x) { return hasCellStarPa5(x, 'Hóa Khoa'); }) || hasCellStarPa5(nh, 'Hóa Khoa');
+    var brightAvg = calcBrightAvgPa5(R, cell);
+    var hasMainBright = !!(Array.isArray(cell.chinh) && cell.chinh.length > 0 && (hasKhoaSelf || brightAvg >= 0.50));
+    var hasSupport = tptc.some(function (x) {
+      return hasAnyCellStarPa5(x, ['Ân Quang', 'Thiên Quý', 'Thiên Khôi', 'Thiên Việt', 'Tả Phụ', 'Hữu Bật', 'Tử Vi', 'Thiên Phủ', 'Vũ Khúc']);
+    });
+    var notBroken = !(cell.tuan && cell.triet) && !hasCellTuHoaPa5(cell, 'D');
+    var isAllowedPalace = !!(o.allowPhanViKy || PA5_PHAN_VI_KY_PALACES[cell.cungKey]);
+    var isPhanViKy = !!(isAllowedPalace && hasTamKhong && songLocInfo.hasSongLoc && hasKhoaTptc && hasMainBright && hasSupport && notBroken);
+    return {
+      isPhanViKy: isPhanViKy,
+      isStrongest: !!(isPhanViKy && hasKhoaSelf),
+      isDienPhaQuanTrietKK: !!(isPhanViKy && hasCellStarPa5(cell, 'Phá Quân') && cell.triet && hasAnyCellStarPa5(cell, ['Địa Không', 'Địa Kiếp'])),
+      songLocInfo: songLocInfo,
+      hasKhoaSelf: hasKhoaSelf,
+      hasKhoaTptc: hasKhoaTptc,
+      brightAvg: brightAvg
+    };
+  }
+
+  var PA5_PVK_KK_STARS = ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'];
+  var PA5_PVK_OTHER_SAT_STARS = ['Hỏa Tinh', 'Linh Tinh', 'Kình Dương', 'Đà La'];
+  var PA5_PVK_BAI_HINH_STARS = ['Thiên Hư', 'Tuế Phá', 'Thiên Hình', 'Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Bệnh Phù'];
+  var PA5_PVK_LIVING_FLAW_STARS = ['Hỏa Tinh', 'Linh Tinh', 'Thiên Hư', 'Tuế Phá', 'Thiên Hình'];
+
+  // Đánh giá ma sát tồn dư Phản Vi Kỳ Cách tổng quát (0 hardcode cá nhân, không áp cho Tật Ách)
+  function evalPhanViKyFrictionPa5(R, cell, phanViKy) {
+    if (!isValidPa5Chart(R) || !cell || typeof cell.idx !== 'number') {
+      return {
+        active: false, hasDebtPressure: false, hasTrietMobility: false, hasTrietTptc: false, hasLivingFlaw: false,
+        localKKCount: 0, localOtherSatCount: 0, localBaiHinhCount: 0,
+        tptcKKCount: 0, tptcOtherSatCount: 0, tptcBaiHinhCount: 0, tptcSatCount: 0,
+        residualPenalty: 0, scoreFloor: 5, scoreCap: 98
+      };
+    }
+    var idx = M12(cell.idx);
+    var tptcCells = [R.cells[idx], R.cells[M12(idx + 6)], R.cells[M12(idx + 4)], R.cells[M12(idx + 8)]];
+    var buildSet = function (arr) {
+      var s = {};
+      arr.forEach(function (cl) {
+        if (!cl) return;
+        (cl.chinh || []).concat(cl.phu || []).forEach(function (st) { s[st] = true; });
+        if (cl.tuan) s['Tuần'] = true;
+        if (cl.triet) s['Triệt'] = true;
+      });
+      return s;
+    };
+    var countGroup = function (setObj, list) {
+      var n = 0;
+      var seenTk = false;
+      for (var i = 0; i < list.length; i++) {
+        var st = list[i];
+        if (!setObj[st]) continue;
+        if (st === 'Thiên Không (BĐ)' || st === 'Thiên Không(BĐ)') {
+          if (seenTk) continue;
+          seenTk = true;
+        }
+        n++;
+      }
+      return n;
+    };
+    var localSet = buildSet([cell]);
+    var tptcSet = buildSet(tptcCells);
+    var localKKCount = countGroup(localSet, PA5_PVK_KK_STARS);
+    var localOtherSatCount = countGroup(localSet, PA5_PVK_OTHER_SAT_STARS);
+    var localBaiHinhCount = countGroup(localSet, PA5_PVK_BAI_HINH_STARS);
+    var tptcKKCount = countGroup(tptcSet, PA5_PVK_KK_STARS);
+    var tptcOtherSatCount = countGroup(tptcSet, PA5_PVK_OTHER_SAT_STARS);
+    var tptcBaiHinhCount = countGroup(tptcSet, PA5_PVK_BAI_HINH_STARS);
+    var tptcSatCount = tptcKKCount + tptcOtherSatCount + tptcBaiHinhCount;
+
+    var pvk = phanViKy !== undefined ? phanViKy : detectPhanViKyCachPa5(R, cell);
+    var active = !!(pvk && pvk.isPhanViKy && PA5_PHAN_VI_KY_PALACES[cell.cungKey]);
+    var hasTrietTptcRaw = tptcCells.some(function (x) { return !!(x && x.triet); });
+    var hasTrietMobility = !!(active && cell.triet === true);
+    var hasTrietTptc = !!(active && hasTrietTptcRaw);
+    var hasDebtPressure = !!(active && tptcKKCount > 0 && (localOtherSatCount > 0 || tptcOtherSatCount > 0 || localBaiHinhCount > 0 || tptcBaiHinhCount > 0));
+    var hasLivingFlaw = !!(
+      active &&
+      cell.cungKey === 'Điền Trạch' &&
+      hasCellStarPa5(cell, 'Phá Quân') &&
+      (localKKCount > 0 || tptcKKCount > 0) &&
+      (!!cell.triet || hasTrietTptcRaw) &&
+      tptcCells.some(function (x) { return hasAnyCellStarPa5(x, PA5_PVK_LIVING_FLAW_STARS); })
+    );
+
+    if (!active) {
+      return {
+        active: false, hasDebtPressure: false, hasTrietMobility: false, hasTrietTptc: false, hasLivingFlaw: false,
+        localKKCount: localKKCount, localOtherSatCount: localOtherSatCount, localBaiHinhCount: localBaiHinhCount,
+        tptcKKCount: tptcKKCount, tptcOtherSatCount: tptcOtherSatCount, tptcBaiHinhCount: tptcBaiHinhCount, tptcSatCount: tptcSatCount,
+        residualPenalty: 0, scoreFloor: 5, scoreCap: 98
+      };
+    }
+
+    var localComp = localOtherSatCount * 2 + Math.min(3, localBaiHinhCount) * 1.5 + (cell.triet ? 2 : 0);
+    var tptcComp = Math.min(3.5, Math.max(1, tptcOtherSatCount * 0.8 + Math.min(3, tptcBaiHinhCount) * 0.5 + (tptcKKCount >= 2 ? 0.8 : 0.4)));
+    var residualPenalty = Math.max(4, Math.min(12, Math.round(3 + localComp + tptcComp)));
+    var cap = 85
+      - (hasTrietMobility ? 1 : 0)
+      - (localOtherSatCount >= 1 ? Math.min(2, localOtherSatCount) : (tptcOtherSatCount >= 2 ? 1 : 0))
+      - (localBaiHinhCount >= 2 ? 1 : 0);
+    return {
+      active: true,
+      hasDebtPressure: hasDebtPressure,
+      hasTrietMobility: hasTrietMobility,
+      hasTrietTptc: hasTrietTptc,
+      hasLivingFlaw: hasLivingFlaw,
+      localKKCount: localKKCount,
+      localOtherSatCount: localOtherSatCount,
+      localBaiHinhCount: localBaiHinhCount,
+      tptcKKCount: tptcKKCount,
+      tptcOtherSatCount: tptcOtherSatCount,
+      tptcBaiHinhCount: tptcBaiHinhCount,
+      tptcSatCount: tptcSatCount,
+      residualPenalty: residualPenalty,
+      scoreFloor: 75,
+      scoreCap: Math.max(80, Math.min(85, cap))
+    };
+  }
+
+  // Truy vết mạch Phi Tinh Lương Phái 2 bước về Ngã cung + 0 Kỵ xung chiếu
+  function tracePhiTinhNgaCungChainPa5(R, startIdx) {
+    if (!isValidPa5Chart(R) || typeof startIdx !== 'number' || !isFinite(startIdx)) {
+      return { hasTuLoc: false, startHasTuKy: false, phiXungCount: 0, noXungKy: false, noNienKyXung: false, ky1Cung: '', ky2Cung: '', isMultiHopNgaFlow: false };
+    }
+    var idx = M12(startIdx);
+    var startCell = R.cells[idx];
+    var oppIdx = M12(idx + 6);
+    var hasTuLoc = hasCellTuHoaPa5(startCell, 'A');
+    var startHasTuKy = hasCellTuHoaPa5(startCell, 'D');
+    var phiXungCount = 0;
+    var nienKyIdx = -1;
+    for (var ci = 0; ci < 12; ci++) {
+      var cl = R.cells[ci];
+      if (cl && cl.phi && cl.phi[3] && M12(cl.phi[3].to) === oppIdx) phiXungCount++;
+      if (nienKyIdx === -1 && hasCellStarPa5(cl, 'Hóa Kỵ')) nienKyIdx = ci;
+    }
+    var noNienKyXung = nienKyIdx !== oppIdx;
+    var ky1Idx = (startCell.phi && startCell.phi[3] && typeof startCell.phi[3].to === 'number') ? M12(startCell.phi[3].to) : null;
+    var ky1Cell = (ky1Idx !== null) ? R.cells[ky1Idx] : null;
+    var ky1HasTuKy = !!(ky1Cell && hasCellTuHoaPa5(ky1Cell, 'D'));
+    var ky1IsNga = !!(ky1Cell && ky1Idx !== idx && ky1Idx !== oppIdx && PA5_NGA_CUNG.indexOf(ky1Cell.cungKey) !== -1);
+    var ky2Idx = (ky1Cell && ky1Cell.phi && ky1Cell.phi[3] && typeof ky1Cell.phi[3].to === 'number') ? M12(ky1Cell.phi[3].to) : null;
+    var ky2Cell = (ky2Idx !== null) ? R.cells[ky2Idx] : null;
+    var ky1OppIdx = (ky1Idx !== null) ? M12(ky1Idx + 6) : -1;
+    var ky2IsNga = !!(ky2Cell && ky2Idx !== ky1Idx && ky2Idx !== ky1OppIdx && ky2Idx !== oppIdx && PA5_NGA_CUNG.indexOf(ky2Cell.cungKey) !== -1);
+    var isMultiHopNgaFlow = !!(hasTuLoc && !startHasTuKy && ky1IsNga && !ky1HasTuKy && ky2IsNga && phiXungCount === 0 && noNienKyXung);
+    return {
+      hasTuLoc: hasTuLoc,
+      startHasTuKy: startHasTuKy,
+      phiXungCount: phiXungCount,
+      noXungKy: phiXungCount === 0,
+      noNienKyXung: noNienKyXung,
+      ky1Cung: ky1Cell ? ky1Cell.cungKey : '',
+      ky2Cung: ky2Cell ? ky2Cell.cungKey : '',
+      isMultiHopNgaFlow: isMultiHopNgaFlow
+    };
+  }
 
   function classifyKhongKiepContext(R, mIdx, c, tptcSet) {
     var pool = tptcSet;
@@ -13557,7 +13902,14 @@ paint();
     var hasRegulation = KK_REGULATION_STARS.some(function (s) { return !!pool[s]; }) ||
       !!(cellObj && (cellObj.tuan || cellObj.triet));
 
+    var isBDView = !!(typeof document !== 'undefined' && document.querySelector && document.querySelector('#tv-app .tv-chip.active[data-v="buudinh"]'));
     var cungKey = (cellObj && cellObj.cungKey) ? cellObj.cungKey : '';
+    var songLocInfo = (isValidPa5Chart(R) && cellObj) ? detectSongLocWithNhiHopPa5(R, cellObj.idx) : { hasSongLoc: false, mode: 'none', nhCung: '' };
+    var phanViKy = (isValidPa5Chart(R) && cellObj) ? detectPhanViKyCachPa5(R, cellObj, { school: isBDView ? 'buu_dinh' : undefined }) : { isPhanViKy: false };
+    // Phản Vi Kỳ Cách chỉ chế hóa cho các cung tài sản/sự nghiệp (tuyệt đối không hạ rủi ro sức khỏe ở Tật Ách)
+    var isMitigatedByPhanViKy = !!(phanViKy.isPhanViKy && PA5_PHAN_VI_KY_PALACES[cungKey]);
+    var effectiveTier = isMitigatedByPhanViKy ? 1 : tier;
+
     var dungHint = '';
     if (cungKey === 'Điền Trạch') {
       dungHint = 'nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay mượn ngân hàng mua nhà, mua đất';
@@ -13567,11 +13919,27 @@ paint();
       dungHint = 'nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay mượn ngân hàng (Điền có Không Kiếp: vay mua nhà đất; Tài có Không Kiếp: vay đầu tư)';
     }
 
-    var isBDView = !!(typeof document !== 'undefined' && document.querySelector && document.querySelector('#tv-app .tv-chip.active[data-v="buudinh"]'));
     var starDisplayName = isBDView ? 'Thiên Không (BĐ) / Địa Kiếp' : 'Địa Không / Địa Kiếp';
     var tierLabel = '';
     var conclusion = '';
-    if (tier === 3) {
+    if (isMitigatedByPhanViKy) {
+      var pvkFrCtx = evalPhanViKyFrictionPa5(R, cellObj, phanViKy);
+      tierLabel = 'Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát)';
+      if (cungKey === 'Điền Trạch') {
+        conclusion = 'Phản Vi Kỳ Cách tại Điền Trạch (Tam Không đắc Song Lộc' +
+          (songLocInfo.mode === 'nhi_hop' ? (' — Minh Lộc Ám Lộc qua Nhị hợp ' + songLocInfo.nhCung) : '') +
+          ' + Hóa Khoa chế sát): thuở đầu mua nhà đất vất vả, phải xoay vốn vay ngân hàng và chịu áp lực nợ nần' +
+          (pvkFrCtx.hasTrietMobility ? '; Triệt làm "van giảm nhiệt" kìm hung sát nhưng cũng cắt nhịp an cư khiến giai đoạn đầu dễ chuyển trọ, đổi chỗ ở nhiều lần mới yên ổn' : '') +
+          (pvkFrCtx.hasLivingFlaw ? '; dù ở nhà khang trang vẫn dễ vướng tỳ vết sinh hoạt nhỏ như hàng xóm ồn ào/khó ưa hoặc nhà dễ bừa bộn dù chăm dọn' : '') +
+          '; nhờ Hóa Khoa tính toán kỹ và tiết chế khoản vay nên kết quả tích lũy có lợi.';
+      } else {
+        conclusion = 'Phản Vi Kỳ Cách tại ' + cungKey + ' (Tam Không đắc Song Lộc' +
+          (songLocInfo.mode === 'nhi_hop' ? (' — Minh Lộc Ám Lộc qua Nhị hợp ' + songLocInfo.nhCung) : '') +
+          ' + Hóa Khoa chế sát): khởi đầu tự lập vất vả, dễ phải xoay vốn vay và chịu áp lực tài chính' +
+          (pvkFrCtx.hasTrietMobility ? '; Triệt đóng vai trò "van giảm nhiệt" kìm bớt xung sát nhưng tạo nhịp xoay chuyển hướng làm ăn, thay đổi môi trường làm việc bước đầu' : '') +
+          '; nhờ Hóa Khoa tính toán chặt chẽ, tiết chế rủi ro nên kết quả tích lũy có lợi.';
+      }
+    } else if (tier === 3) {
       tierLabel = 'Tầng 3 — Xấu nhất (Không Kiếp + Sát/Hao + Kỵ/Hình)';
       conclusion = 'Xấu nhất — dễ vi phạm pháp luật, bất chấp làm liều' +
         (kyHinhList.length ? (' (hội ' + kyHinhList.join(' + ') + (otherLucSatList.length ? (' cùng ' + otherLucSatList.join(', ')) : '') + ')') : '') + '.';
@@ -13585,6 +13953,11 @@ paint();
 
     return {
       tier: tier,
+      rawTier: tier,
+      effectiveTier: effectiveTier,
+      phanViKy: phanViKy,
+      isMitigatedByPhanViKy: isMitigatedByPhanViKy,
+      songLocInfo: songLocInfo,
       hasAny: hasAny,
       hasBoth: hasBoth,
       hasLocal: hasLocal,
@@ -13765,6 +14138,11 @@ paint();
 
     // === QUY TẮC 1: CẤP ĐỘ XẤU (TPTC + 6 CƯỜNG CUNG + PHÂN TẦNG KHÔNG KIẾP 3 MỨC) ===
     var kkInfo = classifyKhongKiepContext(R, mIdx, c, tptcSet);
+    var isTatAchRich = (c.cungKey === 'Tật Ách');
+    var effKKTier = isTatAchRich ? kkInfo.tier : (kkInfo.effectiveTier != null ? kkInfo.effectiveTier : kkInfo.tier);
+    var isPVK = !!(!isTatAchRich && kkInfo.isMitigatedByPhanViKy);
+    var songLocInfo = kkInfo.songLocInfo || detectSongLocWithNhiHopPa5(R, mIdx);
+    var phiFlow = tracePhiTinhNgaCungChainPa5(R, mIdx);
     var hasLucSat = LUC_SAT.some(function (s) { return tptcSet[s]; });
     var hasHao = HAO_STARS.some(function (s) { return tptcSet[s]; });
     var hasBai = BAI_TINH.some(function (s) { return tptcSet[s]; });
@@ -13790,8 +14168,21 @@ paint();
     }
 
     var badReasons = [];
-    // Điều chỉnh mức phạt theo 3 tầng Không Kiếp: đơn thuần không tụ Sát+Hao và Kỵ+Hình thì giảm nhẹ thành thử thách ban đầu
-    if (kkInfo.tier === 1 && !kkInfo.hasOtherLucSat) {
+    var pvkFriction = isPVK ? evalPhanViKyFrictionPa5(R, c, kkInfo.phanViKy) : null;
+    // Điều chỉnh mức phạt theo 3 tầng Không Kiếp & Phản Vi Kỳ Cách (tính ma sát thực tế, không miễn phạt trắng)
+    if (isPVK && pvkFriction && pvkFriction.active) {
+      tptcBadLevel = 1;
+      tptcBadDelta = -(1.2 + pvkFriction.localOtherSatCount * 1.1 + pvkFriction.tptcOtherSatCount * 0.4 + Math.min(3, pvkFriction.localBaiHinhCount) * 0.65 + (pvkFriction.hasTrietMobility ? 0.6 : 0));
+      var pvkReasonParts = ['Phản Vi Kỳ Cách (dùng đòn bẩy vay vốn & mua bán sửa chữa nhiều lần, được Hóa Khoa tiết chế rủi ro)'];
+      if (pvkFriction.hasDebtPressure) pvkReasonParts.push('vẫn vất vả xoay vốn và chịu áp lực trả nợ từ sát bại tinh');
+      if (pvkFriction.hasTrietMobility) {
+        pvkReasonParts.push(c.cungKey === 'Điền Trạch'
+          ? 'Triệt giảm nhiệt nhưng dễ chuyển trọ/đổi nhà nhiều lần mới yên'
+          : 'Triệt giảm nhiệt nhưng gây xoay chuyển hướng làm ăn bước đầu');
+      }
+      if (pvkFriction.hasLivingFlaw) pvkReasonParts.push('dễ vướng tỳ vết sinh hoạt nhỏ (hàng xóm ồn/khó chịu hoặc nhà dễ bừa bộn)');
+      badReasons.push(pvkReasonParts.join('; '));
+    } else if (effKKTier === 1 && !kkInfo.hasOtherLucSat) {
       if (!hasHao) {
         tptcBadLevel = 1;
         tptcBadDelta = kkInfo.hasRegulation ? -0.5 : -1.0;
@@ -13799,11 +14190,11 @@ paint();
         tptcBadDelta += (kkInfo.hasRegulation ? 1.3 : 0.8);
       }
       badReasons.push('Không Kiếp đơn thuần (ban đầu vất vả; biết Dụng đòn bẩy vốn sẽ bền)');
-    } else if (kkInfo.tier === 2) {
+    } else if (effKKTier === 2) {
       tptcBadLevel = Math.max(tptcBadLevel, 2);
       tptcBadDelta = Math.min(tptcBadDelta, -4.0);
       badReasons.push('TPTC Không Kiếp tụ Lục sát (' + kkInfo.otherLucSatList.join(', ') + ') + Hao Bại (' + kkInfo.haoBaiList.join(', ') + ') mới xấu');
-    } else if (kkInfo.tier === 3) {
+    } else if (effKKTier === 3) {
       tptcBadLevel = Math.max(tptcBadLevel, kkInfo.hasBothKyHinh ? 5 : 4);
       tptcBadDelta = Math.min(tptcBadDelta, kkInfo.hasBothKyHinh ? -11.5 : -9.0);
       badReasons.push('Không Kiếp hội Sát/Hao + ' + kkInfo.kyHinhList.join(' & ') + ': Xấu nhất — dễ vi phạm pháp luật, bất chấp làm liều');
@@ -13826,18 +14217,34 @@ paint();
     var goodCombos = [];
     var goodCriteria = 0;
 
-    // Tránh Lục sát cục bộ & toàn cục
+    // Tránh Lục sát cục bộ & toàn cục (khi Phản Vi Kỳ Cách vẫn trừ ma sát tồn dư nhẹ -1.0 thay vì miễn trừ hoàn toàn)
     if (localLucSat === 0 && tamHopLucSat <= 1) {
       raw += 2.5;
       goodCriteria++;
       goodCombos.push('Tránh được Lục sát tại cung/tam hợp');
     } else if (localLucSat >= 2 || tamHopLucSat >= 3) {
-      raw -= 1.8;
+      raw -= isPVK ? 1.0 : 1.8;
       badReasons.push('Tụ Lục sát (' + localLucSat + ' tại cung, ' + tamHopLucSat + ' tam hợp)');
     }
     raw += isCuong ? global.cuongGoodBonus : global.otherGoodBonus;
     if (global.cuongLucSatCount < 3 && isCuong) {
       goodCombos.push('6 cường cung ít Lục sát (' + global.cuongLucSatCount + '/6)');
+    }
+
+    // Cộng hưởng Phản Vi Kỳ Cách (tiết chế bonus 2.8/2.0), Minh Lộc Ám Lộc (Nhị hợp) và Phi Tinh 2 bước Ngã cung
+    if (isPVK) {
+      raw += (kkInfo.phanViKy && kkInfo.phanViKy.hasKhoaSelf) ? 2.8 : 2.0;
+      goodCriteria++;
+      goodCombos.push('Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát)');
+    }
+    if (!isTatAchRich && songLocInfo.hasSongLoc) {
+      raw += (songLocInfo.mode === 'nhi_hop') ? 2.0 : 2.5;
+      goodCriteria++;
+      goodCombos.push(songLocInfo.mode === 'nhi_hop' ? ('Minh Lộc Ám Lộc qua Nhị hợp (' + songLocInfo.nhCung + ')') : 'Song Lộc hội chiếu');
+    }
+    if (!isTatAchRich && phiFlow.isMultiHopNgaFlow) {
+      raw += 1.5;
+      goodCombos.push('Mạch Phi Tinh Ngã cung (' + phiFlow.ky1Cung + ' → ' + phiFlow.ky2Cung + ', 0 Kỵ xung)');
     }
 
     // Niên Tứ Hóa trong 6 cung trọng yếu
@@ -13969,18 +14376,21 @@ paint();
         var key = 'B:' + item.tag;
         if (seenTag[key]) return;
         seenTag[key] = true;
-        // Nếu Không Kiếp đơn thuần (tier 1): giảm ~70-75% mức phạt CAN_KY_RULES do Không Kiếp gây ra khi có sao điều tiết
-        var isPureKkKy = (kkInfo.tier === 1) && isPureKhongKiepRuleMatch(item, ruleCtx, isTier2);
-        var itemLabel = isPureKkKy
-          ? (item.label + ' — Không Kiếp đơn thuần (thử thách ban đầu, biết Dụng sẽ bền)')
-          : item.label;
+        // Nếu Không Kiếp đơn thuần (tier 1) hoặc Phản Vi Kỳ Cách: giảm nhẹ mức phạt CAN_KY_RULES do Không Kiếp/Triệt gây ra
+        var isPureKkKy = (effKKTier === 1) && isPureKhongKiepRuleMatch(item, ruleCtx, isTier2);
+        var isPvkMitigatedRule = isPVK && (isPureKkKy || /Triệt|Không|Hình/i.test(item.tag || item.label || ''));
+        var itemLabel = isPvkMitigatedRule
+          ? (item.label + ' — đã được Phản Vi Kỳ Cách + Hóa Khoa chế hóa')
+          : (isPureKkKy
+            ? (item.label + ' — Không Kiếp đơn thuần (thử thách ban đầu, biết Dụng sẽ bền)')
+            : item.label);
         if (isTier2) {
           minorBad.push({ star: starName, tag: item.tag, label: itemLabel });
-          var step2 = isPureKkKy ? (kkInfo.hasRegulation ? 0.1 : 0.18) : 0.35;
+          var step2 = (isPureKkKy || isPvkMitigatedRule) ? (kkInfo.hasRegulation ? 0.1 : 0.18) : 0.35;
           minorDelta = Math.max(-1.0, minorDelta - step2);
         } else {
           matchedBad.push({ star: starName, tag: item.tag, label: itemLabel });
-          var step1 = isPureKkKy ? (kkInfo.hasRegulation ? 0.3 : 0.5) : 1.2;
+          var step1 = (isPureKkKy || isPvkMitigatedRule) ? (kkInfo.hasRegulation ? 0.25 : 0.45) : 1.2;
           kyPenalty = Math.max(-4.5, kyPenalty - step1);
         }
       });
@@ -13995,8 +14405,14 @@ paint();
     if (c.tuan || c.triet) raw -= 0.3;
 
     var uncappedPct = toPct(raw);
+    if (pvkFriction && pvkFriction.active) {
+      uncappedPct = Math.max(pvkFriction.scoreFloor, Math.min(pvkFriction.scoreCap, uncappedPct));
+    }
     var adjRes = hasKtAdj ? tlApiAdj.getScoreAdjustments(R, mIdx, uncappedPct) : null;
     var finalPct = (adjRes && typeof adjRes.cappedScore === 'number') ? adjRes.cappedScore : uncappedPct;
+    if (pvkFriction && pvkFriction.active) {
+      finalPct = Math.max(pvkFriction.scoreFloor, Math.min(pvkFriction.scoreCap, finalPct));
+    }
 
     var res = {
       idx: mIdx,
@@ -14019,6 +14435,10 @@ paint();
       lucCatCount: lucCatCount,
       tuLinhCount: tuLinhCount,
       kkTier: kkInfo.tier,
+      kkEffectiveTier: effKKTier,
+      isPhanViKy: isPVK,
+      songLocInfo: songLocInfo,
+      phiFlow: phiFlow,
       kkInfo: kkInfo
     };
     R._pa5Rich[mIdx] = res;
@@ -14810,9 +15230,9 @@ paint();
     var taiCell = findByKey(R, 'Tài Bạch');
     var dienSet = {};
     if (dienCell) (dienCell.chinh || []).concat(dienCell.phu || []).forEach(function (s) { dienSet[s] = true; });
-    var taiKK = taiCell ? classifyKhongKiepContext(R, taiCell.idx, taiCell, null) : { tier: 0 };
+    var taiKK = taiCell ? classifyKhongKiepContext(R, taiCell.idx, taiCell, null) : { tier: 0, effectiveTier: 0 };
     var quanKK = classifyKhongKiepContext(R, quanCell.idx, quanCell, null);
-    var hasDungKKTaiQuan = (taiKK.tier === 1) || (quanKK.tier === 1);
+    var hasDungKKTaiQuan = ((taiKK.effectiveTier != null ? taiKK.effectiveTier : taiKK.tier) === 1) || ((quanKK.effectiveTier != null ? quanKK.effectiveTier : quanKK.tier) === 1);
     var hasDienBdsSignal = !!(dienSet['Đường Phù'] || dienSet['Thất Sát'] || dienSet['Thiên Phủ'] || dienSet['Thái Âm']);
     var hasBdsBase = !!(careerBag['Thái Âm'] || careerBag['Thiên Phủ'] || careerBag['Lộc Tồn']);
     var hasLocMaDeal = !!(careerBag['Hóa Lộc'] || careerBag['Lộc Tồn']) &&
@@ -15322,12 +15742,24 @@ paint();
       if (dienScore >= tatScore + 6) stratNotes.push('Điền Trạch vững hơn Tật Ách (nơi kinh doanh): ưu tiên giữ tài sản đất ở trước khi mở mặt bằng lớn');
       else if (tatScore >= dienScore + 6) stratNotes.push('Tật Ách (cửa hàng/nơi làm) sáng hơn Điền Trạch: dễ sinh lời từ mặt bằng vận hành kinh doanh/cho thuê');
       var kkDien = classifyKhongKiepContext(R, mIdx, c, tptcSet);
-      if (kkDien.tier === 1) {
+      var dienPhiFlowSig = tracePhiTinhNgaCungChainPa5(R, mIdx);
+      if (kkDien.isMitigatedByPhanViKy) {
+        var dienPvkFr = evalPhanViKyFrictionPa5(R, c, kkDien.phanViKy);
+        stratNotes.unshift('Phản Vi Kỳ Cách (Tam Không đắc Song Lộc' +
+          (kkDien.songLocInfo && kkDien.songLocInfo.mode === 'nhi_hop' ? (' — Minh Lộc Ám Lộc qua Nhị hợp ' + kkDien.songLocInfo.nhCung) : '') +
+          ' + Hóa Khoa chế sát): giàu nhờ nhà đất nhưng không nhàn hạ — bước đầu vất vả vay vốn ngân hàng, chịu áp lực nợ nần' +
+          (dienPvkFr.hasTrietMobility ? '; Triệt làm "van giảm nhiệt" giảm sát nhưng cũng làm giai đoạn đầu phải chuyển trọ, đổi chỗ ở nhiều lần mới an cư' : '') +
+          (dienPvkFr.hasLivingFlaw ? '; dễ vướng tỳ vết sinh hoạt nhỏ nơi ở (hàng xóm khó ưa/ồn ào hoặc nhà hay bừa bộn dù chăm dọn)' : '') +
+          ', nhờ Hóa Khoa tính toán kỹ và tiết chế rủi ro nên kết quả có lợi');
+      } else if ((kkDien.effectiveTier != null ? kkDien.effectiveTier : kkDien.tier) === 1) {
         stratNotes.push('Điền Trạch có Không Kiếp đơn thuần (chưa tụ Lục sát + Hao Bại hay Kỵ Hình): chưa hẳn là xấu — thuở đầu tích lũy vất vả nhưng biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng mua nhà, mua đất');
-      } else if (kkDien.tier === 2) {
+      } else if ((kkDien.effectiveTier != null ? kkDien.effectiveTier : kkDien.tier) === 2) {
         stratNotes.push('Điền Trạch gặp ' + kkDien.conclusion.replace(/\.$/, ''));
-      } else if (kkDien.tier === 3) {
+      } else if ((kkDien.effectiveTier != null ? kkDien.effectiveTier : kkDien.tier) === 3) {
         stratNotes.push('Điền Trạch gặp ' + kkDien.conclusion.replace(/\.$/, '') + ' — cần đặc biệt giữ sạch pháp lý, sổ đỏ');
+      }
+      if (dienPhiFlowSig.isMultiHopNgaFlow) {
+        stratNotes.push('Mạch Tự Hóa Lộc chuyển Kỵ về ' + dienPhiFlowSig.ky1Cung + ' rồi hội về ' + dienPhiFlowSig.ky2Cung + ' (không có Kỵ xung chiếu) nên giữ trọn lộc nhà đất về kho');
       }
       special.kkInfo = kkDien;
       special.strategy = stratNotes.join('; ');
@@ -15498,12 +15930,15 @@ paint();
           : 'Tài Bạch (' + taiPct + '%) cân bằng Quan Lộc (' + quanPctT + '%): vừa giữ nền lương/chuyên môn vừa phát triển thêm nguồn thu phụ');
 
       var kkTai = classifyKhongKiepContext(R, mIdx, c, tptcSet);
+      var kkTaiEff = (kkTai.effectiveTier != null ? kkTai.effectiveTier : kkTai.tier);
       var kkTaiTail = '';
-      if (kkTai.tier === 1) {
+      if (kkTai.isMitigatedByPhanViKy) {
+        kkTaiTail = ' ' + kkTai.conclusion;
+      } else if (kkTaiEff === 1) {
         kkTaiTail = ' Tài Bạch có Không Kiếp đơn thuần (chưa tụ Lục sát + Hao Bại hay Kỵ Hình): thuở ban đầu kiếm tiền phải đổ mồ hôi mới bền; nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng để đầu tư, chưa hẳn là xấu.';
-      } else if (kkTai.tier === 2) {
+      } else if (kkTaiEff === 2) {
         kkTaiTail = ' Lưu ý ' + kkTai.conclusion;
-      } else if (kkTai.tier === 3) {
+      } else if (kkTaiEff === 3) {
         kkTaiTail = ' Cảnh báo ' + kkTai.conclusion;
       }
       special.kkInfo = kkTai;
@@ -15551,14 +15986,17 @@ paint();
         : 'Tại cung Tật Ách ít sát tinh cản trở nên môi trường làm việc / nhà xưởng khá êm';
 
       var kkQuan = classifyKhongKiepContext(R, mIdx, c, tptcSet);
+      var kkQuanEff = (kkQuan.effectiveTier != null ? kkQuan.effectiveTier : kkQuan.tier);
       var quyenNote = phiQuyenCell
         ? ('Năng lực điều hành của Quan Lộc hướng sang ' + phiQuyenCell.cungKey + ' (' + (PA5_NGA_CUNG.indexOf(phiQuyenCell.cungKey) !== -1 ? 'tự nắm thực quyền trong tay' : 'tạo ảnh hưởng qua đối ngoại và cấp trên') + ')')
         : 'Giữ uy tín chuyên môn để từng bước mở rộng quyền hạn';
-      if (kkQuan.tier === 1) {
+      if (kkQuan.isMitigatedByPhanViKy) {
+        quyenNote += '. ' + kkQuan.conclusion.replace(/\.$/, '');
+      } else if (kkQuanEff === 1) {
         quyenNote += '. Có Không Kiếp đơn thuần (chưa tụ Sát+Hao hay Kỵ Hình): thuở đầu sự nghiệp vất vả, biết "Dụng" đòn bẩy vốn sẽ tự lập bền vững';
-      } else if (kkQuan.tier === 2) {
+      } else if (kkQuanEff === 2) {
         quyenNote += '. Lưu ý: ' + kkQuan.conclusion.replace(/\.$/, '');
-      } else if (kkQuan.tier === 3) {
+      } else if (kkQuanEff === 3) {
         quyenNote += '. Cảnh báo: ' + kkQuan.conclusion.replace(/\.$/, '');
       }
 
@@ -16530,6 +16968,9 @@ paint();
     var doiSet = sig ? sig.doiCungSet : {};
     var oppCell = R.cells[M12(c.idx + 6)];
     var kkInfo = (rich && rich.kkInfo) ? rich.kkInfo : classifyKhongKiepContext(R, c.idx, c, sig ? sig.tptcSet : null);
+    var isTatAchBullet = (c.cungKey === 'Tật Ách');
+    var effKKBullet = isTatAchBullet ? kkInfo.tier : (kkInfo.effectiveTier != null ? kkInfo.effectiveTier : kkInfo.tier);
+    var isPvkBullet = !!(!isTatAchBullet && kkInfo.isMitigatedByPhanViKy);
     var heavyList = ['Hóa Kỵ', 'Địa Không', 'Địa Kiếp', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Thiên Hình', 'Đại Hao', 'Tiểu Hao', 'Bạch Hổ', 'Tang Môn', 'Cô Thần', 'Quả Tú', 'Thiên Không'];
 
     var inSelf = heavyList.filter(function (s) { return !!banSet[s]; });
@@ -16541,17 +16982,21 @@ paint();
 
     var riskText = '';
     if (c.cungKey === 'Mệnh') {
-      if (banSet['Hóa Kỵ'] && banSet['Hỏa Tinh']) {
+      if (isPvkBullet) {
+        riskText = 'Tại Mệnh đạt Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): thuở đầu vất vả tự lập, biết mượn đòn bẩy vốn vay có tính toán và tiết chế rủi ro nhờ Hóa Khoa thì hậu vận tụ tài lớn.';
+      } else if (banSet['Hóa Kỵ'] && banSet['Hỏa Tinh']) {
         riskText = (m1 || 'Bản mệnh') + ' gặp Hóa Kỵ, Hỏa Tinh' + (banSet['Đại Hao'] ? ' và Đại Hao' : '') + ' tại cung: tính cách bộc trực, nóng nảy dễ đắc tội hoặc vướng thị phi khi tranh luận' + (banSet['Đại Hao'] ? '; có điều kiện cũng dễ chi tiêu quá thoáng tay' : '') + '.';
       } else if (inSelf.length) {
-        if (kkInfo.tier === 1 && !nonKkInSelf.length) {
+        if (effKKBullet === 1 && !nonKkInSelf.length) {
           riskText = 'Tại Mệnh có ' + inSelf.join(', ') + ' đơn thuần (Tầng 1 — chưa hẳn xấu): thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền; nếu biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng để đầu tư hoặc mua nhà đất.';
         } else {
           riskText = 'Tại Mệnh có ' + inSelf.slice(0, 3).join(', ') + ': dễ gặp áp lực tự thân, nóng vội khi gặp chuyện trái ý hoặc biến động tâm lý giai đoạn đầu.';
         }
       }
     } else if (c.cungKey === 'Quan Lộc') {
-      if (kkInfo.tier === 1 && !nonKkInSelf.length && !nonKkInOpp.length) {
+      if (isPvkBullet) {
+        riskText = 'Tại Quan Lộc đạt Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): khởi đầu sự nghiệp vất vả, dùng đòn bẩy vốn vay có kiểm soát để bứt phá bền vững.';
+      } else if (effKKBullet === 1 && !nonKkInSelf.length && !nonKkInOpp.length) {
         riskText = 'Tại Quan Lộc có Không Kiếp đơn thuần (chưa tụ Lục sát + Hao Bại hay Kỵ Hình): chưa hẳn là xấu — thuở ban đầu sự nghiệp vất vả, phải đổ mồ hôi mới bền; biết "Dụng" đòn bẩy vốn sẽ thuận tự chủ và đầu tư.';
       } else if (inSelf.length || inOpp.length) {
         riskText = (inSelf.length ? ('Bản cung có ' + inSelf.slice(0, 2).join(', ')) : ('Đối cung Phu Thê có ' + inOpp.join(', '))) +
@@ -16559,12 +17004,14 @@ paint();
           ': môi trường làm việc cạnh tranh cao, giai đoạn đầu dễ gặp áp lực quy chuẩn hoặc chuyện không như ý trước khi ổn định.';
       }
     } else if (c.cungKey === 'Tài Bạch') {
-      if (kkInfo.tier === 1 && !nonKkInSelf.length && !nonKkInOpp.length && !sig.incomingKy.length) {
+      if (isPvkBullet) {
+        riskText = 'Tại Tài Bạch đạt Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): ban đầu xoay vốn vất vả nhưng biết dùng đòn bẩy vay ngân hàng và tiết chế rủi ro nhờ Hóa Khoa nên kết quả tích lũy có lợi.';
+      } else if (effKKBullet === 1 && !nonKkInSelf.length && !nonKkInOpp.length && !sig.incomingKy.length) {
         riskText = 'Tại Tài Bạch có Không Kiếp đơn thuần (Tầng 1 — chưa hẳn xấu): thuở ban đầu kiếm tiền vất vả, phải đổ mồ hôi mới bền; biết "Dụng" Không Kiếp và quản lý tốt dòng vốn thì dễ vay ngân hàng để đầu tư.';
       } else if (inSelf.length || inOpp.length || sig.incomingKy.length) {
         riskText = (inSelf.length ? ('Tại Tài Bạch có ' + inSelf.slice(0, 3).join(', ')) : 'Tài Bạch chịu áp lực xung chiếu') +
           (oppCell.tuan || oppCell.triet ? (' và đối xung ' + oppCell.cungKey + ' gặp Tuần/Triệt') : oppHeavyTag) +
-          (kkInfo.tier === 1 && (banSet['Địa Không'] || banSet['Địa Kiếp'])
+          (effKKBullet === 1 && (banSet['Địa Không'] || banSet['Địa Kiếp'])
             ? ': thuở đầu dòng tiền phải đổ mồ hôi mới bền, biết "Dụng" Không Kiếp quản lý dòng vốn tốt thì dễ vay ngân hàng đầu tư.'
             : ': hay lo toan ngầm về tài chính, dễ chi mạnh tay vì nghĩa khí hoặc bị rèm pha đố kỵ quanh chuyện tiền bạc.');
       }
@@ -16583,10 +17030,12 @@ paint();
           ': cần chú ý ' + organHint + (banSet['Thiên Hình'] ? '; thuở nhỏ đi lại hiếu động dễ té ngã nhẹ hoặc có vết sẹo' : '') + '.';
       }
     } else if (c.cungKey === 'Điền Trạch') {
-      if (c.tuan || c.triet || inSelf.length || inOpp.length) {
+      if (isPvkBullet) {
+        riskText = 'Tại Điền Trạch hình thành Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): thuở đầu mua căn nhà đầu tiên vất vả, phải vay ngân hàng hoặc mượn dòng tiền ngoài và mua bán, sửa chữa cải tạo nhiều lần mới tích lũy giàu có; nhờ Hóa Khoa nên tính toán giỏi, biết tiết chế khoản vay và hạn chế rủi ro.';
+      } else if (c.tuan || c.triet || inSelf.length || inOpp.length) {
         riskText = (c.tuan || c.triet ? ('Có ' + [c.tuan ? 'Tuần' : '', c.triet ? 'Triệt' : ''].filter(Boolean).join(' – ') + ' đóng tại Điền Trạch: ') : '') +
           (inSelf.length ? ('kèm ' + inSelf.slice(0, 2).join(', ') + ': ') : '') +
-          (kkInfo.tier === 1
+          (effKKBullet === 1
             ? 'thuở đầu tích lũy nhà đất vất vả, biết "Dụng" Không Kiếp quản lý vốn tốt thì thuận vay ngân hàng mua nhà, mua đất (luôn kiểm tra kỹ pháp lý).'
             : 'chuyện nhà cửa đất đai thời kỳ đầu có thể chậm chốt hoặc đổi chỗ vài lần, khi mua bán cần kiểm tra kỹ giấy tờ pháp lý.');
       }
@@ -16599,9 +17048,9 @@ paint();
         ': mảng ' + meta.plain + ' dễ gặp va chạm hoặc áp lực bất ngờ nếu thiếu chuẩn bị và ranh giới rõ ràng.';
     }
 
-    if (kkInfo.tier === 3) {
+    if (!isPvkBullet && effKKBullet === 3) {
       riskText = 'Cảnh báo Không Kiếp Tầng 3 (' + kkInfo.conclusion.replace(/\.$/, '') + '). ' + (riskText || '');
-    } else if (kkInfo.tier === 2 && riskText.indexOf('tụ Lục sát') === -1) {
+    } else if (!isPvkBullet && effKKBullet === 2 && riskText.indexOf('tụ Lục sát') === -1) {
       riskText = (riskText ? (riskText + ' ') : '') + 'Lưu ý ' + kkInfo.conclusion;
     }
 
@@ -16654,31 +17103,38 @@ paint();
     }
 
     var kkAct = (rich && rich.kkInfo) ? rich.kkInfo : classifyKhongKiepContext(R, c.idx, c, sig ? sig.tptcSet : null);
+    var isTatAct = (c.cungKey === 'Tật Ách');
+    var effKKAct = isTatAct ? kkAct.tier : (kkAct.effectiveTier != null ? kkAct.effectiveTier : kkAct.tier);
+    var isPvkAct = !!(!isTatAct && kkAct.isMitigatedByPhanViKy);
     var actionMap = {
       'Mệnh': (banSet['Hóa Kỵ'] || banSet['Hỏa Tinh'])
         ? 'Rèn lắng nghe trọn vẹn trước khi phản biện để tránh thị phi; biến năng lượng xông pha thành học chuyên môn sâu hoặc đi xa phát triển.'
         : 'Phát huy điểm mạnh cốt lõi của bản mệnh và chọn môi trường phát huy đúng sở trường thay vì chạy theo số đông.',
       'Quan Lộc': (banSet['Vũ Khúc'] && banSet['Thiên Phủ'])
         ? 'Tập trung thế mạnh tài chính, quản trị vốn hoặc thương mại; dùng kỷ luật và kết quả đo lường được để vượt qua cạnh tranh.'
-        : (kkAct.tier === 1
+        : (effKKAct === 1
           ? 'Chịu khó đổ mồ hôi gây dựng nền tảng ban đầu, biết "Dụng" đòn bẩy vốn đúng lúc và giữ uy tín cam kết để tự chủ bền vững.'
           : 'Đào sâu một mũi nhọn chuyên môn và giữ uy tín cam kết để thăng tiến bền vững qua các chặng vận.'),
-      'Tài Bạch': kkAct.tier === 1
-        ? 'Quản lý chặt dòng tiền và lịch trả nợ để "Dụng" Không Kiếp vay ngân hàng đầu tư đúng chu kỳ, giữ quỹ dự phòng tách biệt.'
-        : (kkAct.tier === 3
-          ? 'Tuyệt đối giữ chuẩn pháp lý, không đầu cơ mạo hiểm hay làm liều vượt rào.'
-          : ((banSet['Tử Vi'] || banSet['Thiên Tướng'])
-            ? 'Kiếm tiền bằng uy tín và vị thế chuyên môn; giữ quỹ dự phòng cố định, tránh chi tiêu sĩ diện hoặc đứng ra bảo lãnh tài chính hộ.'
-            : 'Tách bạch tiền tích lũy dài hạn và vốn xoay vòng, chốt trần chi tiêu hằng tháng để giữ thành quả.')),
+      'Tài Bạch': isPvkAct
+        ? 'Vận dụng thế Phản Vi Kỳ Cách: chủ động dùng đòn bẩy vốn vay có tính toán và tiết chế rủi ro theo nguyên tắc Hóa Khoa để tích lũy tài sản bền vững.'
+        : (effKKAct === 1
+          ? 'Quản lý chặt dòng tiền và lịch trả nợ để "Dụng" Không Kiếp vay ngân hàng đầu tư đúng chu kỳ, giữ quỹ dự phòng tách biệt.'
+          : (effKKAct === 3
+            ? 'Tuyệt đối giữ chuẩn pháp lý, không đầu cơ mạo hiểm hay làm liều vượt rào.'
+            : ((banSet['Tử Vi'] || banSet['Thiên Tướng'])
+              ? 'Kiếm tiền bằng uy tín và vị thế chuyên môn; giữ quỹ dự phòng cố định, tránh chi tiêu sĩ diện hoặc đứng ra bảo lãnh tài chính hộ.'
+              : 'Tách bạch tiền tích lũy dài hạn và vốn xoay vòng, chốt trần chi tiêu hằng tháng để giữ thành quả.'))),
       'Phu Thê': 'Ưu tiên đối thoại thẳng thắn khi cả hai bình tĩnh, giữ ranh giới với bên ngoài và tôn trọng không gian riêng của nhau.',
       'Tật Ách': (banSet['Thiên Cơ'] || banSet['Cự Môn'] || banSet['Thiên Hình'])
         ? 'Khám răng miệng, tai mũi họng định kỳ, ngủ trước 23h và cẩn thận khi di chuyển, vận động mạnh.'
         : 'Duy trì nhịp sinh hoạt điều độ, vận động 3–4 buổi/tuần và tầm soát sức khỏe định kỳ hằng năm.',
-      'Điền Trạch': kkAct.tier === 1
-        ? 'Có thể tận dụng đòn bẩy vay ngân hàng mua nhà, mua đất phù hợp dòng tiền thực tế; luôn kiểm tra kỹ sổ hồng và pháp lý.'
-        : ((c.tuan || c.triet)
-          ? 'Ưu tiên tích lũy tài sản bền vững trung–dài hạn, kiểm tra kỹ sổ hồng/quy hoạch và đứng tên pháp lý minh bạch ngay từ đầu.'
-          : 'Giữ cân bằng giữa không gian sống yên ổn và kế hoạch tích lũy bất động sản phù hợp dòng tiền thực tế.'),
+      'Điền Trạch': isPvkAct
+        ? 'Phát huy Phản Vi Kỳ Cách: lập dự toán chặt khi vay ngân hàng mua nhà đất, chấp nhận mua bán và sửa chữa nâng cấp theo từng nhịp vốn an toàn nhờ Hóa Khoa tiết chế rủi ro.'
+        : (effKKAct === 1
+          ? 'Có thể tận dụng đòn bẩy vay ngân hàng mua nhà, mua đất phù hợp dòng tiền thực tế; luôn kiểm tra kỹ sổ hồng và pháp lý.'
+          : ((c.tuan || c.triet)
+            ? 'Ưu tiên tích lũy tài sản bền vững trung–dài hạn, kiểm tra kỹ sổ hồng/quy hoạch và đứng tên pháp lý minh bạch ngay từ đầu.'
+            : 'Giữ cân bằng giữa không gian sống yên ổn và kế hoạch tích lũy bất động sản phù hợp dòng tiền thực tế.')),
       'Phúc Đức': 'Nuôi dưỡng tâm bình an qua đọc sách, làm việc thiện và cân nhắc bước ra môi trường mới nếu nền cung có xu hướng ly hương lập thân.',
       'Phụ Mẫu': 'Giữ giao tiếp tôn trọng khác biệt thế hệ với cha mẹ/cấp trên; tận dụng tốt giai đoạn học tập, thi cử và lưu trữ giấy tờ chuẩn chỉnh.',
       'Nô Bộc': 'Kết giao có chọn lọc, hợp tác làm ăn phải có hợp đồng rõ ràng và hạn chế cho bạn bè vay mượn số tiền vượt khả năng mất.',
@@ -16740,16 +17196,30 @@ paint();
       var tptc = (sig && sig.tptcSet) ? sig.tptcSet : {};
       var ban = (sig && sig.banCungSet) ? sig.banCungSet : {};
       combos = [];
-      if (tptc['Hóa Lộc'] && tptc['Lộc Tồn']) combos.push({ name: 'Song Lộc giao trì', polarity: 'good', relation: 'Tam hợp', impact: 'Rất mạnh', desc: 'Song Lộc hội → tài lộc cộng hưởng mạnh.' });
+      var songLocCombo = detectSongLocWithNhiHopPa5(R, c.idx);
+      if (songLocCombo.hasSongLoc) {
+        combos.push({
+          name: songLocCombo.mode === 'nhi_hop' ? 'Minh Lộc Ám Lộc (Tam hợp + Nhị hợp)' : 'Song Lộc giao trì',
+          polarity: 'good',
+          relation: songLocCombo.mode === 'nhi_hop' ? 'Nhị hợp' : 'Tam hợp',
+          impact: 'Rất mạnh',
+          desc: songLocCombo.mode === 'nhi_hop'
+            ? ('Lộc Tồn trong tam hợp kết hợp Hóa Lộc qua Nhị hợp ' + songLocCombo.nhCung + ' → thành thế Song Lộc trợ tài sản.')
+            : 'Song Lộc hội → tài lộc cộng hưởng mạnh.'
+        });
+      }
       if (tptc['Tả Phụ'] && tptc['Hữu Bật']) combos.push({ name: 'Tả Phụ – Hữu Bật', polarity: 'good', relation: 'Tam hợp', impact: 'Mạnh', desc: 'Tả Hữu hội → có cộng sự trợ lực việc lớn.' });
       if (tptc['Thiên Khôi'] && tptc['Thiên Việt']) combos.push({ name: 'Khôi – Việt quý nhân', polarity: 'good', relation: 'Tam hợp', impact: 'Mạnh', desc: 'Khôi Việt chiếu → dễ gặp quý nhân nâng đỡ.' });
       if (tptc['Văn Xương'] && tptc['Văn Khúc']) combos.push({ name: 'Xương – Khúc văn tinh', polarity: 'good', relation: 'Tam hợp', impact: 'Đáng chú ý', desc: 'Xương Khúc hội → sắc sảo học thuật, giao tiếp.' });
       var kkCombo = classifyKhongKiepContext(R, c.idx, c, tptc);
-      if (kkCombo.tier === 1) {
+      var effComboTier = (c.cungKey === 'Tật Ách') ? kkCombo.tier : (kkCombo.effectiveTier != null ? kkCombo.effectiveTier : kkCombo.tier);
+      if (c.cungKey !== 'Tật Ách' && kkCombo.isMitigatedByPhanViKy) {
+        combos.push({ name: 'Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa)', polarity: 'good', relation: 'Đồng cung', impact: 'Rất mạnh', desc: kkCombo.conclusion });
+      } else if (effComboTier === 1) {
         combos.push({ name: 'Không – Kiếp đơn thuần (Tầng 1)', polarity: 'mixed', relation: ban['Địa Không'] || ban['Địa Kiếp'] ? 'Đồng cung' : 'Tam phương', impact: 'Đòn bẩy vốn', desc: kkCombo.conclusion });
-      } else if (kkCombo.tier === 2) {
+      } else if (effComboTier === 2) {
         combos.push({ name: 'Không – Kiếp + Sát + Hao (Tầng 2)', polarity: 'bad', relation: ban['Địa Không'] || ban['Địa Kiếp'] ? 'Đồng cung' : 'Tam phương', impact: 'Mạnh', desc: kkCombo.conclusion });
-      } else if (kkCombo.tier === 3) {
+      } else if (effComboTier === 3) {
         combos.push({ name: 'Không – Kiếp + Sát Hao + Kỵ Hình (Tầng 3)', polarity: 'bad', relation: 'Hội sát', impact: 'Rất mạnh', desc: kkCombo.conclusion });
       }
       if (ban['Hóa Kỵ']) combos.push({ name: 'Hóa Kỵ bản cung', polarity: 'bad', relation: 'Đồng cung', impact: 'Rất mạnh', desc: 'Hóa Kỵ thủ → dễ bận tâm thị phi, cần minh bạch.' });
@@ -16806,25 +17276,40 @@ paint();
   }
 
   /* Nhóm B2: Độ sáng sao & Dòng chảy Tứ Hóa viết bằng tiếng Việt đời thường, dễ hiểu cho mọi người đọc */
-  function buildTuHoaBrightnessBullet(R, c, ev, sig) {
+  function buildTuHoaBrightnessBullet(R, c, ev, sig, isPlainMode) {
     var meta = PALACE_META[c.cungKey] || { plain: c.cungKey };
     var brightPart = '';
     if (ev.chinh.length) {
       var bIdx = ev.isVCD ? M12(c.idx + 6) : c.idx;
-      brightPart = ev.chinh.map(function (st) {
-        var lvl = PA5_BRIGHT[st] ? PA5_BRIGHT[st][bIdx] : 1;
-        var bName = BRIGHT_NAMES[lvl] || 'Bình hòa';
-        var bDesc = lvl >= 3
-          ? 'sáng rực — năng lực phát huy rõ'
-          : (lvl === 2
-            ? 'thế thuận — dễ phát huy điểm mạnh'
-            : (lvl === 1
-              ? 'cân bằng — phụ thuộc sao hội'
-              : 'tạm mờ — cần rèn giũa hậu vận'));
-        return st + ' (' + bName + ': ' + bDesc + ')';
-      }).join('; ');
+      if (isPlainMode) {
+        var bLvlsPlain = ev.chinh.map(function (st) { return PA5_BRIGHT[st] ? PA5_BRIGHT[st][bIdx] : 1; });
+        var maxLvlP = Math.max.apply(null, bLvlsPlain);
+        var minLvlP = Math.min.apply(null, bLvlsPlain);
+        brightPart = maxLvlP >= 3
+          ? 'Nền lực nội tại sáng rõ, năng lực thực tế dễ phát huy mạnh mẽ'
+          : (minLvlP >= 2
+            ? 'Nền lực nội tại đang ở thế thuận, dễ phát huy điểm mạnh sẵn có'
+            : (minLvlP === 1
+              ? 'Nền lực nội tại ở mức cân bằng, kết quả phụ thuộc nhiều vào môi trường phối hợp'
+              : 'Nền lực nội tại tạm nén thế ban đầu, càng rèn giũa càng vững về sau'));
+      } else {
+        brightPart = ev.chinh.map(function (st) {
+          var lvl = PA5_BRIGHT[st] ? PA5_BRIGHT[st][bIdx] : 1;
+          var bName = BRIGHT_NAMES[lvl] || 'Bình hòa';
+          var bDesc = lvl >= 3
+            ? 'sáng rực — năng lực phát huy rõ'
+            : (lvl === 2
+              ? 'thế thuận — dễ phát huy điểm mạnh'
+              : (lvl === 1
+                ? 'cân bằng — phụ thuộc sao hội'
+                : 'tạm mờ — cần rèn giũa hậu vận'));
+          return st + ' (' + bName + ': ' + bDesc + ')';
+        }).join('; ');
+      }
     } else {
-      brightPart = 'Vô Chính Diệu → mượn năng lượng đối cung (' + R.cells[M12(c.idx + 6)].cungKey + ')';
+      brightPart = isPlainMode
+        ? ('Mảng này vận hành linh hoạt, mượn lực điều phối từ ' + ((PALACE_META[R.cells[M12(c.idx + 6)].cungKey] && PALACE_META[R.cells[M12(c.idx + 6)].cungKey].topic) || R.cells[M12(c.idx + 6)].cungKey))
+        : ('Vô Chính Diệu → mượn năng lượng đối cung (' + R.cells[M12(c.idx + 6)].cungKey + ')');
     }
 
     var flowNotes = [];
@@ -16837,7 +17322,9 @@ paint();
         'Hóa Kỵ': 'tạo sự để tâm rất sâu — hay lo nghĩ và kỹ tính, nhưng nếu tập trung rèn giũa sẽ thành người cực kỳ chắc chắn'
       };
       flowNotes.push(nienInCell.map(function (s) {
-        return 'bẩm sinh tại cung có ' + s + ' (' + (nienPlainMap[s] || s) + ')';
+        return isPlainMode
+          ? ('nền tảng bẩm sinh ' + (nienPlainMap[s] || s))
+          : ('bẩm sinh tại cung có ' + s + ' (' + (nienPlainMap[s] || s) + ')');
       }).join('; '));
     }
     if (c.tuHoa && c.tuHoa.length) {
@@ -16871,8 +17358,8 @@ paint();
       : '';
 
     return makeBullet(
-      'Độ sáng sao & Dòng chảy Tứ Hóa',
-      cleanSentence('Độ sáng sao tại cung: ' + brightPart + '.' + (flowNotes.length ? (' Dòng chảy năng lượng thực tế: ' + flowNotes.join('; ') + '.') : '') + inKyTxt + clashKyTxt)
+      isPlainMode ? 'Sức bật nội tại & Nhịp cân bằng' : 'Độ sáng sao & Dòng chảy Tứ Hóa',
+      cleanSentence((isPlainMode ? '' : 'Độ sáng sao tại cung: ') + brightPart + '.' + (flowNotes.length ? (' Dòng chảy năng lượng thực tế: ' + flowNotes.join('; ') + '.') : '') + inKyTxt + clashKyTxt)
     );
   }
 
@@ -17037,14 +17524,18 @@ paint();
       }
 
       var kkQa = (rich && rich.kkInfo) ? rich.kkInfo : classifyKhongKiepContext(R, c.idx, c, tptcSet);
+      var effQaTier = (c.cungKey === 'Tật Ách') ? kkQa.tier : (kkQa.effectiveTier != null ? kkQa.effectiveTier : kkQa.tier);
+      var isPvkQa = (c.cungKey !== 'Tật Ách' && kkQa.isMitigatedByPhanViKy);
       var heavyQaList = ['Hóa Kỵ', 'Địa Không', 'Địa Kiếp', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Thiên Hình', 'Đại Hao', 'Tiểu Hao', 'Bạch Hổ', 'Tang Môn', 'Cô Thần', 'Quả Tú'];
       var selfHeavyQa = heavyQaList.filter(function (s) { return !!banSet[s]; });
       var oppHeavyQa = heavyQaList.filter(function (s) { return !banSet[s] && !!doiSet[s]; });
       var traitBadQa = (m1 && PA5_TRAIT_META[m1]) ? PA5_TRAIT_META[m1].bad : '';
       var riskCore = '';
-      if (kkQa.tier === 3) {
+      if (isPvkQa) {
+        riskCore = 'tuy khởi đầu vất vả nhưng đạt Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát): biết vay ngân hàng, mua bán sửa chữa nhiều lần và tiết chế khoản vay nhờ Hóa Khoa thì kết quả tích lũy rất có lợi';
+      } else if (effQaTier === 3) {
         riskCore = 'cảnh báo Không Kiếp Tầng 3: ' + kkQa.conclusion.replace(/\.$/, '');
-      } else if (kkQa.tier === 1 && (c.cungKey === 'Tài Bạch' || c.cungKey === 'Điền Trạch' || c.cungKey === 'Quan Lộc') && selfHeavyQa.every(function (s) { return s === 'Địa Không' || s === 'Địa Kiếp'; })) {
+      } else if (effQaTier === 1 && (c.cungKey === 'Tài Bạch' || c.cungKey === 'Điền Trạch' || c.cungKey === 'Quan Lộc') && selfHeavyQa.every(function (s) { return s === 'Địa Không' || s === 'Địa Kiếp'; })) {
         riskCore = 'thuở ban đầu vất vả phải đổ mồ hôi mới bền; nhưng Không Kiếp đơn thuần chưa hẳn xấu — ' + kkQa.dungHint;
       } else if (rich.matchedBad && rich.matchedBad[0]) {
         riskCore = 'điểm cần đề phòng là ' + rich.matchedBad[0].label;
@@ -17211,9 +17702,13 @@ paint();
       if ((c.cungKey === 'Tài Bạch' && targetCell.cungKey === 'Điền Trạch') || (c.cungKey === 'Điền Trạch' && targetCell.cungKey === 'Tài Bạch')) {
         var kkThis = classifyKhongKiepContext(R, c.idx, c, tptcSet);
         var kkTgt = classifyKhongKiepContext(R, targetCell.idx, targetCell, null);
-        if (kkThis.tier === 1 || kkTgt.tier === 1) {
+        var effThis = (kkThis.effectiveTier != null ? kkThis.effectiveTier : kkThis.tier);
+        var effTgt = (kkTgt.effectiveTier != null ? kkTgt.effectiveTier : kkTgt.tier);
+        if (kkThis.isMitigatedByPhanViKy || kkTgt.isMitigatedByPhanViKy) {
+          kkQ3Extra = ' Khi Điền/Tài đắc Phản Vi Kỳ Cách (Tam Không đắc Song Lộc + Hóa Khoa chế sát), việc vay ngân hàng mua nhà đất và mua bán sửa chữa nhiều lần giúp tích lũy tài sản lớn có kiểm soát.';
+        } else if (effThis === 1 || effTgt === 1) {
           kkQ3Extra = ' Khi "Dụng" Không Kiếp đơn thuần với kỷ luật dòng vốn tốt, Tài Bạch dễ vay đầu tư và Điền Trạch dễ vay ngân hàng mua nhà đất để tích sản bền.';
-        } else if (kkThis.tier === 3 || kkTgt.tier === 3) {
+        } else if (effThis === 3 || effTgt === 3) {
           kkQ3Extra = ' Lưu ý Không Kiếp Tầng 3 (tụ Sát Hao Kỵ Hình): tuyệt đối không vay nóng hoặc làm liều trái pháp luật.';
         }
       }
@@ -17294,13 +17789,19 @@ paint();
         actionText: esc(cleanSentence(yrAction))
       };
     }
+    var kkAdv = (rich && rich.kkInfo) ? rich.kkInfo : classifyKhongKiepContext(R, c.idx, c, sig ? sig.tptcSet : null);
+    var isTatAdv = (c.cungKey === 'Tật Ách');
+    var effKKAdv = isTatAdv ? kkAdv.tier : (kkAdv.effectiveTier != null ? kkAdv.effectiveTier : kkAdv.tier);
+    var isPvkAdv = !!(!isTatAdv && kkAdv.isMitigatedByPhanViKy);
     var doMap = {
       'Mệnh': 'Giữ chữ tín, rèn phong thái điềm tĩnh và tận dụng thế mạnh ' + (sp.aura || 'bản lĩnh cá nhân') + (sig.tptcSet['Thiên Mã'] ? '; mạnh dạn nắm cơ hội học xa hoặc mở rộng môi trường mới' : '') + '.',
       'Quan Lộc': 'Tập trung đúng thế mạnh ' + (sp.topCareers ? sp.topCareers[0] : 'chuyên môn lõi') + ' và xây uy tín bằng kết quả cụ thể.',
       'Tài Bạch': 'Tối ưu dòng tiền dựa trên ' + (sp.primarySource || 'năng lực chuyên môn') + ', chia rõ quỹ tích lũy dài hạn và vốn xoay vòng.',
       'Phu Thê': 'Chủ động lắng nghe, giữ lịch trò chuyện nhẹ nhàng hằng tuần và tôn trọng không gian tự chủ của bạn đời.',
       'Tật Ách': 'Duy trì khám tầm soát định kỳ cho ' + ((sp.chinhRisks && sp.chinhRisks[0]) ? sp.chinhRisks[0].replace(/^[^:]+:\s*/, '') : 'sức khỏe tổng quát') + ', ngủ nghỉ đúng giờ.',
-      'Điền Trạch': 'Ưu tiên tích lũy tài sản bền vững theo chiến lược: ' + ((sp.strategy || 'an cư trước khi đầu tư').split(';')[0]) + '.',
+      'Điền Trạch': isPvkAdv
+        ? 'Phát huy thế Phản Vi Kỳ Cách: chủ động dùng đòn bẩy vay vốn ngân hàng có kiểm soát để mua nhà đất, chấp nhận mua bán và sửa chữa cải tạo nhiều lần để tích lũy tài sản lớn; nhờ Hóa Khoa hoạch định kỹ dòng tiền.'
+        : ('Ưu tiên tích lũy tài sản bền vững theo chiến lược: ' + ((sp.strategy || 'an cư trước khi đầu tư').split(';')[0]) + '.'),
       'Phúc Đức': 'Giữ tâm thế cởi mở, làm việc thiện và cân nhắc tự lập hoặc mở rộng tầm nhìn ra bên ngoài để đón phúc khí mới.',
       'Phụ Mẫu': 'Trân trọng nề nếp gia đình, giữ thái độ cầu thị với thầy cô/cấp trên và tận dụng sao khoa bảng để nâng trình độ.',
       'Nô Bộc': 'Chọn bạn và cộng sự có cùng chữ tín, xây dựng hợp tác đôi bên cùng có lợi trên văn bản minh bạch.',
@@ -17308,22 +17809,25 @@ paint();
       'Tử Tức': 'Giữ tâm lý thoải mái, kiên nhẫn đồng hành cùng con cái hoặc các dự án mới từ những bước đặt nền đầu tiên.',
       'Huynh Đệ': 'Giữ sự gắn kết tình cảm gia đình, hỗ trợ nhau bằng lời khuyên và sự có mặt đúng lúc.'
     };
-    var kkAdv = (rich && rich.kkInfo) ? rich.kkInfo : classifyKhongKiepContext(R, c.idx, c, sig ? sig.tptcSet : null);
     var avoidMap = {
       'Mệnh': (banSet['Hóa Kỵ'] || banSet['Hỏa Tinh']) ? 'Tránh phản ứng nóng nảy, tranh thắng thua lời nói gây thị phi và tránh chi tiêu phóng tay theo cảm hứng.' : 'Tránh tự tạo áp lực quá mức hoặc ôm đồm nhiều mục tiêu cùng lúc.',
-      'Quan Lộc': kkAdv.tier === 3
+      'Quan Lộc': (!isPvkAdv && effKKAdv === 3)
         ? 'Cảnh báo Không Kiếp Tầng 3: tuyệt đối tránh làm liều, lách luật hoặc tranh chấp pháp lý.'
         : ((banSet['Kình Dương'] || (sig.doiCungSet && sig.doiCungSet['Kình Dương'])) ? 'Tránh đối đầu trực diện khi chưa đủ thực lực hoặc ký kết vội vàng dưới áp lực tiến độ.' : 'Tránh nhảy việc cảm tính hoặc thiếu chuẩn bị quy trình khi chuyển vai trò.'),
-      'Tài Bạch': kkAdv.tier === 1
-        ? 'Không Kiếp đơn thuần chưa hẳn xấu nhưng tránh vay quá khả năng trả nợ; phải quản lý dòng vốn chặt khi vay đầu tư.'
-        : (kkAdv.tier === 3
-          ? 'Cảnh báo Không Kiếp Tầng 3: tuyệt đối tránh đầu cơ bất chấp, làm liều vi phạm pháp luật hoặc vay nợ mạo hiểm.'
-          : 'Tránh đứng tên bảo lãnh vay mượn hộ người khác, tránh đầu tư mù mờ thiếu giấy tờ kiểm chứng.'),
+      'Tài Bạch': isPvkAdv
+        ? 'Tránh mở rộng đòn bẩy vượt quá ngưỡng dòng tiền trả nợ; luôn giữ kỷ luật tiết chế khoản vay theo tinh thần Hóa Khoa.'
+        : (effKKAdv === 1
+          ? 'Không Kiếp đơn thuần chưa hẳn xấu nhưng tránh vay quá khả năng trả nợ; phải quản lý dòng vốn chặt khi vay đầu tư.'
+          : (effKKAdv === 3
+            ? 'Cảnh báo Không Kiếp Tầng 3: tuyệt đối tránh đầu cơ bất chấp, làm liều vi phạm pháp luật hoặc vay nợ mạo hiểm.'
+            : 'Tránh đứng tên bảo lãnh vay mượn hộ người khác, tránh đầu tư mù mờ thiếu giấy tờ kiểm chứng.')),
       'Phu Thê': 'Tránh im lặng giữ ấm ức lâu ngày hoặc mang chuyện nội bộ vợ chồng chia sẻ cho người ngoài.',
       'Tật Ách': (banSet['Thiên Hình'] || banSet['Địa Không'] || banSet['Địa Kiếp']) ? 'Tránh thức khuya kéo dài, chủ quan khi đi lại và không bỏ qua các dấu hiệu nhỏ ở răng, họng, tiêu hóa.' : 'Tránh làm việc quá sức liên tục mà bỏ quên vận động và nghỉ ngơi.',
-      'Điền Trạch': kkAdv.tier === 1
-        ? 'Thuở đầu mua nhà đất dễ vất vả, khi dùng đòn bẩy vay ngân hàng phải kiểm tra kỹ sổ hồng, quy hoạch và dự phòng lãi suất.'
-        : ((c.tuan || c.triet || kkAdv.tier >= 2) ? 'Tránh xuống tiền mua nhà đất khi chưa kiểm tra kỹ sổ hồng, quy hoạch và tránh vay đòn bẩy quá sức.' : 'Tránh tranh chấp tiểu tiết với hàng xóm hoặc sửa chữa nhà cửa thiếu dự toán.'),
+      'Điền Trạch': isPvkAdv
+        ? 'Tránh vay quá ngưỡng an toàn hoặc bỏ qua kiểm tra sổ hồng, quy hoạch khi sửa chữa và luân chuyển nhà đất; luôn giữ kỷ luật tiết chế khoản vay theo nguyên tắc Hóa Khoa.'
+        : (effKKAdv === 1
+          ? 'Thuở đầu mua nhà đất dễ vất vả, khi dùng đòn bẩy vay ngân hàng phải kiểm tra kỹ sổ hồng, quy hoạch và dự phòng lãi suất.'
+          : ((c.tuan || c.triet || effKKAdv >= 2) ? 'Tránh xuống tiền mua nhà đất khi chưa kiểm tra kỹ sổ hồng, quy hoạch và tránh vay đòn bẩy quá sức.' : 'Tránh tranh chấp tiểu tiết với hàng xóm hoặc sửa chữa nhà cửa thiếu dự toán.')),
       'Phúc Đức': 'Tránh ôm nỗi lo cũ quá lâu hoặc để chuyện họ hàng bên ngoài làm xáo trộn sự bình an nội tâm.',
       'Phụ Mẫu': 'Tránh tranh cãi gay gắt vì khác biệt thế hệ với cha mẹ/cấp trên; tránh sơ suất hồ sơ giấy tờ.',
       'Nô Bộc': 'Tránh hùn vốn cảm tính hoặc cho bạn bè vay số tiền lớn mà không có cam kết rõ ràng.',
@@ -17348,7 +17852,9 @@ paint();
         'Tài Bạch': 'Thiết lập tài khoản tích lũy tách biệt hoàn toàn với tài khoản chi tiêu hằng ngày ngay khi có thu nhập.',
         'Phu Thê': 'Thống nhất nguyên tắc quản lý tài chính chung và dành ít nhất 1 buổi riêng mỗi tuần để lắng nghe nhau.',
         'Tật Ách': 'Đặt lịch kiểm tra sức khỏe định kỳ 6–12 tháng/lần và giữ giờ đi ngủ cố định trước 23h.',
-        'Điền Trạch': 'Lập quỹ tích sản riêng cho nhà đất và ưu tiên khảo sát kỹ vị trí, hướng sáng cũng như tính pháp lý trước mỗi giao dịch.',
+        'Điền Trạch': isPvkAdv
+          ? 'Lập kế hoạch dòng tiền vay ngân hàng và chi phí sửa chữa cải tạo bài bản theo từng chu kỳ, kiểm tra kỹ sổ hồng để tích lũy BĐS sinh lời bền vững.'
+          : 'Lập quỹ tích sản riêng cho nhà đất và ưu tiên khảo sát kỹ vị trí, hướng sáng cũng như tính pháp lý trước mỗi giao dịch.',
         'Phúc Đức': 'Duy trì thói quen đọc sách, thiện nguyện hoặc không gian tĩnh tâm mỗi tuần để giữ căn khí sáng và nhẹ đầu.',
         'Phụ Mẫu': 'Sắp xếp gọn gàng toàn bộ bằng cấp, hồ sơ cá nhân và chủ động hỏi thăm cha mẹ/người nâng đỡ định kỳ.',
         'Nô Bộc': 'Phân loại rõ bạn tâm giao và đối tác công việc; mọi giao dịch tài chính đều dùng hợp đồng bằng văn bản.',
@@ -17485,7 +17991,7 @@ paint();
             return makeBullet('Tổng hợp Cục diện từ Hoàn cảnh xung quanh', cleanSentence(parts.join(' ')));
           },
           buildTuHoaBrightnessBullet: function (rObj, cellObj, evObj, sigObj, tptcObj, plainFlag) {
-            var b = buildTuHoaBrightnessBullet(rObj, cellObj, evObj, sigObj);
+            var b = buildTuHoaBrightnessBullet(rObj, cellObj, evObj, sigObj, plainFlag);
             if (!plainFlag) return b;
             return makeBullet('Sức bật nội tại & Nhịp cân bằng', plainTxtFn(b.text));
           }
@@ -17746,7 +18252,7 @@ paint();
       ].filter(Boolean);
 
       groupAItems = buildPalaceSpecialGroup(R, c, ev, rich, sig, enrichment);
-      var fbBright = buildTuHoaBrightnessBullet(R, c, ev, sig);
+      var fbBright = buildTuHoaBrightnessBullet(R, c, ev, sig, isPlainMode);
       if (fbBright) {
         groupAItems.push(isPlainMode ? makeBullet('Sức bật nội tại & Nhịp cân bằng', plainTxtFn(fbBright.text)) : fbBright);
       }
@@ -18310,22 +18816,30 @@ paint();
     var tm = pl.tinhCam || {};
     var th = pl.tamHon || pl.tam_hon || analysis.tamHon || analysis.tam_hon || {};
 
-    // Đồng bộ Phần 1, 2, 3 (Tài chính, Nghề nghiệp, Nhà đất) theo Quy tắc 3 tầng Không Kiếp & Độ số Quan Lộc trên trang chủ
+    // Đồng bộ Phần 1, 2, 3 (Tài chính, Nghề nghiệp, Nhà đất) theo Quy tắc 3 tầng Không Kiếp, Phản Vi Kỳ Cách & Độ số Quan Lộc
     var taiCTl = findByKey(R, 'Tài Bạch');
     var dienCTl = findByKey(R, 'Điền Trạch');
     var quanCTl = findByKey(R, 'Quan Lộc');
-    var kkTaiTl = taiCTl ? classifyKhongKiepContext(R, taiCTl.idx, taiCTl, null) : { tier: 0 };
-    var kkDienTl = dienCTl ? classifyKhongKiepContext(R, dienCTl.idx, dienCTl, null) : { tier: 0 };
-    var kkQuanTl = quanCTl ? classifyKhongKiepContext(R, quanCTl.idx, quanCTl, null) : { tier: 0 };
+    var kkTaiTl = taiCTl ? classifyKhongKiepContext(R, taiCTl.idx, taiCTl, null) : { tier: 0, effectiveTier: 0 };
+    var kkDienTl = dienCTl ? classifyKhongKiepContext(R, dienCTl.idx, dienCTl, null) : { tier: 0, effectiveTier: 0 };
+    var kkQuanTl = quanCTl ? classifyKhongKiepContext(R, quanCTl.idx, quanCTl, null) : { tier: 0, effectiveTier: 0 };
+    var effTaiTl = (kkTaiTl.effectiveTier != null ? kkTaiTl.effectiveTier : kkTaiTl.tier);
+    var effDienTl = (kkDienTl.effectiveTier != null ? kkDienTl.effectiveTier : kkDienTl.tier);
+    var effQuanTl = (kkQuanTl.effectiveTier != null ? kkQuanTl.effectiveTier : kkQuanTl.tier);
 
     var tcCashSources = (tc.cashflowSources || []).slice();
     var tcWarnings = (tc.warnings || []).slice();
-    if (kkTaiTl.tier === 1) {
+    if (kkTaiTl.isMitigatedByPhanViKy) {
+      if (!tcCashSources.some(function (s) { return /Phản Vi Kỳ Cách/i.test(s); })) {
+        tcCashSources.push('Tài Bạch (Phản Vi Kỳ Cách): ' + kkTaiTl.conclusion);
+      }
+      tcWarnings = tcWarnings.filter(function (w) { return !/Tầng 3|phạm pháp|làm liều/i.test(w); });
+    } else if (effTaiTl === 1) {
       tcCashSources.push('Dụng Không Kiếp (Tầng 1 — Chưa hẳn xấu): Thuở đầu kiếm tiền phải đổ mồ hôi mới bền; nếu quản lý tốt dòng vốn thì dễ vay ngân hàng để đầu tư.');
       tcWarnings = tcWarnings.filter(function (w) { return !/đòn bẩy|Không Kiếp|Địa Không|Địa Kiếp/i.test(w) || /đổ mồ hôi|vay/i.test(w); });
-    } else if (kkTaiTl.tier === 2) {
+    } else if (effTaiTl === 2) {
       tcWarnings.push('Không Kiếp tụ Lục sát + Hao Bại (Tầng 2 — Mới xấu): biến động mạnh, cần giữ quỹ dự phòng.');
-    } else if (kkTaiTl.tier === 3) {
+    } else if (effTaiTl === 3) {
       tcWarnings.push('Không Kiếp + Sát/Hao + Kỵ/Hình (Tầng 3 — Xấu nhất): dễ vi phạm pháp luật, bất chấp làm liều — tuyệt đối không đầu cơ lách luật.');
     }
 
@@ -18337,9 +18851,13 @@ paint();
     if (qlRuleTl && qlRuleTl.matched && qlRuleTl.verdict) {
       ngheReasons.unshift('Định hướng Làm Chủ / Làm Công (theo Độ số): ' + qlRuleTl.verdict + ' — ' + String(qlRuleTl.reasonSummary || '').replace(/\.$/, '') + '.');
     }
-    if (kkQuanTl.tier === 1) {
+    if (kkQuanTl.isMitigatedByPhanViKy) {
+      if (!ngheReasons.some(function (s) { return /Phản Vi Kỳ Cách/i.test(s); })) {
+        ngheReasons.push('Phản Vi Kỳ Cách tại Quan Lộc: ' + kkQuanTl.conclusion);
+      }
+    } else if (effQuanTl === 1) {
       ngheReasons.push('Dụng Không Kiếp tại Quan Lộc (Tầng 1): ' + kkQuanTl.conclusion);
-    } else if (kkQuanTl.tier >= 2) {
+    } else if (effQuanTl >= 2) {
       ngheReasons.push('Lưu ý Không Kiếp tại Quan Lộc: ' + kkQuanTl.conclusion);
     }
     var nnProfessions = (nn.professions || []).slice();
@@ -18356,11 +18874,22 @@ paint();
 
     var ndNeighborhood = (nd.neighborhood || []).slice();
     var ndWarnings = (nd.warnings || []).slice();
-    if (kkDienTl.tier === 1) {
+    if (kkDienTl.isMitigatedByPhanViKy) {
+      ndWarnings = ndWarnings.filter(function (w) { return !/Tầng 3|Xấu nhất|phạm pháp|làm liều/i.test(w); });
+      if (!ndNeighborhood.some(function (s) { return /Phản Vi Kỳ Cách/i.test(s); }) && !/Phản Vi Kỳ Cách/i.test(nd.strategyLabel || '') && !/Phản Vi Kỳ Cách/i.test(nd.stability || '')) {
+        ndNeighborhood.push('Phản Vi Kỳ Cách tại Điền Trạch: ' + kkDienTl.conclusion);
+      }
+      var dienPvkFrTl = dienCTl ? evalPhanViKyFrictionPa5(R, dienCTl, kkDienTl.phanViKy) : null;
+      if (dienPvkFrTl && dienPvkFrTl.active && !/van giảm nhiệt|áp lực trả nợ|bừa bộn/i.test(ndWarnings.join(' '))) {
+        if (dienPvkFrTl.hasDebtPressure) ndWarnings.push('Lưu ý đòn bẩy nợ: thuở đầu mua nhà vẫn vất vả xoay vốn và chịu áp lực vay mượn, nhờ Hóa Khoa tiết chế.');
+        if (dienPvkFrTl.hasTrietMobility) ndWarnings.push('Triệt ("van giảm nhiệt"): giảm bớt hung sát nhưng dễ chuyển trọ hoặc đổi chỗ ở nhiều lần mới ổn định.');
+        if (dienPvkFrTl.hasLivingFlaw) ndWarnings.push('Tỳ vết sinh hoạt: ở nhà nào cũng dễ vướng điểm bất như ý nhỏ (hàng xóm ồn ào/khó ưa hoặc nhà cửa dễ bừa bộn dù siêng dọn).');
+      }
+    } else if (effDienTl === 1) {
       ndNeighborhood.push('Dụng Không Kiếp tại Điền Trạch (Tầng 1 — Chưa hẳn xấu): ' + kkDienTl.conclusion);
-    } else if (kkDienTl.tier === 2) {
+    } else if (effDienTl === 2) {
       ndWarnings.push('Điền Trạch có Không Kiếp tụ Lục sát + Hao Bại (Tầng 2 — Mới xấu): biến động nhà đất, cần dự phòng dòng tiền.');
-    } else if (kkDienTl.tier === 3) {
+    } else if (effDienTl === 3) {
       ndWarnings.push('Điền Trạch có Không Kiếp + Sát Hao + Kỵ Hình (Tầng 3 — Xấu nhất): kiểm tra kỹ pháp lý, sổ đỏ và tuyệt đối tránh làm liều.');
     }
 
@@ -19659,6 +20188,9 @@ paint();
     evalChartGlobal: evalChartGlobal,
     evalPalaceRich: evalPalaceRich,
     classifyKhongKiepContext: classifyKhongKiepContext,
+    detectSongLocWithNhiHop: detectSongLocWithNhiHopPa5,
+    detectPhanViKyCach: detectPhanViKyCachPa5,
+    tracePhiTinhNgaCungChain: tracePhiTinhNgaCungChainPa5,
     scorePalace: scorePalace,
     toPct: toPct,
     evaluateQuanLocOwnershipRule: evaluateQuanLocOwnershipRule,

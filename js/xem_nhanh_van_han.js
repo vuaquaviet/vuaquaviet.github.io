@@ -195,18 +195,28 @@
       });
       el.querySelectorAll('.tv-c-phu .tv-sname').forEach(n => {
         const t = n.textContent.trim();
-        if (t && t.indexOf('L.') !== 0 && t.indexOf('Hóa ') !== 0) {
+        if (t && t.indexOf('L.') !== 0) {
           phu.push(t);
           names.push(t);
-          W[t] = idx;
+          if (t.indexOf('Hóa ') !== 0) W[t] = idx;
         }
       });
+      if (rCell && Array.isArray(rCell.phu)) {
+        rCell.phu.forEach(s => {
+          const t = String(s || '').trim();
+          if (t && t.indexOf('Hóa ') === 0 && names.indexOf(t) < 0) {
+            phu.push(t);
+            names.push(t);
+          }
+        });
+      }
       cells[idx] = {
         idx,
         hang,
         stars: names,
         chinh: chinh.length ? chinh : (rCell && Array.isArray(rCell.chinh) ? rCell.chinh.slice() : []),
         phu: phu.length ? phu : (rCell && Array.isArray(rCell.phu) ? rCell.phu.slice() : []),
+        tuHoa: (rCell && Array.isArray(rCell.tuHoa)) ? rCell.tuHoa.slice() : [],
         tuan: !!(rCell && rCell.tuan),
         triet: !!(rCell && rCell.triet),
         cung: (rCell && rCell.cung) || '',
@@ -296,6 +306,7 @@
         stars: names,
         chinh: chinhList,
         phu: phuList,
+        tuHoa: Array.isArray(c.tuHoa) ? c.tuHoa.slice() : [],
         tuan: !!c.tuan,
         triet: !!c.triet,
         cung: c.cung || '',
@@ -392,10 +403,11 @@
   }
 
   // Phân tầng 3 cấp độ Không Kiếp cho Đại Vận & Cứu Giải (Nam Phái: Địa Không/Kiếp; Bửu Đình: Thiên Không(BĐ)+Kiếp)
+  // Gắn cờ phanViKy CHỈ cho đánh giá tài sản/BĐS (Điền/Tài/Mệnh/Quan), giữ nguyên tier thô để bảo toàn parity computeKhamThienDvScore & cảnh báo sức khỏe
   function classifyKKInXnh(cells, cellIdx, SObj) {
     const idx = mod12(cellIdx);
     const c = cells && cells[idx];
-    if (!c) return { tier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+    if (!c) return { tier: 0, effectiveTier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [], phanViKy: false, isAssetPhanViKy: false, songLocMode: 'none' };
     const getSt = obj => (obj && Array.isArray(obj.stars)) ? obj.stars : ((obj ? [].concat(obj.chinh || [], obj.phu || []) : []));
     const localSet = new Set(getSt(c));
     const tptcSet = new Set();
@@ -408,7 +420,7 @@
     const kkLocalCount = (localSet.has('Địa Kiếp') ? 1 : 0) + ((localSet.has('Địa Không') || localSet.has('Thiên Không (BĐ)') || localSet.has('Thiên Không(BĐ)') || (isBD && localSet.has('Thiên Không'))) ? 1 : 0);
     const kkTptcCount = (tptcSet.has('Địa Kiếp') ? 1 : 0) + ((tptcSet.has('Địa Không') || tptcSet.has('Thiên Không (BĐ)') || tptcSet.has('Thiên Không(BĐ)') || (isBD && tptcSet.has('Thiên Không'))) ? 1 : 0);
     if (!kkLocalCount && !kkTptcCount) {
-      return { tier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+      return { tier: 0, effectiveTier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [], phanViKy: false, isAssetPhanViKy: false, songLocMode: 'none' };
     }
     const otherSatList = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
     const songHaoList = ['Đại Hao', 'Tiểu Hao'];
@@ -433,8 +445,58 @@
     if ((hasSatHao && hasKyOrHinh) || hasBothKyHinh || hasLocalKyHinhWithPressure) tier = 3;
     else if (hasSatHao) tier = 2;
 
+    // Kiểm tra Phản Vi Kỳ Cách chỉ cho cung tài sản/sự nghiệp (không áp dụng cho Tật Ách)
+    const menhIdx = (SObj && typeof SObj.menhIdx === 'number') ? SObj.menhIdx : 0;
+    const cungKey = c.cungKey || CUNG[mod12(idx - menhIdx)];
+    const isAssetPalace = ['Điền Trạch', 'Tài Bạch', 'Mệnh', 'Quan Lộc'].indexOf(cungKey) >= 0;
+    let phanViKy = false;
+    let songLocMode = 'none';
+    if (isAssetPalace && Array.isArray(cells) && cells.length >= 12) {
+      const nhiHopIdx = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2][idx];
+      const tptcCells = [cells[idx], cells[mod12(idx + 4)], cells[mod12(idx + 8)], cells[mod12(idx + 6)]];
+      const nhCell = cells[nhiHopIdx];
+      const hasS = (cl, st) => !!(cl && getSt(cl).indexOf(st) >= 0);
+      const hasTuanT = tptcCells.some(x => !!(x && (x.tuan || hasS(x, 'Tuần'))));
+      const hasTrietT = tptcCells.some(x => !!(x && (x.triet || hasS(x, 'Triệt'))));
+      const hasSelfK = !!(c.tuan || c.triet || localSet.has('Tuần') || localSet.has('Triệt') || kkLocalCount > 0);
+      const ltT = tptcCells.find(x => hasS(x, 'Lộc Tồn')) || null;
+      const hlT = tptcCells.find(x => hasS(x, 'Hóa Lộc')) || null;
+      const ltN = hasS(nhCell, 'Lộc Tồn') ? nhCell : null;
+      const hlN = hasS(nhCell, 'Hóa Lộc') ? nhCell : null;
+      const bothT = !!(ltT && hlT);
+      const viaNH = !bothT && !!((ltT && hlN) || (hlT && ltN));
+      const ltC = bothT ? ltT : (ltT || ltN || null);
+      const hlC = bothT ? hlT : (hlT || hlN || null);
+      const isDoubleTT = cl => !!(cl && (cl.tuan || hasS(cl, 'Tuần')) && (cl.triet || hasS(cl, 'Triệt')));
+      const cleanSL = !!((bothT || viaNH) && !isDoubleTT(c) && (!viaNH || (nhCell && !isDoubleTT(nhCell))) &&
+        ltC && !hasS(ltC, 'Hóa Kỵ') && !isDoubleTT(ltC) && hlC && !hasS(hlC, 'Hóa Kỵ') && !isDoubleTT(hlC));
+      if (cleanSL) songLocMode = bothT ? 'tptc' : 'nhi_hop';
+      const hasKhoaSelf = localSet.has('Hóa Khoa');
+      const hasKhoaTptc = tptcSet.has('Hóa Khoa') || hasS(nhCell, 'Hóa Khoa');
+      const chinh = Array.isArray(c.chinh) ? c.chinh : [];
+      const brightAvg = chinh.length
+        ? chinh.reduce((acc, st) => acc + ((BRIGHT[st] && BRIGHT[st][idx] != null) ? BRIGHT[st][idx] : 1), 0) / (4 * chinh.length)
+        : 0.30;
+      const hasMainBright = !!(chinh.length > 0 && (hasKhoaSelf || brightAvg >= 0.50));
+      const hasSupport = ['Ân Quang', 'Thiên Quý', 'Thiên Khôi', 'Thiên Việt', 'Tả Phụ', 'Hữu Bật', 'Tử Vi', 'Thiên Phủ', 'Vũ Khúc'].some(s => tptcSet.has(s));
+      const hasTuKy = Array.isArray(c.tuHoa) && c.tuHoa.some(t => t.type === 'Kỵ' || t.code === 'D');
+      phanViKy = !!(hasTuanT && hasTrietT && kkTptcCount > 0 && hasSelfK && cleanSL && hasKhoaTptc && hasMainBright && hasSupport && !isDoubleTT(c) && !hasTuKy);
+    }
+    const isAssetPhanViKy = !!(phanViKy && isAssetPalace);
+    const hasTrietMobility = !!(isAssetPhanViKy && (c.triet || localSet.has('Triệt')));
+    const hasDebtPressure = !!(isAssetPhanViKy && kkTptcCount > 0 && (otherSatStars.length > 0 || haoBaiStars.length > 0 || tptcSet.has('Tuế Phá') || tptcSet.has('Thiên Hình')));
+    const hasLivingFlaw = !!(
+      isAssetPhanViKy &&
+      cungKey === 'Điền Trạch' &&
+      (localSet.has('Phá Quân') || (Array.isArray(c.chinh) && c.chinh.indexOf('Phá Quân') >= 0)) &&
+      kkTptcCount > 0 &&
+      (c.triet || localSet.has('Triệt') || tptcSet.has('Triệt')) &&
+      ['Hỏa Tinh', 'Linh Tinh', 'Thiên Hư', 'Tuế Phá', 'Thiên Hình'].some(s => tptcSet.has(s))
+    );
+
     return {
       tier,
+      effectiveTier: isAssetPhanViKy ? 1 : tier,
       hasKKLocal: kkLocalCount > 0,
       hasKKTptc: kkTptcCount > 0,
       kkLocalCount,
@@ -442,7 +504,13 @@
       kkList,
       otherSatStars,
       haoBaiStars,
-      kyHinhStars
+      kyHinhStars,
+      phanViKy,
+      isAssetPhanViKy,
+      hasDebtPressure,
+      hasTrietMobility,
+      hasLivingFlaw,
+      songLocMode
     };
   }
 
@@ -538,16 +606,20 @@
     else if (isVcd && brightAvg < 0.45) sc -= 2;
 
     if (lucCatCnt > 0) sc += Math.min(5, lucCatCnt * 1.5);
-    // Phân tầng 3 cấp Không Kiếp: giảm phạt oan Tầng 1, giữ nặng Tầng 2 và tăng mức cảnh báo Tầng 3
-    if (dvKKInfo.tier === 1) {
+    // Phân tầng 3 cấp Không Kiếp: dùng effectiveTier cho tài sản/sự nghiệp (giữ raw tier cho Tật Ách)
+    const effDvKKTier = (dvCungTT === 'Tật Ách') ? dvKKInfo.tier : dvKKInfo.effectiveTier;
+    if (effDvKKTier === 1) {
       if (kkLocalCount > 0) sc -= kkLocalCount * 1.2;
       else if (kkTptcCount > 0) sc -= kkTptcCount * 0.5;
-    } else if (dvKKInfo.tier === 2) {
+    } else if (effDvKKTier === 2) {
       if (kkLocalCount > 0) sc -= kkLocalCount * 4.5;
       else if (kkTptcCount > 0) sc -= kkTptcCount * 2.0;
-    } else if (dvKKInfo.tier === 3) {
+    } else if (effDvKKTier === 3) {
       if (kkLocalCount > 0) sc -= kkLocalCount * 5.5;
       else if (kkTptcCount > 0) sc -= kkTptcCount * 3.0;
+    }
+    if (dvKKInfo.isAssetPhanViKy && dvCungTT !== 'Tật Ách') {
+      sc += 6;
     }
     if (tuSatCnt >= 4) sc -= 6;
     else if (tuSatCnt === 3) sc -= 4;
@@ -741,7 +813,14 @@
       });
     }
 
-    if (dvKKInfo.tier === 3) {
+    if (dvKKInfo.isAssetPhanViKy && ['Điền Trạch', 'Tài Bạch', 'Mệnh', 'Quan Lộc'].indexOf(dvCungTT) >= 0) {
+      alerts.push({
+        cls: 'alert-warn',
+        isPositivePVK: true,
+        title: '<span class="vqv-star-ref">🏛️ Phản Vi Kỳ Cách (Tam Không Đắc Song Lộc + Hóa Khoa)</span><span class="vqv-plain-only">🏛️ Vượt vất vả ban đầu để tụ tài sản lớn</span>',
+        text: `<span class="vqv-star-ref">Đại Vận ${dvCungTT} hội Tam Không đắc Song Lộc${dvKKInfo.songLocMode === 'nhi_hop' ? ' (Minh Lộc Ám Lộc Nhị hợp)' : ''} kèm Hóa Khoa chế sát: </span><span class="vqv-plain-only">Tuy khởi đầu mua nhà đất hoặc xoay vốn vất vả, dễ mua bán sửa chữa nhiều lần nhưng </span>biết tận dụng đòn bẩy ngân hàng có tính toán chặt chẽ và tiết chế rủi ro nên kết quả có lợi.`
+      });
+    } else if (dvKKInfo.tier === 3) {
       alerts.push({
         cls: 'alert-danger',
         title: '<span class="vqv-star-ref">🚨 Không Kiếp Tầng 3 (+ Sát + Hao + Kỵ/Hình — Xấu Nhất)</span><span class="vqv-plain-only">🚨 Cảnh báo rủi ro pháp lý rất nặng</span>',
@@ -1667,28 +1746,33 @@
       // Su dung truc tiep score thong nhat tu computeKhamThienDvScore (15..95)
       const score = d.score;
 
-      // Chuyen canh bao Kham Thien sang tieng Viet doi thuong ngan gon
-      const alerts = (d.alerts || []).map(a => {
+      // Chuyen canh bao Kham Thien sang tieng Viet doi thuong ngan gon (phan biet alert cat PVK vs canh bao rui ro)
+      const alertObjs = (d.alerts || []).map(a => {
         const t = stripTags(a.title || '');
+        const isPositive = !!(a.isPositivePVK || /Phản Vi Kỳ|Vượt vất vả ban đầu để tụ tài sản lớn/i.test(t));
         const kyDest = d.dvKyTo != null ? ktDomain(cungOf(d.dvKyTo), agePhase)[0] : 'trọng tâm chặng';
         const locDest = d.dvLocTo != null ? ktDomain(cungOf(d.dvLocTo), agePhase)[0] : 'mảng thuận lợi';
-        if (t.indexOf('Lộc Kỵ Giao Hội') >= 0) {
-          return cleanSent(`Trục ${kyDest} vừa có áp lực vừa có Hóa Khoa/Lộc nâng đỡ: biến thử thách thành thành quả qua kỷ luật.`);
-        }
-        if (t.indexOf('Phản Cung Kỵ') >= 0) {
-          return cleanSent(`Mảng ${kyDest} có lực cản dội ngược khi thúc ép quá mức: nên đi chắc và giữ hòa khí.`);
-        }
-        if (t.indexOf('Tuyệt Mệnh Kỵ') >= 0) {
-          return cleanSent(`Trọng điểm ${kyDest} chịu áp lực đa tầng: ưu tiên giữ sức khỏe, tài sản và tránh mạo hiểm.`);
-        }
-        if (t.indexOf('Lộc Nhân Kỵ Quả') >= 0) {
+        let txt = '';
+        if (isPositive) {
+          txt = cleanSent(`Phản Vi Kỳ Cách tại ${cungKey}: ${stripTags(a.text || '')}`);
+        } else if (t.indexOf('Lộc Kỵ Giao Hội') >= 0) {
+          txt = cleanSent(`Trục ${kyDest} vừa có áp lực vừa có Hóa Khoa/Lộc nâng đỡ: biến thử thách thành thành quả qua kỷ luật.`);
+        } else if (t.indexOf('Phản Cung Kỵ') >= 0) {
+          txt = cleanSent(`Mảng ${kyDest} có lực cản dội ngược khi thúc ép quá mức: nên đi chắc và giữ hòa khí.`);
+        } else if (t.indexOf('Tuyệt Mệnh Kỵ') >= 0) {
+          txt = cleanSent(`Trọng điểm ${kyDest} chịu áp lực đa tầng: ưu tiên giữ sức khỏe, tài sản và tránh mạo hiểm.`);
+        } else if (t.indexOf('Lộc Nhân Kỵ Quả') >= 0) {
           if (t.indexOf('Hóa Khoa') >= 0) {
-            return cleanSent(`Mảng ${locDest} có lộc đi kèm ràng buộc nhỏ, nhưng Hóa Khoa giúp kiểm soát ổn thỏa.`);
+            txt = cleanSent(`Mảng ${locDest} có lộc đi kèm ràng buộc nhỏ, nhưng Hóa Khoa giúp kiểm soát ổn thỏa.`);
+          } else {
+            txt = cleanSent(`Cơ hội ở ${locDest} cần chốt lời sớm và minh bạch giấy tờ để tránh hao hụt về sau.`);
           }
-          return cleanSent(`Cơ hội ở ${locDest} cần chốt lời sớm và minh bạch giấy tờ để tránh hao hụt về sau.`);
+        } else {
+          txt = cleanSent(stripTags(a.text || ''));
         }
-        return cleanSent(stripTags(a.text || ''));
-      }).filter(Boolean);
+        return { text: txt, isPositive };
+      }).filter(x => x.text);
+      const alerts = alertObjs.map(x => x.text);
 
       const pros = [];
       const cons = [];
@@ -1726,8 +1810,9 @@
         cons.push(cleanSent(`Áp lực tại ${dom[0]} (${kyP.star} ở ${kyCung}): ${dom[2]} (${isNga ? 'tự điều chỉnh' : 'chọn đối tác kỹ'}).`));
       }
 
-      alerts.forEach(aTxt => {
-        if (aTxt) cons.push(aTxt);
+      alertObjs.forEach(aObj => {
+        if (aObj.isPositive) pros.push(aObj.text);
+        else cons.push(aObj.text);
       });
 
       if (!pros.length) {
@@ -1811,6 +1896,7 @@
         chi,
         can,
         cungKey,
+        cung: cungKey,
         from: dv.h0,
         to: dv.h1,
         yFrom: dv.y0,
@@ -2882,7 +2968,51 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
     return Array.isArray(c.stars) && c.stars.indexOf(name) >= 0;
   }
 
-  function evalKhongTuanTrietNote(S, idxs, roleLabel) {
+  // Truy vết mạch Phi Tinh 2 bước về Ngã cung (Tự Hóa Lộc -> chuyển Kỵ Ngã 1 -> chuyển Kỵ Ngã 2) & 0 Kỵ xung chiếu
+  function tracePhiNgaCungXnh(ctx, startIdx) {
+    const { S, phi, tu, nienCell, cungOf, nga } = ctx;
+    const startCell = S && S.cells && S.cells[startIdx];
+    if (!startCell) return { hasTuLoc: false, isMultiHopNgaFlow: false };
+    const oppIdx = opp(startIdx);
+    const hasTuLoc = (tu[startIdx] && tu[startIdx].indexOf(0) >= 0) ||
+      (Array.isArray(startCell.tuHoa) && startCell.tuHoa.some(t => t.type === 'Lộc' || t.code === 'A'));
+    const startHasTuKy = (tu[startIdx] && tu[startIdx].indexOf(3) >= 0) ||
+      (Array.isArray(startCell.tuHoa) && startCell.tuHoa.some(t => t.type === 'Kỵ' || t.code === 'D'));
+    let phiXungCount = 0;
+    for (let i = 0; i < 12; i++) {
+      if (phi[i] && phi[i][3] && phi[i][3].to === oppIdx) phiXungCount++;
+    }
+    const noNienKyXung = nienCell[3] !== oppIdx;
+    const pKy1 = phi[startIdx] && phi[startIdx][3];
+    const ky1Idx = (pKy1 && pKy1.to != null) ? pKy1.to : null;
+    const ky1Cell = ky1Idx != null ? S.cells[ky1Idx] : null;
+    const ky1HasTuKy = ky1Idx != null && (
+      (tu[ky1Idx] && tu[ky1Idx].indexOf(3) >= 0) ||
+      (Array.isArray(ky1Cell && ky1Cell.tuHoa) && ky1Cell.tuHoa.some(t => t.type === 'Kỵ' || t.code === 'D'))
+    );
+    const ky1IsNga = ky1Idx != null && ky1Idx !== startIdx && ky1Idx !== oppIdx && nga(ky1Idx);
+    const pKy2 = (ky1Idx != null && phi[ky1Idx]) ? phi[ky1Idx][3] : null;
+    const ky2Idx = (pKy2 && pKy2.to != null) ? pKy2.to : null;
+    const ky1OppIdx = ky1Idx != null ? opp(ky1Idx) : -1;
+    const ky2IsNga = ky2Idx != null && ky2Idx !== ky1Idx && ky2Idx !== ky1OppIdx && ky2Idx !== oppIdx && nga(ky2Idx);
+    const isMultiHopNgaFlow = !!(hasTuLoc && !startHasTuKy && ky1IsNga && !ky1HasTuKy && ky2IsNga && phiXungCount === 0 && noNienKyXung);
+    return {
+      hasTuLoc,
+      startHasTuKy,
+      phiXungCount,
+      noXungKy: phiXungCount === 0,
+      noNienKyXung,
+      ky1Cung: ky1Idx != null ? cungOf(ky1Idx) : '',
+      ky1Star: pKy1 ? pKy1.star : '',
+      ky1IsNga,
+      ky2Cung: ky2Idx != null ? cungOf(ky2Idx) : '',
+      ky2Star: pKy2 ? pKy2.star : '',
+      ky2IsNga,
+      isMultiHopNgaFlow
+    };
+  }
+
+  function evalKhongTuanTrietNote(S, idxs, roleLabel, opts) {
     const hasTuan = idxs.some(i => hasStarCell(S, i, 'Tuần'));
     const hasTriet = idxs.some(i => hasStarCell(S, i, 'Triệt'));
     const hasKK = idxs.some(i => hasStarCell(S, i, 'Địa Không') || hasStarCell(S, i, 'Địa Kiếp'));
@@ -2900,6 +3030,11 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
         (hasKK
           ? `Tư duy có độ bứt phá, dám nghĩ khác và đổi hướng nhanh — hợp việc sáng tạo, nhưng cần nguyên tắc giữ kỷ luật để tránh bỏ dở giữa chừng.`
           : `Nhờ có điểm chặn nên bạn biết tiết chế cái tôi và cân nhắc kỹ trước khi mạo hiểm.`);
+    }
+    const dienKKInfo = opts && opts.dienKKInfo;
+    if (dienKKInfo && dienKKInfo.isAssetPhanViKy) {
+      return `<b>Đòn bẩy vốn &amp; kiểm soát rủi ro (Phản Vi Kỳ Cách)${refTag}:</b> ` +
+        `Dù khởi đầu mua nhà đất vất vả, phải mua bán sửa chữa nhiều lần mới tụ tài, nhưng nhờ có <b>Hóa Khoa</b> chế sát giúp tính toán kỹ và tiết chế khoản vay nên tận dụng tốt đòn bẩy ngân hàng mua nhà sinh lời, chỉ cần tránh hùn vốn miệng thiếu giấy tờ.`;
     }
     return `<b>Biến động &amp; cơ chế giữ vốn${refTag}:</b> ` +
       (hasKK
@@ -3488,7 +3623,9 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
     const nienLocKey = nienCell[0] != null ? cungOf(nienCell[0]) : 'Tài Bạch';
     const baoLocKey = cungOf(phi[baoIdx][0].to);
     const dienLocKey = cungOf(phi[dienIdx][0].to);
-    const taiKhongNote = evalKhongTuanTrietNote(S, [taiIdx, baoIdx, dienIdx], 'tai');
+    const dienKKInfoLP = classifyKKInXnh(S.cells, dienIdx, S);
+    const dienPhiFlowLP = tracePhiNgaCungXnh(ctx, dienIdx);
+    const taiKhongNote = evalKhongTuanTrietNote(S, [taiIdx, baoIdx, dienIdx], 'tai', { dienKKInfo: dienKKInfoLP });
     const taiLocNga = nga(taiLocDestIdx);
     const quanLocNga = nga(phi[quanIdx][0].to);
 
@@ -3521,7 +3658,12 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
       (taiLocTr ? `<li>${taiLocTr.meaning}</li>` : '') +
       `<li><b>Áp lực dòng tiền${starRef(' (Tài Kỵ)')}:</b> ${taiKyTr.plain}</li>` +
       (baoLocTr ? `<li><b>Quỹ tiền mặt dự phòng${starRef(' (Huynh Đệ)')}:</b> ${baoLocTr.meaning}</li>` : '') +
-      (dienLocTr ? `<li><b>Kho tài sản cố định${starRef(` Điền Trạch (${CAN[canOf(dienIdx)]} ${CHI[dienIdx]})`)}:</b> ${dienLocTr.meaning}</li>` : '') +
+      (dienPhiFlowLP.isMultiHopNgaFlow
+        ? `<li><b>Kho tài sản cố định${starRef(` Điền Trạch (${CAN[canOf(dienIdx)]} ${CHI[dienIdx]}) — Mạch Phi Tinh 2 bước Ngã cung`)}:</b> Điền Trạch có Tự Hóa Lộc (${phi[dienIdx][0].star}) chuyển Kỵ (${dienPhiFlowLP.ky1Star}) nhập <b>${dienPhiFlowLP.ky1Cung}</b> (${starRef('Ngã cung — ')}giữ được lộc nhưng phải lo nghĩ, vất vả tự thân) rồi chuyển Kỵ (${dienPhiFlowLP.ky2Star}) tiếp nhập <b>${dienPhiFlowLP.ky2Cung}</b> (${starRef('Ngã cung — ')}kho tiền tự chủ), đồng thời <b>0 Kỵ xung chiếu</b> nên toàn bộ dòng lộc được giữ trọn cho bản thân.</li>`
+        : (dienLocTr ? `<li><b>Kho tài sản cố định${starRef(` Điền Trạch (${CAN[canOf(dienIdx)]} ${CHI[dienIdx]})`)}:</b> ${dienLocTr.meaning}</li>` : '')) +
+      (dienKKInfoLP.isAssetPhanViKy
+        ? `<li><b>Phản Vi Kỳ Cách tại Điền Trạch${starRef(` (Tam Không đắc Song Lộc${dienKKInfoLP.songLocMode === 'nhi_hop' ? ' · Minh Lộc Ám Lộc Nhị hợp' : ''} + Hóa Khoa)`)}:</b> khởi đầu mua nhà vất vả, ${dienKKInfoLP.hasDebtPressure ? 'chịu áp lực vay mượn, trả nợ và ' : ''}phải mua bán sửa chữa nhiều lần mới tích lũy${dienKKInfoLP.hasTrietMobility ? `; ${starRef('Triệt làm "van giảm nhiệt"')} giảm sát nhưng dễ chuyển trọ, đổi chỗ ở nhiều lần mới yên` : ''}${dienKKInfoLP.hasLivingFlaw ? '; dễ vướng chút bất tiện hàng xóm ồn ào hoặc nhà hay bừa bộn dù chăm dọn' : ''}; nhờ có <b>Hóa Khoa</b> tính toán kỹ và tiết chế khoản vay nên đòn bẩy ngân hàng mua nhà đất vẫn có lợi.</li>`
+        : '') +
       (tichSanNote ? `<li>${tichSanNote}</li>` : '') +
       `<li>${keepVsLeakTxt}</li>` +
       (taiKhongNote ? `<li>${taiKhongNote}</li>` : '') +
@@ -4016,7 +4158,15 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
           ? `<b>Làm chủ hay làm công:${starRef(' (Tài Lộc & Lai Nhân nhập Ngã cung)')}</b> Có tố chất <b>tự chủ tài chính, làm nghề độc lập hoặc làm chủ quy mô vừa</b>, tự làm tự hưởng.`
           : `<b>Làm chủ hay làm công:</b> Nên kết hợp <b>công việc ổn định làm nền</b> với <b>kênh đầu tư/hợp tác có hợp đồng rõ ràng</b>, tránh bỏ vốn lớn một mình khi chưa chắc nguồn ra.`));
     const ktIncomeTxt = `<b>Nguồn tiền cụ thể đến từ đâu:</b> Dòng thu chủ động phát triển rõ nhất qua mảng <b>${INCOME_BY_CUNG[taiLocKeyKT] || INFO[taiLocKeyKT][0]}</b>${starRef(` (Tài phi Lộc → ${taiLocKeyKT})`)}; cộng hưởng thêm nguồn thuận lợi bẩm sinh từ <b>${INCOME_BY_CUNG[nienLocKeyKT] || INFO[nienLocKeyKT][0]}</b>${starRef(` (Niên Lộc tại ${nienLocKeyKT})`)}.`;
-    const ktTaiKhong = evalKhongTuanTrietNote(S, [taiIdx, baoIdx, dienIdx], 'tai');
+    const ktDienKKInfo = classifyKKInXnh(S.cells, dienIdx, S);
+    const ktDienPhiFlow = tracePhiNgaCungXnh(ctx, dienIdx);
+    const ktTaiKhong = evalKhongTuanTrietNote(S, [taiIdx, baoIdx, dienIdx], 'tai', { dienKKInfo: ktDienKKInfo });
+    const ktDienAssetLine = ktDienPhiFlow.isMultiHopNgaFlow
+      ? `<li><b>Kho tài sản cố định${starRef(` (Điền Trạch · ${CAN[canOf(dienIdx)]} ${CHI[dienIdx]})`)}:</b> Điền Trạch có Tự Hóa Lộc (${phi[dienIdx][0].star}) chuyển Kỵ (${ktDienPhiFlow.ky1Star}) nhập <b>${ktDienPhiFlow.ky1Cung}</b> (${starRef('Ngã cung — ')}vất vả, lo nghĩ tự thân nhưng giữ được lộc) rồi chuyển Kỵ (${ktDienPhiFlow.ky2Star}) tiếp nhập <b>${ktDienPhiFlow.ky2Cung}</b> (${starRef('Ngã cung — ')}kho tiền tự chủ), đồng thời <b>0 Kỵ xung chiếu</b> nên giữ trọn dòng lộc nhà đất mà không bị thất thoát.</li>`
+      : `<li><b>Kho tài sản cố định${starRef(` (Điền Trạch · ${CAN[canOf(dienIdx)]} ${CHI[dienIdx]})`)}:</b> ${explainTuHoaAt(dienIdx)} ${starRef(`Điền phi Lộc → <b>${cungOf(phi[dienIdx][0].to)}</b> (`)}${plainOnly('Tiền tích lũy từ nhà đất/tài sản cố định ')}${nga(phi[dienIdx][0].to) ? 'có xu hướng quay về tích sản trong nhà' : 'luân chuyển qua giao dịch ngoài'}${starRef(`); phi Kỵ → <b>${cungOf(phi[dienIdx][3].to)}</b>`)}.</li>`;
+    const ktPvkLine = ktDienKKInfo.isAssetPhanViKy
+      ? `<li><b>Phản Vi Kỳ Cách tại Điền Trạch${starRef(` (Tam Không đắc Song Lộc${ktDienKKInfo.songLocMode === 'nhi_hop' ? ' · Minh Lộc Ám Lộc Nhị hợp' : ''} + Hóa Khoa)`)}:</b> khởi đầu mua nhà vất vả, ${ktDienKKInfo.hasDebtPressure ? 'chịu áp lực vay mượn, trả nợ và ' : ''}phải mua bán sửa chữa nhiều lần mới tụ tài${ktDienKKInfo.hasTrietMobility ? `; ${starRef('Triệt làm "van giảm nhiệt"')} hãm hung sát nhưng dễ chuyển trọ, đổi chỗ ở nhiều lần mới yên` : ''}${ktDienKKInfo.hasLivingFlaw ? '; ở nhà tốt vẫn dễ vướng chút bất tiện hàng xóm ồn ào hoặc nhà cửa dễ bừa bộn dù siêng dọn' : ''}; nhờ <b>Hóa Khoa</b> tính toán kỹ và tiết chế khoản vay ngân hàng nên tận dụng tốt đòn bẩy BĐS có lợi.</li>`
+      : '';
     const taichinh = cardKT(
       `1. Tài Chính, Nguồn Thu & 3 Kho Giữ Tiền${starRef(' (Tài Bạch – Điền Trạch: Phân Cực, Tự Hóa & Phi Lộc – Phi Kỵ)')}`,
       `<ul style="margin:4px 0;padding-left:18px">` +
@@ -4025,10 +4175,11 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
       `<li>${explainPolarityCardLine(taiIdx, 'tai')}</li>` +
       `<li>${explainTuHoaAt(taiIdx)}</li>` +
       explainKTPhiFrom(taiIdx, [0, 1, 3]) +
-      `<li><b>Kho tài sản cố định${starRef(` (Điền Trạch · ${CAN[canOf(dienIdx)]} ${CHI[dienIdx]})`)}:</b> ${explainTuHoaAt(dienIdx)} ${starRef(`Điền phi Lộc → <b>${cungOf(phi[dienIdx][0].to)}</b> (`)}${plainOnly('Tiền tích lũy từ nhà đất/tài sản cố định ')}${nga(phi[dienIdx][0].to) ? 'có xu hướng quay về tích sản trong nhà' : 'luân chuyển qua giao dịch ngoài'}${starRef(`); phi Kỵ → <b>${cungOf(phi[dienIdx][3].to)}</b>`)}.</li>` +
+      ktDienAssetLine +
+      ktPvkLine +
       (ktTaiKhong ? `<li>${ktTaiKhong}</li>` : '') +
       `</ul>`,
-      `${nga(taiLocDest) ? `Dòng tiền dễ quy về phần tự chủ${starRef(` (${cungOf(taiLocDest)})`)} giúp giữ tiền tốt từ năng lực cá nhân.` : `Tiền đến nhiều từ khách hàng, đối tác ngoài${starRef(` (${cungOf(taiLocDest)})`)} nên cần hợp đồng minh bạch để không thất thoát.`}`,
+      `${ktDienKKInfo.isAssetPhanViKy ? 'Nền tài sản nhà đất đạt Phản Vi Kỳ Cách: khéo tận dụng đòn bẩy vay ngân hàng mua bán cải tạo nhiều lần nhờ Hóa Khoa kiểm soát chặt rủi ro.' : (nga(taiLocDest) ? `Dòng tiền dễ quy về phần tự chủ${starRef(` (${cungOf(taiLocDest)})`)} giúp giữ tiền tốt từ năng lực cá nhân.` : `Tiền đến nhiều từ khách hàng, đối tác ngoài${starRef(` (${cungOf(taiLocDest)})`)} nên cần hợp đồng minh bạch để không thất thoát.`)}`,
       'kt-c4'
     ) + cardKT(
       `2. Nền Tảng Giữ Tiền vs Hao Tiền${starRef(' (Niên Lộc – Niên Kỵ, Đồng Tổ & Bảo Toàn Dòng Tiền)')}`,
