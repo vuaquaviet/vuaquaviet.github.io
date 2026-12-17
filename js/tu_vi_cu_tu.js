@@ -768,13 +768,68 @@
     }).join(', ');
   }
 
-  // Đánh giá Tụ vs Tán ("Lộc là tiền, Không là túi") — giải thích rõ Lộc, Không (chủ động vs bị động) & Song Hao
+  // Phân tầng 3 cấp Không Kiếp cho Nam Phái (Địa Không + Địa Kiếp) & Bửu Đình (Thiên Không (BĐ) + Địa Kiếp)
+  function classifyKhongKiepCuTu(R, idx) {
+    const api = (typeof window !== 'undefined') ? (window.VQV_TONG_LUAN || window.VQV_TONG_LUAN_KT) : null;
+    if (api && typeof api.classifyKhongKiepTier === 'function') {
+      return api.classifyKhongKiepTier(R, idx);
+    }
+    const cur = R && R.cells ? R.cells[MOD12(idx)] : null;
+    if (!cur) return { tier: 0, hasKK: false, hasKKLocal: false, kkStars: [], kkLocalStars: [], otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+    const localStars = starsOf(cur);
+    const tp = tptcStars(R, cur.idx);
+    const isBD = !!(R && (R.isBuuDinh || R.school === 'buudinh' || R.mode === 'buudinh') || tp.indexOf('Thiên Không (BĐ)') >= 0 || tp.indexOf('Thiên Không(BĐ)') >= 0);
+    const kkList = isBD ? ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)', 'Thiên Không'] : ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'];
+    const kkLocalStars = kkList.filter(s => localStars.indexOf(s) >= 0);
+    const kkStars = kkList.filter(s => tp.indexOf(s) >= 0);
+    if (!kkLocalStars.length && !kkStars.length) {
+      return { tier: 0, hasKK: false, hasKKLocal: false, kkStars: [], kkLocalStars: [], otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+    }
+    const otherSatList = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+    const songHaoList = ['Đại Hao', 'Tiểu Hao'];
+    const haoBaiList = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'];
+    const otherSatStars = otherSatList.filter(s => tp.indexOf(s) >= 0);
+    const localOtherSat = otherSatList.filter(s => localStars.indexOf(s) >= 0);
+    const songHaoStars = songHaoList.filter(s => tp.indexOf(s) >= 0);
+    const haoBaiStars = haoBaiList.filter(s => tp.indexOf(s) >= 0);
+    const localHaoBai = haoBaiList.filter(s => localStars.indexOf(s) >= 0);
+    const kyHinhStars = ['Hóa Kỵ', 'Thiên Hình'].filter(s => tp.indexOf(s) >= 0);
+    const localKyHinh = ['Hóa Kỵ', 'Thiên Hình'].filter(s => localStars.indexOf(s) >= 0);
+
+    const hasSatHao = (otherSatStars.length >= 1 && songHaoStars.length >= 1) ||
+      (otherSatStars.length >= 2 && haoBaiStars.length >= 1) ||
+      (localOtherSat.length >= 1 && haoBaiStars.length >= 1);
+    const hasBothKyHinh = tp.indexOf('Hóa Kỵ') >= 0 && tp.indexOf('Thiên Hình') >= 0;
+    const hasKyOrHinh = kyHinhStars.length >= 1;
+    const hasLocalKyHinhWithPressure = kkLocalStars.length > 0 && localKyHinh.length >= 1 &&
+      (otherSatStars.length >= 1 || haoBaiStars.length >= 1 || localHaoBai.length >= 1);
+
+    let tier = 1;
+    if ((hasSatHao && hasKyOrHinh) || hasBothKyHinh || hasLocalKyHinhWithPressure) tier = 3;
+    else if (hasSatHao) tier = 2;
+
+    return {
+      tier,
+      hasKK: true,
+      hasKKLocal: kkLocalStars.length > 0,
+      isBuuDinh: isBD,
+      kkStars,
+      kkLocalStars,
+      otherSatStars,
+      haoBaiStars,
+      kyHinhStars
+    };
+  }
+
+  // Đánh giá Tụ vs Tán ("Lộc là tiền, Không là túi") — áp dụng 3 tầng Không Kiếp & Dụng Không Kiếp
   function evalTinhKhong(R, idx) {
     const tp = tptcStars(R, idx);
     const cur = R.cells[MOD12(idx)];
+    const kkInfo = classifyKhongKiepCuTu(R, idx);
     const hasHoaLoc = tp.indexOf('Hóa Lộc') >= 0;
     const hasLocTon = tp.indexOf('Lộc Tồn') >= 0;
-    const tkStars = tp.filter(s => ['Địa Không', 'Địa Kiếp', 'Thiên Không'].indexOf(s) >= 0);
+    const tkStars = kkInfo.kkStars.slice();
+    if (!kkInfo.isBuuDinh && tp.indexOf('Thiên Không') >= 0 && !tkStars.length) tkStars.push('Thiên Không');
     const haoStars = tp.filter(s => ['Đại Hao', 'Tiểu Hao'].indexOf(s) >= 0);
     const hasTriet = !!(cur && cur.triet);
     const hasTuan = !!(cur && cur.tuan);
@@ -795,15 +850,30 @@
       ? ` ${starRef(`Kèm <b>${haoStars.join('–')}</b> khiến `)}${plainOnly('Dòng tiền thực tế ')}ra vào nhanh, cần tách quỹ trước khi tiêu.`
       : ' Ít hao tán vặt nên dễ giữ ngân sách.';
 
-    if (!tkStars.length && !hasTriet) {
+    if (!tkStars.length && !hasTriet && kkInfo.tier === 0) {
       return `<b>Tụ – Tán (Lộc &amp; Không):</b> Trục tiền ${locRole}; ${starRef('không vướng Không Kiếp hay Triệt')}${plainOnly('ít biến động sốc')} nên hợp tích lũy đều.${haoNote}`;
     }
 
     const activeCat = (hasHoaLoc && hasLocTon)
       || (['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa'].filter(h => tp.indexOf(h) >= 0).length >= 2)
-      || tp.indexOf('Hóa Quyền') >= 0 || canPlayKK;
-    const passiveBad = tp.filter(s => ['Hóa Kỵ', 'Thiên Hình', 'Đà La', 'Kình Dương'].indexOf(s) >= 0).length >= 2;
+      || tp.indexOf('Hóa Quyền') >= 0 || hasHoaLoc || canPlayKK;
     const tagList = tkStars.concat(hasTriet ? ['Triệt'] : []).join(', ');
+    const cungKey = cur ? cur.cungKey : '';
+    const dungHint = cungKey === 'Điền Trạch'
+      ? 'vay tiền ngân hàng mua nhà, mua đất (đòn bẩy BĐS có kiểm soát)'
+      : (cungKey === 'Tài Bạch' ? 'vay ngân hàng để vay đầu tư và xoay vòng dòng vốn' : 'vay vốn ngân hàng đầu tư, tạo đòn bẩy làm ăn');
+
+    if (kkInfo.tier === 1) {
+      return `<b>Tụ – Tán (Không Kiếp Tầng 1 — Dụng Không Kiếp):</b> Trục tiền ${locRole}; ${starRef(`có ${tagList} đơn thuần (chưa tụ Lục sát + Hao Bại hay Kỵ/Hình) nên `)}<b>chưa hẳn xấu</b> — thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền; nếu biết ${activeCat ? '<b>Dụng Không Kiếp</b> và ' : ''}quản lý dòng vốn tốt thì dễ <b>${dungHint}</b>.${haoNote}`;
+    }
+    if (kkInfo.tier === 2) {
+      return `<b>Tụ – Tán (Không Kiếp Tầng 2 — Mới Xấu):</b> Trục tiền ${locRole}, nhưng Không Kiếp tụ ${starRef(`Lục sát (${kkInfo.otherSatStars.join(', ')}) + Hao Bại (${kkInfo.haoBaiStars.join(', ')}) `)}lúc này mới xấu: dễ biến động mạnh và hao tán vốn nếu đầu cơ thiếu kiểm soát — cần khóa 20–30% thu nhập vào tài sản cố định.${haoNote}`;
+    }
+    if (kkInfo.tier === 3) {
+      return `<b>Tụ – Tán (Không Kiếp Tầng 3 — Xấu Nhất):</b> Trục tiền ${locRole}, nhưng Không Kiếp hội ${starRef(`Lục sát + Hao Bại + ${kkInfo.kyHinhStars.join('/')} `)}ở mức nặng nhất: tuyệt đối tránh hùn hạp mập mờ, bất chấp làm liều hoặc lách luật dễ dẫn đến tranh chấp và vi phạm pháp luật.${haoNote}`;
+    }
+
+    const passiveBad = tp.filter(s => ['Hóa Kỵ', 'Thiên Hình', 'Đà La', 'Kình Dương'].indexOf(s) >= 0).length >= 2;
     if (activeCat && !passiveBad) {
       return `<b>Tụ – Tán (Lộc &amp; Không Chủ Động):</b> Trục tiền ${locRole}; có đòn bẩy đột phá${starRef(` (${tagList})`)} được chế hóa (“Lộc là tiền, Không là túi”) → dám xoay vốn bứt phá nhưng cần <b>chốt lãi từng chặng</b> về tài sản an toàn.${haoNote}`;
     }
@@ -847,18 +917,35 @@
 
   // Phân định Làm Chủ (tự kinh doanh/điều hành) hay Làm Công (lương ổn định/quản lý/chuyên môn) và Lý do
   function evalChuVsCong(R, M, Q, Tb, Di, N) {
-    const sM = brightScore(R, M) + (catIn(M).length - satIn(M).length) * 0.35;
-    const sQ = brightScore(R, Q) + (catIn(Q).length - satIn(Q).length) * 0.35;
-    const sTb = brightScore(R, Tb) + (catIn(Tb).length - satIn(Tb).length) * 0.35;
+    const kkM = classifyKhongKiepCuTu(R, M.idx);
+    const kkQ = classifyKhongKiepCuTu(R, Q.idx);
+    const kkTb = classifyKhongKiepCuTu(R, Tb.idx);
+    // Không Kiếp Tầng 1 đơn thuần không bị trừ oan như hung sát phá cách
+    const adjSatCount = (cell, kkInfo) => {
+      const rawSat = satIn(cell);
+      if (kkInfo && kkInfo.tier === 1) {
+        return rawSat.filter(s => ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'].indexOf(s) < 0).length;
+      }
+      return rawSat.length;
+    };
+    const sM = brightScore(R, M) + (catIn(M).length - adjSatCount(M, kkM)) * 0.35;
+    const sQ = brightScore(R, Q) + (catIn(Q).length - adjSatCount(Q, kkQ)) * 0.35;
+    const sTb = brightScore(R, Tb) + (catIn(Tb).length - adjSatCount(Tb, kkTb)) * 0.35;
     const allMQ = tptcStars(R, M.idx).concat(tptcStars(R, Q.idx));
-    const bossSignals = ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thất Sát', 'Phá Quân', 'Tham Lang', 'Thái Dương', 'Hóa Quyền', 'Quốc Ấn', 'Lộc Tồn', 'Thiên Mã'].filter(s => allMQ.indexOf(s) >= 0);
+    const allMTQ = allMQ.concat(tptcStars(R, Tb.idx));
+    const bossSignals = ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thất Sát', 'Phá Quân', 'Tham Lang', 'Thái Dương', 'Hóa Quyền', 'Hóa Lộc', 'Quốc Ấn', 'Lộc Tồn', 'Thiên Mã'].filter(s => allMTQ.indexOf(s) >= 0);
     const proSignals = ['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương', 'Văn Xương', 'Văn Khúc', 'Hóa Khoa', 'Thiên Khôi', 'Thiên Việt'].filter(s => allMQ.indexOf(s) >= 0);
 
-    const hasBossCore = bossSignals.length >= 4 || (sTb > sQ + 0.4 && sM >= 1.5);
-    const strongSystem = sQ > sTb + 0.35 && proSignals.length >= bossSignals.length;
+    const thanAtTaiOrQuan = (Tb.cung && Tb.cung.indexOf('(Thân)') >= 0) || (Q.cung && Q.cung.indexOf('(Thân)') >= 0);
+    const hasDungKKBoss = (kkTb.tier === 1 || kkQ.tier === 1 || kkM.tier === 1) &&
+      (allMTQ.indexOf('Hóa Lộc') >= 0 || allMTQ.indexOf('Lộc Tồn') >= 0) &&
+      (thanAtTaiOrQuan || !!Q.isLaiNhan || allMTQ.indexOf('Thiên Mã') >= 0 || (allMTQ.indexOf('Tả Phụ') >= 0 && allMTQ.indexOf('Hữu Bật') >= 0));
+
+    const hasBossCore = bossSignals.length >= 4 || (sTb > sQ + 0.4 && sM >= 1.5) || hasDungKKBoss;
+    const strongSystem = !hasDungKKBoss && sQ > sTb + 0.35 && proSignals.length >= bossSignals.length;
 
     if (hasBossCore && !strongSystem) {
-      return `<b>Làm Chủ vs Làm Công:</b> Nghiêng về <b>tự kinh doanh, làm chủ dòng tiền hoặc điều hành riêng</b>${starRef(` (${sTb >= sQ ? 'Tài trội Quan' : 'Mệnh–Quan vững'}, ${bossSignals.slice(0, 3).join(', ')})`)}. Lý do: tố chất tự quyết cao, nhạy doanh số; hưởng lợi nhuận trực tiếp giúp thu nhập bật nhanh hơn khung hành chính.`;
+      return `<b>Làm Chủ vs Làm Công:</b> Nghiêng về <b>tự làm cho mình, tự kinh doanh, làm chủ dòng tiền hoặc đầu tư/điều hành riêng</b>${starRef(` (${hasDungKKBoss ? 'Dụng Không Kiếp Tầng 1 + Lộc/Mã/Thân' : (sTb >= sQ ? 'Tài trội Quan' : 'Mệnh–Quan vững')}, ${bossSignals.slice(0, 3).join(', ')})`)}. Lý do: tố chất tự quyết cao, thích tự xoay vốn đầu tư và hưởng lợi nhuận trực tiếp; ban đầu vất vả mới bền nhưng dễ bứt phá hơn khuôn khổ làm thuê.`;
     }
     if (strongSystem) {
       return `<b>Làm Chủ vs Làm Công:</b> Thuận hướng <b>làm công chuyên môn cao, hưởng lương ổn định hoặc quản lý trong tổ chức</b>${starRef(` (Quan vững hơn Tài, ${proSignals.slice(0, 3).join(', ')})`)}. Lý do: uy tín tổ chức và chức danh mang lại dòng tiền bền, an toàn hơn tự ôm rủi ro thương trường.`;
@@ -1018,9 +1105,10 @@
     const cells = tptcParts(R, idx).all;
     const active = [];
     cells.forEach(c => {
-      const blocked = c.triet || hasStar(c, 'Địa Không') || hasStar(c, 'Địa Kiếp');
+      const kkC = classifyKhongKiepCuTu(R, c.idx);
+      const blocked = c.triet || kkC.tier >= 2;
       if (hasStar(c, 'Thiên Lương') && !blocked && (BRIGHT['Thiên Lương'][c.idx] >= 2 || c.idx === idx)) {
-        active.push(`${starRef('<b>Thiên Lương sáng</b> (')}phúc che chở, giải tai${starRef(')')}`);
+        active.push(`${starRef('<b>Thiên Lương sáng</b> (')}phúc che chở, giải tai${kkC.tier === 1 ? ' [Không Kiếp Tầng 1 chỉ giảm nhẹ]' : ''}${starRef(')')}`);
       }
       if (hasStar(c, 'Hóa Khoa') && !blocked && !hasStar(c, 'Hóa Kỵ')) active.push(`${starRef('<b>Hóa Khoa sạch Kỵ</b> (')}tìm đúng phương pháp chữa${starRef(')')}`);
       if (hasStar(c, 'Ân Quang') && !blocked) active.push(`${starRef('<b>Ân Quang</b> (')}quý nhân nâng đỡ${starRef(')')}`);
@@ -1130,10 +1218,19 @@
     if (hasStar(D, 'Thiên Cơ') || hasStar(D, 'Thái Âm') || tpD.indexOf('Long Trì') >= 0 || tpD.indexOf('Phượng Các') >= 0 || tpD.indexOf('Tam Thai') >= 0) {
       shouldBuy.push(`<b>Đất vườn / BĐS sinh thái:</b> ${starRef('Cơ/Âm/Long Phượng nâng đỡ không gian xanh — ')}hợp tích lũy trung–dài hạn, nghỉ dưỡng.`);
     }
+    const kkDien = classifyKhongKiepCuTu(R, D.idx);
+    if (kkDien.hasKKLocal && kkDien.tier === 1) {
+      shouldBuy.push(`<b>Dụng Không Kiếp đòn bẩy BĐS (Tầng 1):</b> ${starRef('Điền có Không Kiếp đơn thuần (không Sát+Hao, không Kỵ/Hình) — ')}ban đầu tích lũy vất vả mới bền, biết quản trị dòng vốn thì dễ <b>vay tiền ngân hàng mua nhà, mua đất</b>.`);
+    }
     if (!shouldBuy.length) {
       shouldBuy.push('<b>Nhà ở an cư thực tế vừa tầm vốn:</b> Ưu tiên hạ tầng hoàn chỉnh, pháp lý sạch và tỷ lệ vay an toàn.');
     }
 
+    if (kkDien.tier === 3) {
+      avoid.push(`<b>Cảnh báo Không Kiếp Tầng 3 tại Điền (+ Sát + Hao + Kỵ/Hình — xấu nhất):</b> tuyệt đối tránh giao dịch giấy tay, lách luật hoặc đầu cơ liều lĩnh dễ vướng kiện tụng và vi phạm pháp luật.`);
+    } else if (kkDien.tier === 2) {
+      avoid.push(`<b>Không Kiếp Tầng 2 tại Điền (+ Lục sát + Hao Bại):</b> tránh vay nóng vượt quá sức trả nợ hoặc đầu cơ lướt sóng thiếu dự phòng.`);
+    }
     if ((hasStar(D, 'Cự Môn') || hasStar(D, 'Thiên Hình') || D.triet) && satIn(D).length) {
       avoid.push(`Tránh đất đồng sở hữu, giấy tay hoặc vướng tranh chấp ranh giới${starRef(' (Điền có Hình/Cự/Triệt kèm sát)')}.`);
     }

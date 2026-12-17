@@ -2136,7 +2136,7 @@ const RL=[
 ['Hao Phục Trù','Đại Hao|Tiểu Hao+Phục Binh+Thiên Trù','Đi ăn uống dễ bị gài trả tiền hoặc bất ngờ phải bao người khác ăn nhậu.','b'],
 ['Hao Không','Đại Hao|Tiểu Hao+Thiên Không','Bán đi một món đồ/tài sản hoặc tiêu khoản tiền lớn để lại khoảng trống, dễ hao tài vô cớ.','b'],
 ['Hao Không Lộc','Đại Hao|Tiểu Hao+Thiên Không+Hóa Lộc','Cách hao tài mạnh: tiền vừa vào tay đã dễ trôi đi, chi tiêu lớn.','b'],
-['Hao Không Kiếp','Đại Hao+Tiểu Hao+Địa Không+Địa Kiếp','Cẩn thận làm ăn liều lĩnh, buôn bán lách luật dễ thất thoát lớn.','b'],
+['Hao Không Kiếp','Đại Hao+Tiểu Hao+Địa Không+Địa Kiếp','Không Kiếp hội Song Hao: nếu tụ thêm Lục sát (Kình/Đà/Hỏa/Linh) là Tầng 2 mới xấu (hao tán mạnh); nếu thêm Hóa Kỵ/Thiên Hình là Tầng 3 xấu nhất, tuyệt đối tránh làm ăn liều lĩnh, lách luật.','b'],
 ['Hao Khốc Hư (Sửa xe, sửa đồ)','Đại Hao|Tiểu Hao+Thiên Khốc|Thiên Hư','Tốn tiền sửa xe, vá xe, thay lốp, hoặc sửa điện, ống nước, đồ đạc trong nhà bị hư hỏng.','b'],
 ['Hao Lộc Khốc Hư','Đại Hao|Tiểu Hao+Hóa Lộc+Thiên Khốc|Thiên Hư','Hao tiền cho việc sửa chữa xe cộ (thủng lốp, hư xe) hoặc sửa chữa thiết bị, nhà cửa.','b'],
 ['Hao Lộc Xương Khúc (Mua đồ công nghệ/Tạp hóa)','Đại Hao|Tiểu Hao+Hóa Lộc+Văn Xương|Văn Khúc','Tốn tiền mua điện thoại, máy tính bảng, laptop, đồ công nghệ hoặc kinh doanh tạp hóa, mỹ nghệ.','n'],
@@ -2224,8 +2224,12 @@ const SINGLE_TKT=[
 
 // Ghi chú theo cung (sao đứng tại cung): [cung, sao, ý nghĩa, tone]
 const CR=[
-['Mệnh','Thiên Không','Mệnh có Thiên Không: ưa thích học đạo, tĩnh tâm, giàu sự giác ngộ nhưng tiền bạc dễ tụ tán.','n'],
-['Mệnh','Địa Kiếp','Mệnh có Địa Kiếp: lúc nhỏ từng có lần suýt gặp nạn (chết hụt).','b'],
+['Mệnh','Thiên Không','Mệnh có Thiên Không (sao năm): ưa thích học đạo, tĩnh tâm, giàu sự giác ngộ nhưng tiền bạc dễ tụ tán.','n'],
+['Mệnh','Địa Kiếp','Mệnh có Địa Kiếp: thuở ban đầu lập thân vất vả, đổ mồ hôi mới bền; chỉ thực sự xấu khi tụ thêm Lục sát + Hao Bại và xấu nhất nếu thêm Kỵ/Hình.','n'],
+['Tài Bạch','Địa Không','Tài Bạch có Địa Không: nếu đơn thuần (Tầng 1, không Lục sát + Hao Bại và không Kỵ/Hình) thì thuở ban đầu kiếm tiền vất vả, phải đổ mồ hôi mới bền; biết "Dụng" và quản lý dòng vốn tốt thì dễ vay ngân hàng / vay đầu tư — chưa hẳn là xấu.','n'],
+['Tài Bạch','Địa Kiếp','Tài Bạch có Địa Kiếp: nếu đơn thuần (Tầng 1) là cách tự bươn chải và dễ vay vốn đầu tư, đổ mồ hôi mới bền; chỉ xấu khi hội Lục sát + Hao Bại và xấu nhất khi thêm Kỵ/Hình.','n'],
+['Điền Trạch','Địa Không','Điền Trạch có Địa Không: nếu đơn thuần (Tầng 1, không Sát+Hao và không Kỵ/Hình) biết "Dụng" sẽ dễ vay tiền ngân hàng mua nhà, mua đất (đòn bẩy BĐS); chỉ xấu khi hội Lục sát + Hao Bại hay Kỵ/Hình.','n'],
+['Điền Trạch','Địa Kiếp','Điền Trạch có Địa Kiếp: nếu đơn thuần (Tầng 1) ban đầu tạo dựng nhà đất vất vả nhưng biết Dụng đòn bẩy ngân hàng dễ vay mua nhà đất; tránh làm liều khi tụ Sát+Hao+Kỵ/Hình.','n'],
 ['Mệnh','Đà La','Mệnh có Đà La: thuở nhỏ (2–11 tuổi) nhạy cảm tâm linh, đôi khi hay giật mình hoặc nằm mơ.','n'],
 ['Mệnh','Thiên Quan','Mệnh có Thiên Quan: thích làm phúc, hiền lành, lương thiện.','g'],
 ['Mệnh','Hóa Kỵ','Mệnh có Hóa Kỵ: thẳng tính nên dễ dính thị phi, ghen ghét.','b'],
@@ -2236,7 +2240,7 @@ const CR=[
 ['Mệnh','Thiên Hình+Hóa Quyền','Mệnh có Hình + Quyền: tính nguyên tắc, khắt khe, cái tôi và tự trọng cao.','n'],
 ['Mệnh','Thất Sát+Hoa Cái','Mệnh Thất Sát hội Hoa Cái: trầm tĩnh, sang trọng, giác quan thứ 6 nhạy bén.','g'],
 ['Thiên Di','Thiên Mã','Thiên Di có Thiên Mã: ra ngoài năng động, thích di chuyển, không thích ngồi yên một chỗ.','n'],
-['Thiên Di','Địa Không','Địa Không ở Thiên Di: ra ngoài lập nghiệp đôi lúc gặp cản trở, cần kiên trì.','b'],
+['Thiên Di','Địa Không','Địa Không ở Thiên Di: ra ngoài lập nghiệp thuở ban đầu vất vả, đổ mồ hôi mới bền; nếu không tụ Lục sát + Hao Bại hay Kỵ/Hình thì chưa hẳn là xấu.','n'],
 ['Thiên Di','Tràng Sinh','Thiên Di có Tràng Sinh: ra ngoài có hậu về sau, không lo rơi vào bước đường cùng.','g'],
 ['Tật Ách','Hóa Khoa','Hóa Khoa ở Tật Ách: có sao giải bệnh, khi đau ốm dễ gặp thầy gặp thuốc tốt.','g'],
 ['Tật Ách','Phong Cáo','Phong Cáo ở Tật Ách: thích trưng bày bằng cấp, hình ảnh đẹp trong nhà.','n'],
@@ -2286,9 +2290,27 @@ const cell=i=>R.cells[m12(i)];
 const byCung=n=>R.cells.find(c=>c.cungKey===n);
 const stars=c=>{const a=[...c.chinh,...c.phu];if(c.ts)a.push(c.ts==='Trường Sinh'?'Tràng Sinh':c.ts);if(c.tuan)a.push('Tuần');if(c.triet)a.push('Triệt');return a};
 const reach=i=>{const seen={},r=[];[[i,1],[i+6,2],[i+4,3],[i+8,3],[1-i,4],[i+1,5],[i-1,5]].forEach(([j,l])=>{j=m12(j);if(!(j in seen)){seen[j]=1;r.push({j,l})}});return r};
+// Phân tầng 3 mức độ Không Kiếp cho cung idx (xét TPTC l<=3)
+function kkTierAt(idx){
+ const own=stars(R.cells[idx]);
+ const pool=[];
+ reach(idx).filter(x=>x.l<=3).forEach(x=>stars(R.cells[x.j]).forEach(s=>{if(!pool.includes(s))pool.push(s)}));
+ if(!pool.includes('Địa Không')&&!pool.includes('Địa Kiếp'))return 0;
+ const otherSat=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'];
+ const otherCnt=otherSat.filter(s=>pool.includes(s)).length;
+ const ownOther=otherSat.some(s=>own.includes(s));
+ const hasSongHao=pool.includes('Đại Hao')||pool.includes('Tiểu Hao');
+ const haoBaiCnt=['Đại Hao','Tiểu Hao','Phá Toái','Thiên Hư'].filter(s=>pool.includes(s)).length;
+ const ky=pool.includes('Hóa Kỵ'),hinh=pool.includes('Thiên Hình');
+ const satHao=(otherCnt>0&&hasSongHao)||(otherCnt>=2&&haoBaiCnt>=2)||(ownOther&&haoBaiCnt>0);
+ if((satHao&&(ky||hinh))||(otherCnt>0&&ky&&hinh))return 3;
+ if(satHao||(ky&&hinh))return 2;
+ return 1;
+}
+const valCellStar=(s,j,tier)=>{if((s==='Địa Không'||s==='Địa Kiếp')&&tier){return tier===1?-0.8:(tier===3?-4.2:-3)}return val(s,j)};
 const W=[0,5,4,3,2,1];
-const sc=i=>reach(i).reduce((a,x)=>a+W[x.l]*stars(R.cells[x.j]).reduce((b,s)=>b+val(s,x.j),0),0)/19;
-const tz=c=>stars(c).reduce((a,s)=>a+val(s,c.idx),0);
+const sc=i=>reach(i).reduce((a,x)=>{const t=kkTierAt(x.j);return a+W[x.l]*stars(R.cells[x.j]).reduce((b,s)=>b+valCellStar(s,x.j,t),0)},0)/19;
+const tz=c=>{const t=kkTierAt(c.idx);return stars(c).reduce((a,s)=>a+valCellStar(s,c.idx,t),0)};
 const grade=s=>s>=1.2?'tốt':s<=-1.2?'kém':'bình';
 const gb=g=>`<span class="kb">${g==='tốt'?'✔ TỐT':g==='kém'?'✖ KÉM':'• BÌNH'}</span>`;
 const ic=t=>t==='g'?'✔ ':t==='b'?'✖ ':'• ';
@@ -2338,8 +2360,8 @@ function buildGlossaryHtml(rawHtml,titleText){
   ['Đà La','Sát Tinh','Kiên trì âm thầm, dễ giằng co trì trệ.'],
   ['Hỏa Tinh','Sát Tinh','Nhanh nhạy, bùng nổ nhiệt huyết (tránh nóng vội).'],
   ['Linh Tinh','Sát Tinh','Sắc bén, sâu sắc nhưng dễ căng thẳng tinh thần.'],
-  ['Địa Không','Sát Tinh','Tư duy đột phá, tránh đầu tư mạo hiểm bất ngờ.'],
-  ['Địa Kiếp','Sát Tinh','Thử thách đột ngột, rèn bản lĩnh đứng dậy nhanh.'],
+  ['Địa Không','Sát Tinh','3 tầng: đơn thuần ban đầu vất vả, Tài vay đầu tư / Điền vay mua nhà đất (chưa hẳn xấu); tụ Sát+Hao mới xấu; thêm Kỵ/Hình xấu nhất.'],
+  ['Địa Kiếp','Sát Tinh','3 tầng: đơn thuần đổ mồ hôi mới bền, biết Dụng dễ vay vốn; tụ Lục sát + Hao Bại mới xấu; thêm Kỵ/Hình dễ làm liều phạm pháp.'],
   ['Thiên Hình','Sát Tinh','Kỷ luật, nguyên tắc, pháp lý hoặc kỹ thuật y khoa.'],
   ['Đại Hao','Bại Tinh','Chi tiêu, luân chuyển dòng tiền lớn.'],
   ['Tiểu Hao','Bại Tinh','Chi tiêu lặt vặt, thay đổi kế hoạch ngắn hạn.'],
@@ -2450,7 +2472,11 @@ function t2(){
  if(me.tuan && byCung('Thiên Di').triet){
   topCards+=`<div class="cd tb"><b>${sr('Mệnh Tuần - Thiên Di Triệt')}${po('Thử thách tự lập giai đoạn đầu')}</b><div class="kl">✖ Như cái cây bị bó đầu bó chân: giai đoạn đầu tự thân lập nghiệp khá vất vả, cần phát triển nghề tay trái hoặc chờ đại vận mở đường.</div></div>`;
  }
- if(th&&me.phu.includes('Địa Không')&&th.phu.includes('Địa Kiếp'))topCards+=`<div class="cd tb"><b>${sr('Mệnh Không Thân Kiếp')}${po('Nền tảng dễ biến động')}</b><div class="kl">✖ ${sr('Địa Không ở Mệnh, Địa Kiếp ở cung an Thân: ')}nền móng dễ bị gò bó, khó tự mình gây dựng một cách bằng phẳng.</div></div>`;
+ if(th&&me.phu.includes('Địa Không')&&th.phu.includes('Địa Kiếp')){
+  const mTier=Math.max(kkTierAt(me.idx),kkTierAt(th.idx));
+  const kkMsg=mTier===3?'hội thêm Lục sát + Hao Bại + Hóa Kỵ/Thiên Hình (Tầng 3 xấu nhất): rất dễ bất chấp làm liều, vướng pháp luật hoặc biến động lớn.':(mTier===2?'hội thêm Lục sát + Hao Bại (Tầng 2): nền móng nhiều biến động, cần quản lý vốn cực chặt.':'ở Tầng 1 (không tụ Lục sát + Hao Bại và không Kỵ/Hình): thuở ban đầu lập nghiệp vất vả, phải đổ mồ hôi mới bền nhưng chưa hẳn xấu; biết Dụng và quản trị vốn tốt vẫn vay ngân hàng đầu tư hoặc mua nhà đất hiệu quả.');
+  topCards+=`<div class="cd ${mTier>=2?'tb':'tn'}"><b>${sr('Mệnh Không Thân Kiếp')}${po('Nền tảng cần bền bỉ giai đoạn đầu')}</b><div class="kl">${mTier>=2?'✖':'•'} ${sr('Địa Không ở Mệnh, Địa Kiếp ở cung an Thân: ')}${kkMsg}</div></div>`;
+ }
  if(topCards)h+=`<div class="g2" style="margin-bottom:8px">${topCards}</div>`;
  h+='<div class="g2">';
  A6.forEach((n,i)=>{const c=byCung(n),occ={};occReach(occ,'x',c.idx);
@@ -2639,15 +2665,15 @@ function tCach(){
  h+=`<h4>${sr('3. Cung quần tụ sát tinh (nơi dễ “lãnh đủ”)')}${po('3. Mảng đời sống dễ gặp áp lực dồn dập')}</h4>`;
  const bad=R.cells.filter(c=>ochi(c)==='xấu');
  h+=bad.length?'<div class="g2">'+bad.map(c=>`<div class="cd tb"><div><b>${sr(cpos(c)+' · đại vận '+c.hang+' tuổi')}${po(c.cungKey+' · giai đoạn '+c.hang+' tuổi')}</b>${cellLine(c)}</div><div class="kl">✖ Nhiều yếu tố bất lợi tụ lại: khi đi tới cung này cần đặc biệt cẩn thận, tránh quyết định mạo hiểm.</div></div>`).join('')+'</div>':'<p class="kl">✔ Không có cung nào bị dồn áp lực nặng: lá số tương đối sạch và cân bằng.</p>';
- // d. 2 Không 3 sát 1 hình
- h+=`<h4>${sr('4. Đại vận hội “2 Không 3 Sát 1 Hình” (Phan Tử Ngư)')}${po('4. Giai đoạn vận hạn cần đề phòng cao')}</h4><p class="mu vqv-star-ref">Vận hội đủ Địa Không + Địa Kiếp, đủ 3 trong 4 sát tinh (Kình, Đà, Hỏa, Linh) và Thiên Hình chiếu là hạn nặng, nếu không tử cũng tai nạn lớn.</p><p class="mu vqv-plain-only">Nhận diện các giai đoạn 10 năm dễ có biến cố lớn về sức khỏe hoặc công việc để chủ động phòng tránh.</p>`;
+ // d. Phân tầng Không Kiếp & "2 Không 3 sát 1 hình"
+ h+=`<h4>${sr('4. Đại vận Không Kiếp 3 tầng & “2 Không 3 Sát 1 Hình” (Phan Tử Ngư)')}${po('4. Giai đoạn vận hạn cần đề phòng cao')}</h4><p class="mu vqv-star-ref">Chuẩn 3 tầng: (1) Không Kiếp đơn thuần chưa hẳn xấu (chủ vất vả ban đầu, Tài dễ vay đầu tư, Điền dễ vay mua nhà đất); (2) Không Kiếp + Lục sát + Hao Bại mới xấu; (3) Không Kiếp + 3 Sát + Hao + Thiên Hình / Hóa Kỵ là xấu nhất, dễ vi phạm pháp luật, làm liều hoặc tai nạn nặng.</p><p class="mu vqv-plain-only">Nhận diện các giai đoạn 10 năm dễ có biến cố lớn về pháp lý, tài chính hoặc sức khỏe để chủ động phòng tránh.</p>`;
  let any=false,s4='';
  R.cells.slice().sort((a,b)=>a.aStart-b.aStart).forEach(c=>{
   const st=[];reach(c.idx).filter(x=>x.l<=3).forEach(x=>stars(R.cells[x.j]).forEach(s=>{if(!st.includes(s))st.push(s)}));
-  const kk=st.includes('Địa Không')&&st.includes('Địa Kiếp'),s3=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'].filter(s=>st.includes(s)),hh=st.includes('Thiên Hình');
-  if(kk&&s3.length>=2){any=true;const full=s3.length>=3&&hh;s4+=`<div class="cd t${full?'b':'n'}"><div><b>Đại vận ${c.hang} tuổi · ${sr(cpos(c))}${po(c.cungKey)}</b><span class="mu vqv-star-row"><br>Địa Không + Địa Kiếp · sát tinh: ${s3.join(', ')} · Thiên Hình: ${hh?'có':'không'}</span></div><div class="kl">${full?'✖ Hạn rất nặng: tránh việc mạo hiểm, đi xa, chú ý sức khỏe.':'• Có dấu hiệu áp lực: nên thận trọng, chưa đến mức hạn nặng.'}</div></div>`}
+  const kk=st.includes('Địa Không')&&st.includes('Địa Kiếp'),s3=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'].filter(s=>st.includes(s)),hh=st.includes('Thiên Hình'),ky=st.includes('Hóa Kỵ'),hao=['Đại Hao','Tiểu Hao','Phá Toái','Thiên Hư'].filter(s=>st.includes(s));
+  if(kk){any=true;const tier=kkTierAt(c.idx);const full=(s3.length>=3&&hh)||tier===3;s4+=`<div class="cd t${full?'b':(tier===2?'n':'g')}"><div><b>Đại vận ${c.hang} tuổi · ${sr(cpos(c))}${po(c.cungKey)}</b><span class="mu vqv-star-row"><br>Địa Không + Địa Kiếp · sát tinh: ${s3.length?s3.join(', '):'không'} · Hao/Bại: ${hao.length?hao.join(', '):'không'} · Kỵ/Hình: ${[ky?'Hóa Kỵ':'',hh?'Thiên Hình':''].filter(Boolean).join(', ')||'không'}</span></div><div class="kl">${full?'✖ Tầng 3 (Xấu nhất): dễ vi phạm pháp luật, bất chấp làm liều hoặc tai nạn nặng; tuyệt đối giữ kỷ luật.':'• '+(tier===2?'Tầng 2 (Mới xấu): tụ Lục sát + Hao Bại, tránh đầu cơ nóng và giữ quỹ dự phòng.':'Tầng 1 (Đơn thuần — Chưa hẳn xấu): ban đầu vất vả, đổ mồ hôi mới bền; biết quản lý vốn vẫn vay đầu tư/mua nhà đất hiệu quả.')}</div></div>`}
  });
- h+=any?`<div class="g2">${s4}</div>`:'<p class="kl">✔ Không có đại vận nào hội tụ quá nhiều hung tinh nặng cùng lúc.</p>';
+ h+=any?`<div class="g2">${s4}</div>`:'<p class="kl">✔ Không có đại vận nào hội tụ Không Kiếp hay sát tinh nặng.</p>';
  return h+buildGlossaryHtml(h,'🌟 Giải thích các sao trong mục Cách cục')+'<p class="mu vqv-star-ref">Theo TK: lá số đẹp là có từ 8–10 cung đẹp trở lên, sát tinh nằm rải rác không quần tụ, hướng đại vận về hậu vận (sau 30 tuổi) nhiều bộ sao tốt.</p>';
 }
 // Nhấp mở/thu gọn đại vận và từng năm (menu Tổng kết)

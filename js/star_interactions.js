@@ -607,36 +607,38 @@
     // === TỨ SÁT TINH & KÌNH ĐÀ ===
     'Địa Không': {
       group: 'sat_tinh',
-      coreMeaning: 'Sát tinh hành Hỏa an theo giờ sinh (trong Bửu Đình ký hiệu Thiên Không(BĐ)), chủ tai họa từ trên cao, sự bất ngờ, rủi ro lừa đảo và trạng thái về không.',
+      coreMeaning: 'Sát tinh hành Hỏa an theo giờ sinh (trong Bửu Đình gọi là Thiên Không (BĐ), phân biệt với Thiên Không sao năm). Áp dụng 3 tầng Không Kiếp: Tầng 1 (đơn thuần, không Sát+Hao và không Kỵ/Hình) chỉ chủ thuở ban đầu vất vả, tiền kiếm ra phải đổ mồ hôi mới bền — biết "Dụng" thì dễ vay ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất), chưa hẳn là xấu; Tầng 2 (+ Lục sát + Hao Bại) mới xấu; Tầng 3 (+ Kỵ/Hình) xấu nhất dễ vi phạm pháp luật, bất chấp làm liều.',
       canGap: [
-        item('Triệt', 'Khi không đi kèm Tuần, Triệt giúp chế ngự cái không để giảm họa.')
+        item('Triệt', 'Khi không đi kèm Tuần, Triệt giúp chế ngự cái không để giảm họa.'),
+        item('Hóa Lộc', 'Khi Không Kiếp ở Tầng 1 (không Lục sát + Hao Bại, không Kỵ/Hình), hội Hóa Lộc / Lộc Tồn dễ "Dụng" làm đòn bẩy vay đầu tư hoặc vay mua nhà đất.')
       ],
       kyGap: [
-        item('Địa Kiếp', 'Hợp thành bộ Không Kiếp gây biến động lớn và hao tán nặng.'),
-        item('Hỏa Tinh', 'Gây họa cháy nổ khẩn cấp trở tay không kịp.'),
-        item('Linh Tinh', 'Kích hoạt biến cố bất ngờ và áp lực thần kinh nặng.'),
-        item('Kình Dương', 'Làm phình to quy mô tai họa và xung đột.'),
-        item('Thiên Khôi', 'Khôi Việt dễ kích phát tai họa đang tiềm ẩn của Không Kiếp bùng ra.'),
-        item('Đào Hoa', 'Dễ làm phát sinh rắc rối tình cảm hoặc tai tiếng bất ngờ.'),
-        item('Tuần', 'Tạo thế Tam Không làm suy yếu mạnh bộ Tử Phủ Vũ Tướng và Đồng Lương.')
+        item('Địa Kiếp', 'Hợp thành bộ Không Kiếp: đơn thuần Tầng 1 chỉ vất vả ban đầu và nhạy đòn bẩy vốn vay; nhưng khi tụ thêm Lục sát + Hao Bại mới xấu mạnh.'),
+        item('Hỏa Tinh', 'Gây biến động khẩn cấp hoặc cháy nổ khi đi kèm Hao Bại / Kỵ Hình.'),
+        item('Linh Tinh', 'Kích hoạt biến cố bất ngờ và áp lực thần kinh khi tụ Sát Hao.'),
+        item('Kình Dương', 'Kết hợp Lục sát + Hao Bại đẩy Không Kiếp lên Tầng 2 (hao tán, tranh chấp).'),
+        item('Hóa Kỵ', 'Hội cùng Lục sát + Hao Bại + Thiên Hình đẩy lên Tầng 3 xấu nhất: dễ vi phạm pháp luật, bất chấp làm liều.'),
+        item('Thiên Hình', 'Cùng Hóa Kỵ và Lục sát tạo Tầng 3 xấu nhất (phạm pháp, kiện tụng, làm liều).'),
+        item('Tuần', 'Tạo thế Tam Không (Tuần – Triệt – Thiên Không BĐ) làm biến đổi mạnh bộ Tử Phủ Vũ Tướng và Đồng Lương.')
       ],
-      coverageNote: 'Phân biệt rạch ròi với Thiên Không (Bàng tinh sau Thái Tuế); hỗ trợ alias Thiên Không(BĐ).'
+      coverageNote: 'Phân biệt rạch ròi với Thiên Không (Bàng tinh sau Thái Tuế); hỗ trợ alias Thiên Không(BĐ) & chuẩn 3 tầng Không Kiếp.'
     },
     'Địa Kiếp': {
       group: 'sat_tinh',
-      coreMeaning: 'Sát tinh hành Hỏa an theo giờ sinh, chủ tai họa từ dưới đất, sạt lở, mộ phần, sự cưỡng bức cướp đoạt và biến cố đột ngột.',
+      coreMeaning: 'Sát tinh hành Hỏa an theo giờ sinh (cặp Không Kiếp cùng Địa Không / Thiên Không BĐ). Chuẩn 3 tầng: Tầng 1 (đơn thuần, không Lục sát + Hao Bại và không Kỵ/Hình) chưa hẳn là xấu — thuở ban đầu vất vả, phải đổ mồ hôi mới bền, biết "Dụng" dễ vay ngân hàng đầu tư (Tài) hoặc mua nhà đất (Điền); Tầng 2 (+ Lục sát + Hao Bại) mới xấu; Tầng 3 (+ Kỵ/Hình) xấu nhất dễ vi phạm pháp luật, bất chấp làm liều.',
       canGap: [
-        item('Triệt', 'Giúp ngăn chặn và xóa giảm phần nào sức công phá của Địa Kiếp.')
+        item('Triệt', 'Giúp ngăn chặn và xóa giảm phần nào sức công phá của Địa Kiếp.'),
+        item('Hóa Lộc', 'Ở Tầng 1 không Sát+Hao và không Kỵ/Hình, kết hợp Hóa Lộc/Hữu Bật/Quý tinh giúp xoay đòn bẩy vốn đầu tư hiệu quả.')
       ],
       kyGap: [
-        item('Địa Không', 'Hợp thành bộ Không Kiếp phá tài và đe dọa sự ổn định.'),
-        item('Hỏa Tinh', 'Tăng nguy cơ cháy nổ, nóng nảy và tai nạn khẩn cấp.'),
-        item('Linh Tinh', 'Dễ gây biến động tâm lý hoặc bệnh nặng đột ngột.'),
-        item('Hóa Kỵ', 'Kết hợp Thiên Hình dễ dẫn tới phạm pháp nặng.'),
-        item('Thiên Việt', 'Kích phát mạnh rủi ro đang ẩn thành sự cố thực tế.'),
-        item('Phục Binh', 'Dễ gặp trộm cắp, lừa đảo hoặc bị rình mò ám hại.')
+        item('Địa Không', 'Hợp thành bộ Không Kiếp: Tầng 1 chỉ vất vả ban đầu mới bền; Tầng 2 (+ Lục sát + Hao Bại) mới xấu, dễ hao tán.'),
+        item('Hỏa Tinh', 'Tăng nguy cơ cháy nổ, nóng nảy khi tụ cùng Hao Bại.'),
+        item('Linh Tinh', 'Dễ gây biến động tâm lý hoặc sự cố đột ngột khi hội Sát Hao.'),
+        item('Hóa Kỵ', 'Kết hợp Lục sát + Hao Bại + Thiên Hình thành Tầng 3 xấu nhất: dễ vi phạm pháp luật, bất chấp làm liều.'),
+        item('Thiên Hình', 'Cùng Hóa Kỵ và Lục sát tạo Tầng 3 xấu nhất (vi phạm pháp luật, kiện tụng nặng).'),
+        item('Phục Binh', 'Dễ gặp trộm cắp, lừa đảo khi hội thêm Sát Hao Kỵ Hình.')
       ],
-      coverageNote: 'Chuẩn hóa từ TVUD2 và Tử Vi Hiện Đại.'
+      coverageNote: 'Chuẩn hóa từ TVUD2 (Bửu Đình), Tử Vi Hiện Đại & Quy tắc 3 tầng Không Kiếp.'
     },
     'Hỏa Tinh': {
       group: 'sat_tinh',
@@ -1611,7 +1613,7 @@
     },
     'Thiên Không': {
       group: 'bang_tinh',
-      coreMeaning: 'Bàng tinh hàng Chi đứng sau Thái Tuế (khác Địa Không an theo giờ), chủ giác ngộ, tĩnh tâm, học thuật huyền học; về vật chất dễ làm tiêu tan tiền bạc.',
+      coreMeaning: 'Bàng tinh hàng Chi đứng sau Thái Tuế (Nam Phái an theo năm sinh; hoàn toàn khác với Thiên Không (BĐ) trong Bửu Đình vốn là sao giờ Địa Không). Chủ giác ngộ, tĩnh tâm, học thuật huyền học; về vật chất dễ làm tiêu tan nếu quá tham cầu.',
       canGap: [
         item('Thiên Đức', 'Cùng Nguyệt Đức, Long Đức, Phúc Đức tạo người hiền có đức độ.'),
         item('Hóa Khoa', 'Hướng năng lượng vào nghiên cứu học thuật và tu dưỡng.')
@@ -1621,7 +1623,7 @@
         item('Hóa Lộc', 'Cùng Đại Hao thành bộ Hao Không Lộc khiến tiền bạc vào rồi mất.'),
         item('Cô Thần', 'Cùng Hồng Loan tại Dần Thân dễ dẫn tới cô đơn và thiếu thốn.')
       ],
-      coverageNote: 'Phân biệt rạch ròi: Đây là Thiên Không (sau Thái Tuế), khác với Địa Không (sao giờ sinh).'
+      coverageNote: 'Phân biệt rạch ròi: Đây là Thiên Không (vòng Thái Tuế theo năm sinh), khác với Thiên Không (BĐ) / Địa Không (an theo giờ sinh).'
     },
     'Phá Toái': {
       group: 'bang_tinh',
@@ -2071,7 +2073,7 @@
     },
     {
       name: 'Tam Không (Tuần + Triệt + Thiên Không/Địa Không)',
-      type: 'bad',
+      type: 'mixed',
       scope: 'selfOrAxis',
       checkFn: function (ctx) {
         var hasTuan = ctx.selfSet['Tuần'] || ctx.axisSet['Tuần'];
@@ -2080,7 +2082,7 @@
         return !!(hasTuan && hasTriet && hasKhong);
       },
       stars: ['Tuần', 'Triệt', 'Thiên Không', 'Địa Không'],
-      reason: 'Làm suy giảm mạnh tính ổn định của chính tinh tại bản cung, thành bại bất thường.'
+      reason: 'Trong Bửu Đình, Tam Không (Tuần – Triệt – Thiên Không BĐ) làm biến đổi mạnh tính chất cung: nếu chỉ Tầng 1 (không Lục sát + Hao Bại hay Kỵ/Hình) thì vất vả ban đầu rồi thành tựu độc lập; chỉ xấu nặng khi tụ Sát Hao Kỵ Hình.'
     },
     {
       name: 'Linh Xương La Vũ / Linh Xương Đà Vũ',

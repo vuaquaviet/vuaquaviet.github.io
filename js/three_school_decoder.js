@@ -311,7 +311,7 @@
         binhHoa: 'Môi trường sống và tài sản nhà đất giữ ổn định, phù hợp bảo toàn cơ ngơi hiện có'
       },
       bad: {
-        khongKiep: 'Dễ gặp biến động chỗ ở bất ngờ, mua bán nhà đất thiếu thanh khoản hoặc sửa chữa phát sinh tốn kém',
+        khongKiep: 'Không Kiếp đơn thuần thuận vay ngân hàng mua nhà đất nếu giữ tốt dòng vốn; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới dễ kẹt thanh khoản hoặc phát sinh tranh chấp',
         kinhDaHoaLinh: 'Môi trường quanh nhà dễ ồn ào, va chạm láng giềng hoặc trục trặc thiết bị, điện nước trong nhà',
         hoaKy: 'Vướng mắc thủ tục sang tên, giấy tờ quy hoạch hoặc bất đồng nội bộ về tài sản nhà đất',
         hinhHoQuanPhu: 'Đề phòng tranh chấp ranh giới, hợp đồng thuê mua bất động sản hoặc phạt vi phạm xây dựng',
@@ -339,7 +339,7 @@
         binhHoa: 'Nhịp độ công việc ổn định, phù hợp tích lũy kinh nghiệm và hoàn thiện quy trình chuyên môn'
       },
       bad: {
-        khongKiep: 'Công việc dễ biến động mạnh, thay đổi nhân sự đột ngột hoặc rủi ro dự án thiếu chắc chắn',
+        khongKiep: 'Không Kiếp đơn thuần làm ban đầu vất vả, phải đổ mồ hôi mới bền; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới biến động mạnh hoặc dễ sai quy chế, làm liều',
         kinhDaHoaLinh: 'Áp lực tiến độ nặng nề, cạnh tranh khốc liệt và dễ xung đột quan điểm nơi công sở',
         hoaKy: 'Dễ vướng thị phi nghề nghiệp, bị hiểu lầm công sức hoặc trục trặc khâu báo cáo, giấy tờ',
         hinhHoQuanPhu: 'Cẩn trọng quy định pháp chế, hợp đồng lao động, thanh tra kiểm toán hoặc kỷ luật nội bộ',
@@ -451,7 +451,7 @@
         binhHoa: 'Dòng tiền thu chi cân đối, phù hợp tích lũy an toàn và tối ưu chi phí vận hành'
       },
       bad: {
-        khongKiep: 'Nguy cơ hao tài lớn do đầu tư mạo hiểm, lướt sóng thiếu kiểm soát hoặc mất tiền bất ngờ',
+        khongKiep: 'Không Kiếp đơn thuần làm thuở đầu vất vả nhưng biết quản vốn vẫn hợp vay đầu tư; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới dễ hao tài và rủi ro pháp lý',
         kinhDaHoaLinh: 'Cạnh tranh tài chính gay gắt, dễ nóng vội xuống tiền sai nhịp hoặc bị ép giá hợp đồng',
         hoaKy: 'Dễ trễ thanh toán công nợ, tranh chấp chia lợi nhuận hoặc phát sinh khoản chi ngoài dự tính',
         hinhHoQuanPhu: 'Cẩn trọng phạt hợp đồng, thuế phí, kiểm toán tài chính hoặc kiện tụng liên quan tiền bạc',
@@ -563,7 +563,7 @@
         binhHoa: 'Dòng tiền thu chi cân đối, phù hợp giữ nhịp kinh doanh ổn định và tích lũy an toàn'
       },
       bad: {
-        khongKiep: 'Rủi ro mất vốn hoặc hao tài đột ngột do đầu tư mạo hiểm, lướt sóng quá đà hay đứt dòng tiền',
+        khongKiep: 'Không Kiếp đơn thuần làm ban đầu vất vả nhưng khéo dụng vẫn thuận vay đầu tư; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới dễ mất vốn, đứt dòng tiền hay làm liều',
         kinhDaHoaLinh: 'Cạnh tranh tài chính khốc liệt, dễ nóng vội xuống tiền sai thời điểm hoặc bị ép điều khoản',
         hoaKy: 'Trễ công nợ, vướng tranh chấp hợp đồng chia lợi nhuận hoặc chi phí phát sinh ngoài dự toán',
         hinhHoQuanPhu: 'Cảnh giác rủi ro pháp lý tài chính, phạt hợp đồng, thuế phí hoặc kiện tụng tiền bạc',
@@ -591,7 +591,7 @@
         binhHoa: 'Thị trường tài sản cá nhân ổn định, phù hợp bảo toàn nhà đất hiện hữu và giảm nợ vay'
       },
       bad: {
-        khongKiep: 'Nguy cơ mua hớ, kẹt thanh khoản bất động sản, biến động chỗ ở đột ngột hoặc đội vốn sửa chữa',
+        khongKiep: 'Không Kiếp đơn thuần hợp vay ngân hàng mua nhà đất nếu giữ tốt dòng vốn; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới dễ kẹt thanh khoản hoặc tranh chấp',
         kinhDaHoaLinh: 'Va chạm với hàng xóm, đội thi công hoặc trục trặc kỹ thuật hạ tầng trong nhà đất',
         hoaKy: 'Trục trặc giấy tờ pháp lý, chậm sang tên sổ đỏ, vướng quy hoạch hoặc bất đồng đồng sở hữu',
         hinhHoQuanPhu: 'Cảnh giác tranh chấp ranh giới đất đai, vi phạm hợp đồng cọc hoặc kiện tụng xây dựng',
@@ -619,7 +619,7 @@
         binhHoa: 'Công việc giữ nhịp ổn định, phù hợp đào sâu kỹ năng và tích lũy uy tín nghề nghiệp'
       },
       bad: {
-        khongKiep: 'Biến động vị trí công tác đột ngột, xáo trộn cơ cấu hoặc rủi ro dự án khó lường',
+        khongKiep: 'Không Kiếp đơn thuần khiến ban đầu vất vả nhưng đổ mồ hôi vẫn bền; chỉ khi hội Lục Sát, Hao Bại hay Kỵ Hình mới dễ biến động mạnh hoặc làm liều',
         kinhDaHoaLinh: 'Áp lực chỉ tiêu công việc nặng nề, cạnh tranh nội bộ gay gắt và dễ va chạm với đồng nghiệp, cấp trên',
         hoaKy: 'Dễ vướng thị phi công sở, bị hiểu lầm năng lực hoặc trục trặc khâu văn bản, báo cáo',
         hinhHoQuanPhu: 'Cảnh giác sai phạm quy trình, hợp đồng lao động, thanh tra hoặc kỷ luật chuyên môn',
@@ -818,7 +818,7 @@
         binhHoa: 'Nhà đất ổn định, phù hợp bảo toàn cơ ngơi'
       },
       bad: {
-        khongKiep: 'Biến động chỗ ở, kẹt thanh khoản hoặc đội vốn',
+        khongKiep: 'Hợp vay mua nhà đất nếu giữ vốn; hội Sát Hao mới kẹt',
         kinhDaHoaLinh: 'Va chạm láng giềng hoặc hỏng hóc thiết bị',
         hoaKy: 'Vướng thủ tục sang tên hoặc bất đồng nhà đất',
         hinhHoQuanPhu: 'Phòng tranh chấp ranh giới, hợp đồng nhà đất',
@@ -846,7 +846,7 @@
         binhHoa: 'Công việc ổn định, tích lũy kinh nghiệm'
       },
       bad: {
-        khongKiep: 'Công việc biến động mạnh, rủi ro dự án',
+        khongKiep: 'Ban đầu vất vả mới bền; hội Sát Hao/Kỵ Hình mới rủi ro',
         kinhDaHoaLinh: 'Áp lực tiến độ, cạnh tranh và xung đột chỗ làm',
         hoaKy: 'Dễ vướng thị phi công sở, lỗi báo cáo',
         hinhHoQuanPhu: 'Phòng sai quy chế, hợp đồng lao động, thanh tra',
@@ -958,7 +958,7 @@
         binhHoa: 'Thu chi cân đối, phù hợp tích lũy an toàn'
       },
       bad: {
-        khongKiep: 'Nguy cơ hao tài lớn do đầu tư mạo hiểm',
+        khongKiep: 'Ban đầu vất vả, hợp vay đầu tư; hội Sát Hao mới hao tài',
         kinhDaHoaLinh: 'Cạnh tranh gay gắt, dễ xuống tiền sai nhịp',
         hoaKy: 'Trễ công nợ, tranh chấp lời hoặc chi phát sinh',
         hinhHoQuanPhu: 'Phòng phạt hợp đồng, thuế phí, kiện tiền bạc',
@@ -1070,7 +1070,7 @@
         binhHoa: 'Dòng tiền thu chi cân đối, tích lũy an toàn'
       },
       bad: {
-        khongKiep: 'Rủi ro mất vốn, hao tài do đầu tư mạo hiểm',
+        khongKiep: 'Ban đầu vất vả, hợp vay đầu tư; hội Sát Hao mới mất vốn',
         kinhDaHoaLinh: 'Cạnh tranh gay gắt, dễ xuống tiền sai nhịp',
         hoaKy: 'Trễ công nợ, tranh chấp lời hoặc chi phát sinh',
         hinhHoQuanPhu: 'Phòng phạt hợp đồng, thuế phí, kiện tiền bạc',
@@ -1098,7 +1098,7 @@
         binhHoa: 'Tài sản ổn định, bảo toàn nhà đất và giảm nợ'
       },
       bad: {
-        khongKiep: 'Nguy cơ mua hớ, kẹt thanh khoản, đội vốn sửa',
+        khongKiep: 'Hợp vay mua nhà đất nếu giữ vốn; hội Sát Hao mới kẹt',
         kinhDaHoaLinh: 'Va chạm hàng xóm, đội thợ hoặc hỏng hạ tầng',
         hoaKy: 'Trục trặc pháp lý, chậm sang tên, vướng quy hoạch',
         hinhHoQuanPhu: 'Phòng tranh chấp ranh giới, cọc, kiện xây dựng',
@@ -1126,7 +1126,7 @@
         binhHoa: 'Công việc ổn định, tích lũy uy tín nghề'
       },
       bad: {
-        khongKiep: 'Biến động vị trí đột ngột, rủi ro dự án',
+        khongKiep: 'Ban đầu vất vả mới bền; hội Sát Hao/Kỵ Hình mới rủi ro',
         kinhDaHoaLinh: 'Áp lực chỉ tiêu, cạnh tranh và va chạm công sở',
         hoaKy: 'Dễ vướng thị phi công sở, lỗi văn bản',
         hinhHoQuanPhu: 'Phòng sai quy trình, hợp đồng, thanh tra kỷ luật',
@@ -1286,7 +1286,9 @@
       { cat: 'luuCat', stars: 'Vòng Thái Tuế hòa hợp đúng thời điểm', delta: 6 },
       // Merged from Bửu Đình / Hiện Đại
       { cat: 'khoaRescue', stars: 'Tuần sạch sát kìm giữ tại cung Tật Ách', delta: 8 },
-      { cat: 'khoaRescue', stars: 'Tuần Triệt chế sát giữ nền ổn định', delta: 6 }
+      { cat: 'khoaRescue', stars: 'Tuần Triệt chế sát giữ nền ổn định', delta: 6 },
+      // 3-tier Khong Kiep: Dụng Không Kiếp đơn thuần (vay đầu tư / mua nhà đất)
+      { cat: 'thienMa', stars: 'Dụng Không Kiếp đơn thuần (vay đầu tư hoặc mua nhà đất)', delta: 4 }
     ],
     // NAM PHÁI CHUNG Bad (0..27 <= 31, 5 bits) — deduplicated Nam Phái + Ứng Dụng + Hiện Đại/Bửu Đình
     NPC_BAD: [
@@ -1319,7 +1321,10 @@
       { cat: 'hinhHoQuanPhu', stars: 'Thiên Thương, Thiên Sứ và Bệnh Phù hội sát', delta: -13 },
       { cat: 'tuanTriet', stars: 'Đế Phủ Tướng Liêm ngộ Triệt hoặc Lộc phùng Phá', delta: -12 },
       { cat: 'kinhDaHoaLinh', stars: 'Tiểu hạn trùng hoặc xung trực tiếp Đại vận', delta: -11 },
-      { cat: 'tangKhocHu', stars: 'Lưu Thái Tuế, Tuế Phá và Thiên Hư hội Tang Hổ', delta: -11 }
+      { cat: 'tangKhocHu', stars: 'Lưu Thái Tuế, Tuế Phá và Thiên Hư hội Tang Hổ', delta: -11 },
+      // 3-tier Khong Kiep: Tầng 2 (+ Lục sát + Hao Bại) và Tầng 3 (+ Kỵ/Hình)
+      { cat: 'khongKiep', stars: 'Không Kiếp hội Lục sát tinh và Hao Bại (tầng 2: hao tán rủi ro)', delta: -12 },
+      { cat: 'khongKiep', stars: 'Không Kiếp + Sát + Hao Bại + Kỵ/Hình (tầng 3: phạm pháp, làm liều)', delta: -16 }
     ],
     // Phi Tinh Good (0..15, 4 bits)
     PT_GOOD: [

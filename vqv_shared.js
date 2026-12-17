@@ -6272,8 +6272,9 @@
     { name: 'Đà La', group: 'Sát Tinh', desc: 'Sát tinh ngầm chủ sự trì trệ, giằng co hoặc lo nghĩ dai dẳng, đòi hỏi kiên trì.' },
     { name: 'Hỏa Tinh', group: 'Sát Tinh', desc: 'Tốc độ nhanh, bộc phát mạnh, dễ bùng nổ cơ hội lẫn cơn nóng giận bất ngờ.' },
     { name: 'Linh Tinh', group: 'Sát Tinh', desc: 'Nung nấu âm thầm, sâu sắc và bền bỉ, nhưng dễ dồn nén căng thẳng tinh thần.' },
-    { name: 'Địa Không', group: 'Sát Tinh', desc: 'Tư duy đột phá, phi truyền thống; dễ gặp biến động bất ngờ nên tránh đầu tư mạo hiểm.' },
-    { name: 'Địa Kiếp', group: 'Sát Tinh', desc: 'Chủ thử thách đột ngột về tài chính hoặc hoàn cảnh, rèn ý chí đứng dậy nhanh.' },
+    // Bộ Không Kiếp (Địa Không / Thiên Không (BĐ) & Địa Kiếp) chuẩn 3 tầng + Dụng Không Kiếp
+    { name: 'Địa Không', group: 'Sát Tinh', pattern: 'Địa\\s+Không|Thiên\\s+Không\\s*\\(\\s*BĐ\\s*\\)', desc: 'Thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền. Nếu đứng đơn thuần (không tụ Lục sát + Hao Bại hay Kỵ Hình) thì chưa hẳn xấu: biết "Dụng" Không Kiếp và quản lý tốt dòng vốn sẽ dễ vay ngân hàng (Điền có Không Kiếp: vay mua nhà đất; Tài có Không Kiếp: vay đầu tư). Chỉ xấu khi tụ thêm Lục sát + Hao Bại, và xấu nhất khi thêm Hóa Kỵ/Thiên Hình (dễ bất chấp làm liều, vi phạm pháp luật).' },
+    { name: 'Địa Kiếp', group: 'Sát Tinh', desc: 'Chủ thử thách ban đầu vất vả, phải đổ mồ hôi mới bền. Khi đứng đơn thuần (chưa tụ Lục sát + Hao Bại và chưa có Kỵ Hình) mà biết "Dụng" đòn bẩy vốn thì thuận vay ngân hàng đầu tư (Tài) hoặc mua nhà đất (Điền). Tụ cùng Lục sát + Hao Bại mới xấu; hội thêm Hóa Kỵ/Thiên Hình là xấu nhất (dễ làm liều, vướng pháp lý).' },
     { name: 'Thiên Hình', group: 'Sát Tinh', desc: 'Chủ kỷ luật thép, pháp lý, mổ xẻ kỹ thuật; giữ nguyên tắc sẽ hóa thành uy tín.' },
     // Bại Tinh
     { name: 'Đại Hao', group: 'Bại Tinh', desc: 'Chủ chi tiêu lớn, luân chuyển tiền bạc nhanh; hợp kinh doanh quay vòng hơn giữ tiền mặt.' },
@@ -6284,7 +6285,7 @@
     { name: 'Thiên Hư', group: 'Bại Tinh', desc: 'Dễ thiếu tự tin hoặc kỳ vọng không thành thực tế, nhắc kiểm chứng kỹ trước khi tin.' },
     { name: 'Cô Thần', group: 'Bại Tinh', desc: 'Thiên về độc lập, thích tự làm chủ nhưng đôi lúc tạo cảm giác giữ khoảng cách.' },
     { name: 'Quả Tú', group: 'Bại Tinh', desc: 'Tăng tính kín đáo, thận trọng giữ mình, dễ có khoảng lặng riêng trong tình cảm.' },
-    { name: 'Thiên Không', group: 'Bại Tinh', desc: 'Nhắc nhở buông chấp, tránh tham vọng ảo và giữ sự tỉnh táo trước lời hứa hẹn.' },
+    { name: 'Thiên Không', group: 'Bại Tinh', pattern: 'Thiên\\s+Không(?!\\s*\\(\\s*BĐ\\s*\\))', desc: 'Nhắc nhở buông chấp, tránh tham vọng ảo và giữ sự tỉnh táo trước lời hứa hẹn (lưu ý: trong Bửu Đình, Thiên Không (BĐ) là tên gọi sao giờ Địa Không).' },
     // Tuần - Triệt (khớp phân biệt chữ hoa để tránh trùng từ "hàng tuần" / "triệt để")
     { name: 'Tuần', group: 'Tuần - Triệt', desc: 'Vòng ngăn làm chậm lại, giảm bớt hung lực sao xấu nhưng cũng hãm nhẹ tốc độ phát huy của sao tốt.', caseSensitive: true, pattern: 'Tuần(?:\\s*(?:Không|Trung|Triệt)|(?=[\\s,.;:)/\\-]|$))' },
     { name: 'Triệt', group: 'Tuần - Triệt', desc: 'Cắt giảm mạnh ảnh hưởng sao tại cung (nhất là giai đoạn tiền vận), giúp đảo ngược thế hãm hoặc đòi hỏi tự lực.', caseSensitive: true, pattern: 'Triệt(?!\\s+(?:để|tiêu|hạ))(?:\\s*(?:Lộ|Không)|(?=[\\s,.;:)/\\-]|$))' }

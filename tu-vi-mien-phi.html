@@ -2141,7 +2141,7 @@ const LOVE={
 'Tham Lang':'người đa tài, khéo giao tiếp, đào hoa, nhiều ham muốn','Cự Môn':'người nhiều lời, đa nghi, hay tranh cãi; hợp người dùng miệng làm nghề',
 'Thiên Tướng':'người ngay thẳng, chu đáo, chăm lo cơm áo','Thiên Lương':'người chững chạc, hơn tuổi, hay răn dạy',
 'Thất Sát':'người mạnh mẽ, cứng, nghề thiên về quân cảnh - ngoại khoa - kỹ thuật; hôn nhân dễ muộn','Phá Quân':'người cá tính, hay biến động, thích đổi mới'};
-const SATN={'Kình Dương':'cương cường, dễ tranh chấp, tổn thương dao kéo (nếu hợp chính tinh thì thành sở trường ngoại khoa/võ nghiệp)','Đà La':'dây dưa, chậm trễ, cản trở ngầm','Hỏa Tinh':'nóng nảy, bộc phát, thành bại nhanh','Linh Tinh':'âm ỉ, phá hoại bất ngờ, tính khí thất thường','Địa Không':'tư tưởng hư ảo, tiết tài, ý nghĩ lệch thực tế','Địa Kiếp':'cướp đoạt, biến cố bất ngờ, hao tiêu','Thiên Không':'hư ảo, ý nghĩ không sát thực tế','Thiên Hình':'cô khắc, kỷ luật, dính pháp luật hoặc dao kéo'};
+const SATN={'Kình Dương':'cương cường, dễ tranh chấp, tổn thương dao kéo (nếu hợp chính tinh thì thành sở trường ngoại khoa/võ nghiệp)','Đà La':'dây dưa, chậm trễ, cản trở ngầm','Hỏa Tinh':'nóng nảy, bộc phát, thành bại nhanh','Linh Tinh':'âm ỉ, phá hoại bất ngờ, tính khí thất thường','Địa Không':'3 tầng Không Kiếp: đơn thuần (Tầng 1) ban đầu vất vả, đổ mồ hôi mới bền, biết Dụng dễ vay ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất); tụ Lục sát + Hao Bại mới xấu; thêm Kỵ/Hình xấu nhất dễ làm liều phạm pháp','Địa Kiếp':'3 tầng Không Kiếp: đơn thuần (Tầng 1) chưa hẳn xấu, rèn sức bền và dễ dùng đòn bẩy vốn vay; chỉ xấu khi hội Lục sát + Hao Bại và xấu nhất khi thêm Hóa Kỵ/Thiên Hình','Thiên Không':'hư ảo, ý nghĩ thoát tục; trong Bửu Đình sao giờ Địa Không được gọi là Thiên Không (BĐ)','Thiên Hình':'cô khắc, kỷ luật, dính pháp luật hoặc dao kéo'};
 const CATN={'Văn Xương':'văn nhã, học vấn, giấy tờ','Văn Khúc':'tài hoa, ăn nói, nghệ thuật','Tả Phụ':'có người phò trợ','Hữu Bật':'có người giúp, khoan dung','Thiên Khôi':'quý nhân nam, quý nhân bề trên','Thiên Việt':'quý nhân nữ, quý nhân kín đáo','Lộc Tồn':'tích trữ, cẩn thận, giữ của (độc thủ dễ cô, cần phụ tá)','Thiên Mã':'động, di chuyển, xuất ngoại'};
 const CAT=['Tả Phụ','Hữu Bật','Văn Xương','Văn Khúc','Thiên Khôi','Thiên Việt'];
 const SAT=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Thiên Không'];
@@ -2199,8 +2199,8 @@ function buildLuanGlossary(rawHtml,titleText){
     ['Đà La','Sát Tinh','Kiên trì âm thầm nhưng dễ kéo dài, trì trệ nếu thiếu chủ động.'],
     ['Hỏa Tinh','Sát Tinh','Nhanh nhạy, bùng nổ nhiệt huyết (cần kiểm soát nóng nảy).'],
     ['Linh Tinh','Sát Tinh','Sắc bén, sâu sắc nhưng dễ căng thẳng tinh thần nội tâm.'],
-    ['Địa Không','Sát Tinh','Tư duy đột phá, tránh đầu tư mạo hiểm thiếu dự phòng.'],
-    ['Địa Kiếp','Sát Tinh','Thử thách đột ngột, rèn bản lĩnh xoay chuyển và đứng dậy.'],
+    ['Địa Không','Sát Tinh','3 tầng: đơn thuần ban đầu vất vả, Tài vay đầu tư / Điền vay mua nhà đất (chưa hẳn xấu); tụ Sát+Hao mới xấu; thêm Kỵ/Hình xấu nhất.'],
+    ['Địa Kiếp','Sát Tinh','3 tầng: đơn thuần đổ mồ hôi mới bền, biết Dụng dễ vay vốn; tụ Lục sát + Hao Bại mới xấu; thêm Kỵ/Hình dễ làm liều phạm pháp.'],
     ['Thiên Hình','Sát Tinh','Kỷ luật, nguyên tắc, pháp lý hoặc can thiệp kỹ thuật.'],
     ['Tuần','Tuần - Triệt','Làm chậm nhịp đầu, kìm bớt hung tinh và rèn sự chín chắn.'],
     ['Triệt','Tuần - Triệt','Cắt giảm ảnh hưởng sao tiền vận, đòi hỏi tự lực bứt lên.']
@@ -2234,7 +2234,23 @@ const tpAll=i=>tp(i).flatMap(j=>stars(R.cells[j]));
 const tuHoaOf=c=>c.tuHoa.map(t=>t.code);
 const selfKi=c=>c.tuHoa.some(t=>t.code==='D');
 const kiTo=idx=>R.cells.filter(c=>c.phi[3].to===idx&&c.idx!==idx);
-const own=c=>stars(c).reduce((s,n)=>s+(WT[n]||0),0);
+// Phân tầng 3 mức độ Không Kiếp cho cung i (xét TPTC: tọa/đối/tam hợp)
+function kkTierFree(i){
+  const pool=tpAll(i),ownStars=stars(R.cells[i]);
+  if(!pool.includes('Địa Không')&&!pool.includes('Địa Kiếp'))return 0;
+  const otherSat=['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh'];
+  const otherCnt=otherSat.filter(s=>pool.includes(s)).length;
+  const ownOther=otherSat.some(s=>ownStars.includes(s));
+  const hasSongHao=pool.includes('Đại Hao')||pool.includes('Tiểu Hao');
+  const haoBaiCnt=['Đại Hao','Tiểu Hao','Phá Toái','Thiên Hư'].filter(s=>pool.includes(s)).length;
+  const ky=pool.includes('Hóa Kỵ'),hinh=pool.includes('Thiên Hình');
+  const satHao=(otherCnt>0&&hasSongHao)||(otherCnt>=2&&haoBaiCnt>=2)||(ownOther&&haoBaiCnt>0);
+  if((satHao&&(ky||hinh))||(otherCnt>0&&ky&&hinh))return 3;
+  if(satHao||(ky&&hinh))return 2;
+  return 1;
+}
+const wtStar=(n,j,t)=>{if((n==='Địa Không'||n==='Địa Kiếp')&&t){return t===1?-0.4:(t===3?-2.2:-1.5);}return WT[n]||0;};
+const own=c=>{const t=kkTierFree(c.idx);return stars(c).reduce((s,n)=>s+wtStar(n,c.idx,t),0);};
 const score=i=>own(R.cells[i])+0.5*(own(R.cells[mod(i+4)])+own(R.cells[mod(i+8)]))+0.7*own(R.cells[mod(i+6)]);
 const pct=s=>Math.max(5,Math.min(98,Math.round(50+s*7)));
 function starTxt(c){
@@ -2344,7 +2360,13 @@ function cachCuc(){
   if(hm('Thái Dương')&&hm('Thiên Lương')&&inTP('Văn Xương')&&(inTP('Lộc Tồn')||inTP('Hóa Lộc')))add('Dương Lương Xương Lộc','Đọc sách trời cho, phản ứng nhạy, biết tổng hợp kiến thức thành sở học riêng; thi cử hanh thông.','ok');
   if(M.chinh.length===0)add('Mệnh vô chính diệu','Xem chính tinh Thiên Di và Phụ Mẫu để luận; tuổi nhỏ nhiều biến cố/ở nhà người khác, lớn lên thường có thành tựu lạ; môi trường và bạn bè quyết định hình thành tính cách.','mid');
   if(gi('Kình Dương','Đà La'))add('Kình Đà giáp Mệnh','Bị chèn ép hai bên, có chí khó phát huy; hóa giải bằng cát tinh, học thêm nghề tay.','bad');
-  if(gi('Địa Không','Địa Kiếp'))add('Không Kiếp giáp Mệnh','Tư tưởng hư ảo, dễ mất mát; hợp nghiên cứu, tôn giáo, thiên về tinh thần.','bad');
+  if(gi('Địa Không','Địa Kiếp')){
+    const mTier=kkTierFree(m);
+    const kkMsg=mTier===3?'Hội thêm Lục sát + Hao Bại + Kỵ/Hình (Tầng 3 xấu nhất): đề phòng làm liều, tranh chấp pháp luật.'
+      :(mTier===2?'Hội thêm Lục sát + Hao Bại (Tầng 2): biến động mạnh, cần kiểm soát vốn chặt.'
+      :'Tầng 1 (chưa hội Lục sát + Hao Bại hay Kỵ/Hình): thuở ban đầu vất vả, đổ mồ hôi mới bền — chưa hẳn xấu; biết Dụng vẫn xoay vốn đầu tư/mua nhà đất tốt.');
+    add('Không Kiếp giáp Mệnh',kkMsg,mTier>=2?'bad':'mid');
+  }
   if(gi('Hỏa Tinh','Linh Tinh'))add('Hỏa Linh giáp Mệnh','Nóng nảy, áp lực thúc giục; cần rèn nhẫn nhịn.','bad');
   if(hm('Cự Môn')&&(hm('Hỏa Tinh')||hm('Linh Tinh'))&&hm('Kình Dương'))add('Cự Hỏa Kình Dương','Cách hung: hay cực đoan; cần tu tâm dưỡng tính, tránh nóng giận.','bad');
   if(hm('Thái Âm')&&(hm('Hỏa Tinh')||hm('Linh Tinh')))add('Thái Âm Hỏa Linh','Phản vi thập ác: tự tư lợi, lời lẽ gắt, cuộc đời nhiều trắc trở.','bad');
@@ -2389,8 +2411,13 @@ function secTQ(){
   const tt=R.cells.filter(c=>c.tuan||c.triet).map(c=>`${c.cungKey} (${c.chi}): ${c.tuan?'Tuần':''}${c.tuan&&c.triet?' + ':''}${c.triet?'Triệt':''}`);
   o.push(H('Điểm nhìn tổng quát (theo thứ tự cần xét)'));
   const grp=(t,names)=>{const a=[];R.cells.forEach(c=>names.forEach(n=>{if(has(c,n))a.push(`${n} tại ${c.cungKey}${tp(menh).includes(c.idx)?' <b>(tam phương Mệnh)</b>':''}`);}));return `${B(t)}: ${a.length?a.join('; '):'không có'}`;};
+  const taiC=cell('Tài Bạch'),dienC=cell('Điền Trạch');
+  const taiTier=taiC?kkTierFree(taiC.idx):0,dienTier=dienC?kkTierFree(dienC.idx):0;
+  const dungKKNote=[];
+  if(taiTier===1&&(has(taiC,'Địa Không')||has(taiC,'Địa Kiếp')))dungKKNote.push('Tài Bạch có Không Kiếp Tầng 1: dễ vay ngân hàng / vay đầu tư (đổ mồ hôi mới bền, chưa hẳn xấu)');
+  if(dienTier===1&&(has(dienC,'Địa Không')||has(dienC,'Địa Kiếp')))dungKKNote.push('Điền Trạch có Không Kiếp Tầng 1: dễ vay tiền mua nhà, mua đất');
   o.push(UL([
-    grp('Không Kiếp',KK.concat(['Địa Kiếp']).filter((v,i,s)=>s.indexOf(v)===i)),
+    grp('Không Kiếp',KK.concat(['Địa Kiếp']).filter((v,i,s)=>s.indexOf(v)===i))+(dungKKNote.length?' — <i>'+dungKKNote.join('; ')+'</i>':''),
     `${B('Tuần Triệt')}: ${tt.length?tt.join('; '):'không đóng cung nào'}`,
     grp('Hình Kị',['Thiên Hình','Hóa Kỵ']),
     grp('Lục sát (Kình Đà Hỏa Linh)',['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh']),

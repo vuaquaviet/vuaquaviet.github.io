@@ -2123,7 +2123,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     [G6,'Liêm Trinh + Hỏa Tinh',['Liêm Trinh','Hỏa Tinh'],'Lệnh khẩn cấp.','cell'],
     [G6,'Liêm Trinh + Linh Tinh',['Liêm Trinh','Linh Tinh'],'Ban ra dò xét, khảo sát.','cell'],
     [G6,'Liêm Trinh + Lộc Tồn',['Liêm Trinh','Lộc Tồn'],'Tài sản bền vững, thanh danh cho đời sau.','cell'],
-    [G6,'Liêm Trinh + Triệt / Không Kiếp',['Liêm Trinh','Triệt|Địa Không|Thiên Không|Địa Kiếp'],'Thất tiết, mất nết, nghèo khó.','cell'],
+    [G6,'Liêm Trinh + Triệt / Không Kiếp',['Liêm Trinh','Triệt|Địa Không|Thiên Không|Địa Kiếp'],'Dễ gặp biến động kỷ cương/tài chính nếu hội thêm Lục sát + Hao Bại hay Hóa Kỵ/Thiên Hình (nếu chỉ Không Kiếp đơn thuần Tầng 1 thì vất vả ban đầu chứ chưa hẳn xấu).','cell'],
     [G6,'Liêm Trinh + Thiên Hư / Tang Hư Khách',['Liêm Trinh','Thiên Hư|Tang Môn|Điếu Khách'],'Sự trong sáng giả tạo, vá màng trinh.','cell'],
     [G6,'Cự Môn + Kình Dương',['Cự Môn','Kình Dương'],'Khai trương, mở ra cái mới, khởi đầu.','cell'],
     [G6,'Cự Môn + Đà La',['Cự Môn','Đà La'],'Đóng lại, bế mạc.','cell'],
@@ -2218,8 +2218,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       ['Đà La', 'Sát Tinh', 'Kiên trì âm thầm nhưng dễ kéo dài, trì trệ nếu thiếu chủ động.'],
       ['Hỏa Tinh', 'Sát Tinh', 'Bùng nổ nhiệt huyết, hành động nhanh (cần kiểm soát nóng nảy).'],
       ['Linh Tinh', 'Sát Tinh', 'Sắc bén, trực giác mạnh, dễ dồn nén căng thẳng tinh thần.'],
-      ['Địa Không', 'Sát Tinh', 'Tư duy đột phá, phi truyền thống (dễ biến động khi thiếu chế hóa).'],
-      ['Địa Kiếp', 'Sát Tinh', 'Biến cố nhanh, bước ngoặt bất ngờ — đòi hỏi dự phòng rủi ro.'],
+      ['Địa Không', 'Sát Tinh', '3 tầng: đơn thuần ban đầu vất vả, Tài vay đầu tư / Điền vay mua nhà đất (chưa hẳn xấu); tụ Sát+Hao mới xấu; thêm Kỵ/Hình xấu nhất.'],
+      ['Địa Kiếp', 'Sát Tinh', '3 tầng: đơn thuần đổ mồ hôi mới bền, biết Dụng dễ vay vốn; tụ Lục sát + Hao Bại mới xấu; thêm Kỵ/Hình dễ làm liều phạm pháp.'],
       ['Thiên Hình', 'Sát Tinh', 'Kỷ luật thép, nguyên tắc, pháp lý hoặc can thiệp kỹ thuật y khoa.'],
       ['Đào Hoa', 'Quý Tinh', 'Sức hút tự nhiên, duyên giao tiếp và năng khiếu thẩm mỹ.'],
       ['Hồng Loan', 'Quý Tinh', 'Chủ nhân duyên, hỷ sự, sự khéo léo mềm mỏng và niềm vui gia đạo.'],
@@ -2509,8 +2509,8 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           <li>${sr('Bộ cứu giải (Đại Hồng Ân / Quan Phúc): ')}${po('Quý nhân &amp; khả năng vượt qua bệnh tật: ')}${kl(hasDaiHongAn ? '✅ Có hội chiếu nâng đỡ: giúp hóa giải phần nào cách cục xấu và bệnh nặng.' : 'Chưa hội trực tiếp; nên làm việc thiện, tích phúc và khám sức khỏe định kỳ.')}</li>
           <li>${sr(`Quế Sứ Hoa Thương (tháng ${lm} ÂL, giờ ${gioChi}): `)}${po('Nhịp biến cố sức khỏe đột ngột: ')}${kl(hasQSHT ? '⚠ Có dấu hiệu cần để tâm; nên giữ gìn sức khỏe, thận trọng khi vào hạn xấu.' : '✅ Không phạm cách này.')}</li>
           <li>${sr('Linh Xương Đà Vũ / Kỵ Binh Xương Khúc: ')}${po('Độ bền tim mạch &amp; thể chất: ')}${kl((hasLXDV ? `⚠ Có dấu hiệu lưu ý về tim mạch và sức bền${sr(' (hội bộ Linh Xương Đà Vũ)')}. ` : '') + (hasKBXK ? `⚠ Cần phòng thay đổi thể trạng đột ngột${sr(' (hội bộ Kỵ Binh Xương Khúc)')}. ` : '') + (!hasLXDV && !hasKBXK ? '✅ Không phạm cả hai cách.' : ''))}</li>
-          <li>${sr('Không – Kiếp tại Mệnh/Thân/Ách/Di: ')}${po('Độ ổn định thể chất &amp; tinh thần: ')}${kl(kkMenhThan ? `⚠ ${sr('Có Không/Kiếp: ')}nên giữ gìn sức khỏe khi bước vào giai đoạn áp lực cao.` : '✅ Nền tảng khá an toàn.')}</li>
-        </ul>` + kl(`Các dấu hiệu trên chỉ đáng ngại khi thể trạng gốc yếu và đi vào hạn xấu${sr(' (Mệnh, Thân, Ách bị Không Kiếp chiếu kèm chính tinh yếu)')}.`), 'tvhd-c-blue') +
+          <li>${sr('Không – Kiếp tại Mệnh/Thân/Ách/Di: ')}${po('Độ ổn định thể chất &amp; tinh thần: ')}${kl(kkMenhThan ? `⚠ ${sr('Có Không/Kiếp: ')}nếu đơn thuần (không Sát+Hao, không Kỵ/Hình) chỉ nhắc làm việc vất vả cần nghỉ ngơi điều độ; chỉ đáng ngại khi hội đủ Lục sát + Hao Bại hoặc Kỵ/Hình.` : '✅ Nền tảng khá an toàn.')}</li>
+        </ul>` + kl(`Các dấu hiệu trên chỉ đáng ngại khi thể trạng gốc yếu và đi vào hạn xấu${sr(' (Mệnh, Thân, Ách hội Không Kiếp + Lục sát + Hao Bại hoặc Kỵ/Hình kèm chính tinh yếu)')}.`), 'tvhd-c-blue') +
       card('3. Giác quan &amp; bộ phận cơ thể cần chăm sóc', organNotes.length ? ul([...new Set(organNotes)]) : kl('Không có dấu hiệu bất thường tại các giác quan trọng yếu.')) +
       (getAllStars(tat).includes('Lộc Tồn') ? card('Lưu ý riêng', ul([`<span class="vqv-star-ref">Lộc Tồn đóng tại Tật Ách.</span><span class="vqv-plain-only">Xu hướng bệnh mãn tính cần theo dõi đều đặn.</span>`]) + kl(`Dễ có bệnh mãn tính kéo dài cần kiên trì điều trị${sr('; nếu có thêm Bác Sĩ + Tứ Đức thì có duyên gặp thầy thuốc giỏi')}.`)) : '');
     const tabSucKhoe = tabSucKhoeCore + buildGlossaryHtml(tabSucKhoeCore, '🌟 Giải thích các sao về Sức Khỏe');

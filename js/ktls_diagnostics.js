@@ -695,25 +695,59 @@
     };
 
     // -----------------------------------------------------------------------
-    // 8. WEALTH & CAREER (Tu tai vs Luan chuyen vs Hao tan kiem soat)
+    // 8. WEALTH & CAREER (Tu tai vs Luan chuyen vs Hao tan kiem soat + 3 tang Khong Kiep)
     // -----------------------------------------------------------------------
+    const getKtlsKKTier = (cell) => {
+      if (!cell || !R.cells) return 0;
+      const ownS = getCellStarSet(cell);
+      const pool = new Set(ownS);
+      [4, 8, 6].forEach(off => {
+        const xc = R.cells[(cell.idx + off) % 12];
+        if (xc) getCellStarSet(xc).forEach(s => pool.add(s));
+      });
+      if (!pool.has('Địa Không') && !pool.has('Địa Kiếp')) return 0;
+      const otherSats = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+      const otherCnt = otherSats.filter(s => pool.has(s)).length;
+      const ownOther = otherSats.some(s => ownS.has(s));
+      const hasSongHao = pool.has('Đại Hao') || pool.has('Tiểu Hao');
+      const haoBaiCnt = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'].filter(s => pool.has(s)).length;
+      const ky = pool.has('Hóa Kỵ'), hinh = pool.has('Thiên Hình');
+      const satHao = (otherCnt > 0 && hasSongHao) || (otherCnt >= 2 && haoBaiCnt >= 2) || (ownOther && haoBaiCnt > 0);
+      if ((satHao && (ky || hinh)) || (otherCnt > 0 && ky && hinh)) return 3;
+      if (satHao || (ky && hinh)) return 2;
+      return 1;
+    };
+
     const taiStars = getCellStarSet(tai);
+    const taiKKTier = getKtlsKKTier(tai);
+    const dienKKTier = getKtlsKKTier(dien);
+    const quanKKTier = getKtlsKKTier(quan);
     const wealthEvCandidates = [];
     let ownerScore = 50;
     let accumulateScore = 50;
 
-    ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Hóa Quyền', 'Hóa Lộc', 'Lộc Tồn', 'Thất Sát', 'Phá Quân'].forEach(st => {
-      if (mStars.has(st) || quanStars.has(st)) { ownerScore += 9; wealthEvCandidates.push(st); }
+    ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Hóa Quyền', 'Hóa Lộc', 'Lộc Tồn', 'Thất Sát', 'Phá Quân', 'Tả Phụ', 'Hữu Bật', 'Quốc Ấn', 'Thiên Mã'].forEach(st => {
+      if (mStars.has(st) || quanStars.has(st)) { ownerScore += 8; wealthEvCandidates.push(st); }
     });
+    if (than && (than.cungKey === 'Tài Bạch' || than.cungKey === 'Quan Lộc')) ownerScore += 8;
+    if ((quan && quan.isLaiNhan) || (tai && tai.isLaiNhan)) ownerScore += 8;
+    if (taiKKTier === 1 || quanKKTier === 1) ownerScore += 6;
     ['Thiên Cơ', 'Văn Xương', 'Văn Khúc', 'Hóa Khoa', 'Thiên Lương', 'Cự Môn'].forEach(st => {
-      if (mStars.has(st) || quanStars.has(st)) { ownerScore -= 7; wealthEvCandidates.push(st); }
+      if (mStars.has(st) || quanStars.has(st)) { ownerScore -= 6; wealthEvCandidates.push(st); }
     });
 
     ['Thiên Phủ', 'Vũ Khúc', 'Thái Âm', 'Lộc Tồn', 'Hóa Lộc'].forEach(st => {
       if (taiStars.has(st) || dienStars.has(st)) { accumulateScore += 12; wealthEvCandidates.push(st); }
     });
     ['Đại Hao', 'Tiểu Hao', 'Địa Không', 'Địa Kiếp', 'Phá Quân', 'Thiên Mã', 'Hóa Kỵ'].forEach(st => {
-      if (taiStars.has(st)) { accumulateScore -= 12; wealthEvCandidates.push(st); }
+      if (taiStars.has(st)) {
+        if (st === 'Địa Không' || st === 'Địa Kiếp') {
+          accumulateScore -= (taiKKTier === 1 ? 3 : (taiKKTier === 3 ? 18 : 12));
+        } else {
+          accumulateScore -= 12;
+        }
+        wealthEvCandidates.push(st);
+      }
     });
     if (tai.triet || tai.tuan) { accumulateScore -= 8; wealthEvCandidates.push(tai.triet ? 'Triệt' : 'Tuần'); }
 
@@ -721,11 +755,20 @@
     accumulateScore = clamp(accumulateScore, 10, 92);
     const moneyStyle = accumulateScore >= 58 ? 'tu_tai' : (accumulateScore <= 42 ? 'hao_tan_kiem_soat' : 'luan_chuyen_nhanh');
     const wealthEvidence = collectActualEvidence(R, [tai, quan, dien], wealthEvCandidates.concat(effTai.stars), 5);
-    const wealthSummary = moneyStyle === 'tu_tai'
+    let kkWealthNote = '';
+    if (taiStars.has('Địa Không') || taiStars.has('Địa Kiếp')) {
+      if (taiKKTier === 1) kkWealthNote = ' Tài có Không Kiếp Tầng 1 (chưa hẳn xấu): ban đầu vất vả đổ mồ hôi mới bền, biết "Dụng" dễ vay ngân hàng / vay đầu tư.';
+      else if (taiKKTier === 2) kkWealthNote = ' Tài có Không Kiếp + Lục sát + Hao Bại (Tầng 2): mới xấu, dễ hao tán nếu thiếu kiểm soát.';
+      else kkWealthNote = ' Tài có Không Kiếp + Sát Hao + Kỵ/Hình (Tầng 3): xấu nhất, tuyệt đối tránh làm liều hay vi phạm pháp luật.';
+    }
+    if (dienStars.has('Địa Không') || dienStars.has('Địa Kiếp')) {
+      if (dienKKTier === 1) kkWealthNote += ' Điền có Không Kiếp Tầng 1: biết "Dụng" dễ vay tiền mua nhà, mua đất.';
+    }
+    const wealthSummary = (moneyStyle === 'tu_tai'
       ? 'Giữ tiền chắc, hợp tích lũy tài sản bền và điền sản dài hạn.'
       : (moneyStyle === 'hao_tan_kiem_soat'
         ? 'Dòng tiền biến động mạnh, cần kiểm soát chi tiêu và tránh đầu tư dàn trải.'
-        : 'Tiền bạc xoay vòng nhanh theo cơ hội nghề nghiệp và luân chuyển dòng vốn.');
+        : 'Tiền bạc xoay vòng nhanh theo cơ hội nghề nghiệp và luân chuyển dòng vốn.')) + kkWealthNote;
 
     const wealthCareer = {
       ownerBiasPct: ownerScore,

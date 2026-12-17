@@ -391,6 +391,61 @@
     };
   }
 
+  // Phân tầng 3 cấp độ Không Kiếp cho Đại Vận & Cứu Giải (Nam Phái: Địa Không/Kiếp; Bửu Đình: Thiên Không(BĐ)+Kiếp)
+  function classifyKKInXnh(cells, cellIdx, SObj) {
+    const idx = mod12(cellIdx);
+    const c = cells && cells[idx];
+    if (!c) return { tier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+    const getSt = obj => (obj && Array.isArray(obj.stars)) ? obj.stars : ((obj ? [].concat(obj.chinh || [], obj.phu || []) : []));
+    const localSet = new Set(getSt(c));
+    const tptcSet = new Set();
+    [idx, mod12(idx + 6), mod12(idx + 4), mod12(idx + 8)].forEach(pi => {
+      getSt(cells[pi]).forEach(s => tptcSet.add(s));
+    });
+    const isBD = !!(SObj && (SObj.isBuuDinh || SObj.school === 'buudinh' || SObj.mode === 'buudinh')) ||
+      tptcSet.has('Thiên Không (BĐ)') || tptcSet.has('Thiên Không(BĐ)');
+    const kkList = isBD ? ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)', 'Thiên Không'] : ['Địa Không', 'Địa Kiếp', 'Thiên Không (BĐ)', 'Thiên Không(BĐ)'];
+    const kkLocalCount = (localSet.has('Địa Kiếp') ? 1 : 0) + ((localSet.has('Địa Không') || localSet.has('Thiên Không (BĐ)') || localSet.has('Thiên Không(BĐ)') || (isBD && localSet.has('Thiên Không'))) ? 1 : 0);
+    const kkTptcCount = (tptcSet.has('Địa Kiếp') ? 1 : 0) + ((tptcSet.has('Địa Không') || tptcSet.has('Thiên Không (BĐ)') || tptcSet.has('Thiên Không(BĐ)') || (isBD && tptcSet.has('Thiên Không'))) ? 1 : 0);
+    if (!kkLocalCount && !kkTptcCount) {
+      return { tier: 0, hasKKLocal: false, hasKKTptc: false, kkLocalCount: 0, kkTptcCount: 0, otherSatStars: [], haoBaiStars: [], kyHinhStars: [] };
+    }
+    const otherSatList = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+    const songHaoList = ['Đại Hao', 'Tiểu Hao'];
+    const haoBaiList = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'];
+    const otherSatStars = otherSatList.filter(s => tptcSet.has(s));
+    const localOtherSat = otherSatList.filter(s => localSet.has(s));
+    const songHaoStars = songHaoList.filter(s => tptcSet.has(s));
+    const haoBaiStars = haoBaiList.filter(s => tptcSet.has(s));
+    const localHaoBai = haoBaiList.filter(s => localSet.has(s));
+    const kyHinhStars = ['Hóa Kỵ', 'Thiên Hình'].filter(s => tptcSet.has(s));
+    const localKyHinh = ['Hóa Kỵ', 'Thiên Hình'].filter(s => localSet.has(s));
+
+    const hasSatHao = (otherSatStars.length >= 1 && songHaoStars.length >= 1) ||
+      (otherSatStars.length >= 2 && haoBaiStars.length >= 1) ||
+      (localOtherSat.length >= 1 && haoBaiStars.length >= 1);
+    const hasBothKyHinh = tptcSet.has('Hóa Kỵ') && tptcSet.has('Thiên Hình');
+    const hasKyOrHinh = kyHinhStars.length >= 1;
+    const hasLocalKyHinhWithPressure = kkLocalCount > 0 && localKyHinh.length >= 1 &&
+      (otherSatStars.length >= 1 || haoBaiStars.length >= 1 || localHaoBai.length >= 1);
+
+    let tier = 1;
+    if ((hasSatHao && hasKyOrHinh) || hasBothKyHinh || hasLocalKyHinhWithPressure) tier = 3;
+    else if (hasSatHao) tier = 2;
+
+    return {
+      tier,
+      hasKKLocal: kkLocalCount > 0,
+      hasKKTptc: kkTptcCount > 0,
+      kkLocalCount,
+      kkTptcCount,
+      kkList,
+      otherSatStars,
+      haoBaiStars,
+      kyHinhStars
+    };
+  }
+
   // Tinh diem va canh bao cho 1 Dai Van (dong bo 100% voi computeKhamThienDvScore trong tuvi_unified_core.js)
   function evaluateKTDaiVan(ctx, dv, dvOrder) {
     const { S, canOf, cungOf, dvCungOf, nga, nienCell, phi, tu, ht, nienAt, menhPhi, menhAt } = ctx;
@@ -447,8 +502,9 @@
       : 0.30;
 
     const lucCatCnt = LUC_CAT.filter(s => tptcSet.has(s)).length;
-    const kkLocalCount = (localSet.has('Địa Kiếp') ? 1 : 0) + (localSet.has('Địa Không') ? 1 : 0);
-    const kkTptcCount = (tptcSet.has('Địa Kiếp') ? 1 : 0) + (tptcSet.has('Địa Không') ? 1 : 0);
+    const dvKKInfo = classifyKKInXnh(cells, dv.cell, S);
+    const kkLocalCount = dvKKInfo.kkLocalCount;
+    const kkTptcCount = dvKKInfo.kkTptcCount;
     const tuSatCnt = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'].filter(s => tptcSet.has(s)).length;
 
     let namTinhCount = 0;
@@ -482,8 +538,17 @@
     else if (isVcd && brightAvg < 0.45) sc -= 2;
 
     if (lucCatCnt > 0) sc += Math.min(5, lucCatCnt * 1.5);
-    if (kkLocalCount > 0) sc -= kkLocalCount * 4.5;
-    else if (kkTptcCount > 0) sc -= kkTptcCount * 2;
+    // Phân tầng 3 cấp Không Kiếp: giảm phạt oan Tầng 1, giữ nặng Tầng 2 và tăng mức cảnh báo Tầng 3
+    if (dvKKInfo.tier === 1) {
+      if (kkLocalCount > 0) sc -= kkLocalCount * 1.2;
+      else if (kkTptcCount > 0) sc -= kkTptcCount * 0.5;
+    } else if (dvKKInfo.tier === 2) {
+      if (kkLocalCount > 0) sc -= kkLocalCount * 4.5;
+      else if (kkTptcCount > 0) sc -= kkTptcCount * 2.0;
+    } else if (dvKKInfo.tier === 3) {
+      if (kkLocalCount > 0) sc -= kkLocalCount * 5.5;
+      else if (kkTptcCount > 0) sc -= kkTptcCount * 3.0;
+    }
     if (tuSatCnt >= 4) sc -= 6;
     else if (tuSatCnt === 3) sc -= 4;
 
@@ -507,7 +572,8 @@
     else if (nienQuyenIdx >= 0 && tptcIdxSet.has(nienQuyenIdx)) sc += 2;
 
     const nienKhoaCell = nienKhoaIdx >= 0 ? cells[nienKhoaIdx] : null;
-    const nienKhoaBlocked = !nienKhoaCell || (nienKhoaCell.triet && hasAnyAt(nienKhoaCell, ['Địa Kiếp', 'Địa Không']));
+    const nienKhoaKK = nienKhoaCell ? classifyKKInXnh(cells, nienKhoaIdx, S) : { tier: 0 };
+    const nienKhoaBlocked = !nienKhoaCell || (nienKhoaCell.triet && (nienKhoaCell.tuan || nienKhoaKK.tier >= 2));
     if (!nienKhoaBlocked) {
       if (nienKhoaIdx === dv.cell || nienKhoaIdx === oppIdx) sc += 4.5;
       else if (nienKhoaIdx >= 0 && tptcIdxSet.has(nienKhoaIdx)) sc += 2.5;
@@ -548,7 +614,8 @@
     }
 
     const khoaDest = dvKhoaTo != null ? cells[dvKhoaTo] : null;
-    const khoaBlocked = !khoaDest || (khoaDest.triet && hasAnyAt(khoaDest, ['Địa Kiếp', 'Địa Không']));
+    const khoaDestKK = khoaDest ? classifyKKInXnh(cells, dvKhoaTo, S) : { tier: 0 };
+    const khoaBlocked = !khoaDest || (khoaDest.triet && (khoaDest.tuan || khoaDestKK.tier >= 2));
     if (dvKhoaTo != null && !khoaBlocked) {
       if (isNgaIdx(dvKhoaTo)) sc += (dvKhoaTo === dv.cell ? 5 : 4);
       else sc += 1.5;
@@ -674,6 +741,29 @@
       });
     }
 
+    if (dvKKInfo.tier === 3) {
+      alerts.push({
+        cls: 'alert-danger',
+        title: '<span class="vqv-star-ref">🚨 Không Kiếp Tầng 3 (+ Sát + Hao + Kỵ/Hình — Xấu Nhất)</span><span class="vqv-plain-only">🚨 Cảnh báo rủi ro pháp lý rất nặng</span>',
+        text: `<span class="vqv-star-ref">Đại Vận ${dvCungTT} hội Không Kiếp kèm Lục sát (${dvKKInfo.otherSatStars.join(', ')}) + Hao Bại + ${dvKKInfo.kyHinhStars.join('/')}: </span><span class="vqv-plain-only">Giai đoạn này hội nhiều áp lực biến động và rủi ro giấy tờ: </span>tuyệt đối tránh bất chấp làm liều, lách luật hoặc ký kết mập mờ dễ vướng vi phạm pháp luật.`
+      });
+    } else if (dvKKInfo.tier === 2) {
+      alerts.push({
+        cls: 'alert-ky',
+        title: '<span class="vqv-star-ref">⚠️ Không Kiếp Tầng 2 (+ Lục Sát + Hao Bại)</span><span class="vqv-plain-only">⚠️ Áp lực hao tán dòng tiền</span>',
+        text: `<span class="vqv-star-ref">Đại Vận ${dvCungTT} có Không Kiếp tụ Lục sát (${dvKKInfo.otherSatStars.join(', ')}) + Hao Bại (${dvKKInfo.haoBaiStars.join(', ')}): </span><span class="vqv-plain-only">Dễ biến động mạnh và hao tán vốn: </span>tránh đầu cơ nóng, luôn giữ quỹ dự phòng chặt.`
+      });
+    } else if (dvKKInfo.tier === 1 && dvKKInfo.hasKKLocal) {
+      const dungDVHint = dvCungTT === 'Điền Trạch'
+        ? 'vay tiền ngân hàng mua nhà, mua đất (đòn bẩy BĐS có kiểm soát)'
+        : (dvCungTT === 'Tài Bạch' ? 'vay ngân hàng để vay đầu tư xoay vốn hiệu quả' : 'huy động vốn vay ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất)');
+      alerts.push({
+        cls: 'alert-warn',
+        title: '<span class="vqv-star-ref">💡 Không Kiếp Tầng 1 Đơn Thuần (Dụng Không Kiếp)</span><span class="vqv-plain-only">💡 Vượt vất vả ban đầu để tạo đòn bẩy vốn</span>',
+        text: `<span class="vqv-star-ref">Đại Vận ${dvCungTT} có Không Kiếp đơn thuần (chưa tụ Lục sát + Hao Bại hay Kỵ/Hình): </span><span class="vqv-plain-only">Không hẳn là xấu — </span>thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải đổ mồ hôi mới bền; nếu quản lý dòng vốn tốt thì dễ ${dungDVHint}.`
+      });
+    }
+
     let levelLabel = 'Bình Hòa · Biến Động Có Lực';
     let levelCls = 'kt-dv2-binh';
     let statusCls = 'kt-dv2-st-binh';
@@ -710,14 +800,14 @@
       to: (S.W && S.W[st] != null) ? S.W[st] : null
     }));
 
-    // Kiem tra Tam Khong / Triet chan cuu giai tai cung
+    // Kiem tra Tam Khong / Triet chan cuu giai tai cung (chi chan cung khi Triet + KK Tang 2/3 hoac Tuan+Triet)
     const hasTamKhongBlockAt = idx => {
       const c = S.cells[idx];
       if (!c || !Array.isArray(c.stars)) return false;
       const hasTuan = c.stars.indexOf('Tuần') >= 0;
       const hasTriet = c.stars.indexOf('Triệt') >= 0;
-      const hasKK = c.stars.indexOf('Địa Không') >= 0 || c.stars.indexOf('Địa Kiếp') >= 0;
-      return (hasTuan && hasTriet) || (hasTriet && hasKK);
+      const kkAt = classifyKKInXnh(S.cells, idx, S);
+      return (hasTuan && hasTriet) || (hasTriet && kkAt.tier >= 2);
     };
 
     let yrScore = 0;
@@ -3109,17 +3199,20 @@ body:not(.vqv-pa5-home) #xnh-wrap .vqv-plain-only{display:none!important}
       const badgeCls = score >= 70 ? 'lp-sc-good' : (score <= 48 ? 'lp-sc-bad' : 'lp-sc-neutral');
       return { score, label, badgeCls };
     };
-    // Kiem tra cuu giai Luong Phai (Thien Luong sang hoac Hoa Khoa khong bi Triet/Khong Kiep chan)
+    // Kiem tra cuu giai Luong Phai (Thien Luong sang hoac Hoa Khoa khong bi Triet hay Khong Kiep Tang 2/3 chan; Tang 1 chi giam nhe)
     const rescueBonusAt = cellIdx => {
       let b = 0;
       [cellIdx, opp(cellIdx), mod12(cellIdx + 4), mod12(cellIdx + 8)].forEach(i => {
         const cObj = S.cells[i];
         if (!cObj) return;
-        const blocked = cObj.triet || hasStarAt(i, 'Địa Không') || hasStarAt(i, 'Địa Kiếp');
-        if (!blocked && hasStarAt(i, 'Thiên Lương') && ((BRIGHT['Thiên Lương'][i] || 0) >= 2 || i === cellIdx)) b += 4;
-        if (!blocked && (hasStarAt(i, 'Hóa Khoa') || nienCell[2] === i)) b += 3;
+        const kkAt = classifyKKInXnh(S.cells, i, S);
+        const hardBlocked = cObj.triet || kkAt.tier >= 2;
+        if (hardBlocked) return;
+        const factor = (kkAt.tier === 1 && kkAt.hasKKLocal) ? 0.5 : 1;
+        if (hasStarAt(i, 'Thiên Lương') && ((BRIGHT['Thiên Lương'][i] || 0) >= 2 || i === cellIdx)) b += 4 * factor;
+        if (hasStarAt(i, 'Hóa Khoa') || nienCell[2] === i) b += 3 * factor;
       });
-      return Math.min(8, b);
+      return Math.min(8, Math.round(b));
     };
 
     const nienKy = { cell: nienCell[3] };

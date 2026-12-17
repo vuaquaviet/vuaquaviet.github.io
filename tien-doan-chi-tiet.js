@@ -115,7 +115,7 @@
     ['Hao Phục Trù', 'Đại Hao|Tiểu Hao+Phục Binh+Thiên Trù', 'Đi ăn uống dễ bị gài trả tiền hoặc bất ngờ phải bao người khác ăn nhậu.', 'b'],
     ['Hao Không', 'Đại Hao|Tiểu Hao+Thiên Không', 'Bán đi một món đồ/tài sản hoặc tiêu khoản tiền lớn để lại khoảng trống, dễ hao tài vô cớ.', 'b'],
     ['Hao Không Lộc', 'Đại Hao|Tiểu Hao+Thiên Không+Hóa Lộc', 'Cách hao tài mạnh: tiền vừa vào tay đã dễ trôi đi, chi tiêu lớn.', 'b'],
-    ['Hao Không Kiếp', 'Đại Hao+Tiểu Hao+Địa Không+Địa Kiếp', 'Cẩn thận làm ăn liều lĩnh, buôn bán lách luật dễ thất thoát lớn.', 'b'],
+    ['Hao Không Kiếp', 'Đại Hao+Tiểu Hao+Địa Không+Địa Kiếp', 'Không Kiếp hội Song Hao: nếu tụ thêm Lục sát (Kình/Đà/Hỏa/Linh) thì mới xấu (biến động hao tán); thêm Hóa Kỵ/Thiên Hình là xấu nhất, tuyệt đối tránh làm ăn liều lĩnh, lách luật.', 'b'],
     ['Hao Khốc Hư (Sửa xe, sửa đồ)', 'Đại Hao|Tiểu Hao+Thiên Khốc|Thiên Hư', 'Tốn tiền sửa xe, vá xe, thay lốp, hoặc sửa điện, ống nước, đồ đạc trong nhà bị hư hỏng.', 'b'],
     ['Hao Lộc Khốc Hư', 'Đại Hao|Tiểu Hao+Hóa Lộc+Thiên Khốc|Thiên Hư', 'Hao tiền cho việc sửa chữa xe cộ (thủng lốp, hư xe) hoặc sửa chữa thiết bị, nhà cửa.', 'b'],
     ['Hao Lộc Xương Khúc (Mua đồ công nghệ/Tạp hóa)', 'Đại Hao|Tiểu Hao+Hóa Lộc+Văn Xương|Văn Khúc', 'Tốn tiền mua điện thoại, máy tính bảng, laptop, đồ công nghệ hoặc kinh doanh tạp hóa, mỹ nghệ.', 'n'],
@@ -232,8 +232,12 @@
 
   // Ghi chu dac biet theo cung toa thu
   const CR = [
-    ['Mệnh', 'Thiên Không', 'Mệnh có Thiên Không: ưa thích học đạo, tĩnh tâm, giàu sự giác ngộ nhưng tiền bạc dễ tụ tán.', 'n'],
-    ['Mệnh', 'Địa Kiếp', 'Mệnh có Địa Kiếp: lúc nhỏ từng có lần suýt gặp nạn (chết hụt).', 'b'],
+    ['Mệnh', 'Thiên Không', 'Mệnh có Thiên Không (sao năm): ưa thích học đạo, tĩnh tâm, giàu sự giác ngộ nhưng tiền bạc dễ tụ tán. (Lưu ý: trong Bửu Đình, sao giờ Địa Không được gọi là Thiên Không BĐ).', 'n'],
+    ['Mệnh', 'Địa Kiếp', 'Mệnh có Địa Kiếp: thuở ban đầu lập thân vất vả, đổ mồ hôi mới bền; chỉ thực sự xấu khi tụ thêm Lục sát + Hao Bại và xấu nhất nếu thêm Kỵ/Hình.', 'n'],
+    ['Tài Bạch', 'Địa Không', 'Tài Bạch có Địa Không (Bửu Đình gọi là Thiên Không BĐ): nếu đơn thuần (không Lục sát + Hao Bại và không Kỵ/Hình) thì ban đầu vất vả, tiền kiếm ra đổ mồ hôi mới bền; biết "Dụng" và quản lý dòng vốn tốt thì dễ vay ngân hàng / vay đầu tư — chưa hẳn là xấu.', 'n'],
+    ['Tài Bạch', 'Địa Kiếp', 'Tài Bạch có Địa Kiếp: nếu đơn thuần (Tầng 1) là cách tự bươn chải và dễ vay vốn đầu tư, đổ mồ hôi mới bền; chỉ xấu khi hội Sát+Hao và xấu nhất khi thêm Kỵ/Hình.', 'n'],
+    ['Điền Trạch', 'Địa Không', 'Điền Trạch có Địa Không (Bửu Đình gọi là Thiên Không BĐ): nếu đơn thuần (Tầng 1) biết "Dụng" sẽ dễ vay tiền ngân hàng mua nhà, mua đất (đòn bẩy BĐS); chỉ xấu khi hội thêm Lục sát + Hao Bại hay Kỵ/Hình.', 'n'],
+    ['Điền Trạch', 'Địa Kiếp', 'Điền Trạch có Địa Kiếp: nếu đơn thuần (Tầng 1) thuở đầu gây dựng nhà đất vất vả nhưng biết Dụng đòn bẩy ngân hàng dễ vay mua nhà đất; tránh làm liều khi tụ Sát+Hao+Kỵ/Hình.', 'n'],
     ['Mệnh', 'Đà La', 'Mệnh có Đà La: thuở nhỏ (2–11 tuổi) nhạy cảm tâm linh, đôi khi hay giật mình hoặc nằm mơ.', 'n'],
     ['Mệnh', 'Thiên Quan', 'Mệnh có Thiên Quan: thích làm phúc, hiền lành, lương thiện.', 'g'],
     ['Mệnh', 'Hóa Kỵ', 'Mệnh có Hóa Kỵ: thẳng tính nên dễ dính thị phi, ghen ghét.', 'b'],
@@ -244,7 +248,7 @@
     ['Mệnh', 'Thiên Hình+Hóa Quyền', 'Mệnh có Hình + Quyền: tính nguyên tắc, khắt khe, cái tôi và tự trọng cao.', 'n'],
     ['Mệnh', 'Thất Sát+Hoa Cái', 'Mệnh Thất Sát hội Hoa Cái: trầm tĩnh, sang trọng, giác quan thứ 6 nhạy bén.', 'g'],
     ['Thiên Di', 'Thiên Mã', 'Thiên Di có Thiên Mã: ra ngoài năng động, thích di chuyển, không thích ngồi yên một chỗ.', 'n'],
-    ['Thiên Di', 'Địa Không', 'Địa Không ở Thiên Di: ra ngoài lập nghiệp đôi lúc gặp cản trở, cần kiên trì.', 'b'],
+    ['Thiên Di', 'Địa Không', 'Địa Không ở Thiên Di: ra ngoài lập nghiệp giai đoạn đầu vất vả, đổ mồ hôi mới bền; nếu không tụ Lục sát + Hao Bại hay Kỵ/Hình thì chưa hẳn là xấu.', 'n'],
     ['Thiên Di', 'Tràng Sinh', 'Thiên Di có Tràng Sinh: ra ngoài có hậu về sau, không lo rơi vào bước đường cùng.', 'g'],
     ['Tật Ách', 'Hóa Khoa', 'Hóa Khoa ở Tật Ách: có sao giải bệnh, khi đau ốm dễ gặp thầy gặp thuốc tốt.', 'g'],
     ['Tật Ách', 'Phong Cáo', 'Phong Cáo ở Tật Ách: thích trưng bày bằng cấp, hình ảnh đẹp trong nhà.', 'n'],
@@ -506,27 +510,71 @@
 
   const RESCUE_STARS = new Set(['Hóa Khoa', 'Thiên Lương', 'Ân Quang', 'Thiên Quý', 'Thiên Giải', 'Địa Giải', 'Giải Thần']);
 
-  function hasRescueBlock(c, luuMap) {
+  // Phân tầng 3 mức độ Không Kiếp cho một cung (xét trong TPTC l<=3 nếu có R, hoặc ngay tại cung c)
+  // Tầng 1 (đơn thuần): chưa hẳn xấu (-0.8); Tầng 2 (+ Lục sát + Hao Bại): mới xấu (-3); Tầng 3 (+ Kỵ/Hình): xấu nhất (-4.2).
+  function getCellKKTier(R, c, luuInfo, luuMap) {
+    const ownLuu = luuMap || (luuInfo && c ? (luuInfo.map[c.idx] || []) : []);
+    const ownAll = c ? natalStars(c).concat(ownLuu) : [];
+    const pool = new Set(ownAll);
+    if (R && c && R.cells) {
+      reach5(c.idx).filter(x => x.l <= 3).forEach(x => {
+        const xc = R.cells[x.j];
+        if (!xc) return;
+        natalStars(xc).forEach(s => pool.add(s));
+        if (luuInfo && luuInfo.map[x.j]) luuInfo.map[x.j].forEach(s => pool.add(s));
+      });
+    }
+    const hasKK = pool.has('Địa Không') || pool.has('Địa Kiếp');
+    if (!hasKK) return 0;
+    const otherSats = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+    const otherSatCount = otherSats.filter(s => pool.has(s)).length;
+    const ownOtherSat = otherSats.some(s => ownAll.includes(s));
+    const hasSongHao = pool.has('Đại Hao') || pool.has('Tiểu Hao');
+    const haoBaiCount = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'].filter(s => pool.has(s)).length;
+    const hasKy = pool.has('Hóa Kỵ');
+    const hasHinh = pool.has('Thiên Hình');
+    const hasSatHao = (otherSatCount > 0 && hasSongHao) || (otherSatCount >= 2 && haoBaiCount >= 2) || (ownOtherSat && haoBaiCount > 0);
+    if ((hasSatHao && (hasKy || hasHinh)) || (otherSatCount > 0 && hasKy && hasHinh)) return 3;
+    if (hasSatHao || (hasKy && hasHinh)) return 2;
+    return 1;
+  }
+
+  function hasRescueBlock(c, luuMap, R, luuInfo) {
     if (!c) return false;
     const all = natalStars(c).concat(luuMap || []);
     const hasTuan = !!c.tuan || all.includes('Tuần');
     const hasTriet = !!c.triet || all.includes('Triệt');
     const hasKK = all.includes('Địa Không') || all.includes('Địa Kiếp');
-    return (hasTuan && hasTriet) || (hasTriet && hasKK);
+    if (hasTuan && hasTriet) return true;
+    if (hasTriet && hasKK) {
+      // Không Kiếp Tầng 1 đơn thuần không tự động khóa cứu giải như Tầng 2/3
+      const tier = getCellKKTier(R, c, luuInfo, luuMap);
+      return tier >= 2;
+    }
+    return false;
   }
 
   function scoreCell(R, idx, luuInfo) {
     const sum = reach5(idx).reduce((acc, x) => {
       const c = R.cells[x.j];
       const lMap = luuInfo ? (luuInfo.map[x.j] || []) : [];
-      const blocked = hasRescueBlock(c, lMap);
+      const blocked = hasRescueBlock(c, lMap, R, luuInfo);
+      const kkTier = getCellKKTier(R, c, luuInfo, lMap);
+      const kkVal = (s) => {
+        if (s !== 'Địa Không' && s !== 'Địa Kiếp') return null;
+        if (kkTier === 1) return -0.8;
+        if (kkTier === 3) return -4.2;
+        return -3;
+      };
       const basePts = natalStars(c).reduce((b, s) => {
         if (blocked && RESCUE_STARS.has(s)) return b;
-        return b + valBase(s, x.j);
+        const kv = kkVal(s);
+        return b + (kv !== null ? kv : valBase(s, x.j));
       }, 0);
       const luuPts = lMap.reduce((b, s) => {
         if (blocked && RESCUE_STARS.has(s)) return b;
-        return b + valLuu(s);
+        const kv = kkVal(s);
+        return b + (kv !== null ? kv * 0.75 : valLuu(s));
       }, 0);
       return acc + TIER_WEIGHT[x.l] * (basePts + luuPts);
     }, 0);
@@ -630,8 +678,8 @@
       const isSame = c.idx === prevCell.idx;
       const isOpp = c.idx === m12(prevCell.idx + 6);
       if (isSame || isOpp) {
-        const blocked = hasRescueBlock(c, luuInfo ? luuInfo.map[c.idx] : []) ||
-          hasRescueBlock(prevCell, prevLuuInfo ? prevLuuInfo.map[prevCell.idx] : []);
+        const blocked = hasRescueBlock(c, luuInfo ? luuInfo.map[c.idx] : [], R, luuInfo) ||
+          hasRescueBlock(prevCell, prevLuuInfo ? prevLuuInfo.map[prevCell.idx] : [], R, prevLuuInfo);
         const colW = isSame ? 4.5 : 3.0;
         if (raw < 0 || blocked) raw -= colW;
         else if (raw > 2) raw += colW * 0.7;

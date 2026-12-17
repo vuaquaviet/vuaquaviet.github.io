@@ -2028,6 +2028,46 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     return [...set];
   }
 
+  // Phân tầng 3 mức độ Không Kiếp theo chuẩn Bửu Đình:
+  // Trong TVUD, getStars() đã ẩn Thiên Không sao năm và ánh xạ Địa Không -> 'Thiên Không' (Thiên Không BĐ).
+  // Tầng 1: Không Kiếp đơn thuần (không tụ Lục sát khác + Hao Bại và không Kỵ/Hình nặng) -> vất vả ban đầu, đổ mồ hôi mới bền, biết Dụng thì vay ngân hàng (Tài: vay đầu tư, Điền: vay mua nhà đất).
+  // Tầng 2: Không Kiếp + Lục sát tinh khác (Kình/Đà/Hỏa/Linh) + Hao Bại -> mới xấu.
+  // Tầng 3: Không Kiếp + Lục sát tinh + Hao Bại + Hóa Kỵ/Thiên Hình -> xấu nhất, dễ vi phạm pháp luật, bất chấp làm liều.
+  function classifyBDKhongKiep(c, tpCells) {
+    const localStars = getStars(c);
+    const tpBag = mergeStars(tpCells || []);
+    const hasTK = tpBag.includes('Thiên Không');
+    const hasDK = tpBag.includes('Địa Kiếp');
+    const localTK = localStars.includes('Thiên Không');
+    const localDK = localStars.includes('Địa Kiếp');
+    const localKK = localTK || localDK;
+    const hasKK = hasTK || hasDK;
+    if (!hasKK) {
+      return { tier: 0, hasKK: false, localKK: false, localTK: false, localDK: false, hasTK: false, hasDK: false, otherSats: [], songHaos: [], haoBais: [], kyHinhs: [] };
+    }
+    const otherLucSatList = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh'];
+    const songHaoList = ['Đại Hao', 'Tiểu Hao'];
+    const haoBaiList = ['Đại Hao', 'Tiểu Hao', 'Phá Toái', 'Thiên Hư'];
+    const kyHinhList = ['Hóa Kỵ', 'Thiên Hình'];
+    const otherSats = otherLucSatList.filter(s => tpBag.includes(s));
+    const localOtherSats = otherLucSatList.filter(s => localStars.includes(s));
+    const songHaos = songHaoList.filter(s => tpBag.includes(s));
+    const haoBais = haoBaiList.filter(s => tpBag.includes(s));
+    const kyHinhs = kyHinhList.filter(s => tpBag.includes(s));
+    const hasStrongSatHao = (otherSats.length > 0 && songHaos.length > 0) ||
+      (otherSats.length >= 2 && haoBais.length >= 2) ||
+      (localOtherSats.length > 0 && haoBais.length > 0);
+    const hasKyAndHinh = kyHinhs.includes('Hóa Kỵ') && kyHinhs.includes('Thiên Hình');
+    const hasKyOrHinh = kyHinhs.length > 0;
+    let tier = 1;
+    if ((hasStrongSatHao && hasKyOrHinh) || (otherSats.length > 0 && hasKyAndHinh)) {
+      tier = 3;
+    } else if (hasStrongSatHao || hasKyAndHinh) {
+      tier = 2;
+    }
+    return { tier, hasKK, localKK, localTK, localDK, hasTK, hasDK, otherSats, songHaos, haoBais, kyHinhs };
+  }
+
   function hasAll(bag, reqList) {
     return reqList.every(req => req.split('|').some(alt => bag.includes(alt)));
   }
@@ -2542,10 +2582,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       ],
       taboos: [
         {
-          label: 'Thiên Không – Địa Kiếp ("Thiên Đồng ngộ Không Kiếp bất cát")',
+          label: 'Thiên Không (BĐ) – Địa Kiếp ("Thiên Đồng ngộ Không Kiếp bất cát")',
           req: ['Thiên Không|Địa Kiếp'],
-          theory: 'Làm giảm phúc khí hoặc phải trải qua thăng trầm mới yên ổn.',
-          conclHave: 'Bạn không nên đầu tư mạo hiểm hoặc cả tin vào những lời rủ rê thiếu cơ sở để bảo toàn phúc lộc của mình.',
+          theory: 'Phân tầng Không Kiếp: đơn thuần chỉ làm thuở ban đầu vất vả, phải đổ mồ hôi mới bền (chưa hẳn xấu); chỉ xấu khi tụ thêm Lục sát + Hao Bại, và xấu nhất khi thêm Hóa Kỵ/Thiên Hình.',
+          conclHave: 'Nếu chỉ có Thiên Không (BĐ)/Địa Kiếp đơn thuần (không Sát+Hao và không Kỵ/Hình): ban đầu nhiều thử thách nhưng biết quản lý vốn vẫn xoay xở tốt (Tài vay đầu tư, Điền vay mua nhà đất). Chỉ cần tránh đầu cơ mạo hiểm hoặc làm liều khi gặp thêm Sát Hao Kỵ Hình.',
           conclSafe: 'Phúc khí của Thiên Đồng được bảo toàn trọn vẹn, không bị Không Kiếp xâm phạm.'
         },
         {
@@ -3105,14 +3145,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       concl: 'Sự kết hợp giữa bộ óc sáng tạo công nghệ và năng lực kỹ thuật thực hành giúp bạn trở thành chuyên gia tiên phong trong kỷ nguyên tự động hóa.'
     },
     {
-      title: '8. Bất động sản, Địa ốc, Kiến Trúc Xây Dựng & Quản Trị Kho Bãi',
+      title: '8. Bất động sản, Địa ốc, Đầu Tư & Môi Giới Nhà Đất',
       cond: true,
-      checkFn: (bag) => hasAll(bag, ['Thái Âm|Thiên Phủ|Lộc Tồn']) && hasAll(bag, ['Tam Thai|Bát Tọa|Đường Phù|Kình Dương|Đà La|Lộc Tồn']),
-      reqs: ['Thái Âm|Thiên Phủ|Lộc Tồn', 'Tam Thai|Bát Tọa|Đường Phù|Kình Dương|Đà La|Lộc Tồn'],
-      evidence: 'Thái Âm (Bất động sản) + Thiên Phủ (Dinh thự kho tàng) + Lộc Tồn (Tích lũy đất đai) + Thai Tọa (Tòa nhà cao tầng) + Kình Đà (Xây dựng thi công)',
-      theory: 'Thái Âm là nền móng đất đai nhà cửa, Thiên Phủ là dinh thự kho tàng lớn, Tam Thai Bát Tọa là tòa nhà cao ốc rộng lớn, Đà La là san ủi mặt bằng nền móng, Kình Dương là dựng cột cất nóc.',
-      examples: 'Nhà đầu tư & phát triển bất động sản, Kiến trúc sư trưởng công trình, Giám đốc quản lý hệ thống kho bãi & vận hành tòa nhà.',
-      concl: 'Bạn có duyên lớn với đất đai nhà xưởng, càng tích lũy tài sản cố định và hạ tầng xây dựng thì tài vận càng vững bền theo năm tháng.'
+      checkFn: (bag, extBag) => {
+        const pool = extBag || bag;
+        const hasBase = hasAll(pool, ['Thái Âm|Thiên Phủ|Lộc Tồn']) && hasAll(pool, ['Tam Thai|Bát Tọa|Đường Phù|Kình Dương|Đà La|Lộc Tồn|Thất Sát|Thiên Việt']);
+        const hasBrokerLeverage = hasAll(pool, ['Hóa Lộc|Lộc Tồn']) && hasAll(pool, ['Đường Phù|Thái Âm|Thất Sát']) && hasAll(bag, ['Thiên Không|Địa Kiếp|Thiên Mã|Tham Lang|Tả Phụ|Hữu Bật']);
+        return hasBase || hasBrokerLeverage;
+      },
+      reqs: ['Thái Âm|Thiên Phủ|Lộc Tồn|Đường Phù', 'Tam Thai|Bát Tọa|Đường Phù|Kình Dương|Đà La|Thiên Việt|Thiên Không|Địa Kiếp'],
+      evidence: 'Thái Âm / Thiên Phủ / Lộc Tồn (Bất động sản, kho tài sản) + Thai Tọa / Đường Phù (Nhà đất, công trình) + Thiên Mã / Tả Hữu / Dụng Không Kiếp (Đầu tư & môi giới)',
+      theory: 'Thái Âm là nền móng đất đai nhà cửa, Thiên Phủ là dinh thự kho tàng lớn, Đường Phù và Tam Thai Bát Tọa là giấy tờ nhà đất – công trình. Khi Tài/Điền biết Dụng Không Kiếp đơn thuần (không Sát+Hao và không Kỵ/Hình) đi cùng Lộc/Mã sẽ rất nhạy vay vốn ngân hàng để đầu tư và môi giới BĐS.',
+      examples: 'Nhà đầu tư & phát triển bất động sản, Chuyên gia môi giới & tư vấn đầu tư nhà đất, Kiến trúc sư trưởng & Quản lý tài sản tòa nhà.',
+      concl: 'Bạn có duyên lớn với đất đai nhà cửa, phù hợp cả đầu tư lẫn môi giới bất động sản; nếu biết quản trị dòng vốn và đòn bẩy ngân hàng hợp lý thì tài sản tăng trưởng vững bền.'
     },
     {
       title: '9. Nghệ thuật / Âm nhạc, Sân Khấu & Điện Ảnh Biểu Diễn',
@@ -3625,7 +3670,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       nature: 'Vũ Khúc là sao tài năng, tài liệu, tài nguyên. Hóa Lộc ở đây nghĩa là <b>tay nghề, sự khéo léo và nguồn lực sẵn có tự sinh ra tiền</b>; có tài thì hoàn cảnh nào cũng kiếm được tiền. Đây là nguồn lộc “cứng”, thực chất.',
       jobs: 'Tài chính – ngân hàng – kế toán, kinh doanh vàng bạc kim loại, cơ khí – sản xuất, thương mại bán lẻ, quản lý quỹ, cố vấn đầu tư, phân phối hàng thiết yếu.',
       invest: 'Hợp tích lũy bền: vàng, quỹ, nhà đất, doanh nghiệp sản xuất ổn định. Khi đi cùng Thiên Phủ và Lộc Tồn tạo cách Song Lộc đi với Vũ Phủ – cách giàu sang bậc nhất theo Bửu Đình.',
-      warn: 'Vũ Khúc cứng và hơi cô độc; gặp Phá Quân, Đại Hao, Không Kiếp thì tiền kiếm khéo mà giữ không nổi. Hạn chế đầu cơ lướt sóng.'
+      warn: 'Vũ Khúc cứng và hơi cô độc; gặp Phá Quân, Đại Hao cùng Lục sát hoặc Kỵ Hình hội Không Kiếp thì tiền kiếm khéo mà khó giữ; hạn chế đầu cơ lướt sóng vượt khả năng thanh khoản.'
     },
     'Liêm Trinh': {
       nature: 'Liêm Trinh chủ kỷ cương, nguyên tắc, sự giám sát và uy tín cá nhân. Hóa Lộc ở đây nghĩa là <b>tiền đến nhờ sự đúng mực, có giấy phép, có thương hiệu và quan hệ chính thức</b>; người đạo đức, rõ ràng mới hưởng bền cái lộc này.',
@@ -3649,7 +3694,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       nature: 'Thái Âm chủ âm thầm tích lũy, nhà cửa, tài chính, nữ giới và nghệ thuật. Hóa Lộc ở đây nghĩa là <b>tiền đến đều đặn, kín đáo, lợi nhuận tích lũy lâu dài</b>, hợp kinh doanh nhà đất, tài chính hơn bán buôn ồn ào.',
       jobs: 'Bất động sản – cho thuê, tài chính – kế toán, ngành dành cho phụ nữ (thời trang, mỹ phẩm, gia dụng), nghề về đêm, âm nhạc – âm thanh – nghệ thuật, nuôi trồng chế biến.',
       invest: 'Nhà đất, tích lũy dài hạn, gửi tiết kiệm có kỳ hạn, quỹ; làm giàu kiểu “nước chảy đá mòn”. Thái Âm thuận lợi (có cát tinh trợ sáng) thì lộc đầy đặn hơn nhiều.',
-      warn: 'Thái Âm hãm hoặc gặp Không Kiếp, Kỵ thì lộc lúc có lúc không; tránh cho mượn tiền theo tình cảm.'
+      warn: 'Thái Âm nếu hãm hoặc gặp Không Kiếp hội Sát Hao Kỵ Hình thì lộc bất ổn; tránh cho mượn tiền theo tình cảm. Nếu chỉ gặp Không Kiếp đơn thuần thì tiền phải đổ mồ hôi mới bền, biết quản lý vốn vẫn vay đầu tư nhà đất tốt.'
     },
     'Thái Dương': {
       nature: 'Thái Dương chủ danh tiếng, sự công khai, tỏa sáng rộng rãi. Hóa Lộc ở đây nghĩa là <b>tiền đến nhờ danh tiếng, vị thế công khai và sự cho đi trước nhận lại</b>.',
@@ -3673,7 +3718,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       nature: 'Phá Quân vốn là sao hao tán, ưa phá cũ đổi mới. Theo Bửu Đình, khi hóa Lộc thì <b>chính sự phá phách, khám phá, đổi mới ấy sinh ra tiền của</b>: phá đúng chỗ thì thành tiền.',
       jobs: 'Xây dựng – cải tạo – sửa chữa – phá dỡ, khởi nghiệp, kinh doanh đổi mới mô hình, mua bán thanh lý – tái cấu trúc, xuất nhập khẩu, thể thao – giải trí mạnh, sản xuất sản phẩm mới.',
       invest: 'Hợp làm lớn, dám bỏ – dám làm lại, mua tài sản đang hỏng/giá thấp để cải tạo bán lại. Nhưng phải có kỷ luật giữ tiền: tách riêng một phần lợi nhuận mỗi kỳ.',
-      warn: 'Phá Quân đi cùng Đại Hao, Không Kiếp dễ “kiếm một trăm tiêu hai trăm”; kỵ vay nóng, kỵ mở rộng khi chưa có dòng tiền.'
+      warn: 'Phá Quân đi cùng Đại Hao và Không Kiếp hội Sát Hao Kỵ Hình dễ “kiếm một trăm tiêu hai trăm”; kỵ vay nóng, kỵ mở rộng khi chưa có dòng tiền dự phòng.'
     }
   };
 
@@ -3694,7 +3739,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     { alts: ['Hóa Kỵ'], text: 'Lộc có Kỵ đi kèm: tiền vào kèm thị phi, ghen tỵ, hoặc bạn phải tính toán, kiểm soát rất kỹ. Hợp đồng, chứng từ phải rõ ràng; không nhẹ dạ cho vay hùn vốn.' },
     { alts: ['Lộc Tồn'], text: 'Song Lộc (Lộc Tồn + Hóa Lộc) là cách <b>giàu sang và nổi tiếng</b>, vừa có nguồn kiếm vừa có kho giữ; đi cùng Vũ Phủ là cách hay nhất.' },
     { alts: ['Thanh Long'], text: 'Lộc Long: lợi nhuận thêm đầy đặn, gặp thời, có tin vui về tiền; hợp khai trương, mở rộng đúng thời điểm.' },
-    { alts: ['Thiên Không', 'Địa Kiếp'], text: 'Tiền “có rồi lại mất” hoặc bất ngờ đứt gãy dòng tiền; lộc dễ bị mất tác dụng. Không dồn toàn bộ vốn vào một chỗ, giữ quỹ dự phòng tối thiểu 6 tháng chi phí; hợp làm khoa học, sáng tạo, nghề tâm linh – triết học thay vì đầu cơ.' },
+    { alts: ['Thiên Không', 'Địa Kiếp'], text: 'Không Kiếp 3 tầng: nếu chỉ đơn thuần (không Lục sát + Hao Bại và không Kỵ/Hình) thì ban đầu vất vả, phải đổ mồ hôi mới bền, nhưng biết "Dụng" và quản trị dòng vốn thì dễ vay ngân hàng (Tài vay đầu tư, Điền vay mua nhà đất) — chưa hẳn xấu. Chỉ xấu khi tụ thêm Lục sát + Hao Bại, và xấu nhất khi thêm Hóa Kỵ/Thiên Hình (dễ vi phạm pháp luật, bất chấp làm liều).' },
     { alts: ['Thiên Hình'], text: 'Làm ăn theo quy trình, pháp lý chặt chẽ, kỷ luật: hợp nghề chuẩn mực (y, luật, kỹ thuật). Tránh tranh chấp hợp đồng.' },
     { alts: ['Quốc Ấn'], text: 'Kinh doanh có con dấu, giấy phép, thương hiệu, in ấn, hợp đồng lớn với cơ quan; hợp làm việc với khối nhà nước, doanh nghiệp lớn.' },
     { alts: ['Đại Hao'], text: 'Đại Hao đi cùng Lộc: tiền vào lớn, ra cũng lớn; nếu bỏ vốn lớn đúng chỗ là “Đại Lộc”. Cần kiểm soát dòng tiền ra.' },
@@ -3863,6 +3908,35 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       if (st.includes('Đại Hao') || st.includes('Tiểu Hao')) phuNotes.push({ t: `<b>${st.includes('Đại Hao') ? 'Đại Hao' : 'Tiểu Hao'} (Có mặt tại bản cung):</b> Chủ sự thay đổi, trao đổi, luân chuyển.`, c: st.includes('Đại Hao') ? 'Bạn thích làm lớn, dám đầu tư lớn và thường xuyên đổi mới quy mô.' : 'Bạn rất tỉ mỉ, chú trọng đến từng chi tiết nhỏ.' });
       if (st.includes('Quốc Ấn')) phuNotes.push({ t: '<b>Quốc Ấn (Có mặt tại bản cung):</b> Chủ con dấu, thương hiệu, in ấn và kỷ niệm ấn tượng sâu đậm.', c: 'Bạn nắm giữ con dấu/uy tín thương hiệu hoặc công việc gắn liền với quy chuẩn lớn.' });
       if (st.includes('Thiên Hình')) phuNotes.push({ t: '<b>Thiên Hình (Có mặt tại bản cung):</b> Chủ hình ảnh, khuôn mẫu, kỷ luật và phương pháp.', c: 'Bạn làm việc cực kỳ nghiêm túc, đúng quy trình, chuẩn mực từng chi tiết.' });
+      // Phân tầng 3 mức độ Không Kiếp (Thiên Không BĐ + Địa Kiếp) ngay tại bản cung
+      const kkInfoCell = classifyBDKhongKiep(c, tpCells);
+      if (kkInfoCell.localKK) {
+        const kkLabel = [kkInfoCell.localTK ? 'Thiên Không (BĐ)' : '', kkInfoCell.localDK ? 'Địa Kiếp' : ''].filter(Boolean).join(' & ');
+        const cungKey = c.cungKey || item.key || '';
+        const dungTip = cungKey === 'Điền Trạch'
+          ? ' Tại <b>Điền Trạch</b>, biết "Dụng" Không Kiếp giúp bạn dễ <b>vay ngân hàng / vay tiền mua nhà, mua đất</b> (đòn bẩy bất động sản có kiểm soát dòng tiền).'
+          : (cungKey === 'Tài Bạch'
+            ? ' Tại <b>Tài Bạch</b>, biết "Dụng" Không Kiếp giúp bạn dễ <b>vay ngân hàng / vay đầu tư</b> để xoay vòng dòng vốn lớn.'
+            : (cungKey === 'Quan Lộc'
+              ? ' Tại <b>Quan Lộc</b>, dễ tự đứng ra làm chủ/tự doanh hoặc khởi phát đột phá sau giai đoạn đầu vất vả.'
+              : ''));
+        if (kkInfoCell.tier === 1) {
+          phuNotes.push({
+            t: `<b>${kkLabel} — Không Kiếp Tầng 1 (Đơn thuần, chưa hẳn là xấu):</b> Không hội tụ cụm Lục sát khác + Hao Bại và không có bộ Hóa Kỵ/Thiên Hình.`,
+            c: `Thuở ban đầu làm việc gì tại mảng ${cungKey} cũng vất vả, thành quả và tiền kiếm ra phải <b>đổ mồ hôi mới bền</b>; chưa hẳn là xấu.${dungTip}`
+          });
+        } else if (kkInfoCell.tier === 2) {
+          phuNotes.push({
+            t: `<b>${kkLabel} — Không Kiếp Tầng 2 (Mới xấu):</b> Hội cùng Lục sát tinh (${kkInfoCell.otherSats.join(', ') || 'sát tinh'}) + Hao Bại (${kkInfoCell.haoBais.join(', ') || 'hao tán'}).`,
+            c: 'Mức độ biến động và hao tán lớn: tránh đầu cơ nóng, không dồn hết vốn vào một cửa và giữ quỹ dự phòng chặt chẽ.'
+          });
+        } else {
+          phuNotes.push({
+            t: `<b>${kkLabel} — Không Kiếp Tầng 3 (Xấu nhất):</b> Hội đủ Lục sát tinh + Hao Bại + ${kkInfoCell.kyHinhs.join(' / ')} (Hóa Kỵ / Thiên Hình).`,
+            c: 'Cảnh báo mức cao nhất: rất dễ <b>vi phạm pháp luật, bất chấp làm liều</b> hoặc vướng tranh chấp kiện tụng; bắt buộc giữ kỷ luật pháp lý tuyệt đối.'
+          });
+        }
+      }
 
       const phuNotesHTML = phuNotes.length ? `
         <div class="tvud-star-box" style="margin-top:8px;">
@@ -3936,10 +4010,11 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         });
       }
 
-      // F13: Thiên Không & Địa Kiếp (cả 2 an theo giờ sinh) & Tam Không
+      // F13: Thiên Không (BĐ) & Địa Kiếp (cả 2 an theo giờ sinh) — 3 tầng & Tam Không
       const hasDiaKiep = st.includes('Địa Kiếp');
       const hasThienKhong = st.includes('Thiên Không');
       if (hasDiaKiep || hasThienKhong) {
+        const kkInfo = classifyBDKhongKiep(c, tpCells);
         const hasPha = (c.chinh || []).includes('Phá Quân');
         const hasTuLinh = ['Phượng Các','Long Trì','Bạch Hổ','Hoa Cái'].every(s => tpBag.includes(s));
         const hasSPT = ['Thất Sát','Phá Quân','Tham Lang'].some(s => (c.chinh || []).includes(s));
@@ -3953,14 +4028,30 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           (hasTuHung && (hasSPT || hasTuong)) ||
           ((tpBag.includes('Hóa Khoa') || tpBag.includes('Hóa Quyền')) && hasTuLinh) ||
           hasAmLuong;
+        const cungK = c.cungKey || item.key || '';
+        const tierTheory = kkInfo.tier === 3
+          ? '• <b>Phân tầng 3 (Xấu nhất):</b> Không Kiếp đi cùng Lục Sát Tinh + Hao Bại + <b>Hóa Kỵ / Thiên Hình</b> → rất dễ <b>vi phạm pháp luật, bất chấp làm liều</b>, vướng tranh chấp/kiện tụng nặng.'
+          : (kkInfo.tier === 2
+            ? '• <b>Phân tầng 2 (Mới xấu):</b> Không Kiếp đi cùng Lục Sát Tinh + Hao Bại → tạo biến động mạnh, dễ hao tán nếu thiếu kiểm soát.'
+            : '• <b>Phân tầng 1 (Đơn thuần — Chưa hẳn là xấu):</b> Không có Lục Sát + Hao Bại và không tụ Hóa Kỵ/Thiên Hình → thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải <b>đổ mồ hôi mới bền</b>; biết "Dụng" và quản trị dòng vốn tốt thì dễ <b>vay ngân hàng</b> (<b>Tài</b> có Không Kiếp: vay đầu tư; <b>Điền</b> có Không Kiếp: vay tiền mua nhà, mua đất).');
+        const tierConcl = kkInfo.tier === 3
+          ? '⚠️ <b>Cảnh báo Tầng 3:</b> Tuyệt đối thượng tôn pháp luật, không bất chấp làm liều, không hùn hạp mập mờ hay đầu cơ nóng.'
+          : (kkInfo.tier === 2
+            ? '🛡️ <b>Lưu ý Tầng 2:</b> Không Kiếp gặp Lục Sát + Hao Bại nên thận trọng dòng tiền, tránh vay nóng và luôn giữ quỹ dự phòng.'
+            : (cungK === 'Điền Trạch'
+              ? '💡 <b>Dụng Không Kiếp Tầng 1 tại Điền Trạch:</b> Ban đầu vất vả đổ mồ hôi nhưng chưa hẳn xấu — biết quản trị dòng tiền sẽ rất nhạy <b>vay ngân hàng / vay tiền mua nhà, mua đất</b>.'
+              : (cungK === 'Tài Bạch'
+                ? '💡 <b>Dụng Không Kiếp Tầng 1 tại Tài Bạch:</b> Tiền kiếm ra phải đổ mồ hôi mới bền, chưa hẳn xấu — biết quản trị vốn dễ <b>vay ngân hàng / vay đầu tư</b> để xoay vòng lớn.'
+                : (canPlay
+                  ? 'Đặc biệt: <span class="vqv-person-name">Bạn</span> có bộ sao đủ bản lĩnh, trí tuệ hoặc quyền biến để "chơi được với Không Kiếp", chuyển hóa áp lực thành đột phá!'
+                  : 'Tầng 1 (chưa hẳn xấu): thuở ban đầu vất vả đổ mồ hôi mới bền; hãy dùng tư duy độc lập, quản trị dòng vốn chặt và tránh đầu cơ cảm tính.'))));
         bdNotes.push({
-          title: `Thiên Không & Địa Kiếp (An Theo Giờ Sinh) & "Ai Chơi Được Với Không Kiếp":`,
-          theory: (hasThienKhong ? '• <b>Thiên Không (Âm Hỏa - sao giờ sinh, lá số phổ thông hay ký hiệu Địa Không):</b> Bửu Đình không dùng sao Địa Không và cũng không dùng Thiên Không đứng trước Thái Tuế. Thiên Không hợp với Tuần – Triệt thành <b>Tam Không (Tuần – Triệt – Thiên Không)</b>, chủ con số Không, bất ngờ, đổi thay đột ngột, bài học buông bỏ giác ngộ.<br>' : '') +
-                  (hasDiaKiep ? '• <b>Địa Kiếp (Dương Hỏa - sao giờ sinh):</b> Chủ kiếp nạn, áp lực ngàn cân, cướp bóc, "Địa Kiếp đứt không tha" dễ đánh sập thành quả bất ngờ.<br>' : '') +
+          title: `Thiên Không (BĐ) & Địa Kiếp (An Theo Giờ Sinh) — Phân Tầng 3 Mức Độ:`,
+          theory: (hasThienKhong ? '• <b>Thiên Không (BĐ — Âm Hỏa, sao giờ sinh; phổ thông ký hiệu Địa Không):</b> Bửu Đình tách biệt hoàn toàn với Thiên Không sao năm. Hợp Tuần – Triệt thành <b>Tam Không (Tuần – Triệt – Thiên Không)</b>.<br>' : '') +
+                  (hasDiaKiep ? '• <b>Địa Kiếp (Dương Hỏa - sao giờ sinh):</b> Chủ áp lực lớn, đột biến vật chất, đòi hỏi kỷ luật và sức bền.<br>' : '') +
+                  tierTheory + '<br>' +
                   '• <b>Ai chơi được với Không Kiếp?</b> Phá Quân + Tuần Triệt; Phá Quân + Khoa Hình Xương Khúc; Phá Quân + Tuế Hổ Phù + Phượng; Tứ Hung + Sát Phá Tham + Thiên Tướng; Khoa/Quyền + Tứ Linh; hoặc Âm Lương tốt đẹp.',
-          concl: canPlay
-            ? 'Đặc biệt: <span class="vqv-person-name">Bạn</span> có bộ sao đủ bản lĩnh, trí tuệ hoặc quyền biến để "chơi được với Không Kiếp", chuyển hóa áp lực thành đột phá!'
-            : 'Tại cung này, hãy tuyệt đối tránh đầu cơ mạo hiểm hay cờ bạc; dùng trí tuệ sáng tạo độc lập, làm việc thiện nguyện và giữ quỹ dự phòng.'
+          concl: tierConcl
         });
       }
 
@@ -4101,7 +4192,10 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     // MỤC 3: HƯỚNG NGHIỆP & CÔNG VIỆC (CHI TIẾT THEO BỬU ĐÌNH)
     // =========================================================================
     const fiveCells = [menh, tai, quan, di, than].filter(Boolean);
-    const matchedCareers = careerMatrix.filter(c => c.checkFn(bagMTQDiThan));
+    const dienCell = byKey['Điền Trạch'] || cells[mod12((menh.idx || 0) + 3)];
+    const quanDoiCell = quan ? cells[mod12(quan.idx + 6)] : null;
+    const extBagCareer = mergeStars([...fiveCells, dienCell, quanDoiCell].filter(Boolean));
+    const matchedCareers = careerMatrix.filter(c => c.checkFn(bagMTQDiThan, extBagCareer));
     const topUpCareers = matchedCareers.length >= 3
       ? []
       : careerMatrix.filter(c => !matchedCareers.includes(c)).slice(0, 3 - matchedCareers.length);
@@ -4117,7 +4211,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
       { alts: ['Đà La'], text: 'Có Đà La: bền bỉ, kiên nhẫn, làm chậm mà chắc; hợp nghề kỹ thuật, hậu cần.' },
       { alts: ['Tuần'], text: 'Có Tuần: làm trong khuôn khổ, chọn nghề rồi gắn bó; thành tựu có thể đến muộn nhưng bền.' },
       { alts: ['Triệt'], text: 'Có Triệt: dễ đổi nghề hoặc làm trái hướng ban đầu; thường bứt lên sau những lần chuyển hướng.' },
-      { alts: ['Thiên Không', 'Địa Kiếp'], text: 'Có Không – Kiếp: hợp nghề sáng tạo, khoa học độc lập, tâm linh – triết học; tránh đầu cơ rủi ro lớn.' },
+      { alts: ['Thiên Không', 'Địa Kiếp'], text: 'Có Không – Kiếp: nếu đơn thuần (Tầng 1, không Lục sát + Hao Bại và không Kỵ/Hình) thì ban đầu vất vả, phải đổ mồ hôi mới bền, nhưng biết "Dụng" sẽ nhạy đòn bẩy vốn vay (Tài vay đầu tư, Điền vay mua nhà đất); chỉ xấu khi hội Lục sát + Hao Bại, và xấu nhất khi thêm Hóa Kỵ/Thiên Hình (dễ vi phạm pháp luật, làm liều).' },
       { alts: ['Hóa Kỵ'], text: 'Có Hóa Kỵ: kỹ tính, hay chịu áp lực; hợp công việc cần chi tiết, kiểm tra, chuẩn hóa.' }
     ];
     const workModsHTML = (c) => {
@@ -4159,15 +4253,34 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
         </div>`;
     }).join('');
 
-    // Mô hình làm chủ hay làm thuê
+    // Mô hình làm chủ, tự doanh hay làm thuê / chuyên gia (có xét Song Lộc, Thân cư Tài/Quan, Lai Nhân Cung, Không Kiếp 3 tầng)
     const chuBag = bagMTQDiThan;
     const diemChu = ['Tử Vi', 'Thiên Phủ', 'Hóa Quyền', 'Quốc Ấn', 'Tả Phụ', 'Hữu Bật', 'Thất Sát', 'Phá Quân'].filter(s => chuBag.includes(s));
     const diemThue = ['Thiên Tướng', 'Thiên Lương', 'Thiên Đồng', 'Thiên Cơ', 'Hóa Khoa', 'Tuần'].filter(s => chuBag.includes(s));
-    const moHinhText = diemChu.length >= diemThue.length + 1
-      ? `Lá số có nhiều yếu tố điều hành${sr(` (<b>${diemChu.join(', ')}</b>)`)}: bạn hợp <b>làm chủ hoặc giữ vị trí quản lý</b>, tự chịu trách nhiệm và tự quyết; càng sớm đứng mũi chịu sào, càng phát huy.`
-      : (diemThue.length >= diemChu.length + 1
+    const taiKKInfo = classifyBDKhongKiep(tai, getTamPhuong(cells, tai.idx));
+    const quanKKInfo = classifyBDKhongKiep(quan, getTamPhuong(cells, quan.idx));
+    const dienKKInfo = classifyBDKhongKiep(dienCell, getTamPhuong(cells, dienCell.idx));
+    const hasTuHoaLocMTQ = [menh, tai, quan, than].some(c => c && (c.tuHoa || []).some(th => th.type === 'Lộc'));
+    const hasHoaLocMTQ = bagMTQDiThan.includes('Hóa Lộc') || hasTuHoaLocMTQ;
+    const hasLocTonAxis = extBagCareer.includes('Lộc Tồn');
+    const hasSongLocMTQ = hasHoaLocMTQ && hasLocTonAxis;
+    const hasThanTaiQuan = than && (than.cungKey === 'Tài Bạch' || than.cungKey === 'Quan Lộc');
+    const hasLaiNhanQuanTai = (quan && quan.isLaiNhan) || (tai && tai.isLaiNhan);
+    const hasDungKKTaiQuan = (taiKKInfo.tier === 1 || quanKKInfo.tier === 1) && taiKKInfo.tier !== 3 && quanKKInfo.tier !== 3;
+    const chuScore = diemChu.length + (hasSongLocMTQ ? 1.5 : (hasHoaLocMTQ ? 0.5 : 0)) + (hasThanTaiQuan ? 1 : 0) + (hasLaiNhanQuanTai ? 1 : 0) + (bagMTQDiThan.includes('Thiên Mã') ? 0.5 : 0) + (hasDungKKTaiQuan ? 0.5 : 0);
+    const thueScore = diemThue.length;
+    const moHinhLyDo = [...diemChu];
+    if (hasSongLocMTQ) moHinhLyDo.push('Song Lộc');
+    else if (hasHoaLocMTQ) moHinhLyDo.push('Hóa Lộc');
+    if (hasThanTaiQuan) moHinhLyDo.push(`Thân cư ${than.cungKey}`);
+    if (hasLaiNhanQuanTai) moHinhLyDo.push(`Lai Nhân Cung tại ${quan && quan.isLaiNhan ? 'Quan Lộc' : 'Tài Bạch'}`);
+    if (hasDungKKTaiQuan) moHinhLyDo.push('Dụng Không Kiếp Tầng 1');
+
+    const moHinhText = (chuScore >= thueScore + 1 || (diemChu.length >= 3 && (hasSongLocMTQ || hasThanTaiQuan || hasLaiNhanQuanTai) && hasDungKKTaiQuan))
+      ? `Lá số hội nhiều yếu tố tự chủ &amp; điều hành${sr(` (<b>${moHinhLyDo.join(', ')}</b>)`)}: bạn hợp <b>tự làm cho mình, tự kinh doanh / đầu tư hoặc làm chủ</b> thay vì đi làm công gò bó. ${hasDungKKTaiQuan ? 'Có Không Kiếp Tầng 1 (chưa hội Lục sát + Hao Bại và không có Kỵ/Hình): thuở ban đầu làm việc gì cũng vất vả, phải đổ mồ hôi mới bền; nhưng biết "Dụng" và quản trị dòng vốn tốt thì dễ <b>vay ngân hàng để đầu tư</b> hoặc đầu tư nhà đất rất nhạy.' : 'Càng sớm đứng mũi chịu sào và tự chủ tài chính, càng phát huy đúng sở trường.'}`
+      : (thueScore >= chuScore + 1
         ? `Lá số nghiêng về vai trò tham mưu, chuyên môn, phụ tá${sr(` (<b>${diemThue.join(', ')}</b>)`)}: bạn hợp <b>làm chuyên gia, cố vấn hoặc làm trong tổ chức vững mạnh</b>; nếu tự kinh doanh nên chọn người đồng sáng lập có thực quyền.`
-        : `Lá số cân bằng giữa điều hành và chuyên môn: bạn <b>linh hoạt</b>, có thể bắt đầu bằng làm thuê để học nghề rồi chuyển sang làm chủ hoặc làm chuyên gia độc lập khi đủ vốn và quan hệ.`);
+        : `Lá số cân bằng giữa điều hành và chuyên môn: bạn <b>linh hoạt</b>, có thể phát triển theo hướng chuyên gia độc lập rồi mở rộng sang tự doanh/làm chủ khi đủ vốn và quan hệ.`);
 
     // Nghề kiếm tiền hiệu quả nhất theo Hóa Lộc
     const locGuide = LOC_STAR_GUIDE[locStar];
@@ -4233,7 +4346,16 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     else locTonNotes.push('Kho có tính <b>luân chuyển linh hoạt</b>, tiền không nằm yên; cần cơ chế tích lũy chủ động (chuyển ngay một phần thu nhập sang tài sản).');
     if (songLoc) locTonNotes.push('Có Hóa Lộc hội tụ cùng Lộc Tồn: thành cách <b>Song Lộc</b> – giàu sang và nổi tiếng; cách hay nhất là Song Lộc đi với Vũ Phủ.');
     if (catXuTangHung) locTonNotes.push('Có Cự Môn hoặc Phá Quân hội chiếu: <b>“Cát xứ tàng hung”</b>. Lộc Tồn ưa dành dụm nhưng Phá Quân ưa tiêu phá, Cự Môn hay phản đối cách giữ tiền, nội bộ mâu thuẫn. Hễ có khoản tiền nhàn rỗi lớn, hãy chuyển ngay sang tài sản khó rút (nhà đất, vàng, bảo hiểm, tiết kiệm kỳ hạn) để không bị chính mình “xuất kho”.');
-    if (hasKhongKiep) locTonNotes.push('Gặp Không/Kiếp: Lộc Tồn có thể “bị mất tác dụng” (còn mà như không còn). Không để toàn bộ tài sản ở một nơi, giữ quỹ dự phòng tách riêng, tránh đầu cơ.');
+    if (hasKhongKiep) {
+      const locKKInfo = classifyBDKhongKiep(locTonCell, locTonTp);
+      if (locKKInfo.tier === 1) {
+        locTonNotes.push('Gặp Không/Kiếp Tầng 1 (đơn thuần, chưa tụ Lục sát + Hao Bại và không Kỵ/Hình): <b>chưa hẳn là xấu</b> — thuở ban đầu giữ tiền vất vả, phải đổ mồ hôi mới bền; nếu biết "Dụng" Không Kiếp và quản trị tốt dòng vốn thì dễ <b>vay ngân hàng</b> (Tài vay đầu tư, Điền vay mua nhà đất).');
+      } else if (locKKInfo.tier === 2) {
+        locTonNotes.push('Gặp Không/Kiếp Tầng 2 (+ Lục sát tinh + Hao Bại): <b>mới xấu</b> — kho dễ hao tán mạnh nếu đầu cơ; không để toàn bộ vốn một chỗ, luôn giữ quỹ dự phòng tách riêng.');
+      } else {
+        locTonNotes.push('Gặp Không/Kiếp Tầng 3 (+ Lục sát tinh + Hao Bại + Hóa Kỵ/Thiên Hình): <b>xấu nhất</b> — dễ vướng tranh chấp, vi phạm pháp luật hoặc làm liều mất vốn; phải tuyệt đối minh bạch chứng từ.');
+      }
+    }
     if (hasKyHinh) locTonNotes.push('Gặp Kỵ Hình: kho dễ bị cấm đoán, kiểm tra, tranh chấp. Giữ giấy tờ sở hữu rõ ràng, tuân thủ nghiêm pháp luật.');
     if (locTonTp.some(c => c && c.triet)) locTonNotes.push('Có Triệt tại tam phương kho: lộc bị “cắt” một lần trước khi tích lũy bền; đừng nản nếu giai đoạn đầu giữ tiền khó.');
     if (locTonTp.some(c => c && c.tuan)) locTonNotes.push('Có Tuần tại tam phương kho: tiền được gìn giữ bên trong, tích lũy chậm mà chắc.');
@@ -4290,7 +4412,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     if (['Thái Tuế', 'Phượng Các'].every(s => daiBag.includes(s))) haoNotes.push('Đại Hao gặp Tuế Phượng: chi lớn mà đầy đủ, đáng giá – “đại hao nhưng có thành quả”.');
     if (['Tang Môn', 'Thiên Hư', 'Điếu Khách'].some(s => daiBag.includes(s))) haoNotes.push('Đại Hao gặp Tang Hư Khách: dễ thiếu thốn, chi lớn mà hụt; cần kiểm soát công nợ.');
     if (['Đào Hoa', 'Hồng Loan', 'Thiên Hỷ'].some(s => daiBag.includes(s))) haoNotes.push('Đại Hao gặp Đào Hồng Hỷ: chi cho tiệc tùng, cưới hỏi, giao tế, quảng bá; vui mà đáng.');
-    if (['Thiên Không', 'Địa Kiếp'].some(s => daiBag.includes(s))) haoNotes.push('Đại Hao gặp Không Kiếp: chi lớn dễ “nhầm chỗ”, mất bất ngờ; thẩm định kỹ trước khi xuống tiền.');
+    if (['Thiên Không', 'Địa Kiếp'].some(s => daiBag.includes(s))) {
+      const daiKKInfo = classifyBDKhongKiep(daiHaoCell, getTamPhuong(cells, daiHaoCell.idx));
+      if (daiKKInfo.tier === 3) haoNotes.push('Đại Hao gặp Không Kiếp + Lục sát + Kỵ/Hình (Tầng 3): <b>xấu nhất</b> — tuyệt đối tránh làm liều, lách luật hay vay nóng vượt khả năng trả nợ.');
+      else if (daiKKInfo.tier === 2) haoNotes.push('Đại Hao gặp Không Kiếp + Lục sát (Tầng 2): chi lớn dễ hao tán bất ngờ; thẩm định kỹ dòng tiền trước khi xuống vốn.');
+      else haoNotes.push('Đại Hao gặp Không Kiếp Tầng 1: ban đầu xoay vốn vất vả, phải đổ mồ hôi mới bền; biết quản lý dòng tiền có thể dùng đòn bẩy vốn vay có kiểm soát.');
+    }
     if (['Tang Môn', 'Thiên Hư', 'Điếu Khách'].some(s => tieuBag.includes(s))) haoNotes.push('Tiểu Hao gặp Tang Hư Khách: thiên về ít, thiếu, hao lặt vặt kéo dài; hãy kiểm soát chi nhỏ định kỳ.');
     const haoHTML = `
           <li>
@@ -4306,7 +4433,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     const phiNotes = [];
     if (['Hỏa Tinh', 'Linh Tinh'].some(s => hasStarIn(phiCell, s))) phiNotes.push('Phi Liêm đi với Hỏa/Linh: chia tách nhanh, gấp gáp; cẩn thận quyết định tài chính bốc đồng.');
     if (['Đào Hoa', 'Hồng Loan'].some(s => hasStarIn(phiCell, s))) phiNotes.push('Phi Liêm đi với Đào Hồng: tiền chia ra cho tình cảm, hưởng thụ, quà cáp; vui nhưng nên có hạn mức.');
-    if (['Thiên Không', 'Địa Kiếp'].some(s => hasStarIn(phiCell, s))) phiNotes.push('Phi Liêm gặp Không Kiếp: dễ có khoản mất bất ngờ; giữ quỹ khẩn cấp.');
+    if (['Thiên Không', 'Địa Kiếp'].some(s => hasStarIn(phiCell, s))) {
+      const phiKKInfo = classifyBDKhongKiep(phiCell, getTamPhuong(cells, phiCell.idx));
+      phiNotes.push(phiKKInfo.tier >= 2
+        ? 'Phi Liêm gặp Không Kiếp hội sát/hao: dễ phát sinh khoản mất bất ngờ hoặc tranh chấp hoa hồng; giữ quỹ dự phòng và giấy tờ rõ ràng.'
+        : 'Phi Liêm gặp Không Kiếp Tầng 1: chia sẻ lợi ích/hoa hồng giai đoạn đầu hơi vất vả, làm rõ tỷ lệ ngay từ đầu thì vẫn bền.');
+    }
     const phiHTML = `
           <li>
             <div class="tvud-theory vqv-star-row"><b>4. Nơi San Sẻ Lợi Ích (Sao Phi Liêm tại cung ${phiCell.cungKey} - ${phiCell.chi}):</b> Bửu Đình đặt Phi Liêm đối nghịch với Lộc Tồn (bộ “Tồn Phi”): bên này còn, bên kia tan; Lộc Tồn dành dụm thì Phi Liêm chia chác, mỗi người một ít.</div>
@@ -4336,6 +4468,29 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
     strategyLines.push(`<b>Tiêu:</b> chi lớn có kế hoạch cho <b>${CUNG_FIELD[daiHaoCell.cungKey] || ''}</b>; siết chi nhỏ ở <b>${CUNG_FIELD[tieuHaoCell.cungKey] || ''}</b>.`);
     strategyLines.push(`<b>Chia:</b> đặt tỷ lệ chia sẻ cho <b>${CUNG_FIELD[phiCell.cungKey] || ''}</b> để tránh chi quá tay ngoài ý muốn.`);
 
+    // --- Phân tầng 3 mức độ Không Kiếp & Dụng Không Kiếp (Tài Bạch / Điền Trạch) ---
+    const dungKKLines = [];
+    const checkDungKKPalace = (palaceCell, label, dungText) => {
+      if (!palaceCell) return;
+      const info = classifyBDKhongKiep(palaceCell, getTamPhuong(cells, palaceCell.idx));
+      if (!info.hasKK) return;
+      if (info.tier === 1) {
+        dungKKLines.push(`• <b>${label} (${palaceCell.chi}) — Tầng 1 (Đơn thuần, chưa hẳn là xấu):</b> Không hội cùng Lục sát + Hao Bại và không tụ Hóa Kỵ/Thiên Hình. Thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải <b>đổ mồ hôi mới bền</b>; biết <b>"Dụng" Không Kiếp</b> và quản lý dòng vốn tốt thì dễ <b>vay ngân hàng</b> — ${dungText}`);
+      } else if (info.tier === 2) {
+        dungKKLines.push(`• <b>${label} (${palaceCell.chi}) — Tầng 2 (Mới xấu):</b> Không Kiếp đi cùng Lục sát tinh (${info.otherSats.join(', ')}) + Hao Bại (${info.haoBais.join(', ')}). Áp lực hao tán lớn, không nên vay đòn bẩy vượt dòng tiền.`);
+      } else {
+        dungKKLines.push(`• <b>${label} (${palaceCell.chi}) — Tầng 3 (Xấu nhất):</b> Không Kiếp hội Lục sát + Hao Bại + <b>${info.kyHinhs.join(' / ')}</b>. Cảnh báo rất dễ <b>vi phạm pháp luật, bất chấp làm liều</b>; tuyệt đối giữ kỷ luật pháp lý và tránh đầu cơ.`);
+      }
+    };
+    checkDungKKPalace(tai, 'Cung Tài Bạch', '<b>Tài có Không Kiếp → dễ vay đầu tư</b> (xoay vốn đầu tư có kế hoạch trả nợ rõ ràng).');
+    checkDungKKPalace(dienCell, 'Cung Điền Trạch', '<b>Điền có Không Kiếp → dễ vay tiền mua nhà, mua đất</b> (dùng đòn bẩy BĐS đúng năng lực thanh khoản).');
+    if (quan && quanKKInfo.localKK) checkDungKKPalace(quan, 'Cung Quan Lộc', 'tự lập nghiệp vất vả buổi đầu, đổ mồ hôi bền bỉ mới gây dựng cơ nghiệp vững.');
+    const dungKKHTML = dungKKLines.length ? `
+        <div class="tvud-summary-box" style="margin-top:8px; border-left:3.5px solid #4527a0;">
+          <div style="font-weight:800; color:#4527a0; margin-bottom:4px;">⚡ Quy Tắc 3 Tầng Không Kiếp &amp; "Dụng" Đòn Bẩy Vốn Vay (Tài – Điền)</div>
+          <div class="tvud-concl">${dungKKLines.join('<br>')}</div>
+        </div>` : '';
+
     const tab4HTML = `
       <div class="tvud-card tvud-c-gold">
         <div class="tvud-ct">💰 Giải Mã 3 Thái Cực Đồng Tiền Trên Lá Số (Dành Dụm – Tiêu Pha – Phân Chia)</div>
@@ -4346,6 +4501,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           <div class="tvud-concl">${strategyLines.map(l => `• ${l}`).join('<br>')}</div>
         </div>
         ${taiHTML}
+        ${dungKKHTML}
 
         <ul style="margin-top:8px;">
           ${locTonHTML}
@@ -4730,6 +4886,12 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
 
     const thienKhongCell = cells.find(c => getStars(c).includes('Thiên Không'));
     const diaKiepCell = cells.find(c => getStars(c).includes('Địa Kiếp'));
+    const tkKKInfo = thienKhongCell ? classifyBDKhongKiep(thienKhongCell, getTamPhuong(cells, thienKhongCell.idx)) : { tier: 0 };
+    const dkKKInfo = diaKiepCell ? classifyBDKhongKiep(diaKiepCell, getTamPhuong(cells, diaKiepCell.idx)) : { tier: 0 };
+    const kkMaxTier = Math.max(tkKKInfo.tier || 0, dkKKInfo.tier || 0);
+    const kkDungNotes = [];
+    if (taiKKInfo.tier === 1) kkDungNotes.push('Tài Bạch có Không Kiếp Tầng 1 → dễ vay ngân hàng / vay đầu tư');
+    if (dienKKInfo.tier === 1) kkDungNotes.push('Điền Trạch có Không Kiếp Tầng 1 → dễ vay tiền mua nhà, mua đất');
     const allChartStars = mergeStars(cells);
     const hasPhaTuePhuong = cells.some(c => (c.chinh || []).includes('Phá Quân') && mergeStars(getTamPhuong(cells, c.idx)).includes('Thái Tuế') && mergeStars(getTamPhuong(cells, c.idx)).includes('Phượng Các'));
     const hasPhaTuanTriet = cells.some(c => (c.chinh || []).includes('Phá Quân') && (c.tuan || c.triet || mergeStars(getTamPhuong(cells, c.idx)).some(s => s === 'Tuần' || s === 'Triệt')));
@@ -4851,15 +5013,19 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           <div class="tvud-theory vqv-star-row">
             • <b>Chuẩn Bửu Đình (Trần Đoàn / Đông A):</b> TVƯD <b>chỉ dùng Thiên Không (Âm Hỏa) + Địa Kiếp (Dương Hỏa) cùng an theo giờ sinh</b> — <b>không dùng sao Địa Không</b> và <b>không có Thiên Không đứng trước Thái Tuế</b> <i>(ghi chú: trên lá số phổ thông, sao giờ Thiên Không hay được ký hiệu là Địa Không)</i>. Bộ <b>Tam Không = Tuần – Triệt – Thiên Không</b>.<br>
             • <b>Thiên Không (Âm Hỏa — sao giờ sinh):</b> Chủ con số Không (Zero), trống rỗng, bất ngờ không ngờ tới, ảo ảnh, bài học buông bỏ giác ngộ; đem của cải san sẻ cho đời thì giữ được phước báu lâu dài.<br>
-            • <b>Địa Kiếp (Dương Hỏa — sao giờ sinh):</b> Chủ tai nạn, kiếp nạn, cướp bóc, áp lực ngàn cân, <i>"Địa Kiếp đứt không tha"</i> đánh sập sự nghiệp và tiền bạc trong chớp mắt.<br>
+            • <b>Địa Kiếp (Dương Hỏa — sao giờ sinh):</b> Chủ kiếp nạn, áp lực lớn, đột biến vật chất; phải rèn kỷ luật vốn và sức bền.<br>
+            • <b>Quy tắc 3 Tầng Không Kiếp (Phân tầng độ nặng):</b><br>
+              – <i>Tầng 1 (Đơn thuần — Chưa hẳn là xấu):</i> Không có Lục Sát + Hao Bại và không tụ Hóa Kỵ/Thiên Hình → thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải <b>đổ mồ hôi mới bền</b>; biết <b>"Dụng" Không Kiếp</b> và quản lý tốt dòng vốn thì dễ <b>vay ngân hàng</b> (<b>Điền</b> có Không Kiếp: vay tiền mua nhà, mua đất; <b>Tài</b> có Không Kiếp: vay đầu tư).<br>
+              – <i>Tầng 2 (+ Lục Sát Tinh + Hao Bại):</i> <b>Mới xấu</b> — biến động mạnh, hao tán, rủi ro tài chính.<br>
+              – <i>Tầng 3 (+ Lục Sát Tinh + Hao Bại + Hóa Kỵ / Thiên Hình):</i> <b>Xấu nhất</b> — dễ <b>vi phạm pháp luật, bất chấp làm liều</b>, tranh chấp kiện tụng nặng.<br>
             • <b>"Ai chơi được với Không Kiếp?":</b> Theo Bác Bửu Đình, chỉ các cách sau mới chịu/chơi được với Không Kiếp:<br>
               1. <i>Phá Quân + Tuần Triệt</i>; 2. <i>Phá Quân + Hóa Khoa / Thiên Hình / Văn Xương / Văn Khúc</i>; 3. <i>Phá Quân + Tuế Hổ Phù + Phượng Các</i>;<br>
               4. <i>Tứ Hung + Sát Phá Tham + Thiên Tướng</i>; 5. <i>Hóa Khoa hoặc Hóa Quyền + Tứ Linh (Long Trì, Phượng Các, Bạch Hổ, Hoa Cái)</i>; 6. <i>Thái Âm – Thiên Lương</i> tốt đẹp.
           </div>
           <div class="tvud-concl" style="margin-top:6px;">
             🔍 <b>Đối chiếu trên lá số của <span class="vqv-person-name">bạn</span>:</b><br>
-            <span class="vqv-star-row">- Thiên Không (sao giờ sinh) tại cung <b>${thienKhongCell ? thienKhongCell.cungKey : 'Chưa rõ'}</b> (${thienKhongCell ? thienKhongCell.chi : ''}) ↔ Địa Kiếp (sao giờ sinh) tại cung <b>${diaKiepCell ? diaKiepCell.cungKey : 'Chưa rõ'}</b> (${diaKiepCell ? diaKiepCell.chi : ''}).<br></span>
-            - Đánh giá khả năng vượt biến cố bất ngờ: ${aiChoiDuoc ? `⭐ <b>Chúc mừng:</b> Lá số có nền tảng bản lĩnh và trí tuệ vững${sr(' (Phá Quân + Tuần Triệt / Khoa Hình Xương Khúc / Tuế Hổ Phù Phượng, Tứ Hung + Sát Phá Tham + Tướng, Khoa/Quyền Tứ Linh, hoặc Âm Lương)')} đủ sức biến áp lực bất ngờ thành đột phá!` : '🛡️ Lời khuyên vàng cho lá số này là tuyệt đối không tham gia cờ bạc hay đầu cơ rủi ro lớn; hãy tập trung vào chuyên môn nghiên cứu, sáng tạo và làm việc thiện.'}
+            <span class="vqv-star-row">- Thiên Không (BĐ — sao giờ sinh) tại cung <b>${thienKhongCell ? thienKhongCell.cungKey : 'Chưa rõ'}</b> (${thienKhongCell ? thienKhongCell.chi : ''}) ↔ Địa Kiếp (sao giờ sinh) tại cung <b>${diaKiepCell ? diaKiepCell.cungKey : 'Chưa rõ'}</b> (${diaKiepCell ? diaKiepCell.chi : ''}).<br></span>
+            - Phân tầng &amp; khả năng Dụng Không Kiếp: ${kkMaxTier === 3 ? '⚠️ <b>Tầng 3 (Xấu nhất):</b> Không Kiếp tụ Lục sát + Hao Bại + Hóa Kỵ/Thiên Hình — tuyệt đối thượng tôn pháp luật, không bất chấp làm liều.' : (kkMaxTier === 2 ? '🛡️ <b>Tầng 2 (Mới xấu):</b> Không Kiếp tụ Lục sát + Hao Bại — giữ kỷ luật vốn chặt, tránh đầu cơ vượt sức.' : (aiChoiDuoc ? `⭐ <b>Tầng 1 (Chưa hẳn xấu) &amp; Đủ cách "chơi được với Không Kiếp":</b> ${kkDungNotes.length ? kkDungNotes.join('; ') + '.' : 'Thuở ban đầu vất vả, đổ mồ hôi mới bền; đủ bản lĩnh biến áp lực thành đột phá!'}` : `💡 <b>Tầng 1 (Đơn thuần — Chưa hẳn xấu):</b> Thuở ban đầu làm việc gì cũng vất vả, tiền kiếm ra phải <b>đổ mồ hôi mới bền</b>${kkDungNotes.length ? '; biết "Dụng" Không Kiếp thì ' + kkDungNotes.join(' và ') : '; biết quản lý vốn tốt có thể dùng đòn bẩy ngân hàng hợp lý'}.`))}
           </div>
         </div>
 
@@ -4985,7 +5151,7 @@ return `<div class="tv-star-row ${colorClass}" id="star-${i}-${st.replace(/\s+/g
           <ul class="vqv-star-row">
             <li><div class="tvud-theory"><b>Chuyển hóa Kình Đà:</b> <i>"Kình chống, Đà theo; Kình ngang ngược, Đà cản trở; Kình công, Đà thủ."</i> <b>Kình Đà là cái bẫy giương ra</b>: biến tính chất va chạm thành nghị lực thép, kỷ luật tự giác; giương bẫy bắt đối thủ đón đầu cơ hội lớn. Tránh để sa vào cạm bẫy tiểu nhân hoặc sa vào cái bẫy lưới tình khi hội Đào Hồng.</div></li>
             <li><div class="tvud-theory"><b>Chuyển hóa Hỏa Linh:</b> Hỏa Tinh đại diện cho <b>Cơn Giận</b>, ngọn lửa cháy bùng, điện năng; Linh Tinh đại diện cho <b>Nỗi Hờn</b>, lạnh lùng, sắc lẻm, mật lệnh, tiếng chuông chùa tĩnh lặng. Biến ngọn lửa bốc đồng thành tốc độ quyết đoán và ngọn lửa nhiệt huyết cống hiến cho công việc.</div></li>
-            <li><div class="tvud-theory"><b>Thiên Không &amp; Địa Kiếp (đều an theo giờ sinh), Tam Không &amp; "Ai chơi được với Không Kiếp":</b> Bác Bửu Đình không dùng Địa Không và không dùng Thiên Không trước Thái Tuế; <b>Thiên Không (Âm Hỏa)</b> &amp; <b>Địa Kiếp (Dương Hỏa)</b> cùng an theo giờ sinh (hợp Tuần – Triệt thành <b>Tam Không</b>). Ai chơi được với Không Kiếp? Phá Quân + Tuần Triệt; Phá Quân + Khoa Hình Xương Khúc; Phá Quân + Tuế Hổ Phù + Phượng; Tứ Hung + Sát Phá Tham + Thiên Tướng; Khoa/Quyền + Tứ Linh; hoặc Âm Lương tốt đẹp.</div></li>
+            <li><div class="tvud-theory"><b>Thiên Không (BĐ) &amp; Địa Kiếp (đều an theo giờ sinh), Tam Không &amp; 3 Tầng Không Kiếp:</b> Bác Bửu Đình không dùng Địa Không và không dùng Thiên Không trước Thái Tuế; <b>Thiên Không (BĐ — Âm Hỏa)</b> &amp; <b>Địa Kiếp (Dương Hỏa)</b> cùng an theo giờ sinh (hợp Tuần – Triệt thành <b>Tam Không</b>). Tầng 1 đơn thuần chưa hẳn xấu (thuở đầu vất vả, đổ mồ hôi mới bền; biết "Dụng" thì Tài dễ vay đầu tư, Điền dễ vay mua nhà đất); Tầng 2 (+ Lục sát + Hao Bại) mới xấu; Tầng 3 (+ Kỵ/Hình) xấu nhất dễ phạm pháp làm liều.</div></li>
             <li><div class="tvud-theory"><b>Học Thuyết Song Hao (Đại Hao &amp; Tiểu Hao):</b> Đại Hao chủ lớn/nhiều/tiêu xài/thay đổi lớn; Tiểu Hao chủ nhỏ/ít/thiếu/vay mượn. Tại trục <b>Mão Dậu</b> ứng câu <i>"Chúng thủy triều Đông"</i> (Mão hướng Đông tốt hơn Dậu; tối hiềm Hóa Lộc, ái ngộ Cự Cơ).</div></li>
             <li><div class="tvud-theory"><b>Học Thuyết Phi Liêm &amp; Bộ Tam Ám Hà Phi Phục:</b> Phi Liêm tốc độ vũ bão cướp thời cơ. Hà Phi Phục (Lưu Hà – Phi Liêm – Phục Binh) chủ mất mát, rơi rụng, lãng quên, trôi dạt theo dòng nước.</div></li>
           </ul>
