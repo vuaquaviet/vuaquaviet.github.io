@@ -17985,6 +17985,16 @@ paint();
     var tm = pl.tinhCam || {};
     var th = pl.tamHon || pl.tam_hon || analysis.tamHon || analysis.tam_hon || {};
 
+    // Đồng bộ Phần 2 (Nghề nghiệp & Biên độ thu nhập) theo quy tắc Độ số Quan Lộc mới trên trang chủ
+    var qlRuleTl = evaluateQuanLocOwnershipRule(R, findByKey(R, 'Quan Lộc'));
+    var ngheAmplitudeBadge = (qlRuleTl && qlRuleTl.matched)
+      ? (qlRuleTl.tier === 'owner_high' ? 'Nên Tự làm Chủ' : 'Làm công trước, chờ tự kinh doanh')
+      : (nn.amplitude || 'Ổn định');
+    var ngheReasons = (nn.reasons || []).slice();
+    if (qlRuleTl && qlRuleTl.matched && qlRuleTl.verdict) {
+      ngheReasons.unshift('Định hướng Làm Chủ / Làm Công (theo Độ số): ' + qlRuleTl.verdict + ' — ' + String(qlRuleTl.reasonSummary || '').replace(/\.$/, '') + '.');
+    }
+
     var taiChinhHtml =
       '<article id="pa5-tl-taichinh" class="pa5-tl-pillar" data-pillar-panel="taichinh">' +
         '<div class="pa5-tl-pillar-head">' +
@@ -18002,7 +18012,7 @@ paint();
       '<article id="pa5-tl-nghenghiep" class="pa5-tl-pillar" data-pillar-panel="nghenghiep">' +
         '<div class="pa5-tl-pillar-head">' +
           '<h4>💼 Phần 2: Nghề nghiệp &amp; Biên độ thu nhập</h4>' +
-          '<span class="pa5-tl-rank-badge">' + esc(nn.amplitude || 'Ổn định') + '</span>' +
+          '<span class="pa5-tl-rank-badge">' + esc(ngheAmplitudeBadge) + '</span>' +
         '</div>' +
         '<div class="pa5-tl-subblock"><b>Ngành nghề nổi trội:</b> ' +
           '<div class="pa5-tl-tag-row">' +
@@ -18010,7 +18020,7 @@ paint();
           '</div>' +
         '</div>' +
         '<ul class="pa5-tl-bullet-list">' +
-          (nn.reasons || []).map(function (x) { return '<li>' + fmtBoldColon(x) + '</li>'; }).join('') +
+          ngheReasons.map(function (x) { return '<li>' + fmtBoldColon(x) + '</li>'; }).join('') +
         '</ul>' +
         ((nn.warnings && nn.warnings.length) ? ('<div class="pa5-tl-warn-box"><b>⚠️ Lưu ý sự nghiệp:</b> ' + esc(stripLegacyWeightsAndNoise(nn.warnings.join(' '))) + '</div>') : '') +
       '</article>';
