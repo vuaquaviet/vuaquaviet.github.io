@@ -12737,7 +12737,7 @@ paint();
 <script src="/js/tong_luan_kienthuc.js?v=20261216_tc2" onerror="this.onerror=null;this.src='js/tong_luan_kienthuc.js?v=20261216_tc2';" defer></script>
 <script src="/js/star_interactions.js?v=20261211_3p" onerror="this.onerror=null;this.src='js/star_interactions.js?v=20261211_3p';" defer></script>
 <script src="/js/tu_dien_widget.js?v=20261205_r8" onerror="this.onerror=null;this.src='js/tu_dien_widget.js?v=20261205_r8';" defer></script>
-<script src="/js/pa5_palace_pro.js?v=20261216_hp2" onerror="this.onerror=null;this.src='js/pa5_palace_pro.js?v=20261216_hp2';"></script>
+<script src="/js/pa5_palace_pro.js?v=20261217_ql1" onerror="this.onerror=null;this.src='js/pa5_palace_pro.js?v=20261217_ql1';"></script>
 <script>
 // Unified Cross-Page Birth Chart & Profile Sync (delegated to vqv_shared.js)
 (function() {
@@ -14705,6 +14705,123 @@ paint();
     return out;
   }
 
+  /* Quy tắc đánh giá Làm Chủ vs Làm Công tại cung Quan Lộc dựa trên Độ số (Quan Lộc, Tài Bạch, Điền Trạch), Lộc Tồn/Hóa Lộc và Cung An Thân */
+  function evaluateQuanLocOwnershipRule(R, c) {
+    var emptyRes = {
+      matched: false,
+      tier: null,
+      quanPct: 0,
+      taiPct: 0,
+      dienPct: 0,
+      taiDienAvg: 0,
+      locPalaces: [],
+      thanCuQuanOrTai: false,
+      verdict: '',
+      reasonSummary: ''
+    };
+    if (!isValidPa5Chart(R)) return emptyRes;
+    var quanC = (c && typeof c.idx === 'number') ? c : findByKey(R, 'Quan Lộc');
+    var taiC = findByKey(R, 'Tài Bạch');
+    var dienC = findByKey(R, 'Điền Trạch');
+    if (!quanC || !taiC || !dienC) return emptyRes;
+
+    var quanEval = evalPalaceRich(R, quanC.idx);
+    var taiEval = evalPalaceRich(R, taiC.idx);
+    var dienEval = evalPalaceRich(R, dienC.idx);
+    if (!quanEval || !taiEval || !dienEval) return emptyRes;
+
+    var quanPct = quanEval.pct;
+    var taiPct = taiEval.pct;
+    var dienPct = dienEval.pct;
+    var taiDienAvg = (taiPct + dienPct) / 2;
+    var taiDienAvgStr = (taiDienAvg % 1 === 0) ? String(taiDienAvg) : taiDienAvg.toFixed(1);
+
+    // Quét 5 cung trọng yếu (khử trùng theo idx) để tìm Hóa Lộc hoặc Lộc Tồn bản mệnh (loại trừ sao Lưu)
+    function checkNatalLocInCell(cell) {
+      var hasHoaLoc = false;
+      var hasLocTon = false;
+      if (!cell) return { hasHoaLoc: false, hasLocTon: false };
+      function scanItem(item) {
+        if (!item) return;
+        var candidates = [];
+        if (typeof item === 'string') {
+          candidates.push(item);
+        } else if (typeof item === 'object') {
+          if (item.name) candidates.push(item.name);
+          if (item.label) candidates.push(item.label);
+          if (item.type) candidates.push(item.type);
+          if (item.star) candidates.push(item.star);
+        }
+        for (var i = 0; i < candidates.length; i++) {
+          var s = String(candidates[i] || '').trim();
+          if (!s || /^Lưu\b/i.test(s)) continue;
+          if (s === 'Hóa Lộc') hasHoaLoc = true;
+          else if (s === 'Lộc Tồn') hasLocTon = true;
+        }
+      }
+      (cell.chinh || []).concat(cell.phu || []).forEach(scanItem);
+      var hoaArr = cell.tuHoa || cell.hoa || [];
+      if (Array.isArray(hoaArr)) hoaArr.forEach(scanItem);
+      return { hasHoaLoc: hasHoaLoc, hasLocTon: hasLocTon };
+    }
+
+    var menhC = findByKey(R, 'Mệnh');
+    var thanC = R.cells.find(function (x) { return x && x.cung && x.cung.indexOf('(Thân)') !== -1; }) || null;
+    var seenIdx = {};
+    var locPalaces = [];
+    [menhC, taiC, quanC, thanC, dienC].forEach(function (p) {
+      if (!p || typeof p.idx !== 'number' || seenIdx[p.idx]) return;
+      seenIdx[p.idx] = true;
+      var locInfo = checkNatalLocInCell(p);
+      var found = [];
+      if (locInfo.hasHoaLoc) found.push('Hóa Lộc');
+      if (locInfo.hasLocTon) found.push('Lộc Tồn');
+      if (found.length) {
+        locPalaces.push((p.cungKey || p.cung || 'Cung') + ' (' + found.join(', ') + ')');
+      }
+    });
+
+    var thanCuQuanOrTai = Boolean(
+      (thanC && (thanC.cungKey === 'Quan Lộc' || thanC.cungKey === 'Tài Bạch')) ||
+      R.thanCung === 'Quan Lộc' ||
+      R.thanCung === 'Tài Bạch'
+    );
+
+    var matched = (quanPct >= 60 && taiDienAvg > 65 && (locPalaces.length > 0 || thanCuQuanOrTai));
+    var tier = null;
+    var verdict = '';
+    var reasonSummary = '';
+
+    if (matched) {
+      if (quanPct >= 70) {
+        tier = 'owner_high';
+        verdict = 'Khẳng định: Nên Tự làm Chủ, nhưng xem xét thêm thời vận nào thuận thì bắt đầu';
+      } else {
+        tier = 'employee_then_owner';
+        verdict = 'Đi làm công trước, tích lũy kinh nghiệm chờ thời cơ Tự kinh doanh';
+      }
+      var basisParts = [];
+      if (locPalaces.length > 0) basisParts.push('có ' + locPalaces.join(', '));
+      if (thanCuQuanOrTai) basisParts.push('Thân cư ' + ((thanC && thanC.cungKey) || R.thanCung));
+      reasonSummary = 'Độ số Quan Lộc ' + quanPct + '%, trung bình Tài Bạch (' + taiPct + '%) & Điền Trạch (' + dienPct + '%) = ' + taiDienAvgStr + '% > 65%, ' + basisParts.join(' và ') + '.';
+    } else {
+      reasonSummary = 'Chưa hội đủ điều kiện quy tắc Làm Chủ (Quan Lộc ' + quanPct + '%, trung bình Tài Bạch & Điền Trạch ' + taiDienAvgStr + '%, Lộc: ' + (locPalaces.length ? locPalaces.join(', ') : 'chưa có') + (thanCuQuanOrTai ? ', Thân cư Quan/Tài' : '') + ').';
+    }
+
+    return {
+      matched: matched,
+      tier: tier,
+      quanPct: quanPct,
+      taiPct: taiPct,
+      dienPct: dienPct,
+      taiDienAvg: taiDienAvg,
+      locPalaces: locPalaces,
+      thanCuQuanOrTai: thanCuQuanOrTai,
+      verdict: verdict,
+      reasonSummary: reasonSummary
+    };
+  }
+
   /* Trích xuất tín hiệu đa phái thuần từ window.TV_R cho bất kỳ cung nào (không chạm DOM) */
   function extractPalaceCrossSchoolSignals(R, c) {
     if (!isValidPa5Chart(R) || !c || typeof c.idx !== 'number' || !isFinite(c.idx)) return null;
@@ -15166,6 +15283,12 @@ paint();
           ? ('Nghiêng Chuyên gia / Tham mưu / Tổ chức lớn (~' + (100 - ownerRatio) + '% nhờ ' + (thueStars.slice(0, 3).join(', ') || 'sao văn đoàn') + ')')
           : 'Cân bằng Làm thuê tích kinh nghiệm → Làm chủ / Chuyên gia độc lập (~50/50)');
 
+      // Áp dụng quy tắc ưu tiên Làm Chủ vs Làm Công theo Độ số & Lộc/Thân khi hội đủ điều kiện
+      var ownershipRule = evaluateQuanLocOwnershipRule(R, c);
+      if (ownershipRule && ownershipRule.matched) {
+        ownerNote = ownershipRule.verdict + ' — ' + ownershipRule.reasonSummary.replace(/\.$/, '');
+      }
+
       var tatC2 = findByKey(R, 'Tật Ách');
       var tatSat = (tatC2.phu || []).filter(function (s) { return LUC_SAT.indexOf(s) !== -1 || s === 'Hóa Kỵ' || s === 'Thiên Hình'; });
       var workEnv = tatSat.length
@@ -15177,6 +15300,7 @@ paint();
         : 'Giữ uy tín chuyên môn để từng bước mở rộng quyền hạn';
 
       special.topCareers = matchedCareers.slice(0, 3);
+      special.ownershipRule = ownershipRule;
       special.ownerVsEmployee = ownerNote;
       special.workEnv = workEnv;
       special.quyenNote = quyenNote;
@@ -19157,6 +19281,7 @@ paint();
     evalPalaceRich: evalPalaceRich,
     scorePalace: scorePalace,
     toPct: toPct,
+    evaluateQuanLocOwnershipRule: evaluateQuanLocOwnershipRule,
     extractPalaceCrossSchoolSignals: extractPalaceCrossSchoolSignals,
     getAllDaiVanEval: getAllDaiVanEval
   };

@@ -1141,12 +1141,18 @@
       coreLine = subj + ' toát lên phong thái ' + auraTxt + ', nổi bật ở ' + traitGood + '.';
     } else if (key === 'Quan Lộc') {
       var topCareer = (sp.topCareers && sp.topCareers.length) ? lcFirst(sp.topCareers[0]) : 'chuyên môn độc lập và quản trị thực tế';
-      var ownerHint = /Làm Chủ/i.test(sp.ownerVsEmployee || '')
-        ? 'có tố chất tự chủ điều hành hoặc đứng ra quản lý riêng'
-        : (/Chuyên gia/i.test(sp.ownerVsEmployee || '')
-          ? 'hợp phát triển thành chuyên gia sâu hoặc vai trò tham mưu trong tổ chức bài bản'
-          : 'dễ kết hợp làm chuyên môn tích lũy kinh nghiệm rồi từng bước mở rộng tự chủ');
-      coreLine = 'Hướng sự nghiệp thuận nhất nghiêng về ' + topCareer + ', phong cách làm việc ' + ownerHint + '.';
+      var rule = sp.ownershipRule;
+      if (rule && rule.matched && rule.verdict) {
+        // Khi đạt quy tắc Độ số Quan Lộc (>=60%, TB Tài+Điền >65%, có Lộc/Thân), dùng đúng kết luận chuẩn thay cho ownerHint cũ
+        coreLine = 'Hướng sự nghiệp thuận nhất nghiêng về ' + topCareer + '; định hướng: ' + rule.verdict + '.';
+      } else {
+        var ownerHint = /Làm Chủ/i.test(sp.ownerVsEmployee || '')
+          ? 'có tố chất tự chủ điều hành hoặc đứng ra quản lý riêng'
+          : (/Chuyên gia/i.test(sp.ownerVsEmployee || '')
+            ? 'hợp phát triển thành chuyên gia sâu hoặc vai trò tham mưu trong tổ chức bài bản'
+            : 'dễ kết hợp làm chuyên môn tích lũy kinh nghiệm rồi từng bước mở rộng tự chủ');
+        coreLine = 'Hướng sự nghiệp thuận nhất nghiêng về ' + topCareer + ', phong cách làm việc ' + ownerHint + '.';
+      }
     } else if (key === 'Tài Bạch') {
       var taiVsQ = /Tài Bạch.*trội hơn/i.test(sp.taiVsQuan || '')
         ? 'thuận mở rộng nguồn thu kinh doanh, thương mại hoặc đa kênh ngoài lương cứng'
@@ -1247,9 +1253,47 @@
     // CHẾ ĐỘ ĐỌC CÓ GIẢI THÍCH VỀ SAO (!isPlain)
     // -----------------------------------------------------------------------
     if (!isPlain) {
+      // Nếu là cung Quan Lộc và khớp quy tắc Độ số, chuẩn bị kết luận ngắn gọn kèm số liệu để nối vào cả fast-path lẫn fallback builder
+      var qlRule = (c.cungKey === 'Quan Lộc' && sp.ownershipRule && sp.ownershipRule.matched && sp.ownershipRule.verdict)
+        ? sp.ownershipRule
+        : null;
+      var qlRuleConclusion = '';
+      if (qlRule) {
+        var avgNum = (typeof qlRule.taiDienAvg === 'number')
+          ? qlRule.taiDienAvg
+          : ((Number(qlRule.taiPct) + Number(qlRule.dienPct)) / 2);
+        var avgStr = isFinite(avgNum)
+          ? (Math.abs(avgNum - Math.round(avgNum)) < 0.05 ? String(Math.round(avgNum)) : avgNum.toFixed(1).replace(/\.0$/, ''))
+          : '';
+        var basisParts = [];
+        if (Array.isArray(qlRule.locPalaces) && qlRule.locPalaces.length) {
+          basisParts.push('có ' + qlRule.locPalaces.join(', '));
+        }
+        if (qlRule.thanCuQuanOrTai) {
+          basisParts.push('Thân cư Quan/Tài');
+        }
+        var basisTxt = basisParts.length ? basisParts.join(' & ') : (qlRule.reasonSummary || 'đủ điều kiện Lộc/Thân');
+        qlRuleConclusion = 'Kết luận Độ số: Quan Lộc ' + qlRule.quanPct + '%, TB Tài (' + qlRule.taiPct + '%) + Điền (' + qlRule.dienPct + '%) = ' + avgStr + '% > 65%, ' + basisTxt + ' → ' + qlRule.verdict + '.';
+      }
+
       var cleanedRaw = rawTlBrief ? sanitizeBriefText(rawTlBrief) : '';
       var rawWords = cleanedRaw ? countWords(cleanedRaw) : 0;
       if (cleanedRaw && rawWords >= 140 && rawWords <= 235) {
+        if (qlRuleConclusion) {
+          var fastSep = /[.!?]$/.test(cleanedRaw) ? ' ' : '. ';
+          var fastCombined = sanitizeBriefText(cleanedRaw + fastSep + qlRuleConclusion);
+          if (countWords(fastCombined) > 255) {
+            // Cắt bớt các câu cuối của phần thân (giữ tối thiểu 3 câu) để không làm vượt giới hạn từ mà vẫn giữ nguyên kết luận Độ số
+            var fastSents = cleanedRaw.split(/(?<=\.)\s+/);
+            var concWcFast = countWords(qlRuleConclusion);
+            while (fastSents.length > 3 && (countWords(fastSents.join(' ')) + concWcFast) > 245) {
+              fastSents.pop();
+            }
+            var trimmedFast = fastSents.join(' ');
+            fastCombined = sanitizeBriefText(trimmedFast + (/[.!?]$/.test(trimmedFast) ? ' ' : '. ') + qlRuleConclusion);
+          }
+          return fastCombined;
+        }
         return cleanedRaw;
       }
 
@@ -1321,7 +1365,19 @@
         var giapStarExtra = tptc.giap.good[0] ? tptc.giap.good[0].stars : (tptc.giap.bad[0] ? tptc.giap.bad[0].stars : '');
         if (giapStarExtra) starOut = sanitizeBriefText(starOut + ' ' + giapStarExtra + '.');
       }
-      if (countWords(starOut) > 230) {
+      if (qlRuleConclusion) {
+        // Cắt bớt câu phần thân trước khi nối qlRuleConclusion để câu kết luận Độ số không bao giờ bị pop mất
+        var concWc = countWords(qlRuleConclusion);
+        if (countWords(starOut) + concWc > 250) {
+          var starSentsTrim = starOut.split(/(?<=\.)\s+/);
+          while (starSentsTrim.length > 3 && (countWords(starSentsTrim.join(' ')) + concWc) > 240) {
+            starSentsTrim.pop();
+          }
+          starOut = sanitizeBriefText(starSentsTrim.join(' '));
+        }
+        var starSep = /[.!?]$/.test(starOut) ? ' ' : '. ';
+        starOut = sanitizeBriefText(starOut + starSep + qlRuleConclusion);
+      } else if (countWords(starOut) > 230) {
         var starSents = starOut.split(/(?<=\.)\s+/);
         while (starSents.length > 3 && countWords(starSents.join(' ')) > 225) {
           starSents.pop();
