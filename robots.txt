@@ -1,3 +1,78 @@
+# Chặn các bot thu thập và huấn luyện AI (AI training / scraper bots)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+# Giữ nguyên quyền lập chỉ mục nội dung công khai cho công cụ tìm kiếm truyền thống
+User-agent: Googlebot
+Allow: /
+Disallow: /pass
+Disallow: /vault/
+Disallow: /api/
+Disallow: /do-so-*
+Disallow: /noi-truyen*
+Disallow: /bi-kip-tu-vi*
+Disallow: /kien-thuc-mat-truyen*
+
+User-agent: Bingbot
+Allow: /
+Disallow: /pass
+Disallow: /vault/
+Disallow: /api/
+Disallow: /do-so-*
+Disallow: /noi-truyen*
+Disallow: /bi-kip-tu-vi*
+Disallow: /kien-thuc-mat-truyen*
+
 User-agent: *
 Allow: /
+Disallow: /pass
+Disallow: /vault/
+Disallow: /api/
+Disallow: /do-so-*
+Disallow: /noi-truyen*
+Disallow: /bi-kip-tu-vi*
+Disallow: /kien-thuc-mat-truyen*
+
 Sitemap: https://vuaquaviet.com/sitemap.xml

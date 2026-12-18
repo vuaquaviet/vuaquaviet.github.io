@@ -1,1458 +1,229 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kiến Thức Mật Truyền – Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng</title>
-  <meta name="description" content="Kho tra cứu 2 chiều Kiến Thức Mật Truyền bộ Tử Vi Ứng Dụng gồm 15 phần, 588 bài viết, đồ hình lá số và hình ảnh tư liệu chuyên sâu.">
-  <link rel="canonical" href="https://vuaquaviet.com/kien-thuc-mat-truyen">
-  <meta name="robots" content="noindex, nofollow">
-  <meta property="og:title" content="Kiến Thức Mật Truyền – Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng">
-  <meta property="og:description" content="Khu vực tra cứu chuyên sâu 15 phần Tử Vi Ứng Dụng (yêu cầu mật khẩu mở khóa).">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://vuaquaviet.com/kien-thuc-mat-truyen">
-  <meta property="og:site_name" content="Tử Vi Đời Sống - Xem Tử Vi Miễn Phí">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:image" content="https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png">
-  <link rel="preconnect" href="https://use.fontawesome.com" crossorigin>
-  <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com" crossorigin>
-  <link rel="preconnect" href="https://media.loveitopcdn.com" crossorigin>
-  <link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
-  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
-  <link href="/style.css?v=20261217_gl3" onerror="this.onerror=null;this.href='style.css?v=20261217_gl3';" rel="stylesheet">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <style id="ktmt-page-css">
-    /* =====================================================================
-       KIẾN THỨC MẬT TRUYỀN — LIGHT & DARK MODE (WCAG AA >= 4.5:1)
-       ===================================================================== */
-    body.vqv-pa5-subpage.ktmt-page {
-      background: #F6F7F5 !important;
-      color: #111827 !important;
-      overflow-x: hidden;
-    }
-    body.vqv-pa5-subpage.ktmt-page .pa5-sub-header {
-      background: linear-gradient(135deg, #043927 0%, #064E3B 58%, #0B5D42 100%);
-      box-shadow: 0 2px 12px rgba(4, 57, 39, 0.18);
-    }
-    .ktmt-shell {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 16px 20px 44px;
-      box-sizing: border-box;
-      width: 100%;
-    }
-    .ktmt-shell *, .ktmt-shell *::before, .ktmt-shell *::after {
-      box-sizing: border-box;
-    }
-    #ktmt-app .ktmt-hero {
-      background-color: #064E3B !important;
-      background-image: linear-gradient(135deg, #043927 0%, #064E3B 65%, #0D6340 100%) !important;
-      color: #F1F5F9 !important;
-      border-radius: 14px;
-      padding: 24px 26px;
-      margin: 8px 0 18px;
-      border-bottom: 4px solid #C9922E;
-      box-shadow: 0 8px 24px rgba(4, 57, 39, 0.14);
-    }
-    #ktmt-app .ktmt-hero h1 {
-      margin: 0 0 8px;
-      font-size: 26px;
-      line-height: 1.3;
-      font-weight: 800;
-      color: #FEF3C7 !important;
-    }
-    #ktmt-app .ktmt-hero p {
-      margin: 0;
-      font-size: 15.5px;
-      line-height: 1.65;
-      color: #F1F5F9 !important;
-      font-weight: 500 !important;
-      max-width: 82ch;
-    }
-    #ktmt-app .ktmt-hero :is(b, strong) {
-      color: #FEF3C7 !important;
-    }
-
-    /* Khung khóa mật khẩu (Pre-auth) */
-    .ktmt-lock-card {
-      max-width: 640px;
-      margin: 22px auto 32px;
-      background: #FFFFFF;
-      border: 2px solid #C9922E;
-      border-radius: 14px;
-      padding: 28px 26px;
-      box-shadow: 0 10px 28px rgba(4, 57, 39, 0.08);
-    }
-    .ktmt-lock-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: #FEF3C7;
-      color: #78350F;
-      border: 1px solid #D97706;
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-    .ktmt-lock-title {
-      margin: 0 0 10px;
-      font-size: 21px;
-      font-weight: 800;
-      color: #064E3B;
-      line-height: 1.35;
-    }
-    .ktmt-lock-notice {
-      background: #FFFBEB;
-      border-left: 4px solid #B45309;
-      padding: 12px 14px;
-      border-radius: 8px;
-      color: #451A03 !important;
-      font-size: 15px;
-      line-height: 1.65;
-      font-weight: 600;
-      margin: 0 0 18px;
-    }
-    .ktmt-pass-group {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-      margin-bottom: 12px;
-    }
-    .ktmt-pass-wrap {
-      position: relative;
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-    }
-    .ktmt-pass-input {
-      width: 100%;
-      height: 46px;
-      padding: 0 46px 0 14px;
-      border: 2px solid #94A3B8;
-      border-radius: 9px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #0F172A;
-      background: #FFFFFF;
-    }
-    .ktmt-pass-input:focus {
-      outline: none;
-      border-color: #064E3B;
-      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.16);
-    }
-    .ktmt-eye-btn {
-      position: absolute;
-      right: 4px;
-      top: 4px;
-      bottom: 4px;
-      width: 38px;
-      border: none;
-      background: #F1F5F9;
-      color: #1E293B;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ktmt-eye-btn:hover { background: #E2E8F0; }
-    .ktmt-unlock-btn {
-      min-height: 46px;
-      padding: 8px 18px;
-      border: 1.5px solid #C9922E;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
-      color: #FEF3C7 !important;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s;
-    }
-    .ktmt-unlock-btn:hover { background: #043927 !important; }
-    .ktmt-pass-error {
-      margin: 8px 0 0;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: #FEF2F2;
-      border: 1px solid #EF4444;
-      color: #991B1B !important;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* Thanh trạng thái & Nút khóa lại */
-    .ktmt-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: #ECFDF5;
-      border: 1px solid #10B981;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-    }
-    .ktmt-top-bar-info {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #064E3B;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .ktmt-lock-again-btn {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382 !important;
-      background: #FFF8E7 !important;
-      color: #064E3B !important;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-    }
-    .ktmt-lock-again-btn:hover { background: #FEF3C7 !important; border-color: #C9922E !important; }
-
-    .ktmt-stats-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .ktmt-stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      color: #1E293B;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Hộp Tra Cứu 2 Chiều (đồng bộ thiết kế /tu-dien-tu-vi) */
-    .ktmt-search-box {
-      width: 100%;
-      margin: 0 0 18px;
-      background: #FFFDF7;
-      border: 2px solid #C9922E;
-      border-radius: 12px;
-      padding: 18px 20px;
-      color: #1E293B;
-      box-shadow: 0 4px 16px rgba(146, 64, 14, 0.08);
-    }
-    .ktmt-search-head { margin-bottom: 12px; }
-    .ktmt-search-title {
-      font-size: 19px;
-      line-height: 1.35;
-      font-weight: 800;
-      color: #4A2B00;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-    .ktmt-search-sub {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #475569;
-      font-weight: 600;
-    }
-    .ktmt-input-row {
-      display: flex;
-      flex-wrap: wrap;
-      width: 100%;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .ktmt-search-input {
-      flex: 1 1 320px;
-      min-width: 0;
-      height: 50px;
-      padding: 0 16px;
-      font-size: 18px;
-      font-weight: 700;
-      border: 2.5px solid #B45309;
-      border-radius: 8px;
-      background: #FFFFFF;
-      color: #0F172A;
-      outline: none;
-    }
-    .ktmt-search-input:focus {
-      border-color: #064E3B;
-      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.18);
-    }
-    .ktmt-search-input::placeholder {
-      font-size: 15px;
-      font-weight: 500;
-      color: #64748B;
-      opacity: 1;
-    }
-    .ktmt-sec-select {
-      flex: 0 1 250px;
-      min-width: 0;
-      height: 50px;
-      padding: 0 12px;
-      font-size: 14.5px;
-      font-weight: 700;
-      border: 1.5px solid #94A3B8;
-      border-radius: 8px;
-      background: #FFFFFF;
-      color: #0F172A;
-    }
-    .ktmt-clear-btn {
-      min-height: 42px;
-      padding: 8px 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      background: #FFF8E7;
-      color: #064E3B;
-      border: 1.5px solid #D9C382;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ktmt-clear-btn:hover {
-      background: #FEF3C7;
-      color: #064E3B;
-      border-color: #C9922E;
-    }
-
-    .ktmt-quick-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .ktmt-quick-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .ktmt-qlabel {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #4A2B00;
-      margin-right: 4px;
-      white-space: nowrap;
-    }
-    .ktmt-qtag {
-      display: inline-flex;
-      align-items: center;
-      min-height: 42px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      padding: 8px 12px;
-      background: #FFF8E7;
-      color: #064E3B;
-      border: 1.5px solid #D9C382;
-      border-radius: 9px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .ktmt-qtag:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
-    .ktmt-qtag-star {
-      background: #FFF8E7;
-      color: #064E3B;
-      border-color: #D9C382;
-    }
-    .ktmt-qtag-star:hover { background: #FEF3C7; color: #064E3B; border-color: #C9922E; }
-
-    /* Kết quả tra cứu (hiển thị bên dưới Mục lục, ngay trên nội dung đọc) */
-    .ktmt-results {
-      background: #FFFFFF;
-      border: 1.5px solid #E5B84D;
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      scroll-margin-top: 76px;
-    }
-    .ktmt-results-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1.5px solid #E5B84D;
-    }
-    .ktmt-results-head h2 {
-      margin: 0;
-      font-size: 17.5px;
-      font-weight: 800;
-      color: #4A2B00;
-    }
-    .ktmt-search-btn {
-      padding: 8px 14px;
-      min-height: 42px;
-      border-radius: 9px;
-      border: 1.5px solid #C9922E;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      color: #FEF3C7;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ktmt-search-btn:hover { background: #043927; }
-    .ktmt-jump-top-btn,
-    .ktmt-toc-collapse-btn {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .ktmt-jump-top-btn:hover,
-    .ktmt-toc-collapse-btn:hover {
-      background: #FEF3C7;
-      border-color: #C9922E;
-      color: #064E3B;
-    }
-    .ktmt-reader-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .ktmt-reader-copy {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #1E40AF;
-      background: #1565C0;
-      color: #FFFFFF;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .ktmt-reader-copy:hover { background: #1D4ED8; }
-    .ktmt-reader { scroll-margin-top: 76px; }
-    .ktmt-toc-panel { scroll-margin-top: 76px; }
-    .ktmt-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    .ktmt-ftab {
-      min-height: 42px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      cursor: pointer;
-    }
-    .ktmt-ftab:hover { background: #FEF3C7; border-color: #C9922E; color: #064E3B; }
-    .ktmt-ftab.on {
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      color: #FEF3C7;
-      border-color: #C9922E;
-    }
-    .ktmt-fcnt { font-weight: 800; opacity: 0.92; margin-left: 3px; }
-    .ktmt-stars-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .ktmt-stars-lbl {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #4A2B00;
-    }
-    .ktmt-star-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #064E3B;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 14px;
-      border: none;
-      cursor: pointer;
-    }
-    .ktmt-star-pill:hover { background: #043927; }
-    .ktmt-summary-line {
-      font-size: 14px;
-      font-weight: 700;
-      color: #4A2B00;
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-    .ktmt-res-card {
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-left: 4px solid #B45309;
-      border-radius: 9px;
-      padding: 15px 17px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    }
-    .ktmt-res-card.ktmt-card-title-hit { border-left-color: #047857; }
-    .ktmt-res-card.ktmt-card-chart-hit { border-left-color: #1D4ED8; }
-    .ktmt-res-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 9px;
-    }
-    .ktmt-res-title-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      flex: 1 1 260px;
-      min-width: 0;
-    }
-    .ktmt-res-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #4A2B00;
-      line-height: 1.35;
-      word-break: break-word;
-    }
-    .ktmt-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 4px;
-      line-height: 1.45;
-      white-space: nowrap;
-    }
-    .ktmt-badge-sec { background: #FEF3C7; color: #78350F; border: 1px solid #D97706; }
-    .ktmt-badge-title { background: #ECFDF5; color: #065F46; border: 1px solid #10B981; }
-    .ktmt-badge-chart { background: #EFF6FF; color: #1E40AF; border: 1px solid #60A5FA; }
-    .ktmt-badge-img { background: #F3E8FF; color: #5B21B6; border: 1px solid #C084FC; }
-    .ktmt-badge-fulltext { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
-    .ktmt-open-btn {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #C9922E;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      color: #FEF3C7;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ktmt-open-btn:hover { background: #043927; }
-    .ktmt-res-snippet {
-      font-size: 15px;
-      line-height: 1.68;
-      color: #1E293B;
-      word-break: break-word;
-    }
-    .ktmt-match-ctx {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 14px;
-      color: #334155;
-    }
-    .tvdict-hl-word {
-      background: #FEF08A;
-      color: #713F12;
-      font-weight: 800;
-      padding: 1px 4px;
-      border-radius: 3px;
-    }
-    .ktmt-load-more-wrap { text-align: center; margin: 14px 0 4px; }
-    .ktmt-load-more-btn {
-      min-height: 42px;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      padding: 8px 16px;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      color: #FEF3C7;
-      border: 1.5px solid #C9922E;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .ktmt-load-more-btn:hover { background: #043927; }
-    .ktmt-empty-box, .ktmt-loading-box {
-      padding: 16px 18px;
-      background: #FFFBEB;
-      border: 1.5px solid #D97706;
-      border-radius: 8px;
-      color: #4A2B00;
-      font-size: 15px;
-      line-height: 1.65;
-    }
-    .ktmt-empty-box.is-err {
-      background: #FEF2F2;
-      border-color: #EF4444;
-      color: #991B1B;
-    }
-    .ktmt-empty-suggest { margin-top: 6px; font-size: 14px; }
-
-    /* Article Reader */
-    .ktmt-reader { margin: 0 0 20px; }
-    .ktmt-article-box {
-      background: #FFFFFF;
-      border: 2px solid #064E3B;
-      border-radius: 12px;
-      padding: 20px 22px;
-      box-shadow: 0 6px 20px rgba(4, 57, 39, 0.08);
-    }
-    .ktmt-reader-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed #CBD5E1;
-    }
-    .ktmt-reader-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .ktmt-reader-close {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-    }
-    .ktmt-reader-close:hover {
-      background: #FEE2E2;
-      color: #991B1B;
-      border-color: #DC2626;
-    }
-    .ktmt-reader-title {
-      margin: 0 0 16px;
-      font-size: 22px;
-      font-weight: 800;
-      color: #064E3B;
-      line-height: 1.35;
-    }
-    .ktmt-media-section {
-      margin: 0 0 20px;
-      padding: 14px 16px;
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      border-radius: 10px;
-    }
-    .ktmt-media-heading {
-      margin: 0 0 12px;
-      font-size: 16px;
-      font-weight: 800;
-      color: #064E3B;
-    }
-    .ktmt-media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .ktmt-media-figure {
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-    }
-    .ktmt-media-frame {
-      position: relative;
-      border-radius: 8px;
-      border: 1.5px solid #CBD5E1;
-      overflow: hidden;
-      cursor: zoom-in;
-      background: #FFFFFF;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 140px;
-    }
-    .ktmt-media-frame.is-chart { background: #FFFFFF !important; }
-    .ktmt-media-frame img {
-      max-width: 100%;
-      width: 100%;
-      height: auto;
-      display: block;
-      object-fit: contain;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-    .ktmt-zoom-badge {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      z-index: 4;
-      background: rgba(15, 23, 42, 0.82);
-      color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-    .ktmt-media-cap {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #334155;
-      line-height: 1.45;
-      text-align: center;
-    }
-    /* VQV_SHIELD media wrapper compatibility */
-    .ktmt-media-frame .vqv-media-protected {
-      position: relative;
-      display: block;
-      width: 100%;
-    }
-
-    .ktmt-reader-body {
-      font-size: 16px;
-      line-height: 1.78;
-      color: #111827;
-      word-break: break-word;
-    }
-    .ktmt-para { margin: 0 0 12px; }
-    .ktmt-para:last-child { margin-bottom: 0; }
-    .ktmt-para-subhead {
-      font-weight: 800;
-      color: #78350F;
-      margin: 16px 0 8px;
-      font-size: 15.5px;
-    }
-    .ktmt-reader-nav {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px dashed #CBD5E1;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .ktmt-nav-btn {
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      cursor: pointer;
-      max-width: 100%;
-      text-align: left;
-    }
-    .ktmt-nav-btn:hover {
-      background: #FEF3C7;
-      border-color: #C9922E;
-      color: #064E3B;
-    }
-
-    /* 15-Section TOC Panel (nằm ngay dưới hộp Tra cứu 2 chiều) */
-    .ktmt-toc-panel {
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .ktmt-toc-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #E2E8F0;
-    }
-    .ktmt-toc-head h2 {
-      margin: 0;
-      font-size: 18.5px;
-      font-weight: 800;
-      color: #064E3B;
-    }
-    .ktmt-toc-hint {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .ktmt-sec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 8px;
-    }
-    .ktmt-sec-articles-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1.5px dashed #CBD5E1;
-    }
-    .ktmt-sec-detail-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .ktmt-sec-chev {
-      font-weight: 800;
-    }
-    .ktmt-sec-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.14s;
-      min-width: 0;
-    }
-    .ktmt-sec-btn:hover { border-color: #C9922E; background: #FEF3C7; color: #064E3B; }
-    .ktmt-sec-btn.is-active {
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      border-color: #C9922E;
-      color: #FEF3C7;
-    }
-    .ktmt-sec-btn.is-empty { opacity: 0.78; }
-    .ktmt-sec-num {
-      font-size: 11.5px;
-      font-weight: 800;
-      opacity: 0.85;
-    }
-    .ktmt-sec-name {
-      font-size: 14.5px;
-      font-weight: 800;
-      line-height: 1.3;
-    }
-    .ktmt-sec-cnt {
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0.9;
-    }
-    .ktmt-sec-detail-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .ktmt-sec-detail-head h3 {
-      margin: 0;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: #4A2B00;
-    }
-    .ktmt-sec-detail-sub {
-      font-size: 13px;
-      font-weight: 600;
-      color: #475569;
-    }
-    .ktmt-art-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 8px;
-    }
-    .ktmt-art-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-height: 42px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1.5px solid #D9C382;
-      background: #FFF8E7;
-      color: #064E3B;
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.3;
-      text-align: left;
-      cursor: pointer;
-      min-width: 0;
-    }
-    .ktmt-art-item:hover {
-      border-color: #C9922E;
-      background: #FEF3C7;
-    }
-    .ktmt-art-item.is-active {
-      border-color: #C9922E;
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%);
-      color: #FEF3C7;
-    }
-    .ktmt-art-idx {
-      font-weight: 800;
-      color: #064E3B;
-      flex-shrink: 0;
-    }
-    .ktmt-art-item.is-active .ktmt-art-idx {
-      color: #FDE68A;
-    }
-    .ktmt-art-title {
-      flex: 1 1 140px;
-      min-width: 0;
-      word-break: break-word;
-    }
-    .ktmt-art-badges {
-      display: inline-flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .ktmt-mini-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .ktmt-mini-badge.is-chart { background: #DBEAFE; color: #1E40AF; }
-    .ktmt-mini-badge.is-img { background: #F3E8FF; color: #5B21B6; }
-
-    /* Lightbox Zoom Modal */
-    .ktmt-lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: rgba(15, 23, 42, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .ktmt-lightbox[hidden] { display: none !important; }
-    .ktmt-lb-dialog {
-      width: 100%;
-      max-width: 980px;
-      max-height: 92vh;
-      background: #FFFFFF;
-      border-radius: 12px;
-      border: 2px solid #C9922E;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
-    }
-    .ktmt-lb-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
-      background: #064E3B;
-      color: #FFFFFF;
-    }
-    .ktmt-lb-counter { font-size: 14px; font-weight: 800; }
-    .ktmt-lb-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-    .ktmt-lb-btn {
-      padding: 6px 11px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ktmt-lb-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.28); }
-    .ktmt-lb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .ktmt-lb-stage {
-      flex: 1 1 auto;
-      overflow: auto;
-      padding: 16px;
-      background: #F1F5F9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 240px;
-    }
-    .ktmt-lb-stage.is-chart { background: #FFFFFF; }
-    .ktmt-lb-stage.is-zoomed { align-items: flex-start; justify-content: flex-start; }
-    .ktmt-lb-img-wrap {
-      transform-origin: top left;
-      transition: transform 0.18s ease;
-      max-width: 100%;
-    }
-    .ktmt-lb-img-wrap img {
-      max-width: 100%;
-      max-height: 70vh;
-      width: auto;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-    }
-    .ktmt-lb-caption {
-      padding: 10px 14px;
-      background: #FFFBEB;
-      border-top: 1px solid #E2E8F0;
-      color: #1E293B;
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    /* DARK MODE OVERRIDES — WCAG AA >= 4.5:1 */
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) body.vqv-pa5-subpage.ktmt-page,
-    body.ktmt-page:is(.dark, .vqv-dark, [data-theme="dark"], .dark-mode) {
-      background: #0F172A !important;
-      color: #E2E8F0 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .breadcrumbs,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .breadcrumbs li {
-      background: #1E293B !important;
-      border-color: #334155 !important;
-      color: #CBD5E1 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .breadcrumbs a {
-      color: #93C5FD !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-lock-card,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-search-box,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-results,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-article-box,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-toc-panel {
-      background: #1E293B !important;
-      border-color: #475569 !important;
-      color: #E2E8F0 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-lock-badge {
-      background: #451A03 !important;
-      color: #FDE68A !important;
-      border-color: #F59E0B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(b, strong),
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-stat-pill :is(b, strong) {
-      color: #F8FAFC !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-hero :is(b, strong) {
-      color: #FEF3C7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-lock-title, .ktmt-search-title, .ktmt-results-head h2, .ktmt-qlabel, .ktmt-stars-lbl, .ktmt-summary-line, .ktmt-res-title, .ktmt-reader-title, .ktmt-media-heading, .ktmt-toc-head h2, .ktmt-sec-detail-head h3) {
-      color: #FDE68A !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-lock-notice {
-      background: #272011 !important;
-      border-left-color: #F59E0B !important;
-      color: #FEF3C7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-pass-input, .ktmt-search-input, .ktmt-sec-select) {
-      background: #0F172A !important;
-      color: #F8FAFC !important;
-      border-color: #64748B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-eye-btn {
-      background: #1E293B !important;
-      color: #F8FAFC !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-pass-error,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-empty-box.is-err {
-      background: #450A0A !important;
-      border-color: #EF4444 !important;
-      color: #FECACA !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-top-bar {
-      background: #064E3B !important;
-      border-color: #10B981 !important;
-      color: #ECFDF5 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-top-bar-info {
-      color: #ECFDF5 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-lock-again-btn {
-      background: #FFF8E7 !important;
-      color: #064E3B !important;
-      border-color: #D9C382 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-stat-pill, .ktmt-res-card, .ktmt-media-section) {
-      background: #0F172A !important;
-      border-color: #334155 !important;
-      color: #E2E8F0 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-clear-btn, .ktmt-jump-top-btn, .ktmt-toc-collapse-btn, .ktmt-ftab, .ktmt-qtag, .ktmt-qtag-star, .ktmt-sec-btn, .ktmt-art-item, .ktmt-reader-close, .ktmt-nav-btn) {
-      background: #FFF8E7 !important;
-      border-color: #D9C382 !important;
-      color: #064E3B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-clear-btn, .ktmt-jump-top-btn, .ktmt-toc-collapse-btn, .ktmt-ftab, .ktmt-qtag, .ktmt-qtag-star, .ktmt-sec-btn, .ktmt-art-item, .ktmt-nav-btn, .ktmt-lock-again-btn):hover {
-      background: #FEF3C7 !important;
-      border-color: #C9922E !important;
-      color: #064E3B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-search-sub, .ktmt-toc-hint, .ktmt-sec-detail-sub, .ktmt-res-snippet, .ktmt-match-ctx, .ktmt-reader-body, .ktmt-para, .ktmt-media-cap) {
-      color: #E2E8F0 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-para-subhead {
-      color: #FDE68A !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-idx {
-      color: #064E3B !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-art-item.is-active .ktmt-art-idx {
-      color: #FDE68A !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-ftab.on, .ktmt-load-more-btn, .ktmt-open-btn, .ktmt-search-btn, .ktmt-unlock-btn, .ktmt-sec-btn.is-active, .ktmt-art-item.is-active) {
-      background: linear-gradient(135deg, #064E3B 0%, #0A5C46 100%) !important;
-      color: #FEF3C7 !important;
-      border-color: #C9922E !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-reader-copy {
-      background: #1565C0 !important;
-      border: 1.5px solid #1E40AF !important;
-      color: #FFFFFF !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-star-pill {
-      background: #064E3B !important;
-      border: 1px solid #C9922E !important;
-      color: #FEF3C7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-empty-box,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-loading-box {
-      background: #1E293B !important;
-      border-color: #D97706 !important;
-      color: #FEF3C7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-empty-box :is(b, strong, i, div) {
-      color: #FEF3C7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .tvdict-hl-word {
-      background: #854D0E !important;
-      color: #FEF9C3 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-badge-sec {
-      background: #451A03 !important; color: #FDE68A !important; border-color: #B45309 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-badge-title {
-      background: #064E3B !important; color: #A7F3D0 !important; border-color: #10B981 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-badge-chart, .ktmt-mini-badge.is-chart) {
-      background: #1E3A8A !important; color: #BFDBFE !important; border-color: #3B82F6 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app :is(.ktmt-badge-img, .ktmt-mini-badge.is-img) {
-      background: #4C1D95 !important; color: #EDE9FE !important; border-color: #A855F7 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-badge-fulltext {
-      background: #334155 !important; color: #E2E8F0 !important; border-color: #64748B !important;
-    }
-    /* Giữ nền giấy trắng cho đồ hình SVG ngay cả ở Dark Mode để đường nét mực đen rõ tuyệt đối */
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) #ktmt-app .ktmt-media-frame.is-chart,
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .ktmt-lb-stage.is-chart {
-      background: #FFFFFF !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .ktmt-lb-stage.is-image {
-      background: #0F172A !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .ktmt-lb-dialog {
-      background: #1E293B !important;
-      color: #E2E8F0 !important;
-    }
-    :is(html.dark, html.vqv-dark, body.dark, body.vqv-dark, [data-theme="dark"], .dark-mode) .ktmt-lb-caption {
-      background: #0F172A !important;
-      color: #FEF3C7 !important;
-      border-top-color: #334155 !important;
-    }
-
-    /* Responsive Mobile (375px) & Tablet (768px) */
-    @media (max-width: 768px) {
-      .ktmt-shell { padding: 12px 12px 36px; }
-      #ktmt-app .ktmt-hero { padding: 18px 16px; }
-      #ktmt-app .ktmt-hero h1 { font-size: 21px; }
-      .ktmt-lock-card { padding: 20px 16px; }
-      .ktmt-search-box, .ktmt-article-box, .ktmt-toc-panel { padding: 14px 13px; }
-      .ktmt-search-input, .ktmt-sec-select, .ktmt-clear-btn { height: 46px; font-size: 15px; }
-      .ktmt-sec-select { flex: 1 1 100%; }
-      .ktmt-media-grid { grid-template-columns: 1fr; }
-      .ktmt-sec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ktmt-art-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 480px) {
-      .ktmt-pass-group { flex-direction: column; }
-      .ktmt-sec-grid { grid-template-columns: 1fr; }
-      .ktmt-open-btn { width: 100%; justify-content: center; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiến Thức Mật Truyền – Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng</title>
+<meta name="description" content="Kho tra cứu 2 chiều Kiến Thức Mật Truyền bộ Tử Vi Ứng Dụng gồm 15 phần, 588 bài viết, đồ hình lá số và hình ảnh tư liệu chuyên sâu.">
+<link rel="canonical" href="https://vuaquaviet.com/kien-thuc-mat-truyen">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Kiến Thức Mật Truyền – Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng">
+<meta property="og:description" content="Khu vực tra cứu chuyên sâu 15 phần Tử Vi Ứng Dụng (yêu cầu mật khẩu mở khóa).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vuaquaviet.com/kien-thuc-mat-truyen">
+<meta property="og:site_name" content="Tử Vi Đời Sống - Xem Tử Vi Miễn Phí">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:image" content="https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png">
+<link rel="preconnect" href="https://use.fontawesome.com" crossorigin>
+<link rel="preconnect" href="https://maxcdn.bootstrapcdn.com" crossorigin>
+<link rel="preconnect" href="https://media.loveitopcdn.com" crossorigin>
+<link href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" rel="stylesheet">
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+<link href="/style.css?v=20261217_uiv2" onerror="this.onerror=null;this.href='/style.css?v=20261217_uiv2';" rel="stylesheet">
+<link href="/css/tv_board.css?v=20261217" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style id="ktmt-page-css">body.vqv-pa5-subpage.ktmt-page{background:#F6F7F5 !important;color:#111827 !important;overflow-x:hidden}body.vqv-pa5-subpage.ktmt-page .pa5-sub-header{background-color:#064E3B;background-image:linear-gradient(135deg,#043927 0%,#064E3B 58%,#0B5D42 100%);box-shadow:0 2px 12px rgba(4,57,39,0.18)}.ktmt-shell{max-width:1200px;margin:0 auto;padding:16px 20px 44px;box-sizing:border-box;width:100%}.ktmt-shell *,.ktmt-shell *::before,.ktmt-shell *::after{box-sizing:border-box}#ktmt-app .ktmt-hero{background-color:#064E3B !important;background-image:linear-gradient(135deg,#043927 0%,#064E3B 65%,#0D6340 100%) !important;color:#F1F5F9 !important;border-radius:14px;padding:24px 26px;margin:8px 0 18px;border-bottom:4px solid #C9922E;box-shadow:0 8px 24px rgba(4,57,39,0.14)}#ktmt-app .ktmt-hero h1{margin:0 0 8px;font-size:26px;line-height:1.3;font-weight:800;color:#FEF3C7 !important}#ktmt-app .ktmt-hero p{margin:0;font-size:15.5px;line-height:1.65;color:#F1F5F9 !important;font-weight:500 !important;max-width:82ch}#ktmt-app .ktmt-hero :is(b,strong){color:#FEF3C7 !important}.ktmt-lock-card{max-width:640px;margin:22px auto 32px;background:#FFFFFF;border:2px solid #C9922E;border-radius:14px;padding:28px 26px;box-shadow:0 10px 28px rgba(4,57,39,0.08)}.ktmt-lock-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#FEF3C7;color:#78350F;border:1px solid #D97706;font-size:13px;font-weight:800;margin-bottom:12px}.ktmt-lock-title{margin:0 0 10px;font-size:21px;font-weight:800;color:#064E3B;line-height:1.35}.ktmt-lock-notice{background:#FFFBEB;border-left:4px solid #B45309;padding:12px 14px;border-radius:8px;color:#451A03 !important;font-size:15px;line-height:1.65;font-weight:600;margin:0 0 18px}.ktmt-pass-group{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}.ktmt-pass-wrap{position:relative;flex:1 1 auto;min-width:0;display:flex}.ktmt-pass-input{width:100%;height:46px;padding:0 46px 0 14px;border:2px solid #94A3B8;border-radius:9px;font-size:16px;font-weight:700;color:#0F172A;background:#FFFFFF}.ktmt-pass-input:focus{outline:none;border-color:#064E3B;box-shadow:0 0 0 3px rgba(6,78,59,0.16)}.ktmt-eye-btn{position:absolute;right:4px;top:4px;bottom:4px;width:38px;border:none;background:#F1F5F9;color:#1E293B;border-radius:6px;cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center}.ktmt-eye-btn:hover{background:#E2E8F0}.ktmt-unlock-btn{min-height:46px;padding:8px 18px;border:1.5px solid #C9922E;border-radius:9px;background-color:#064E3B !important;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%) !important;color:#FEF3C7 !important;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background 0.15s}.ktmt-unlock-btn:hover{background:#043927 !important}.ktmt-pass-error{margin:8px 0 0;padding:9px 12px;border-radius:8px;background:#FEF2F2;border:1px solid #EF4444;color:#991B1B !important;font-size:14px;font-weight:700}.ktmt-top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#ECFDF5;border:1px solid #10B981;border-radius:10px;padding:10px 14px;margin-bottom:14px}.ktmt-top-bar-info{font-size:14.5px;font-weight:700;color:#064E3B;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ktmt-lock-again-btn{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382 !important;background:#FFF8E7 !important;color:#064E3B !important;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer}.ktmt-lock-again-btn:hover{background:#FEF3C7 !important;border-color:#C9922E !important}.ktmt-stats-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.ktmt-stat-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #CBD5E1;color:#1E293B;font-size:13px;font-weight:600}.ktmt-search-box{width:100%;margin:0 0 18px;background:#FFFDF7;border:2px solid #C9922E;border-radius:12px;padding:18px 20px;color:#1E293B;box-shadow:0 4px 16px rgba(146,64,14,0.08)}.ktmt-search-head{margin-bottom:12px}.ktmt-search-title{font-size:19px;line-height:1.35;font-weight:800;color:#4A2B00;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:4px}.ktmt-search-sub{font-size:14px;line-height:1.5;color:#475569;font-weight:600}.ktmt-input-row{display:flex;flex-wrap:wrap;width:100%;gap:10px;align-items:center;margin-bottom:12px}.ktmt-search-input{flex:1 1 320px;min-width:0;height:50px;padding:0 16px;font-size:18px;font-weight:700;border:2.5px solid #B45309;border-radius:8px;background:#FFFFFF;color:#0F172A;outline:none}.ktmt-search-input:focus{border-color:#064E3B;box-shadow:0 0 0 3px rgba(6,78,59,0.18)}.ktmt-search-input::placeholder{font-size:15px;font-weight:500;color:#64748B;opacity:1}.ktmt-sec-select{flex:0 1 250px;min-width:0;height:50px;padding:0 12px;font-size:14.5px;font-weight:700;border:1.5px solid #94A3B8;border-radius:8px;background:#FFFFFF;color:#0F172A}.ktmt-clear-btn{min-height:42px;padding:8px 14px;font-size:13.5px;font-weight:700;line-height:1.3;background:#FFF8E7;color:#064E3B;border:1.5px solid #D9C382;border-radius:9px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.ktmt-clear-btn:hover{background:#FEF3C7;color:#064E3B;border-color:#C9922E}.ktmt-quick-wrap{display:flex;flex-direction:column;gap:8px}.ktmt-quick-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ktmt-qlabel{font-size:13.5px;font-weight:800;color:#4A2B00;margin-right:4px;white-space:nowrap}.ktmt-qtag{display:inline-flex;align-items:center;min-height:42px;font-size:13.5px;font-weight:700;line-height:1.3;padding:8px 12px;background:#FFF8E7;color:#064E3B;border:1.5px solid #D9C382;border-radius:9px;cursor:pointer;user-select:none}.ktmt-qtag:hover{background:#FEF3C7;border-color:#C9922E;color:#064E3B}.ktmt-qtag-star{background:#FFF8E7;color:#064E3B;border-color:#D9C382}.ktmt-qtag-star:hover{background:#FEF3C7;color:#064E3B;border-color:#C9922E}.ktmt-results{background:#FFFFFF;border:1.5px solid #E5B84D;border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,0.05);scroll-margin-top:76px}.ktmt-results-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1.5px solid #E5B84D}.ktmt-results-head h2{margin:0;font-size:17.5px;font-weight:800;color:#4A2B00}.ktmt-search-btn{padding:8px 14px;min-height:42px;border-radius:9px;border:1.5px solid #C9922E;background-color:#064E3B !important;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.ktmt-search-btn:hover{background:#043927}.ktmt-jump-top-btn,.ktmt-toc-collapse-btn{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap}.ktmt-jump-top-btn:hover,.ktmt-toc-collapse-btn:hover{background:#FEF3C7;border-color:#C9922E;color:#064E3B}.ktmt-reader-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ktmt-reader-copy{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #1E40AF;background:#1565C0;color:#FFFFFF;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap}.ktmt-reader-copy:hover{background:#1D4ED8}.ktmt-reader{scroll-margin-top:76px}.ktmt-toc-panel{scroll-margin-top:76px}.ktmt-filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}.ktmt-ftab{min-height:42px;font-size:13.5px;font-weight:700;line-height:1.3;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;cursor:pointer}.ktmt-ftab:hover{background:#FEF3C7;border-color:#C9922E;color:#064E3B}.ktmt-ftab.on{background-color:#064E3B;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border-color:#C9922E}.ktmt-fcnt{font-weight:800;opacity:0.92;margin-left:3px}.ktmt-stars-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.ktmt-stars-lbl{font-size:13.5px;font-weight:800;color:#4A2B00}.ktmt-star-pill{display:inline-flex;align-items:center;gap:4px;background:#064E3B;color:#FFFFFF;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:14px;border:none;cursor:pointer}.ktmt-star-pill:hover{background:#043927}.ktmt-summary-line{font-size:14px;font-weight:700;color:#4A2B00;margin-bottom:12px;line-height:1.5}.ktmt-res-card{background:#FFFFFF;border:1px solid #CBD5E1;border-left:4px solid #B45309;border-radius:9px;padding:15px 17px;margin-bottom:12px;box-shadow:0 1px 4px rgba(15,23,42,0.05)}.ktmt-res-card.ktmt-card-title-hit{border-left-color:#047857}.ktmt-res-card.ktmt-card-chart-hit{border-left-color:#1D4ED8}.ktmt-res-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:9px}.ktmt-res-title-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex:1 1 260px;min-width:0}.ktmt-res-title{margin:0;font-size:17px;font-weight:800;color:#4A2B00;line-height:1.35;word-break:break-word}.ktmt-badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;line-height:1.45;white-space:nowrap}.ktmt-badge-sec{background:#FEF3C7;color:#78350F;border:1px solid #D97706}.ktmt-badge-title{background:#ECFDF5;color:#065F46;border:1px solid #10B981}.ktmt-badge-chart{background:#EFF6FF;color:#1E40AF;border:1px solid #60A5FA}.ktmt-badge-img{background:#F3E8FF;color:#5B21B6;border:1px solid #C084FC}.ktmt-badge-fulltext{background:#F1F5F9;color:#334155;border:1px solid #94A3B8}.ktmt-open-btn{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #C9922E;background-color:#064E3B;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.ktmt-open-btn:hover{background:#043927}.ktmt-res-snippet{font-size:15px;line-height:1.68;color:#1E293B;word-break:break-word}.ktmt-match-ctx{display:inline-block;margin-top:6px;font-size:14px;color:#334155}.tvdict-hl-word{background:#FEF08A;color:#713F12;font-weight:800;padding:1px 4px;border-radius:3px}.ktmt-load-more-wrap{text-align:center;margin:14px 0 4px}.ktmt-load-more-btn{min-height:42px;font-size:13.5px;font-weight:700;line-height:1.3;padding:8px 16px;background-color:#064E3B;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7;border:1.5px solid #C9922E;border-radius:9px;cursor:pointer}.ktmt-load-more-btn:hover{background:#043927}.ktmt-empty-box,.ktmt-loading-box{padding:16px 18px;background:#FFFBEB;border:1.5px solid #D97706;border-radius:8px;color:#4A2B00;font-size:15px;line-height:1.65}.ktmt-empty-box.is-err{background:#FEF2F2;border-color:#EF4444;color:#991B1B}.ktmt-empty-suggest{margin-top:6px;font-size:14px}.ktmt-reader{margin:0 0 20px}.ktmt-article-box{background:#FFFFFF;border:2px solid #064E3B;border-radius:12px;padding:20px 22px;box-shadow:0 6px 20px rgba(4,57,39,0.08)}.ktmt-reader-topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed #CBD5E1}.ktmt-reader-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ktmt-reader-close{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer}.ktmt-reader-close:hover{background:#FEE2E2;color:#991B1B;border-color:#DC2626}.ktmt-reader-title{margin:0 0 16px;font-size:22px;font-weight:800;color:#064E3B;line-height:1.35}.ktmt-media-section{margin:0 0 20px;padding:14px 16px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px}.ktmt-media-heading{margin:0 0 12px;font-size:16px;font-weight:800;color:#064E3B}.ktmt-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.ktmt-media-figure{margin:0;display:flex;flex-direction:column;gap:7px;min-width:0}.ktmt-media-frame{position:relative;border-radius:8px;border:1.5px solid #CBD5E1;overflow:hidden;cursor:zoom-in;background:#FFFFFF;padding:8px;display:flex;align-items:center;justify-content:center;min-height:140px}.ktmt-media-frame.is-chart{background:#FFFFFF !important}.ktmt-media-frame img{max-width:100%;width:100%;height:auto;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}.ktmt-zoom-badge{position:absolute;right:8px;bottom:8px;z-index:4;background:rgba(15,23,42,0.82);color:#FFFFFF;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;pointer-events:none}.ktmt-media-cap{font-size:13.5px;font-weight:700;color:#334155;line-height:1.45;text-align:center}.ktmt-media-frame .vqv-media-protected{position:relative;display:block;width:100%}.ktmt-reader-body{font-size:16px;line-height:1.78;color:#111827;word-break:break-word}.ktmt-para{margin:0 0 12px}.ktmt-para:last-child{margin-bottom:0}.ktmt-para-subhead{font-weight:800;color:#78350F;margin:16px 0 8px;font-size:15.5px}.ktmt-reader-nav{margin-top:20px;padding-top:14px;border-top:1px dashed #CBD5E1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}.ktmt-nav-btn{min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;font-size:13.5px;font-weight:700;line-height:1.3;cursor:pointer;max-width:100%;text-align:left}.ktmt-nav-btn:hover{background:#FEF3C7;border-color:#C9922E;color:#064E3B}.ktmt-toc-panel{background:#FFFFFF;border:1px solid #CBD5E1;border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 2px 10px rgba(15,23,42,0.04)}.ktmt-toc-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #E2E8F0}.ktmt-toc-head h2{margin:0;font-size:18.5px;font-weight:800;color:#064E3B}.ktmt-toc-hint{font-size:13.5px;font-weight:600;color:#475569}.ktmt-sec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px}.ktmt-sec-articles-box{margin-top:16px;padding-top:14px;border-top:1.5px dashed #CBD5E1}.ktmt-sec-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.ktmt-sec-chev{font-weight:800}.ktmt-sec-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;font-size:13.5px;font-weight:700;cursor:pointer;text-align:left;transition:all 0.14s;min-width:0}.ktmt-sec-btn:hover{border-color:#C9922E;background:#FEF3C7;color:#064E3B}.ktmt-sec-btn.is-active{background-color:#064E3B;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);border-color:#C9922E;color:#FEF3C7}.ktmt-sec-btn.is-empty{opacity:0.78}.ktmt-sec-num{font-size:11.5px;font-weight:800;opacity:0.85}.ktmt-sec-name{font-size:14.5px;font-weight:800;line-height:1.3}.ktmt-sec-cnt{font-size:12px;font-weight:600;opacity:0.9}.ktmt-sec-detail-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ktmt-sec-detail-head h3{margin:0;font-size:16.5px;font-weight:800;color:#4A2B00}.ktmt-sec-detail-sub{font-size:13px;font-weight:600;color:#475569}.ktmt-art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}.ktmt-art-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:42px;padding:8px 12px;border-radius:9px;border:1.5px solid #D9C382;background:#FFF8E7;color:#064E3B;font-size:13.5px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer;min-width:0}.ktmt-art-item:hover{border-color:#C9922E;background:#FEF3C7}.ktmt-art-item.is-active{border-color:#C9922E;background-color:#064E3B;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%);color:#FEF3C7}.ktmt-art-idx{font-weight:800;color:#064E3B;flex-shrink:0}.ktmt-art-item.is-active .ktmt-art-idx{color:#FDE68A}.ktmt-art-title{flex:1 1 140px;min-width:0;word-break:break-word}.ktmt-art-badges{display:inline-flex;gap:4px;flex-wrap:wrap}.ktmt-mini-badge{font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px}.ktmt-mini-badge.is-chart{background:#DBEAFE;color:#1E40AF}.ktmt-mini-badge.is-img{background:#F3E8FF;color:#5B21B6}.ktmt-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,0.85);display:flex;align-items:center;justify-content:center;padding:16px}.ktmt-lightbox[hidden]{display:none !important}.ktmt-lb-dialog{width:100%;max-width:980px;max-height:92vh;background:#FFFFFF;border-radius:12px;border:2px solid #C9922E;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 54px rgba(0,0,0,0.45)}.ktmt-lb-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#064E3B;color:#FFFFFF}.ktmt-lb-counter{font-size:14px;font-weight:800}.ktmt-lb-actions{display:flex;flex-wrap:wrap;gap:6px}.ktmt-lb-btn{padding:6px 11px;border-radius:6px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer}.ktmt-lb-btn:hover:not(:disabled){background:rgba(255,255,255,0.28)}.ktmt-lb-btn:disabled{opacity:0.45;cursor:not-allowed}.ktmt-lb-stage{flex:1 1 auto;overflow:auto;padding:16px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;min-height:240px}.ktmt-lb-stage.is-chart{background:#FFFFFF}.ktmt-lb-stage.is-zoomed{align-items:flex-start;justify-content:flex-start}.ktmt-lb-img-wrap{transform-origin:top left;transition:transform 0.18s ease;max-width:100%}.ktmt-lb-img-wrap img{max-width:100%;max-height:70vh;width:auto;height:auto;display:block;margin:0 auto}.ktmt-lb-caption{padding:10px 14px;background:#FFFBEB;border-top:1px solid #E2E8F0;color:#1E293B;font-size:14px;font-weight:700;text-align:center}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) body.vqv-pa5-subpage.ktmt-page,body.ktmt-page:is(.dark,.vqv-dark,[data-theme="dark"],.dark-mode){background:#0F172A !important;color:#E2E8F0 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .breadcrumbs,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .breadcrumbs li{background:#1E293B !important;border-color:#334155 !important;color:#CBD5E1 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .breadcrumbs a{color:#93C5FD !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-lock-card,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-search-box,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-results,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-article-box,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-toc-panel{background:#1E293B !important;border-color:#475569 !important;color:#E2E8F0 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-lock-badge{background:#451A03 !important;color:#FDE68A !important;border-color:#F59E0B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(b,strong),:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-stat-pill :is(b,strong){color:#F8FAFC !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-hero :is(b,strong){color:#FEF3C7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-lock-title,.ktmt-search-title,.ktmt-results-head h2,.ktmt-qlabel,.ktmt-stars-lbl,.ktmt-summary-line,.ktmt-res-title,.ktmt-reader-title,.ktmt-media-heading,.ktmt-toc-head h2,.ktmt-sec-detail-head h3){color:#FDE68A !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-lock-notice{background:#272011 !important;border-left-color:#F59E0B !important;color:#FEF3C7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-pass-input,.ktmt-search-input,.ktmt-sec-select){background:#0F172A !important;color:#F8FAFC !important;border-color:#64748B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-eye-btn{background:#1E293B !important;color:#F8FAFC !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-pass-error,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-empty-box.is-err{background:#450A0A !important;border-color:#EF4444 !important;color:#FECACA !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-top-bar{background:#064E3B !important;border-color:#10B981 !important;color:#ECFDF5 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-top-bar-info{color:#ECFDF5 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-lock-again-btn{background:#FFF8E7 !important;color:#064E3B !important;border-color:#D9C382 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-stat-pill,.ktmt-res-card,.ktmt-media-section){background:#0F172A !important;border-color:#334155 !important;color:#E2E8F0 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-clear-btn,.ktmt-jump-top-btn,.ktmt-toc-collapse-btn,.ktmt-ftab,.ktmt-qtag,.ktmt-qtag-star,.ktmt-sec-btn,.ktmt-art-item,.ktmt-reader-close,.ktmt-nav-btn){background:#FFF8E7 !important;border-color:#D9C382 !important;color:#064E3B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-clear-btn,.ktmt-jump-top-btn,.ktmt-toc-collapse-btn,.ktmt-ftab,.ktmt-qtag,.ktmt-qtag-star,.ktmt-sec-btn,.ktmt-art-item,.ktmt-nav-btn,.ktmt-lock-again-btn):hover{background:#FEF3C7 !important;border-color:#C9922E !important;color:#064E3B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-search-sub,.ktmt-toc-hint,.ktmt-sec-detail-sub,.ktmt-res-snippet,.ktmt-match-ctx,.ktmt-reader-body,.ktmt-para,.ktmt-media-cap){color:#E2E8F0 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-para-subhead{color:#FDE68A !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-art-idx{color:#064E3B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-art-item.is-active .ktmt-art-idx{color:#FDE68A !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-ftab.on,.ktmt-load-more-btn,.ktmt-open-btn,.ktmt-search-btn,.ktmt-unlock-btn,.ktmt-sec-btn.is-active,.ktmt-art-item.is-active){background-color:#064E3B !important;background-image:linear-gradient(135deg,#064E3B 0%,#0A5C46 100%) !important;color:#FEF3C7 !important;border-color:#C9922E !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-reader-copy{background:#1565C0 !important;border:1.5px solid #1E40AF !important;color:#FFFFFF !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-star-pill{background:#064E3B !important;border:1px solid #C9922E !important;color:#FEF3C7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-empty-box,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-loading-box{background:#1E293B !important;border-color:#D97706 !important;color:#FEF3C7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-empty-box :is(b,strong,i,div){color:#FEF3C7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .tvdict-hl-word{background:#854D0E !important;color:#FEF9C3 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-badge-sec{background:#451A03 !important;color:#FDE68A !important;border-color:#B45309 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-badge-title{background:#064E3B !important;color:#A7F3D0 !important;border-color:#10B981 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-badge-chart,.ktmt-mini-badge.is-chart){background:#1E3A8A !important;color:#BFDBFE !important;border-color:#3B82F6 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app :is(.ktmt-badge-img,.ktmt-mini-badge.is-img){background:#4C1D95 !important;color:#EDE9FE !important;border-color:#A855F7 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-badge-fulltext{background:#334155 !important;color:#E2E8F0 !important;border-color:#64748B !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) #ktmt-app .ktmt-media-frame.is-chart,:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .ktmt-lb-stage.is-chart{background:#FFFFFF !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .ktmt-lb-stage.is-image{background:#0F172A !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .ktmt-lb-dialog{background:#1E293B !important;color:#E2E8F0 !important}:is(html.dark,html.vqv-dark,body.dark,body.vqv-dark,[data-theme="dark"],.dark-mode) .ktmt-lb-caption{background:#0F172A !important;color:#FEF3C7 !important;border-top-color:#334155 !important}@media (max-width: 768px){.ktmt-shell{padding:12px 12px 36px}#ktmt-app .ktmt-hero{padding:18px 16px}#ktmt-app .ktmt-hero h1{font-size:21px}.ktmt-lock-card{padding:20px 16px}.ktmt-search-box,.ktmt-article-box,.ktmt-toc-panel{padding:14px 13px}.ktmt-search-input,.ktmt-sec-select,.ktmt-clear-btn{height:46px;font-size:15px}.ktmt-sec-select{flex:1 1 100%}.ktmt-media-grid{grid-template-columns:1fr}.ktmt-sec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ktmt-art-grid{grid-template-columns:1fr}}@media (max-width: 480px){.ktmt-pass-group{flex-direction:column}.ktmt-sec-grid{grid-template-columns:1fr}.ktmt-open-btn{width:100%;justify-content:center}}</style>
 </head>
 <body class="vqv-pa5-subpage ktmt-page" data-no-top-school-menu="1" data-no-copy-ui="1">
-  <header id="pa5-subpage-header" class="pa5-sub-header">
-    <div class="pa5-nav-wrap">
-      <div class="pa5-nav-inner">
-        <a href="/" class="pa5-brand">
-          <span class="pa5-brand-logo-wrap"><img class="pa5-brand-logo" src="https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png" alt="Tử Vi Đời Sống"></span>
-          <span class="pa5-brand-text"><span class="pa5-brand-top">Tử Vi</span><span class="pa5-brand-sub">Đời Sống</span></span>
-        </a>
-        <ul class="pa5-nav-links" id="pa5-nav-links">
-          <li><a href="/">Trang Chủ</a></li>
-          <li><a href="/gioi-thieu">Giới Thiệu</a></li>
-          <li><a href="/kiem-tra-la-so">Tra Lá Số Sai Giờ</a></li>
-          <li><a href="/xem-que">Xem Quẻ</a></li>
-          <li><a href="/xem-ngay-tot">Lịch Ngày Tốt</a></li>
-          <li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
-          <li><a href="/hoc-tu-vi">Học Tử Vi Miễn Phí</a></li>
-          <li><a href="/tong-luan">Lưu Trữ</a></li>
-          <li class="pa5-fullmenu-item">
-            <button type="button" class="pa5-fullmenu-trigger is-active-child" id="pa5-fullmenu-btn" aria-expanded="false">Menu Đầy Đủ ▾</button>
-            <div class="pa5-fullmenu-dropdown" id="pa5-fullmenu-dropdown">
-              <a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a>
-              <a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a>
-              <a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a>
-              <a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a>
-              <a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a>
-              <a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a>
-              <a href="/xem-48-su-viec">48 Sự Việc</a>
-              <a href="/huu-duyen">Hữu Duyên Giao Lưu</a>
-              <a href="/phu-tu-vi">Phú Tử Vi</a>
-              <a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a>
-              <a href="/blog">Blog/Bài Viết Hay</a>
-              <a href="/tien-doan-chi-tiet">Tiên Đoán Đến Từng Giờ</a>
-              <a href="/bi-kip-tu-vi">Nội Công Nam Bắc Phái</a>
-              <a href="/kien-thuc-mat-truyen" class="active">Nội Công Tử Vi</a>
-              <a href="/noi-truyen">Nội Truyền</a>
-              <a href="/do-so-la-so">Độ Số Của Lá Số</a>
-              <a href="/do-so-tai-chinh">Độ Số Tài Chính (BĐS)</a>
-              <a href="/do-so-12-cung">Độ Số 12 Cung</a>
-            </div>
-          </li>
-        </ul>
-        <div class="pa5-nav-actions">
-          <button type="button" class="pa5-mobile-menu-btn" id="pa5-mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="ktmt-shell" id="ktmt-app">
-    <nav class="breadcrumbs" aria-label="Đường dẫn trang">
-      <ol>
-        <li><a href="/">Xem Tử Vi Miễn Phí</a></li>
-        <li>Kiến Thức Mật Truyền</li>
-      </ol>
-    </nav>
-
-    <section class="ktmt-hero">
-      <h1>Kiến Thức Mật Truyền — Kho Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng</h1>
-      <p>Hệ thống tra cứu song song 2 chiều toàn bộ 15 phần chuyên sâu (588 bài viết, đồ hình lá số thực nghiệm Nam/Nữ và hình ảnh minh họa). Khu vực nội bộ được bảo vệ bằng khóa mật khẩu 2 cấp dùng chung với Độ Số Của Lá Số.</p>
-    </section>
-
-    <!-- Khung khóa mật khẩu (hiển thị mặc định trước khi xác thực; không nhúng dữ liệu trước khi mở khóa) -->
-    <section id="ktmt-lock-card" class="ktmt-lock-card" aria-label="Xác thực mật khẩu xem Kiến Thức Mật Truyền">
-      <div class="ktmt-lock-badge">🔐 Kho tư liệu mật truyền có khóa bảo vệ</div>
-      <h2 class="ktmt-lock-title">Nhập mật khẩu để mở khóa Kiến Thức Mật Truyền</h2>
-      <p class="ktmt-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần nhập Pass hữu duyên hợp lệ để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
-      <form id="ktmt-lock-form" novalidate>
-        <div class="ktmt-pass-group">
-          <div class="ktmt-pass-wrap">
-            <input type="password" id="ktmt-pass-input" class="ktmt-pass-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nhập mật khẩu mở khóa..." aria-label="Mật khẩu mở khóa">
-            <button type="button" id="ktmt-pass-toggle" class="ktmt-eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false">👁</button>
-          </div>
-          <button type="submit" id="ktmt-unlock-btn" class="ktmt-unlock-btn">Mở khóa kho tư liệu</button>
-        </div>
-        <p id="ktmt-pass-error" class="ktmt-pass-error" hidden>Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.</p>
-      </form>
-    </section>
-
-    <!-- Không gian làm việc sau khi mở khóa (ẩn hoàn toàn trước khi xác thực) -->
-    <section id="ktmt-workspace" hidden>
-      <div id="ktmt-l2-mount" hidden></div>
-
-      <div class="ktmt-top-bar">
-        <div id="ktmt-auth-status" class="ktmt-top-bar-info">✅ Đã mở khóa phiên xem Kiến Thức Mật Truyền.</div>
-        <button type="button" id="ktmt-lock-btn" class="ktmt-lock-again-btn">🔒 Khóa lại / Đăng xuất</button>
-      </div>
-
-      <div id="ktmt-stats-bar" class="ktmt-stats-bar"></div>
-
-      <!-- Hộp Tra Cứu 2 Chiều -->
-      <section class="ktmt-search-box" aria-label="Tra cứu 2 chiều Kiến Thức Mật Truyền">
-        <div class="ktmt-search-head">
-          <div class="ktmt-search-title">
-            <i class="fas fa-book-open" aria-hidden="true"></i> TRA CỨU KIẾN THỨC MẬT TRUYỀN 2 CHIỀU
-          </div>
-          <div class="ktmt-search-sub">
-            Chiều 1: Tra theo tên sao, bộ sao, cung hoặc 72 cách · Chiều 2: Tra ngược theo từ khóa đời sống, nhân vật hoặc sự việc (có dấu &amp; không dấu)
-          </div>
-        </div>
-
-        <div class="ktmt-input-row">
-          <input type="text" id="ktmt-search-input" class="ktmt-search-input" autocomplete="off" spellcheck="false"
-                 aria-label="Nhập tên sao, nhân vật hoặc từ khóa cần tra cứu"
-                 placeholder="Gõ từ khóa... VD: Tử Vi, Không Kiếp, Vua Bảo Đại, Lá số Nam, Tứ Hóa, giàu, hôn nhân...">
-          <select id="ktmt-sec-select" class="ktmt-sec-select" aria-label="Giới hạn phạm vi phần">
-            <option value="0">Tất cả 15 phần (588 bài)</option>
-          </select>
-          <button type="button" id="ktmt-search-btn" class="ktmt-search-btn" aria-label="Tìm kiếm">
-            <i class="fas fa-search" aria-hidden="true"></i> Tìm
-          </button>
-          <button type="button" id="ktmt-clear-btn" class="ktmt-clear-btn" aria-label="Xóa từ khóa">
-            <i class="fas fa-times" aria-hidden="true"></i> Xóa
-          </button>
-        </div>
-
-        <div class="ktmt-quick-wrap">
-          <div class="ktmt-quick-tags">
-            <span class="ktmt-qlabel">⭐ Chiều 1 — Sao &amp; Chuyên mục:</span>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Tử Vi">Tử Vi</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Không Kiếp">Không Kiếp</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Tứ Hóa">Tứ Hóa</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Hạn">Hạn</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Lá số Nam">Lá số Nam</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Lá số Nữ">Lá số Nữ</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Thái Dương">Thái Dương</button>
-            <button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Vô Chính Diệu">Vô Chính Diệu</button>
-          </div>
-          <div class="ktmt-quick-tags">
-            <span class="ktmt-qlabel">📖 Chiều 2 — Nhân vật &amp; Sự việc:</span>
-            <button type="button" class="ktmt-qtag" data-q="Vua Bảo Đại">Vua Bảo Đại</button>
-            <button type="button" class="ktmt-qtag" data-q="giàu">giàu</button>
-            <button type="button" class="ktmt-qtag" data-q="hôn nhân">hôn nhân</button>
-            <button type="button" class="ktmt-qtag" data-q="quan lộc">quan lộc</button>
-            <button type="button" class="ktmt-qtag" data-q="tài bạch">tài bạch</button>
-            <button type="button" class="ktmt-qtag" data-q="phúc đức">phúc đức</button>
-            <button type="button" class="ktmt-qtag" data-q="điền trạch">điền trạch</button>
-            <button type="button" class="ktmt-qtag" data-q="đau ốm">đau ốm</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mục lục 15 phần (nằm ngay dưới phần Tra cứu 2 chiều) -->
-      <section id="ktmt-toc-panel" class="ktmt-toc-panel" aria-live="polite"></section>
-
-      <!-- Kết quả tra cứu 2 chiều (dưới Mục lục — tự cuộn xuống đây khi tra cứu) -->
-      <section id="ktmt-results" class="ktmt-results" hidden aria-live="polite"></section>
-
-      <!-- Khung đọc toàn văn bài viết + đồ hình SVG + hình ảnh (nằm dưới cùng) -->
-      <section id="ktmt-reader" class="ktmt-reader" hidden aria-live="polite"></section>
-    </section>
-  </main>
-
-  <!-- Modal Lightbox phóng to đồ hình SVG & hình ảnh minh họa -->
-  <div id="ktmt-lightbox" class="ktmt-lightbox" hidden role="dialog" aria-modal="true" aria-hidden="true" aria-label="Xem phóng to đồ hình và hình ảnh">
-    <div class="ktmt-lb-dialog">
-      <div class="ktmt-lb-bar">
-        <span id="ktmt-lb-counter" class="ktmt-lb-counter">1 / 1</span>
-        <div class="ktmt-lb-actions">
-          <button type="button" id="ktmt-lb-prev" class="ktmt-lb-btn">← Trước</button>
-          <button type="button" id="ktmt-lb-next" class="ktmt-lb-btn">Tiếp →</button>
-          <button type="button" id="ktmt-lb-zoom" class="ktmt-lb-btn">🔎 Phóng đại (1.6x)</button>
-          <button type="button" id="ktmt-lb-close" class="ktmt-lb-btn">✕ Đóng</button>
-        </div>
-      </div>
-      <div id="ktmt-lb-stage" class="ktmt-lb-stage"></div>
-      <div id="ktmt-lb-caption" class="ktmt-lb-caption"></div>
-    </div>
-  </div>
-
-  <div id="footer" class="tv-foot4">
-    <style>.tv-foot4 .tv-flist ul{list-style:none;margin:0;padding:0;column-count:2;column-gap:20px}.tv-foot4 .tv-flist li{break-inside:avoid;margin:0 0 8px;padding:0;list-style:none}.tv-foot4 .tv-flist a{font-weight:700;color:#1b2350;text-decoration:none;font-size:15px}.tv-foot4 .tv-flist a:hover{text-decoration:underline;text-decoration-color:#c99a2e}.tv-foot4 .footer{margin-bottom:18px}.tv-foot4 .tv-fb p{margin:8px 0 0}@media(max-width:420px){.tv-foot4 .tv-flist ul{column-count:1}}</style>
-    <div class="ct-wrapper">
-      <div class="footer col-md-4 col-sm-6 col-xs-12">
-        <h2>CHUYÊN MỤC</h2>
-        <div class="tv-flist">
-          <ul>
-            <li><a href="/">Trang Chủ</a></li>
-            <li><a href="/gioi-thieu">Giới Thiệu</a></li>
-            <li><a href="/xem-que">Xem Quẻ Dịch</a></li>
-            <li><a href="/xem-ngay-tot">Xem Ngày Tốt</a></li>
-            <li><a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a></li>
-            <li><a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a></li>
-            <li><a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a></li>
-            <li><a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a></li>
-            <li><a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a></li>
-            <li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li>
-            <li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
-            <li><a href="/xem-48-su-viec">48 Sự Việc</a></li>
-            <li><a href="/huu-duyen">Hữu Duyên Giao Lưu</a></li>
-            <li><a href="/phu-tu-vi">Phú Tử Vi</a></li>
-            <li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li>
-            <li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li>
-            <li><a href="/hoc-tu-vi">Học Tử Vi</a></li>
-            <li><a href="/blog">Blog/Bài Viết Hay</a></li>
-            <li><a href="/do-so-la-so">Độ Số Của Lá Số</a></li>
-            <li><a href="/do-so-tai-chinh">Độ Số Tài Chính (BĐS)</a></li>
-            <li><a href="/do-so-12-cung">Độ Số 12 Cung</a></li>
-            <li><a href="/kien-thuc-mat-truyen">Kiến Thức Mật Truyền</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer col-md-4 col-sm-6 col-xs-12 tv-fb">
-        <h2>THEO DÕI FANPAGE</h2>
-        <iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe>
-        <p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh</p>
-        <p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm Zalo</a></p>
-      </div>
-      <div class="footer col-md-4 col-sm-12 col-xs-12">
-        <h2 style="margin-bottom:8px;color:#14802a;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2>
-        <h2 style="margin:0 0 14px;color:#14802a;text-transform:none">Sự Vật “Tĩnh” Là Vô Cát Vô Hung</h2>
-        <p style="margin:0;color:#262a3d;font-size:15px;line-height:1.75">Tiên đoán: là việc thông qua sự ảnh hưởng của cơ chế nào đó (như Tử Vi, Chiêm tinh học, Tứ trụ, Quẻ Dịch…) xuyên qua Thời gian và Không gian để suy đoán ra cảnh tượng của tương lai. Bất kể chọn cách dự đoán nào thì “Ý Thức”, “Tâm Cảnh (không gian tâm lý)” và “Hoàn Cảnh” của bạn mới chính là sự biến hóa của Vận Mệnh.</p>
-      </div>
-      <div class="clr"></div>
-    </div>
-  </div>
-  <div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
-
-  <script src="/vqv_shared.js?v=20261217_gl4" onerror="this.onerror=null;var s=document.createElement('script');s.src='vqv_shared.js?v=20261217_gl4';document.head.appendChild(s);"></script>
-  <script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
-  <script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
-  <script src="/js/kt_mat_truyen.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='js/kt_mat_truyen.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+<header id="pa5-subpage-header" class="pa5-sub-header">
+<div class="pa5-nav-wrap">
+<div class="pa5-nav-inner">
+<a href="/" class="pa5-brand">
+<span class="pa5-brand-logo-wrap"><img class="pa5-brand-logo" src="https://media.loveitopcdn.com/2128/163425-logo-tu-vi.png" alt="Tử Vi Đời Sống"></span>
+<span class="pa5-brand-text"><span class="pa5-brand-top">Tử Vi</span><span class="pa5-brand-sub">Đời Sống</span></span>
+</a>
+<ul class="pa5-nav-links" id="pa5-nav-links">
+<li><a href="/">Trang Chủ</a></li>
+<li><a href="/gioi-thieu">Giới Thiệu</a></li>
+<li><a href="/kiem-tra-la-so"><span class="vqv-menu-star" aria-hidden="true">★</span> Tra Lá Số Sai Giờ</a></li>
+<li><a href="/xem-que">Xem Quẻ</a></li>
+<li><a href="/xem-ngay-tot">Lịch Ngày Tốt</a></li>
+<li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
+<li><a href="/hoc-tu-vi">Học Tử Vi Miễn Phí</a></li>
+<li><a href="/tong-luan">Lưu Trữ</a></li>
+<li class="pa5-fullmenu-item">
+<button type="button" class="pa5-fullmenu-trigger is-active-child" id="pa5-fullmenu-btn" aria-expanded="false">Menu Đầy Đủ ▾</button>
+<div class="pa5-fullmenu-dropdown" id="pa5-fullmenu-dropdown">
+<a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a>
+<a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a>
+<a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a>
+<a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a>
+<a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a>
+<a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a>
+<a href="/xem-48-su-viec">48 Sự Việc</a>
+<a href="/tien-doan-chi-tiet">Tiên Đoán Đến Từng Giờ</a>
+<a href="/huu-duyen">Hữu Duyên Giao Lưu</a>
+<a href="/phu-tu-vi">Phú Tử Vi</a>
+<a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a>
+<a href="/blog">Blog/Bài Viết Hay</a>
+<a href="/bi-kip-tu-vi">Nội Công Nam Bắc Phái</a>
+<a href="/kien-thuc-mat-truyen" class="active">Nội Công Tử Vi</a>
+<a href="/noi-truyen">Nội Truyền</a>
+<a href="/do-so-la-so">Độ Số Của Lá Số</a>
+<a href="/do-so-tai-chinh">Độ Số Tài Chính (BĐS)</a>
+<a href="/do-so-12-cung">Độ Số 12 Cung</a>
+</div>
+</li>
+</ul>
+<div class="pa5-nav-actions">
+<button type="button" class="pa5-mobile-menu-btn" id="pa5-mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
+</div>
+</div>
+</div>
+</header>
+<main class="ktmt-shell" id="ktmt-app">
+<nav class="breadcrumbs" aria-label="Đường dẫn trang">
+<ol>
+<li><a href="/">Xem Tử Vi Miễn Phí</a></li>
+<li>Kiến Thức Mật Truyền</li>
+</ol>
+</nav>
+<section class="ktmt-hero">
+<h1>Kiến Thức Mật Truyền — Kho Tra Cứu 2 Chiều Bộ Tử Vi Ứng Dụng</h1>
+<p>Hệ thống tra cứu song song 2 chiều toàn bộ 15 phần chuyên sâu (588 bài viết, đồ hình lá số thực nghiệm Nam/Nữ và hình ảnh minh họa). Khu vực nội bộ được bảo vệ bằng khóa mật khẩu 2 cấp dùng chung với Độ Số Của Lá Số.</p>
+</section>
+<section id="ktmt-lock-card" class="ktmt-lock-card" aria-label="Xác thực mật khẩu xem Kiến Thức Mật Truyền">
+<div class="ktmt-lock-badge">🔐 Kho tư liệu mật truyền có khóa bảo vệ</div>
+<h2 class="ktmt-lock-title">Nhập mật khẩu để mở khóa Kiến Thức Mật Truyền</h2>
+<p class="ktmt-lock-notice">Website hoàn toàn phi thương mại, không bắt đóng tiền hay bán gói trả phí — chỉ cần xác thực mật khẩu hợp lệ (Pass hữu duyên) để mở khóa toàn bộ nội dung chuyên sâu (Pass xem theo lượt sẽ tự động khóa lại khi hết thời gian quy định).</p>
+<form id="ktmt-lock-form" novalidate>
+<div class="ktmt-pass-group">
+<div class="ktmt-pass-wrap">
+<input type="password" id="ktmt-pass-input" class="ktmt-pass-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nhập mật khẩu mở khóa..." aria-label="Mật khẩu mở khóa">
+<button type="button" id="ktmt-pass-toggle" class="ktmt-eye-btn" aria-label="Hiện hoặc ẩn mật khẩu" aria-pressed="false">👁</button>
+</div>
+<button type="submit" id="ktmt-unlock-btn" class="ktmt-unlock-btn">Mở khóa kho tư liệu</button>
+</div>
+<p id="ktmt-pass-error" class="ktmt-pass-error" hidden>Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.</p>
+</form>
+</section>
+<section id="ktmt-workspace" hidden>
+<div id="ktmt-l2-mount" hidden></div>
+<div class="ktmt-top-bar">
+<div id="ktmt-auth-status" class="ktmt-top-bar-info">✅ Đã mở khóa phiên xem Kiến Thức Mật Truyền.</div>
+<button type="button" id="ktmt-lock-btn" class="ktmt-lock-again-btn">🔒 Khóa lại / Đăng xuất</button>
+</div>
+<div id="ktmt-stats-bar" class="ktmt-stats-bar"></div>
+<section class="ktmt-search-box" aria-label="Tra cứu 2 chiều Kiến Thức Mật Truyền">
+<div class="ktmt-search-head">
+<div class="ktmt-search-title">
+<i class="fas fa-book-open" aria-hidden="true"></i> TRA CỨU KIẾN THỨC MẬT TRUYỀN 2 CHIỀU
+</div>
+<div class="ktmt-search-sub">
+Chiều 1: Tra theo tên sao, bộ sao, cung hoặc 72 cách · Chiều 2: Tra ngược theo từ khóa đời sống, nhân vật hoặc sự việc (có dấu &amp; không dấu)
+</div>
+</div>
+<div class="ktmt-input-row">
+<input type="text" id="ktmt-search-input" class="ktmt-search-input" autocomplete="off" spellcheck="false"
+aria-label="Nhập tên sao, nhân vật hoặc từ khóa cần tra cứu"
+placeholder="Gõ từ khóa... VD: Tử Vi, Không Kiếp, Vua Bảo Đại, Lá số Nam, Tứ Hóa, giàu, hôn nhân...">
+<select id="ktmt-sec-select" class="ktmt-sec-select" aria-label="Giới hạn phạm vi phần">
+<option value="0">Tất cả 15 phần (588 bài)</option>
+</select>
+<button type="button" id="ktmt-search-btn" class="ktmt-search-btn" aria-label="Tìm kiếm">
+<i class="fas fa-search" aria-hidden="true"></i> Tìm
+</button>
+<button type="button" id="ktmt-clear-btn" class="ktmt-clear-btn" aria-label="Xóa từ khóa">
+<i class="fas fa-times" aria-hidden="true"></i> Xóa
+</button>
+</div>
+<div class="ktmt-quick-wrap">
+<div class="ktmt-quick-tags">
+<span class="ktmt-qlabel">⭐ Chiều 1 — Sao &amp; Chuyên mục:</span>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Tử Vi">Tử Vi</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Không Kiếp">Không Kiếp</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Tứ Hóa">Tứ Hóa</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Hạn">Hạn</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Lá số Nam">Lá số Nam</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Lá số Nữ">Lá số Nữ</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Thái Dương">Thái Dương</button>
+<button type="button" class="ktmt-qtag ktmt-qtag-star" data-q="Vô Chính Diệu">Vô Chính Diệu</button>
+</div>
+<div class="ktmt-quick-tags">
+<span class="ktmt-qlabel">📖 Chiều 2 — Nhân vật &amp; Sự việc:</span>
+<button type="button" class="ktmt-qtag" data-q="Vua Bảo Đại">Vua Bảo Đại</button>
+<button type="button" class="ktmt-qtag" data-q="giàu">giàu</button>
+<button type="button" class="ktmt-qtag" data-q="hôn nhân">hôn nhân</button>
+<button type="button" class="ktmt-qtag" data-q="quan lộc">quan lộc</button>
+<button type="button" class="ktmt-qtag" data-q="tài bạch">tài bạch</button>
+<button type="button" class="ktmt-qtag" data-q="phúc đức">phúc đức</button>
+<button type="button" class="ktmt-qtag" data-q="điền trạch">điền trạch</button>
+<button type="button" class="ktmt-qtag" data-q="đau ốm">đau ốm</button>
+</div>
+</div>
+</section>
+<section id="ktmt-toc-panel" class="ktmt-toc-panel" aria-live="polite"></section>
+<section id="ktmt-results" class="ktmt-results" hidden aria-live="polite"></section>
+<section id="ktmt-reader" class="ktmt-reader" hidden aria-live="polite"></section>
+</section>
+</main>
+<div id="ktmt-lightbox" class="ktmt-lightbox" hidden role="dialog" aria-modal="true" aria-hidden="true" aria-label="Xem phóng to đồ hình và hình ảnh">
+<div class="ktmt-lb-dialog">
+<div class="ktmt-lb-bar">
+<span id="ktmt-lb-counter" class="ktmt-lb-counter">1 / 1</span>
+<div class="ktmt-lb-actions">
+<button type="button" id="ktmt-lb-prev" class="ktmt-lb-btn">← Trước</button>
+<button type="button" id="ktmt-lb-next" class="ktmt-lb-btn">Tiếp →</button>
+<button type="button" id="ktmt-lb-zoom" class="ktmt-lb-btn">🔎 Phóng đại (1.6x)</button>
+<button type="button" id="ktmt-lb-close" class="ktmt-lb-btn">✕ Đóng</button>
+</div>
+</div>
+<div id="ktmt-lb-stage" class="ktmt-lb-stage"></div>
+<div id="ktmt-lb-caption" class="ktmt-lb-caption"></div>
+</div>
+</div>
+<div id="footer" class="tv-foot4">
+<div class="ct-wrapper">
+<div class="footer col-md-4 col-sm-6 col-xs-12">
+<h2>CHUYÊN MỤC</h2>
+<div class="tv-flist">
+<ul>
+<li><a href="/">Trang Chủ</a></li>
+<li><a href="/gioi-thieu">Giới Thiệu</a></li>
+<li><a href="/xem-que">Xem Quẻ Dịch</a></li>
+<li><a href="/xem-ngay-tot">Xem Ngày Tốt</a></li>
+<li><a href="/tu-vi-phi-tinh-luong-phai">Phi Tinh Lương Phái</a></li>
+<li><a href="/tu-vi-kham-thien-tu-hoa">Khâm Thiên Tứ Hóa</a></li>
+<li><a href="/tu-vi-ung-dung">Tử Vi Ứng Dụng</a></li>
+<li><a href="/tu-vi-hien-dai">Tử Vi Hiện Đại</a></li>
+<li><a href="/tu-vi-nam-phai">Tử Vi Nam Phái</a></li>
+<li><a href="/tu-vi-mien-phi">Tử Vi Cụ Từ</a></li>
+<li><a href="/tu-dien-tu-vi">Từ Điển Tử Vi</a></li>
+<li><a href="/xem-48-su-viec">48 Sự Việc</a></li>
+<li><a href="/huu-duyen">Hữu Duyên Giao Lưu</a></li>
+<li><a href="/phu-tu-vi">Phú Tử Vi</a></li>
+<li><a href="/lap-la-so-tu-vi">Lập Lá Số Tử Vi</a></li>
+<li><a href="/kiem-tra-la-so">Kiểm Tra Lá Số</a></li>
+<li><a href="/hoc-tu-vi">Học Tử Vi</a></li>
+<li><a href="/blog">Blog/Bài Viết Hay</a></li>
+<li><a href="/do-so-la-so">Độ Số Của Lá Số</a></li>
+<li><a href="/do-so-tai-chinh">Độ Số Tài Chính (BĐS)</a></li>
+<li><a href="/do-so-12-cung">Độ Số 12 Cung</a></li>
+<li><a href="/kien-thuc-mat-truyen">Kiến Thức Mật Truyền</a></li>
+</ul>
+</div>
+</div>
+<div class="footer col-md-4 col-sm-6 col-xs-12 tv-fb">
+<h2>THEO DÕI FANPAGE</h2>
+<iframe src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fkhoahoctuvi&tabs=timeline&width=340&height=270&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&locale=vi_VN" width="340" height="270" style="border:none;overflow:hidden;max-width:100%" loading="lazy" scrolling="no" allowfullscreen="true" title="Fanpage Khoa Học Tử Vi"></iframe>
+<p><i class="fas fa-home"></i> <b>Nơi Nghiên Cứu:</b> Dưới Bầu Trời Xanh</p>
+<p><i class="far fa-envelope"></i> <b>Liên Hệ:</b> <a href="https://zalo.me/g/cmjdtd074" target="_blank" rel="noopener noreferrer" data-vqv-group-link="1">Hữu Duyên Tham Gia Nhóm Zalo</a></p>
+</div>
+<div class="footer col-md-4 col-sm-12 col-xs-12">
+<h2 style="margin-bottom:8px;color:#14802a;text-transform:none">TÂM LÀ MẦM CỦA MỌI SỰ</h2>
+<h2 style="margin:0 0 14px;color:#14802a;text-transform:none">Sự Vật “Tĩnh” Là Vô Cát Vô Hung</h2>
+<p style="margin:0;color:#262a3d;font-size:15px;line-height:1.75">Tiên đoán: là việc thông qua sự ảnh hưởng của cơ chế nào đó (như Tử Vi, Chiêm tinh học, Tứ trụ, Quẻ Dịch…) xuyên qua Thời gian và Không gian để suy đoán ra cảnh tượng của tương lai. Bất kể chọn cách dự đoán nào thì “Ý Thức”, “Tâm Cảnh (không gian tâm lý)” và “Hoàn Cảnh” của bạn mới chính là sự biến hóa của Vận Mệnh.</p>
+</div>
+<div class="clr"></div>
+</div>
+</div>
+<div class="footer-credits"><div class="ct-wrapper"><p>© 2026 <a href="/">Tử Vi Đời Sống</a></p></div></div>
+<script src="/vqv_shared.js?v=20261217_uiv2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/vqv_shared.js?v=20261217_uiv2';document.head.appendChild(s);"></script>
+<script src="/js/vqv_shield.js?v=20261207_ux3" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_shield.js?v=20261207_ux3';document.body.appendChild(s);"></script>
+<script src="/js/vqv_auth_lock.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/vqv_auth_lock.js?v=20261217_pct2';document.body.appendChild(s);"></script>
+<script src="/js/kt_mat_truyen.js?v=20261217_pct2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/kt_mat_truyen.js?v=20261217_pct2';document.body.appendChild(s);"></script>
 </body>
 </html>
