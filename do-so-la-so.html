@@ -276,7 +276,7 @@
 <script src="/js/tv_chart_core.js?v=20261217"></script>
 <script src="/js/doso_board_ui.js?v=20261206_mt2" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/doso_board_ui.js?v=20261206_mt2';document.body.appendChild(s);"></script>
 <script src="/js/han_drilldown_ui.js?v=20261218_retry1" onerror="this.onerror=null;var s=document.createElement('script');s.src='/js/han_drilldown_ui.js?v=20261218_retry1';document.body.appendChild(s);"></script>
-<script>(function(){'use strict';let calMode = 'solar';let currentR = null;let lastResult = null;let lastRenderedOpts = null;let currentView = 'all_visual';let selectedCell = 0;let showLuuState = false;let kvlModeState = false;let lastFitW = 0;let fitTimer = null;let resizeTimer = null;let currentRenderSeq = 0;let analyzeAbortCtrl = null;let isRebalancingOverflow = false;let overflowRafId = 0;let lastObservedLeftH = 0;let customTangCheRange = null;let showPastTop3Years = false;let selectedDvView = null;let isHydratingProfile = false;let hasUserEditedOnDoSo = false;let lastHydratedUpdatedAt = 0;let formAutoSaveTimer = null;const VALID_LTIME_VALUES = [0,1,3,5,7,9,11,13,15,17,19,21,23];function getAuthLockSession(){if(window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.getSession === 'function'){return window.VQV_AUTH_LOCK.getSession() || {};}
+<script>(function(){'use strict';let calMode = 'solar';let currentR = null;let lastResult = null;let lastRenderedOpts = null;let currentView = 'all_visual';let selectedCell = 0;let showLuuState = false;let kvlModeState = false;let lastFitW = 0;let fitTimer = null;let resizeTimer = null;let currentRenderSeq = 0;let analyzeAbortCtrl = null;let isRebalancingOverflow = false;let overflowRafId = 0;let lastObservedLeftH = 0;let customTangCheRange = null;let showPastTop3Years = false;let selectedDvView = null;let daoHoaReadMode = 'plain';let isHydratingProfile = false;let hasUserEditedOnDoSo = false;let lastHydratedUpdatedAt = 0;let formAutoSaveTimer = null;const VALID_LTIME_VALUES = [0,1,3,5,7,9,11,13,15,17,19,21,23];function getAuthLockSession(){if(window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.getSession === 'function'){return window.VQV_AUTH_LOCK.getSession() || {};}
 return{};}
 function isSessionPreview(){const sess = getAuthLockSession();const isFull = (window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.isFullAccess === 'function')
 ? Boolean(window.VQV_AUTH_LOCK.isFullAccess())
@@ -288,7 +288,7 @@ const inp = b.querySelector('.vqv-preview-lock-input');if(inp)setTimeout(functio
 function syncPreviewBannerPlacement(){const banner = document.getElementById('vqv-preview-lock-banner');const rightCol = document.getElementById('doso-report-right');const overflowEl = document.getElementById('doso-report-overflow');if(!banner || !rightCol || !overflowEl)return;const target = (!overflowEl.hidden && overflowEl.childElementCount>0) ? overflowEl : rightCol;if(banner.parentNode !== target || target.lastElementChild !== banner){target.appendChild(banner);}}
 function clearWorkspaceData(){currentRenderSeq+=1;if(analyzeAbortCtrl){try{analyzeAbortCtrl.abort();}catch(e){}
 analyzeAbortCtrl = null;}
-currentR = null;lastResult = null;lastRenderedOpts = null;customTangCheRange = null;showPastTop3Years = false;selectedDvView = null;if(window.VQV_HAN_DRILLDOWN)window.VQV_HAN_DRILLDOWN.reset();removePreviewLockBanner();const submitBtn = document.getElementById('doso-submit');const submitLunarBtn = document.getElementById('doso-submit-lunar');if(submitBtn)submitBtn.disabled = false;if(submitLunarBtn)submitLunarBtn.disabled = false;const boardRoot = document.getElementById('doso-board-root');const rightCol = document.getElementById('doso-report-right');const overflowEl = document.getElementById('doso-report-overflow');if(boardRoot)boardRoot.innerHTML = '';if(rightCol)rightCol.innerHTML = '';if(overflowEl){overflowEl.innerHTML = '';overflowEl.hidden = true;}}
+currentR = null;lastResult = null;lastRenderedOpts = null;customTangCheRange = null;showPastTop3Years = false;selectedDvView = null;daoHoaReadMode = 'plain';if(window.VQV_HAN_DRILLDOWN)window.VQV_HAN_DRILLDOWN.reset();removePreviewLockBanner();const submitBtn = document.getElementById('doso-submit');const submitLunarBtn = document.getElementById('doso-submit-lunar');if(submitBtn)submitBtn.disabled = false;if(submitLunarBtn)submitLunarBtn.disabled = false;const boardRoot = document.getElementById('doso-board-root');const rightCol = document.getElementById('doso-report-right');const overflowEl = document.getElementById('doso-report-overflow');if(boardRoot)boardRoot.innerHTML = '';if(rightCol)rightCol.innerHTML = '';if(overflowEl){overflowEl.innerHTML = '';overflowEl.hidden = true;}}
 function esc(s){return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function pad2(n){return String(n).padStart(2,'0');}
 function readFieldOrSample(el,fallback){if(!el)return fallback !== undefined ? String(fallback) : '';const v = String(el.value != null ? el.value : '').trim();if(v)return v;const smp = el.dataset && el.dataset.vqvSample ? String(el.dataset.vqvSample).trim() : '';if(smp)return smp;const ph = el.getAttribute ? String(el.getAttribute('placeholder') || el.placeholder || '').trim() : String(el.placeholder || '').trim();if(ph)return ph;return fallback !== undefined ? String(fallback) : '';}
@@ -1280,7 +1280,109 @@ const extCauseHtml = isExternalCase
             </div>
           </section>
         `;}
-const tinhCamHtml = renderTinhCamHtml(res.tinhCam);overflowEl.innerHTML = '';overflowEl.hidden = true;rightCol.innerHTML = `
+const tinhCamHtml = renderTinhCamHtml(res.tinhCam);function pickDaoHoaText(val,mode){if(typeof val === 'string')return val;if(!val || typeof val !== 'object')return '';const primary = mode === 'stars' ? val.stars : val.plain;return String(primary || val.plain || val.stars || '');}
+function renderDaoHoaConclusionHtml(dh,mode){if(!dh || typeof dh !== 'object')return '';const tierKey = String(dh.primaryTier || 'BINH_ON_KHUON_PHEP');const tierBadgeMap = {NGUY_CO_VUOT_GIOI_HAN: 'is-danger',DA_TINH: 'is-flirt',CO_SUC_HUT: 'is-charm',BINH_ON_KHUON_PHEP: 'is-safe'};const tierCls = tierBadgeMap[tierKey] || 'is-safe';const anchor = (dh.menhAnchor && typeof dh.menhAnchor === 'object') ? dh.menhAnchor : {};const stabKey = String(anchor.stabilityLevel || 'trung_binh');const stabLabelMap = {vung: 'Mệnh vững giữ phép',trung_binh: 'Mệnh trung bình',mem_yeu: 'Mệnh mềm dễ rung động'};const origKey = String(anchor.originMode || 'binh_on');const origLabelMap = {ban_tinh_goc: 'Bản tính gốc (Mệnh–Thân)',hoan_canh_ngoai_duyen: 'Hoàn cảnh ngoại duyên (Nô–Tật)',ket_hop: 'Kết hợp gốc & ngoại duyên',binh_on: 'Bình ổn'};const restraints = Array.isArray(anchor.restraintStars) ? anchor.restraintStars.filter(Boolean) : [];const overallTxt = pickDaoHoaText(dh.overallConclusion,mode);const menhTxt = pickDaoHoaText(anchor,mode);return `
+          <div class="doso-dh-conc-top">
+            <span class="doso-dh-tier-pill ${tierCls}">${esc(dh.primaryLabel || 'Đang tổng hợp')}</span>
+            <span class="doso-dh-pill is-stability-${esc(stabKey)}">${esc(stabLabelMap[stabKey] || 'Mệnh trung bình')}</span>
+            <span class="doso-dh-pill is-origin">${esc(origLabelMap[origKey] || 'Bình ổn')}</span>
+          </div>
+          ${anchor.badgeText ? `<div class="doso-dh-menh-badge">⚓ <b>Neo Mệnh–Thân:</b> ${esc(anchor.badgeText)}</div>` : ''}
+          ${overallTxt ? `<p class="doso-dh-conc-text">${esc(overallTxt)}</p>` : ''}
+          ${menhTxt ? `<div class="doso-dh-menh-note"><b>Đánh giá gốc tại Mệnh &amp; Thân:</b> ${esc(menhTxt)}</div>` : ''}
+          ${(mode === 'stars' && restraints.length) ? `<div class="doso-dh-restraints"><b>Sao giữ khuôn phép / chế hóa:</b> ${restraints.map(s=>`<span class="doso-dh-star-chip">${esc(s)}</span>`).join('')}</div>` : ''}
+        `;}
+function renderDaoHoaBodyHtml(dh,mode){if(!dh || typeof dh !== 'object')return '';const tierLabelMap = {attraction: 'Sức hút',flirtatious: 'Đa tình',beyond_limit: 'Vượt giới hạn',mitigator: 'Chế hóa'};const sevLabelMap = {Nhe: 'Nhẹ',Trung_binh: 'Trung bình',Cao: 'Cao',Rat_cao: 'Rất cao',Cat_hoa: 'Cát hóa'};const renderCaseList = (items,emptyMsg)=>{const arr = Array.isArray(items) ? items.filter(c=>c && typeof c === 'object') : [];if(!arr.length)return `<div class="doso-dh-empty">${esc(emptyMsg)}</div>`;return `<div class="doso-dh-case-list">${arr.map(c=>{const cTier = String(c.tier || 'attraction');const cSev = String(c.severity || 'Nhe');const title = mode === 'stars' ? (c.titleStars || c.titlePlain || '') : (c.titlePlain || c.titleStars || '');const desc = pickDaoHoaText(c,mode);const palaces = Array.isArray(c.palaces) ? c.palaces.filter(Boolean) : [];const starsCited = (mode === 'stars' && Array.isArray(c.starsCited)) ? c.starsCited.filter(Boolean) : [];return `
+              <article class="doso-dh-case-card is-tier-${esc(cTier)} is-sev-${esc(cSev)}">
+                <div class="doso-dh-case-head">
+                  <h5>${esc(title || 'Tổ hợp ghi nhận')}</h5>
+                  <span class="doso-dh-case-badges">
+                    <span class="doso-dh-pill is-tier-${esc(cTier)}">${esc(tierLabelMap[cTier] || 'Ghi nhận')}</span>
+                    <span class="doso-dh-pill is-sev-${esc(cSev)}">${esc(sevLabelMap[cSev] || 'Trung bình')}</span>
+                  </span>
+                </div>
+                ${(mode === 'stars' && c.school) ? `<div class="doso-dh-case-school"><b>Trường phái:</b> ${esc(c.school)}</div>` : ''}
+                ${palaces.length ? `<div class="doso-dh-case-meta"><b>Cung xuất hiện:</b> ${palaces.map(p=>`<span class="doso-dh-palace-chip">${esc(p)}</span>`).join('')}</div>` : ''}
+                ${starsCited.length ? `<div class="doso-dh-case-meta"><b>Bộ sao / Phi Hóa:</b> ${starsCited.map(s=>`<span class="doso-dh-star-chip">${esc(s)}</span>`).join('')}</div>` : ''}
+                ${desc ? `<p class="doso-dh-case-desc">${esc(desc)}</p>` : ''}
+              </article>
+            `;}).join('')}</div>`;};const mainCharmText = pickDaoHoaText(dh.mainStarCharm,mode);const focusPalaces = Array.isArray(dh.focusPalaces) ? dh.focusPalaces.filter(p=>p && typeof p === 'object') : [];const focusGridHtml = focusPalaces.length
+? `<div class="doso-dh-palace-grid">${focusPalaces.map(p=>{const sTag = String(p.signalTag || 'binh_on');const pDesc = pickDaoHoaText(p,mode);return `
+                <article class="doso-dh-palace-card is-sig-${esc(sTag)}">
+                  <div class="doso-dh-palace-head">
+                    <h5>${esc(p.cungKey || 'Cung')} (${esc(p.chi || '')})</h5>
+                    <span class="doso-dh-signal-pill is-sig-${esc(sTag)}">${esc(p.signalLabel || 'Bình ổn')}</span>
+                  </div>
+                  ${(mode === 'stars' && p.chinhText) ? `<div class="doso-dh-palace-stars"><b>Chính tinh:</b> ${esc(p.chinhText)}</div>` : ''}
+                  ${pDesc ? `<p class="doso-dh-palace-desc">${esc(pDesc)}</p>` : ''}
+                </article>
+              `;}).join('')}</div>`
+: '<div class="doso-dh-empty">Chưa có dữ liệu trọng cung đào hoa cho lá số hiện tại.</div>';return `
+          <div class="doso-dh-charm-box">
+            <h4>🌟 Nét Cuốn Hút Từ Chính Tinh Tại Mệnh – Thân – Thiên Di – Quan Lộc</h4>
+            <p>${esc(mainCharmText || 'Khảo sát khí chất chính tinh tại trục Mệnh – Thân – Thiên Di – Quan Lộc.')}</p>
+          </div>
+          <div class="doso-dh-schools-grid">
+            <div class="doso-dh-school-col is-nam">
+              <h4>🧭 Theo Nam Phái</h4>
+              ${renderCaseList(dh.namPhaiCases,'Không ghi nhận tổ hợp đào hoa đặc biệt nào theo Nam Phái trên lá số này.')}
+            </div>
+            <div class="doso-dh-school-col is-bac">
+              <h4>🔮 Theo Bắc Phái (Phi Tinh Lương Phái &amp; Khâm Thiên)</h4>
+              ${renderCaseList(dh.bacPhaiCases,'Không ghi nhận mạch Phi Hóa hay tổ hợp đào hoa nổi bật nào theo Bắc Phái trên lá số này.')}
+            </div>
+          </div>
+          <div class="doso-dh-mitigators-box">
+            <h4>🛡️ Tuyến Chế Hóa &amp; Giữ Khuôn Phép Tại Mệnh</h4>
+            ${renderCaseList(dh.mitigators,'Chưa ghi nhận bộ sao chế hóa chuyên biệt đi kèm; sự tỉnh táo và kỷ luật tự thân ở Mệnh là điểm tựa chính.')}
+          </div>
+          <div class="doso-dh-palace-section">
+            <h4>🏛️ Khảo Sát Các Trọng Cung Liên Quan</h4>
+            ${focusGridHtml}
+          </div>
+        `;}
+function renderDaoHoaHtml(rawDh){if(!rawDh || typeof rawDh !== 'object')return '';const dh = rawDh;const mode = daoHoaReadMode === 'stars' ? 'stars' : 'plain';const clampPct = (v)=>(typeof v === 'number' && isFinite(v)) ? Math.max(5,Math.min(95,Math.round(v))) : 5;const attractionPct = clampPct(dh.attractionPct);const flirtatiousPct = clampPct(dh.flirtatiousPct);const beyondLimitPct = clampPct(dh.beyondLimitPct);const tierKey = String(dh.primaryTier || 'BINH_ON_KHUON_PHEP');const tierClsMap = {NGUY_CO_VUOT_GIOI_HAN: 'is-danger',DA_TINH: 'is-flirt',CO_SUC_HUT: 'is-charm',BINH_ON_KHUON_PHEP: 'is-safe'};const concCls = tierClsMap[tierKey] || 'is-safe';const attractLvl = attractionPct>=65 ? 'Sức hút nổi bật' : (attractionPct>=45 ? 'Có duyên hài hòa' : 'Kín đáo, ít phô trương');const flirtLvl = flirtatiousPct>=60 ? 'Thiên hướng đa tình rõ' : (flirtatiousPct>=40 ? 'Dễ rung động vừa phải' : 'Khá bền lòng, ít thay đổi');const beyondLvl = beyondLimitPct>=58 ? 'Cảnh báo vượt giới hạn' : (beyondLimitPct>=38 ? 'Cần giữ tỉnh táo ranh giới' : 'Giữ tốt khuôn phép');return `
+          <section class="doso-section-card doso-flow-unit" data-flow-order="7" data-flow-id="sec-dao-hoa" id="doso-dao-hoa-section" data-dh-mode="${esc(mode)}">
+            <div class="doso-dh-header">
+              <h3 class="doso-section-title">7. ĐÀO HOA? — Sức Hút, Bản Tính Đa Tình &amp; Rủi Ro Vượt Giới Hạn</h3>
+              <div class="doso-dh-readmode-bar" id="doso-dao-hoa-readmode-bar" role="group" aria-label="Chế độ đọc mục Đào Hoa">
+                <button type="button" class="doso-dh-readmode-btn${mode === 'plain' ? ' is-active' : ''}" data-dh-readmode="plain" aria-pressed="${mode === 'plain' ? 'true' : 'false'}">📖 Đọc suôn</button>
+                <button type="button" class="doso-dh-readmode-btn${mode === 'stars' ? ' is-active' : ''}" data-dh-readmode="stars" aria-pressed="${mode === 'stars' ? 'true' : 'false'}">🌟 Đọc có giải thích các sao TV</button>
+              </div>
+            </div>
+            <div class="doso-dh-wrap">
+              <div id="doso-dao-hoa-conclusion" class="doso-dh-conclusion ${concCls}" role="status">
+                ${renderDaoHoaConclusionHtml(dh,mode)}
+              </div>
+              <div class="doso-dh-gauges-grid">
+                <div class="doso-dh-gauge-card is-attraction">
+                  <div class="doso-dh-gauge-lbl">✨ Sức hút &amp; Duyên (Đào hoa lành)</div>
+                  <div class="doso-dh-gauge-val">${attractionPct}%</div>
+                  <div class="doso-dh-progress-track" aria-hidden="true"><div class="doso-dh-progress-fill is-attraction" style="width:${attractionPct}%"></div></div>
+                  <div class="doso-dh-gauge-sub">${esc(attractLvl)}</div>
+                </div>
+                <div class="doso-dh-gauge-card is-flirtatious">
+                  <div class="doso-dh-gauge-lbl">💞 Bản tính đa tình</div>
+                  <div class="doso-dh-gauge-val">${flirtatiousPct}%</div>
+                  <div class="doso-dh-progress-track" aria-hidden="true"><div class="doso-dh-progress-fill is-flirtatious" style="width:${flirtatiousPct}%"></div></div>
+                  <div class="doso-dh-gauge-sub">${esc(flirtLvl)}</div>
+                </div>
+                <div class="doso-dh-gauge-card is-beyond">
+                  <div class="doso-dh-gauge-lbl">⚠️ Nguy cơ vượt giới hạn</div>
+                  <div class="doso-dh-gauge-val">${beyondLimitPct}%</div>
+                  <div class="doso-dh-progress-track" aria-hidden="true"><div class="doso-dh-progress-fill is-beyond" style="width:${beyondLimitPct}%"></div></div>
+                  <div class="doso-dh-gauge-sub">${esc(beyondLvl)}</div>
+                </div>
+              </div>
+              <div id="doso-dao-hoa-body" class="doso-dh-body">
+                ${renderDaoHoaBodyHtml(dh,mode)}
+              </div>
+            </div>
+          </section>
+        `;}
+function bindDaoHoaControls(){const sec = document.getElementById('doso-dao-hoa-section');const bar = document.getElementById('doso-dao-hoa-readmode-bar');if(!sec || !bar)return;bar.addEventListener('click',function(e){const btn = e.target && e.target.closest ? e.target.closest('.doso-dh-readmode-btn') : null;if(!btn)return;const nextMode = btn.getAttribute('data-dh-readmode') === 'stars' ? 'stars' : 'plain';daoHoaReadMode = nextMode;sec.setAttribute('data-dh-mode',nextMode);bar.querySelectorAll('.doso-dh-readmode-btn').forEach(b=>{const isSel = b.getAttribute('data-dh-readmode') === nextMode;b.classList.toggle('is-active',isSel);b.setAttribute('aria-pressed',isSel ? 'true' : 'false');});const dh = (lastResult && lastResult.daoHoa && typeof lastResult.daoHoa === 'object') ? lastResult.daoHoa : null;if(dh){const concEl = document.getElementById('doso-dao-hoa-conclusion');const bodyEl = document.getElementById('doso-dao-hoa-body');if(concEl)concEl.innerHTML = renderDaoHoaConclusionHtml(dh,nextMode);if(bodyEl)bodyEl.innerHTML = renderDaoHoaBodyHtml(dh,nextMode);}
+scheduleRebalanceDoSoOverflow();});}
+const daoHoaHtml = renderDaoHoaHtml(res.daoHoa);overflowEl.innerHTML = '';overflowEl.hidden = true;rightCol.innerHTML = `
         <article class="doso-score-hero doso-flow-unit" data-flow-order="0" data-flow-id="score-hero">
           <div class="doso-gauge-box ${tierCls}">
             <div class="doso-gauge-label">Độ Số Của Lá Số</div>
@@ -1320,6 +1422,7 @@ const tinhCamHtml = renderTinhCamHtml(res.tinhCam);overflowEl.innerHTML = '';ove
         ${genderPossibilityHtml}
         ${tangCheForecastHtml}
         ${tinhCamHtml}
+        ${daoHoaHtml}
       `;function wirePreviewDrilldownLocks(){const sec3 = document.getElementById('doso-top3-years');if(!sec3)return;sec3.querySelectorAll('.vqv-hdd-yr-btn').forEach(btn=>{btn.textContent = '🔒 Cần Pass (12 tháng)';btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();focusPreviewLockBanner();});});}
 function bindDrilldownToSection3(){if(isAclPreview){wirePreviewDrilldownLocks();return;}
 if(window.VQV_HAN_DRILLDOWN){window.VQV_HAN_DRILLDOWN.bind({pageKey: 'do-so-la-so',container: document.getElementById('doso-top3-years'),getChartSnapshot: function(){return lastRenderedOpts;},isUnlocked: function(){return isSessionUnlocked() && !isSessionPreview();},onUnauthorized: function(errData){if(isSessionPreview()){focusPreviewLockBanner();return;}
@@ -1332,7 +1435,7 @@ selectedDvView = nextView;document.querySelectorAll('#doso-app .doso-dv-card[dat
 : buildSingleDvYearsBodyHtml(nextView);if(nextView === 'top3')bindPastYearsToggle();}
 bindDrilldownToSection3();rebalanceDoSoOverflow();if(scrollToSection3){const sec3 = document.getElementById('doso-top3-years');if(sec3 && typeof sec3.scrollIntoView === 'function'){try{sec3.scrollIntoView({behavior: 'smooth',block: 'start'});}catch(e){}}}}
 document.querySelectorAll('#doso-app .doso-dv-card .doso-arrow-details, #doso-app .doso-dv-card .doso-arrow-summary').forEach(el=>{el.addEventListener('click',function(e){e.stopPropagation();});el.addEventListener('keydown',function(e){if(e.key === 'Enter' || e.key === ' ')e.stopPropagation();});});document.querySelectorAll('#doso-app .doso-dv-card[data-dv-order]').forEach(card=>{card.addEventListener('click',function(e){if(e.target && e.target.closest && e.target.closest('.doso-arrow-details'))return;const ord = parseInt(this.getAttribute('data-dv-order'),10);if(ord>0)selectDaiVanView(ord,true);});card.addEventListener('keydown',function(e){if(e.target && e.target.closest && e.target.closest('.doso-arrow-details'))return;if(e.key === 'Enter' || e.key === ' '){e.preventDefault();const ord = parseInt(this.getAttribute('data-dv-order'),10);if(ord>0)selectDaiVanView(ord,true);}});});const dvSelEl = document.getElementById('doso-dv-selector');if(dvSelEl){dvSelEl.addEventListener('click',function(e){const btn = e.target && e.target.closest ? e.target.closest('.doso-dv-sel-btn') : null;if(!btn)return;const rawF = btn.getAttribute('data-dv-filter');if(rawF === 'top3'){selectDaiVanView(selectedDvView === 'top3' ? defaultWorstDvOrder : 'top3',false);}else{selectDaiVanView(parseInt(rawF,10),false);}});}
-bindPastYearsToggle();bindTangCheControls();bindDrilldownToSection3();if(isAclPreview){const flowUnits = rightCol.querySelectorAll(':scope > .doso-flow-unit');const lastUnit = flowUnits.length ? flowUnits[flowUnits.length-1] : null;if(lastUnit)lastUnit.classList.add('vqv-preview-fade');if(window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.renderPreviewLockBanner === 'function'){window.VQV_AUTH_LOCK.renderPreviewLockBanner(rightCol,{position: 'beforeend',freePercent: aclFreePct,onUnlocked: function(){renderReport({fromUserAction: false});}});}}else{removePreviewLockBanner();}
+bindPastYearsToggle();bindTangCheControls();bindDaoHoaControls();bindDrilldownToSection3();if(isAclPreview){const flowUnits = rightCol.querySelectorAll(':scope > .doso-flow-unit');const lastUnit = flowUnits.length ? flowUnits[flowUnits.length-1] : null;if(lastUnit)lastUnit.classList.add('vqv-preview-fade');if(window.VQV_AUTH_LOCK && typeof window.VQV_AUTH_LOCK.renderPreviewLockBanner === 'function'){window.VQV_AUTH_LOCK.renderPreviewLockBanner(rightCol,{position: 'beforeend',freePercent: aclFreePct,onUnlocked: function(){renderReport({fromUserAction: false});}});}}else{removePreviewLockBanner();}
 scheduleRebalanceDoSoOverflow();}
 function initPage(){syncFormFromProfile();const dosoForm = document.getElementById('doso-form');const sBtn = document.getElementById('doso-cal-solar');const lBtn = document.getElementById('doso-cal-lunar');const bangSel = document.getElementById('doso-bang-th');const deceasedCb = document.getElementById('doso-is-deceased');wireSampleHintForm(dosoForm);const flushPendingDoSoEdit = ()=>{if(formAutoSaveTimer){clearTimeout(formAutoSaveTimer);formAutoSaveTimer = null;}
 if(hasUserEditedOnDoSo && !isHydratingProfile && !isSampleFormState()){saveUnifiedProfileFromDoSo(readFormOpts(),currentR);}};const scheduleAutoSaveDoSoEdit = ()=>{if(isHydratingProfile)return;hasUserEditedOnDoSo = !isSampleFormState();if(!hasUserEditedOnDoSo)return;if(formAutoSaveTimer)clearTimeout(formAutoSaveTimer);formAutoSaveTimer = setTimeout(()=>{formAutoSaveTimer = null;if(!isHydratingProfile && hasUserEditedOnDoSo && !isSampleFormState()){saveUnifiedProfileFromDoSo(readFormOpts());}},220);};const resetChartViewPrefs = ()=>{customTangCheRange = null;showPastTop3Years = false;selectedDvView = null;};['doso-d','doso-m','doso-y','doso-ld','doso-lm','doso-ly','doso-hour','doso-min','doso-ltime','doso-gender','doso-leap','doso-view-year'].forEach(id=>{const el = document.getElementById(id);if(el)el.addEventListener('change',resetChartViewPrefs);});if(sBtn){sBtn.addEventListener('click',function(){resetChartViewPrefs();if(calMode !== 'solar'){const ldEl = document.getElementById('doso-ld');const lmEl = document.getElementById('doso-lm');const lyEl = document.getElementById('doso-ly');const hasLunarInputValue = Boolean((ldEl && ldEl.value.trim()) || (lmEl && lmEl.value.trim()) || (lyEl && lyEl.value.trim()));const ld = toFiniteInt(readFieldOrSample(ldEl,13));const lm = toFiniteInt(readFieldOrSample(lmEl,7));const ly = toFiniteInt(readFieldOrSample(lyEl,1968));const leap = Boolean(document.getElementById('doso-leap')?.checked);const lt = toFiniteInt(readFieldOrSample(document.getElementById('doso-ltime'),23));const hhFromLt = lt !== null ? Math.max(0,Math.min(23,lt)) : 23;if(ld && lm && ly){const calcS = convertLunarToSolarCoords(ld,lm,ly,leap,hhFromLt);if(calcS){isHydratingProfile = true;try{const dEl = document.getElementById('doso-d');const mEl = document.getElementById('doso-m');const yEl = document.getElementById('doso-y');const hEl = document.getElementById('doso-hour');const minEl = document.getElementById('doso-min');if(hasLunarInputValue || !isSampleFormState()){if(dEl)dEl.value = String(calcS.d);if(mEl)mEl.value = String(calcS.m);if(yEl)yEl.value = String(calcS.y);const curH = toFiniteInt(hEl?.value);if(curH === null || hourToLtimeValue(curH) !== hourToLtimeValue(hhFromLt)){if(hEl)hEl.value = String(hhFromLt);if(minEl)minEl.value = '0';}
