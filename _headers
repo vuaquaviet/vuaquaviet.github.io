@@ -7,7 +7,19 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://use.fontawesome.com https://maxcdn.bootstrapcdn.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://use.fontawesome.com https://maxcdn.bootstrapcdn.com; img-src 'self' data: blob: https://media.loveitopcdn.com; connect-src 'self' https://vuaquaviet.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com https://www.facebook.com; frame-ancestors 'self'
 
 /style.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
+
+/vqv_shared.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.js
   Cache-Control: public, max-age=604800
@@ -26,6 +38,12 @@
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/go
+  X-Robots-Tag: noindex, follow
+
+/go/*
+  X-Robots-Tag: noindex, follow
 
 /api/*
   Cache-Control: private, no-store, no-cache, must-revalidate
