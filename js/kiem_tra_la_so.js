@@ -447,7 +447,7 @@ const byKey = {};rawCharts.forEach(ch=>{if(ch && ch.key)byKey[ch.key] = ch;});co
 : '';const colsHtml = items.map(it=>{const entry = byKey[it.slotKey];const isCurr = it.slotKey === 'curr';const isBest = bestKey && it.slotKey === bestKey;if(!entry){return `<div class="ktls-dsnt-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}"><div class="ktls-dsnt-col-head"><span>${escHtml(shortSlot[it.slotKey] || it.slotLabel)}</span></div><div class="ktls-dsnt-ychinh">Chưa có dữ liệu tổng hợp.</div></div>`;}
 const ds = entry.doSo || entry.doso || entry;const yc = entry.yChinh || {};const cl = entry.chatLoc || {};const pct = Number.isFinite(Number(ds.pct)) ? Math.round(Number(ds.pct)) : 0;const innatePct = Number.isFinite(Number(ds.innatePct)) ? Math.round(Number(ds.innatePct)) : 0;const codePct = Number.isFinite(Number(ds.codePct)) ? Math.round(Number(ds.codePct)) : 0;const ntScore = Number.isFinite(Number(yc.globalScore)) ? Math.round(Number(yc.globalScore)) : 0;const meters = Array.isArray(yc.meters) ? yc.meters.slice(0,isMode2 ? 5 : 3) : [];const metersHtml = meters.length
 ? `<div class="ktls-dsnt-meters">${meters.map(m=>`<span class="ktls-dsnt-meter-chip">${escHtml(cleanClientDisplayText(m.label || m.name || ''))}: ${Math.round(Number(m.score??m.value??m.pct??0))}%</span>`).join('')}</div>`
-: '';const yChinhText = truncateWords(yc.verdictSummary || cl.natalSummary || '',isMode2 ? 26 : 18);const roleText = truncateWords(cl.ownerVsEmployee || '',16);const careerText = cleanClientDisplayText(cl.predictedCareerDomain || '');const doHint = Array.isArray(cl.doList) && cl.doList[0] ? truncateWords(cl.doList[0],isMode2 ? 14 : 10) : '';const dsDeep = entry.deepSummary || {};const deepProfs = dsDeep.ngheNghiep && Array.isArray(dsDeep.ngheNghiep.professions) ? dsDeep.ngheNghiep.professions.slice(0,2).join(', ') : '';const deepBds = dsDeep.nhaDat && dsDeep.nhaDat.strategyLabel ? dsDeep.nhaDat.strategyLabel : '';const deepLineHtml = (deepProfs || deepBds)
+: '';const yChinhText = cleanClientDisplayText(yc.verdictSummary || cl.natalSummary || '');const yChinhPlain = yChinhText.replace(/mang cấu trúc Mệnh [^.]+? tại /,'có cung Mệnh tại ');const roleText = truncateWords(cl.ownerVsEmployee || '',16);const careerText = cleanClientDisplayText(cl.predictedCareerDomain || '');const doHint = Array.isArray(cl.doList) && cl.doList[0] ? truncateWords(cl.doList[0],isMode2 ? 14 : 10) : '';const dsDeep = entry.deepSummary || {};const deepProfs = dsDeep.ngheNghiep && Array.isArray(dsDeep.ngheNghiep.professions) ? dsDeep.ngheNghiep.professions.slice(0,2).join(', ') : '';const deepBds = dsDeep.nhaDat && dsDeep.nhaDat.strategyLabel ? dsDeep.nhaDat.strategyLabel : '';const deepLineHtml = (deepProfs || deepBds)
 ? `<div class="ktls-dsnt-deep"><strong>Điểm nhấn hệ thống:</strong> ${escHtml([deepProfs ? ('Hợp ngành '+deepProfs) : '',deepBds].filter(Boolean).join(' · '))}</div>`
 : '';return `
         <div class="ktls-dsnt-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}${isBest ? ' is-best' : ''}" data-col="${escHtml(it.slotKey)}">
@@ -457,8 +457,8 @@ const ds = entry.doSo || entry.doso || entry;const yc = entry.yChinh || {};const
           </div>
           <div class="ktls-dsnt-nt-score">Nội Truyền: ${ntScore}/100 (${innatePct}% gốc · ${codePct}% vận)</div>
           ${metersHtml}
-          <div class="ktls-dsnt-ychinh"><strong>Ý chính:</strong> ${escHtml(yChinhText)}</div>
-          <div class="ktls-dsnt-chatloc"><strong>Chắt lọc:</strong> ${escHtml([roleText,careerText,doHint].filter(Boolean).join(' · '))}</div>
+          <div class="ktls-dsnt-ychinh"><strong>Ý chính:</strong> ${readingHtml(yChinhText,yChinhPlain)}</div>
+          <div class="ktls-dsnt-chatloc"><strong>Chắt lọc:</strong> ${readingHtml([roleText,careerText,doHint].filter(Boolean).join(' · '))}</div>
           ${deepLineHtml}
         </div>
       `;}).join('');const isPv = Boolean(data && data._preview && data._preview.isPreview);const pvPct = isPv && Number.isFinite(Number(data._preview.freePercent))
@@ -482,7 +482,7 @@ const controller = typeof AbortController === 'function' ? new AbortController()
 return resp.json();}).then(data=>{if(token !== ktlsRenderToken)return;if(ktlsFetchController === controller)ktlsFetchController = null;writeCachedBundleSummary(bundle,data);applyHydratedSummaryToDOM(document.getElementById('ktls-output'),bundle,data);}).catch(err=>{if(err && err.name === 'AbortError')return;if(token !== ktlsRenderToken)return;if(ktlsFetchController === controller)ktlsFetchController = null;applyOfflineFallbackToStrip(document.getElementById('ktls-output'),bundle);});}
 function renderContrastTableHtml(report){const cm = report.contrastMatrix || {rows: [],diffCount: 0,totalCount: 0};const items = (report.bundle && report.bundle.list) || [];const isMode2 = !!report.isMode2;const shortSlot = {prev: 'Giờ Trước',curr: 'Hiện Tại',next: 'Giờ Sau',chartA: 'Lá A',chartB: 'Lá B'};const thCols = items.map(it=>{const isCurr = it.slotKey === 'curr';return `<th class="${isCurr ? 'is-current' : ''}" data-col="${escHtml(it.slotKey)}">${escHtml(shortSlot[it.slotKey] || it.slotLabel)} (${escHtml(it.R.gioChi)})</th>`;}).join('');const rowsHtml = (cm.rows || []).map(r=>{const badgeCls = r.hasClearDiff ? 'is-diff' : 'is-same';const badgeText = r.hasClearDiff ? 'KHÁC BIỆT RÕ' : 'ĐIỂM CHUNG';const diffNote = r.diffHeadline
 ? `<div class="ktls-contrast-diff-note">${escHtml(r.diffHeadline)}</div>`
-: '';const cellTds = (r.cells || []).map(cell=>{const isCurr = cell.colKey === 'curr';const starsText = (cell.stars && cell.stars.length) ? cell.stars.slice(0,3).join(', ') : '';const detailHtml = cell.detail ? `<div class="ktls-cell-detail">${escHtml(cell.detail)}</div>` : '';return `
+: '';const cellTds = (r.cells || []).map(cell=>{const isCurr = cell.colKey === 'curr';const starsText = (cell.stars && cell.stars.length) ? cell.stars.slice(0,3).join(', ') : '';const detailHtml = cell.detail ? `<div class="ktls-cell-detail">${readingHtml(cell.detail,cell.plainDetail??withoutStarEvidence(cell.detail))}</div>` : '';return `
           <td class="${isCurr ? 'is-current' : ''}" data-col="${escHtml(cell.colKey)}">
             <div class="ktls-cell-verdict tone-${escHtml(cell.badgeTone || 'neutral')}">${escHtml(cell.shortVerdict)}</div>
             ${detailHtml}
@@ -537,13 +537,13 @@ function renderMilestonesGroupGridHtml(report){const items = (report.bundle && r
 ? (e0 ? e0.verdict : ms.studyAndExam.verdict)
 : (e0 ? ((e0.tense === 'future' ? 'Dự kiến ' : '')+e0.year+' ('+e0.ageAl+'t): '+(e0.outcome === 'thuan_loi_do_dat' ? 'thuận thi cử' : (e0.outcome === 'ap_luc_trac_tro' ? 'áp lực cạnh tranh' : 'ổn định'))) : ms.studyAndExam.verdict)},{title: 'Tài lộc & Hôn nhân',tense: (w0 && w0.tense) || (m0 && m0.tense) || 'past',text: isMode2
 ? ([w0 ? w0.verdict : '',m0 ? m0.verdict : ''].filter(Boolean).join(' ') || 'Nhịp tài lộc và gia đạo ổn định.')
-: ([w0 ? ('Tài '+w0.year+' ('+w0.ageAl+'t)') : '',m0 ? ('Duyên '+m0.year+' ('+m0.ageAl+'t)') : ''].filter(Boolean).join(' · ') || 'Chuyển nhịp êm đều.')}];const simpleMilestones = [t0 ? t0.year+' · '+(t0.hasRescue?'Va chạm nhẹ':'Lưu ý khi đi đường') : 'Chưa có mốc nổi bật.',s0 ? s0.year+' · '+s0.subType : 'Chưa có mốc nổi bật.',e0 ? e0.year+' · '+(e0.outcome==='thuan_loi_do_dat'?'Thuận thi cử':e0.outcome==='ap_luc_trac_tro'?'Áp lực cạnh tranh':'Ổn định') : 'Chưa có mốc nổi bật.',[w0 && 'Tài chính '+w0.year,m0 && 'Tình cảm '+m0.year].filter(Boolean).join(' · ') || 'Chưa có mốc nổi bật.'];const rowsHtml = rows.map((rw,index)=>`
+: ([w0 ? ('Tài '+w0.year+' ('+w0.ageAl+'t)') : '',m0 ? ('Duyên '+m0.year+' ('+m0.ageAl+'t)') : ''].filter(Boolean).join(' · ') || 'Chuyển nhịp êm đều.')}];const rowsHtml = rows.map(rw=>`
         <div class="ktls-ms-row">
           <div class="ktls-ms-row-head">
             <span>${escHtml(rw.title)}</span>
             <span class="ktls-ms-tag tense-${escHtml(rw.tense || 'past')}">${escHtml(tenseLabel[rw.tense] || 'Mốc hạn')}</span>
           </div>
-          <div class="ktls-technical">${escHtml(rw.text)}</div><div class="ktls-plain">${escHtml(simpleMilestones[index])}</div>
+          <div>${readingHtml(rw.text)}</div>
         </div>
       `).join('');return `
         <div class="ktls-ms-card ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
@@ -564,10 +564,10 @@ function renderStarWeightsSectionHtml(report){const items = (report.bundle && re
             <div class="ktls-combo-item is-good">
               <div class="ktls-combo-head">
                 <span class="ktls-combo-tier is-good">${escHtml(g.tier)}</span>
-                <strong>${escHtml(g.name)}</strong>
+                <strong class="ktls-technical">${escHtml(g.name)}</strong>
               </div>
-              <div class="ktls-combo-loc">${escHtml(g.palace)}${g.stars && g.stars.length ? (' · '+escHtml(g.stars.join(', '))) : ''}</div>
-              <div class="ktls-combo-desc">${escHtml(g.impact)}</div>
+              <div class="ktls-combo-loc">${escHtml(g.palace)}${g.stars && g.stars.length ? ('<span class="ktls-technical"> · '+escHtml(g.stars.join(', '))+'</span>') : ''}</div>
+              <div class="ktls-combo-desc">${readingHtml(g.impact)}</div>
             </div>
           `).join('')
 : '<div class="ktls-combo-empty">Chưa thấy đại cách tụ cát mạnh; phát triển dựa trên thế bình hòa tự lực.</div>';const badHtml = sw.badCombos.length
@@ -575,14 +575,14 @@ function renderStarWeightsSectionHtml(report){const items = (report.bundle && re
             <div class="ktls-combo-item is-bad">
               <div class="ktls-combo-head">
                 <span class="ktls-combo-tier is-bad">${escHtml(b.tier)}</span>
-                <strong>${escHtml(b.name)}</strong>
+                <strong class="ktls-technical">${escHtml(b.name)}</strong>
               </div>
-              <div class="ktls-combo-loc">${escHtml(b.palace)}${b.stars && b.stars.length ? (' · '+escHtml(b.stars.join(', '))) : ''}</div>
-              <div class="ktls-combo-desc">${escHtml(b.impact)}</div>
+              <div class="ktls-combo-loc">${escHtml(b.palace)}${b.stars && b.stars.length ? ('<span class="ktls-technical"> · '+escHtml(b.stars.join(', '))+'</span>') : ''}</div>
+              <div class="ktls-combo-desc">${readingHtml(b.impact)}</div>
             </div>
           `).join('')
 : '<div class="ktls-combo-empty">Không có sát tinh tụ nặng đồng cung tại các trục trọng yếu.</div>';const transHtml = sw.transformNotes.length
-? `<div class="ktls-combo-transform"><strong>Chuyển hóa &amp; Cứu giải:</strong> ${escHtml(sw.transformNotes.join(' '))}</div>`
+? `<div class="ktls-combo-transform"><strong>Chuyển hóa &amp; Cứu giải:</strong> ${readingHtml(sw.transformNotes.join(' '))}</div>`
 : '';return `
         <div class="ktls-cmp-cell ktls-sw-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
           <div class="ktls-cell-head">
@@ -614,7 +614,7 @@ function renderDeepTimelineHtml(report){const items = (report.bundle && report.b
             <span class="ktls-dv-status">${escHtml(dv.status)}</span>
           </div>
           <div class="ktls-dv-headline">${escHtml(dv.headline)}</div>
-          <div class="ktls-dv-detail">${escHtml(dv.detail)}</div>
+          <div class="ktls-dv-detail">${readingHtml(dv.detail)}</div>
         </div>
       `).join('');const evHtml = tl.sensitiveYears.map(ev=>`
         <div class="ktls-ev-item">
@@ -622,7 +622,7 @@ function renderDeepTimelineHtml(report){const items = (report.bundle && report.b
             <span class="ktls-ev-cat">${escHtml(ev.category)}</span>
             <span class="ktls-ms-tag tense-${escHtml(ev.tense || 'past')}">${escHtml(tenseLabel[ev.tense] || 'Mốc')}</span>
           </div>
-          <div class="ktls-ev-text ktls-technical">${escHtml(ev.text)}</div><div class="ktls-ev-text ktls-plain">${escHtml(plainEvent(ev))}</div>
+          <div class="ktls-ev-text">${readingHtml(ev.text)}</div>
         </div>
       `).join('');return `
         <div class="ktls-cmp-cell ktls-tl-col ktls-col-${escHtml(it.slotKey)}${isCurr ? ' is-current' : ''}" data-col="${escHtml(it.slotKey)}">
@@ -636,10 +636,12 @@ function renderDeepTimelineHtml(report){const items = (report.bundle && report.b
           <div class="ktls-ev-list">${evHtml}</div>
         </div>
       `;}).join('');return `<div class="ktls-cmp-grid ktls-timeline-grid${isMode2 ? ' is-2col' : ''}">${colsHtml}</div>`;}
-function plainGroups(report,idx){const dp = report.deepProfiles[idx];const axes = report.diags[idx].axes;const verdict = key=>report.contrastMatrix.rows.find(r=>r.key===key)?.cells[idx]?.shortVerdict || '';const body = global.VQVBody;const describe = hits=>body && hits?.length ? body.format(hits,false)+'.' : '';return{'hinh-dang': [['Vóc dáng',verdict('physique')],['Dấu vết trên cơ thể',describe(axes.scars.marks) || axes.scars.shortMark]],'tinh-cach': [['Tính cách',dp.character.trait.charAt(0).toUpperCase()+dp.character.trait.slice(1)+'. '+dp.character.pressureReaction],['Sinh hoạt',verdict('lifestyle')],['Học hành và thi cử',verdict('studyHabit')]],'suc-khoe': [['Sức khỏe',verdict('health')],['Dấu hiệu có thể gặp',describe(axes.healthFocus.symptoms)+'Chỉ để tham khảo, không dùng để chẩn đoán.']],'quan-he': [['Công việc và tài chính',dp.careerFinance.headline],['Gia đình và bạn bè',dp.relationships.headline.replace('Kỵ hùn hạp','Thận trọng khi góp vốn với')]]};}
-function plainEvent(ev){return ev.year+' ('+ev.ageAl+' tuổi) · '+ev.category;}
-function plainCopy(report){return report.bundle.list.map((item,i)=>{const lines=[item.slotLabel+' · '+item.solarStr];for(const row of report.contrastMatrix.rows)lines.push(row.label+' — '+row.cells[i].shortVerdict);for(const blocks of Object.values(plainGroups(report,i))){for(const[label,value]of blocks)lines.push(label+' — '+value);}
-const tl=report.deepProfiles[i].timeline;for(const dv of tl.daiVans)lines.push(dv.years+' · '+dv.headline);return lines.concat(tl.sensitiveYears.map(plainEvent)).join('\n');}).join('\n\n');}
+function withoutStarEvidence(value){return String(value || '').replace(/Vô Chính Diệu \(mượn [^.]+? từ [^()]+\)/g,'Vô Chính Diệu').replace(/Quan Lộc có Phá Quân\/Thiên Mã: /g,'').replace(/(?:Tài|Điền) có Không Kiếp [^.:]+: /g,'').replace(/Lộc Tồn trong Tam hợp Điền kết hợp Hóa Lộc qua Nhị hợp \(hoặc ngược lại\) hợp thành Song Lộc ngầm trợ lực nhà đất/g,'Có thêm sự hỗ trợ trong việc tích lũy nhà đất').replace(/Triệt cắt giảm bớt lực/g,'Dễ giảm khả năng').replace(/cộng hưởng Tự Kỵ làm dễ/g,'dễ').replace(/nhờ Hóa Khoa kiểm soát/g,'nhờ biết kiểm soát').replace(/Tầng ([23]) \(\+ Lục sát \+ Hao Bại(?: \+ Kỵ\/Hình)?\): (?:mới xấu|xấu nhất) — /g,(_,level)=>level==='3'?'Mức cảnh báo cao nhất — ':'Cần thận trọng — ').replace(/ \([^().]*(?:\(BĐ\)[^().]*)*, trục [^()]+\)/g,'').replace(/ \[[^\]]+\](?=\.)/g,'').replace(/Chính tinh [^.]+ tại Mệnh \([^)]+\)\. /g,'').replace(/Do Mệnh \([^)]+\) Vô Chính Diệu nên vóc dáng chịu ảnh hưởng trực tiếp từ đối cung Thiên Di \([^)]+\)\./g,'Vóc dáng cũng chịu ảnh hưởng từ môi trường bên ngoài.').replace(/ \((Tý|Sửu|Dần|Mão|Thìn|Tỵ|Ngọ|Mùi|Thân|Dậu|Tuất|Hợi) — (?:Vô Chính Diệu )?(?:[^().]|\([^()]*\))*\)/g,' ($1)').replace(/ \(Thiên Di [^()]+\)/g,'').replace(/ \((?:[^().]|\([^()]*\))+ · tạng phủ Khâm Thiên: ([^)]+)\)/g,' (tạng phủ Khâm Thiên — $1)').replace(/(?:Có |Hội |Phối |Gặp )[^.:;()]+(?:ở trục Mệnh–Thân–Phụ|tại Mệnh–Thân|tại Mệnh\/Phụ Mẫu): /g,'').replace(/(?:Hội Thiên (?:Khôi|Việt)|Có Văn (?:Xương|Khúc)|Hóa Kỵ đóng tại trục Mệnh–Phụ)[^.:]*: /g,'').replace(/Tam phương Mệnh–Tài–Quan có cát tinh [^.]+? nâng đỡ/g,'Dễ được người khác hỗ trợ trong công việc và tài chính').replace(/, kèm (?:Tuần|Triệt) thủ Mệnh khiến tiền vận/g,'. Thời trẻ').replace(/Thuần (?:Nam|Nữ) tinh \([^)]+\) thiên/g,'Thiên').replace(/Âm Dương Nam–Nữ tinh phối hợp cân bằng/g,'Biết cân bằng lý trí với cảm xúc').replace(/Mệnh phi Hóa Lộc sang (.+?) \(nơi đặt thiện cảm tự nhiên\), /g,'Dễ có thiện cảm với $1. ').replace(/phi Hóa Kỵ sang (.+?) \(nơi dễ lo nghĩ và bận tâm nhất\)/g,'Điều thường khiến bạn bận tâm nhất thuộc về $1').replace(/Mệnh (?:có Tự Hóa [^.]+?|không Tự Hóa) nên /g,'').replace(/Phụ Mẫu \(cung Quang Minh\/Văn Thư\) gặp (?:Tuần|Triệt): |Hội văn tinh và khoa bảng [^:]+: |Quan Lộc có Triệt |Lưu ý sự hiện diện của [^.]+? dễ tạo tâm lý /g,x=>x.startsWith('Lưu ý')?'Dễ có tâm lý ':'').replace(/Cung Nô Bộc có văn\/khoa tinh hỗ trợ năng lực/g,'Có lợi thế về năng lực').replace(/Tại Tật Ách có [^.]+? báo hiệu vùng cơ địa/g,'Cơ địa').replace(/(?:Lộc Tồn đóng Tật Ách|(?:Phụ Mẫu|Mệnh) phi Hóa Kỵ nhập Tật Ách|Tật Ách Tự Hóa Kỵ|Hội Cự – Kỵ – Lưu Hà – Kiếp Sát|Có tổ hợp Hình – Kình\/Kỵ|Có Âm – Linh – Kỵ): /g,'').replace(/Lực cứu giải tốt nhờ [^.]+? giúp ốm đau/g,'Khi ốm đau dễ').replace(/Tật Ách có Tuần giúp kìm giữ bớt/g,'Ít có xu hướng gặp').replace(/Tật Ách có Triệt cần/g,'Cần').replace(/Quan Lộc \([^)]+\) gặp (?:Triệt|Tuần): /g,'').replace(/Hội Song Lộc(?: \([^)]+\))? giúp dòng tiền/g,'Dòng tiền').replace(/Có (?:Địa (?:Không|Kiếp)|Đại Hao|Tiểu Hao)[^.]+?: /g,'').replace(/(?:Điền Trạch |Tài Bạch )?[Đđ]ạt Phản Vi Kỳ Cách \([^)]+\)(?:: | nên )/g,'').replace(/\(Điền (?:đạt Phản Vi Kỳ Cách|có Không Kiếp|Tầng 3)[^:]*: /g,'(').replace(/Tam Không đắc Song Lộc[^.]+?chế sát(?:: | giúp )/g,'').replace(/Triệt làm "van giảm nhiệt" [^;]+? nhưng/g,'Rủi ro có thể giảm bớt nhưng').replace(/; Tự Hóa Lộc chuyển Kỵ [^;.)]+/g,'; có khả năng giữ lại thành quả tích lũy').replace(/nhờ Hóa Khoa tiết chế/g,'nhờ biết tiết chế').replace(/được Hóa Khoa kiểm soát/g,'được kiểm soát').replace(/có [^.;:()]+? thuận tích lũy nhà đất/g,'thuận tích lũy nhà đất').replace(/, lưu ý [^.;:]+? \(theo ngữ cảnh BĐS\)/g,', cần thận trọng khi giao dịch nhà đất').replace(/Tài phi Kỵ sang [^.]+? cho thấy dòng tiền/g,'Dòng tiền').replace(/Điền Tự Hóa Kỵ tránh/g,'Tránh').replace(/Thái Dương (sáng|hãm) ở Phụ Mẫu chủ cha/g,'Cha').replace(/Thái Âm (sáng|hãm) chủ mẹ/g,'Mẹ').replace(/Có [^.:;]+? hỗ trợ nền tảng gia đình/g,'Có sự hỗ trợ từ gia đình').replace(/Gặp [^.:;]+? dễ tạo khoảng cách/g,'Dễ có khoảng cách').replace(/Phụ Mẫu phi Hóa Kỵ xung\/nhập Mệnh |Huynh Đệ phi Kỵ về Mệnh\/Tài /g,'').replace(/Sao tốt [^.]+? giúp anh em/g,'Anh em').replace(/Có [^.:;]+? nhắc không nên/g,'Không nên').replace(/(đắc lực|bạn bè và đối tác) \([^)]+\)/g,'$1').replace(/(?:Nô Bộc|Phu Thê) có (?:Tuần|Triệt) nên |Có Tả\/Hữu tại Phu Thê /g,'').replace(/vì Nô Bộc phi Kỵ dội áp lực/g,'vì dễ chịu áp lực').replace(/Quan Lộc phi Kỵ xung\/nhập Phu Thê: |Phu Thê phi Lộc về Mệnh\/Điền: /g,'').replace(/ (?:Điểm sáng|Thử thách từ): [^.]+\./g,'').replace(/(?:Cát tinh trợ|Sát\/kỵ tinh tại chỗ): [^.]+\. ?/g,'').replace(/(?:Tuần|Triệt) làm 5 năm đầu/g,'5 năm đầu').replace(/Đại vận phi Lộc về /g,'Thuận lợi ở ').replace(/(?:Đại vận )?phi Kỵ về /g,'cần lưu ý ').replace(/Có [^.:;]+? hóa giải, dễ thoát hiểm/g,'Dễ thoát hiểm').replace(/có [^.:;]+? hỗ trợ gặp thầy hợp thuốc/g,'dễ gặp thầy hợp thuốc').replace(/(?:Tuần|Triệt) thủ Mệnh giúp kìm bớt hung tính của sát tinh tại chỗ/g,'Có thể giảm bớt những phản ứng nóng vội').replace(/Cách Tham Hỏa\/Linh tương phùng: nếu không gặp Tuần\/Triệt\/Không Kiếp phá/g,'Nếu không có trở ngại lớn,').replace(/Có [^.:;]+? giúp giảm nhẹ mức độ rủi ro khi hung tinh phát tác/g,'Có yếu tố giúp giảm nhẹ rủi ro khi gặp bất lợi').replace(/hóa giải thế sát\/Triệt/g,'giảm bớt khó khăn ban đầu').replace(/(^|[.!?] +)(\p{Ll})/gu,(_,p,c)=>p+c.toUpperCase()).trim();}
+function readingHtml(text,plain = withoutStarEvidence(text)){if(plain === text)return escHtml(text);return '<span class="ktls-plain">'+escHtml(plain)+'</span><span class="ktls-technical">'+escHtml(text)+'</span>';}
+function plainCue(c,report){if(c.title==='Mệnh & Thân')return c.text.replace(/: [^:|]+? tại /g,': Mệnh tại ');if(c.title==='Cán cân Bộ Sao Tốt / Xấu')return report.bundle.list.map((item,i)=>{const sw=report.deepProfiles[i].starWeights;return item.slotLabel+' ('+sw.balanceTag+') — '+[sw.goodCombos[0],sw.badCombos[0]].filter(Boolean).map(x=>withoutStarEvidence(x.impact)).join(' ');}).join(' | ');if(c.title==='Khác biệt Tính cách & Học hành')return c.text.replace(/ \([^)]+\)/g,'');return withoutStarEvidence(c.text);}
+function plainCopy(report){const lines = report.quickCues.map(c=>c.title+' — '+plainCue(c,report));report.bundle.list.forEach((item,i)=>{lines.push('',item.slotLabel+' · '+item.solarStr);for(const row of report.contrastMatrix.rows){const cell = row.cells[i];lines.push(row.label+' — '+cell.shortVerdict+'. '+(cell.plainDetail??withoutStarEvidence(cell.detail)));}
+for(const group of report.groups){lines.push(group.title);for(const line of group.cols[i])lines.push(withoutStarEvidence(line));}
+const sw = report.deepProfiles[i].starWeights;lines.push(sw.balanceTag);for(const entry of[...sw.goodCombos,...sw.badCombos])lines.push(entry.tier+' — '+withoutStarEvidence(entry.impact));for(const note of sw.transformNotes)lines.push(withoutStarEvidence(note));});return lines.join('\n');}
 function renderReportDOM(report,activeMobileTab){const outEl = document.getElementById('ktls-output');if(!outEl)return;const token = ++ktlsRenderToken;const{bundle,quickCues,groups,isMode2} = report;const items = bundle.list;ktlsActiveBundle = bundle;const cardsHtml = items.map(it=>{const isCurr = it.slotKey === 'curr';const menhCell = getCellByKey(it.R,'Mệnh');const effMenh = getEffectiveStars(it.R,menhCell);const badgeText = isCurr
 ? 'Đang kiểm chứng'
 : (it.slotKey === 'prev' ? 'Lùi 2 tiếng' : (it.slotKey === 'next' ? 'Tiến 2 tiếng' : (it.slotKey === 'chartA' ? 'Lá Số A' : 'Lá Số B')));const shiftHtml = it.dateShiftNote
@@ -686,13 +688,13 @@ function renderReportDOM(report,activeMobileTab){const outEl = document.getEleme
             <div class="ktls-board-zoom-cue" aria-hidden="true">🔍 Nhấp vào lá số để phóng to 1.5x</div>
           </div>
         </article>
-      `;}).join('');const plainCues = report.contrastMatrix.rows.filter(r=>r.hasClearDiff).slice(0,5);const cuesHtml = (plainCues.length ? plainCues : report.contrastMatrix.rows.slice(0,3)).map(r=>'<li class="ktls-plain"><strong>'+escHtml(r.label)+'</strong> '+r.cells.map((c,i)=>escHtml(items[i].slotLabel+' — '+c.shortVerdict)).join(' · ')+'</li>').join('')+quickCues.map(c=>`
-      <li class="ktls-technical"><strong>${escHtml(c.title)}:</strong> ${escHtml(c.text)}</li>
-    `).join('');const shortSlotNames = {prev: 'Giờ Trước',curr: 'Giờ Hiện Tại',next: 'Giờ Sau',chartA: 'Lá A',chartB: 'Lá B'};const dps = report.deepProfiles || [];const sectionsHtml = groups.map(g=>{let bodyHtml = '';if(g.id === 'van-han'){bodyHtml = renderMilestonesGroupGridHtml(report)+renderDeepTimelineHtml(report);}else{const colCells = items.map((it,idx)=>{const isCurr = it.slotKey === 'curr';const simple = plainGroups(report,idx)[g.id].map(([label,value])=>'<div class="ktls-sub-block ktls-plain"><div class="ktls-sub-label">'+escHtml(label)+'</div><p class="ktls-sub-text">'+escHtml(value)+'</p></div>').join('');const subBlocks = renderSubBlocksForGroup(dps[idx],g.id);const innerHtml = subBlocks.length
+      `;}).join('');const cuesHtml = quickCues.map(c=>`
+      <li><strong>${escHtml(c.title)}:</strong> ${readingHtml(c.text,plainCue(c,report))}</li>
+    `).join('');const shortSlotNames = {prev: 'Giờ Trước',curr: 'Giờ Hiện Tại',next: 'Giờ Sau',chartA: 'Lá A',chartB: 'Lá B'};const dps = report.deepProfiles || [];const sectionsHtml = groups.map(g=>{let bodyHtml = '';if(g.id === 'van-han'){bodyHtml = renderMilestonesGroupGridHtml(report)+renderDeepTimelineHtml(report);}else{const colCells = items.map((it,idx)=>{const isCurr = it.slotKey === 'curr';const subBlocks = renderSubBlocksForGroup(dps[idx],g.id);const innerHtml = subBlocks.length
 ? subBlocks.map(sb=>`
                 <div class="ktls-sub-block">
                   <div class="ktls-sub-label">${escHtml(sb.label)}</div>
-                  <p class="ktls-sub-text">${escHtml(sb.text)}</p>
+                  <p class="ktls-sub-text">${readingHtml(sb.text)}</p>
                 </div>
               `).join('')
 : `<ul class="ktls-bullet-list">${g.cols[idx].map(b=>`<li>${escHtml(b)}</li>`).join('')}</ul>`;return `
@@ -701,7 +703,7 @@ function renderReportDOM(report,activeMobileTab){const outEl = document.getEleme
                 <span class="ktls-cell-tag">${shortSlotNames[it.slotKey] || escHtml(it.slotLabel)}</span>
                 <span class="ktls-cell-sub">${escHtml(it.solar.timeStr)} (${escHtml(it.R.gioChi)})</span>
               </div>
-              ${simple}<div class="ktls-technical">${innerHtml}</div>
+              ${innerHtml}
             </div>
           `;}).join('');bodyHtml = `<div class="ktls-cmp-grid${isMode2 ? ' is-2col' : ''}">${colCells}</div>`;}
 const starWeightsHtml = g.id === 'quan-he' ? renderStarWeightsSectionHtml(report) : '';return `
@@ -710,7 +712,7 @@ const starWeightsHtml = g.id === 'quan-he' ? renderStarWeightsSectionHtml(report
             <span class="ktls-group-num">${g.num}</span>
             <div>
               <h3>${escHtml(g.title)}</h3>
-              <p class="ktls-technical">${escHtml(g.subtitle)}</p>
+              <p>${readingHtml(g.subtitle,g.subtitle.replace("Tứ Hóa Kỵ/Ám, ",""))}</p>
             </div>
           </div>
           ${bodyHtml}
