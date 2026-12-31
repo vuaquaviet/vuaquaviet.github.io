@@ -60,6 +60,19 @@
 /pass.html
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
 
+/seo
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
+
+/seo/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
+
+/seo.html
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
+
+/seo-bgm/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
+
 /do-so-*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai
 

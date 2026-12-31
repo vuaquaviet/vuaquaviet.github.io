@@ -1,0 +1,68 @@
+[
+  {
+    "id": "bgm_thien_tra_ngu_cung",
+    "file": "bgm_thien_tra_ngu_cung.mp3",
+    "url": "/seo-bgm/bgm_thien_tra_ngu_cung.mp3",
+    "name": "Thiền Trà Ngũ Cung",
+    "style": "Cổ học thanh tịnh — Ngũ cung Á Đông êm dịu",
+    "recommendedFor": "Học Tử Vi, Từ Điển, Triết lý An Vui",
+    "durationSec": 48,
+    "size": 772014,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  },
+  {
+    "id": "bgm_huyen_hoc_hien_dai",
+    "file": "bgm_huyen_hoc_hien_dai.mp3",
+    "url": "/seo-bgm/bgm_huyen_hoc_hien_dai.mp3",
+    "name": "Huyền Học Hiện Đại",
+    "style": "Lo-fi nhẹ nhàng — Tài chính / BĐS / Sự nghiệp",
+    "recommendedFor": "Độ Số Tài Chính, BĐS, Sự nghiệp 4.0",
+    "durationSec": 48,
+    "size": 770342,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  },
+  {
+    "id": "bgm_linh_khi_phuong_dong",
+    "file": "bgm_linh_khi_phuong_dong.mp3",
+    "url": "/seo-bgm/bgm_linh_khi_phuong_dong.mp3",
+    "name": "Linh Khí Phương Đông",
+    "style": "Bí ẩn cuốn hút — Case Study / Không Kiếp",
+    "recommendedFor": "Giải mã Không Kiếp, Phản Vi Kỳ Cách, Case Thực Chiến",
+    "durationSec": 48,
+    "size": 772432,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  },
+  {
+    "id": "bgm_an_vui_tinh_tam",
+    "file": "bgm_an_vui_tinh_tam.mp3",
+    "url": "/seo-bgm/bgm_an_vui_tinh_tam.mp3",
+    "name": "An Vui Tĩnh Tâm",
+    "style": "Sáo & chuông thiền nhẹ — Tình cảm / Chiêm nghiệm",
+    "recommendedFor": "Cung Phu Thê, Gia Đạo, Tâm Hồn Phi Tinh",
+    "durationSec": 48,
+    "size": 772850,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  },
+  {
+    "id": "bgm_nhip_dieu_khoi_nghiep",
+    "file": "bgm_nhip_dieu_khoi_nghiep.mp3",
+    "url": "/seo-bgm/bgm_nhip_dieu_khoi_nghiep.mp3",
+    "name": "Nhịp Điệu Khởi Nghiệp",
+    "style": "Năng lượng tích cực — Xem Ngày Tốt / Khai trương",
+    "recommendedFor": "Lịch Ngày Tốt Tuần, Xuất Hành, Khai Trương",
+    "durationSec": 48,
+    "size": 769924,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  },
+  {
+    "id": "bgm_tinh_hoa_kinh_dich",
+    "file": "bgm_tinh_hoa_kinh_dich.mp3",
+    "url": "/seo-bgm/bgm_tinh_hoa_kinh_dich.mp3",
+    "name": "Tinh Hoa Kinh Dịch",
+    "style": "Trầm ấm kể chuyện — Xem Quẻ / 4 Trường Phái",
+    "recommendedFor": "Xem Quẻ Kinh Dịch 30 Sự Việc, So sánh 4 Trường Phái",
+    "durationSec": 48,
+    "size": 772014,
+    "license": "100% Miễn phí bản quyền (Nhạc gốc sáng tác cho Tử Vi Đời Sống)"
+  }
+]
