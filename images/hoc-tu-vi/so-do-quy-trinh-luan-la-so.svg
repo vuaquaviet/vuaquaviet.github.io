@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#fdf4e2"/></linearGradient></defs>
+  <rect width="100%" height="100%" fill="url(#g3)" rx="12" stroke="#d4af37" stroke-width="2"/>
+  <text x="400" y="42" font-family="'Roboto Slab', serif" font-size="22" font-weight="bold" fill="#7a2e00" text-anchor="middle">QUY TRÌNH 4 BƯỚC TỰ XEM VÀ LUẬN GIẢI LÁ SỐ TỬ VI</text>
+  <text x="400" y="68" font-family="Arial" font-size="14" fill="#555" text-anchor="middle">Phương pháp luận giải khoa học từ Căn Bản đến Chuyên Sâu</text>
+
+  <g transform="translate(60, 110)">
+    <!-- Bước 1 -->
+    <g transform="translate(0, 0)">
+      <rect width="150" height="240" rx="10" fill="#fff" stroke="#0044cc" stroke-width="2.5"/>
+      <circle cx="75" cy="45" r="24" fill="#0044cc"/><text x="75" y="53" font-family="Arial" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+      <text x="75" y="95" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#0044cc" text-anchor="middle">XÁC LẬP TỔNG THỂ</text>
+      <text x="15" y="125" font-family="Arial" font-size="12.5" fill="#333">• Âm Dương bản mệnh</text>
+      <text x="15" y="150" font-family="Arial" font-size="12.5" fill="#333">• Bản Mệnh &amp; Cục số</text>
+      <text x="15" y="175" font-family="Arial" font-size="12.5" fill="#333">• Vị trí Thân Cư đâu</text>
+      <text x="15" y="200" font-family="Arial" font-size="12.5" fill="#333">• Trục Tuần - Triệt</text>
+    </g>
+
+    <!-- Mũi tên 1 -> 2 -->
+    <path d="M 160 120 L 175 120" stroke="#a67520" stroke-width="3"/>
+
+    <!-- Bước 2 -->
+    <g transform="translate(180, 0)">
+      <rect width="150" height="240" rx="10" fill="#fff" stroke="#1b9e20" stroke-width="2.5"/>
+      <circle cx="75" cy="45" r="24" fill="#1b9e20"/><text x="75" y="53" font-family="Arial" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+      <text x="75" y="95" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#1b9e20" text-anchor="middle">MỆNH - TÀI - QUAN</text>
+      <text x="15" y="125" font-family="Arial" font-size="12.5" fill="#333">• 14 Chính Tinh miếu/hãm</text>
+      <text x="15" y="150" font-family="Arial" font-size="12.5" fill="#333">• Lục Cát Tinh trợ lực</text>
+      <text x="15" y="175" font-family="Arial" font-size="12.5" fill="#333">• Lục Sát Tinh xâm phạm</text>
+      <text x="15" y="200" font-family="Arial" font-size="12.5" fill="#333">• Cách cục chủ đạo</text>
+    </g>
+
+    <!-- Mũi tên 2 -> 3 -->
+    <path d="M 340 120 L 355 120" stroke="#a67520" stroke-width="3"/>
+
+    <!-- Bước 3 -->
+    <g transform="translate(360, 0)">
+      <rect width="150" height="240" rx="10" fill="#fff" stroke="#cc0000" stroke-width="2.5"/>
+      <circle cx="75" cy="45" r="24" fill="#cc0000"/><text x="75" y="53" font-family="Arial" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+      <text x="75" y="95" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#cc0000" text-anchor="middle">TỨ HÓA PHI PHỤC</text>
+      <text x="15" y="125" font-family="Arial" font-size="12.5" fill="#333">• Niên Tứ Hóa A,B,C,D</text>
+      <text x="15" y="150" font-family="Arial" font-size="12.5" fill="#333">• Tự Hóa &amp; Hướng Tâm</text>
+      <text x="15" y="175" font-family="Arial" font-size="12.5" fill="#333">• Lộc Đồ &amp; Kỵ Đồ</text>
+      <text x="15" y="200" font-family="Arial" font-size="12.5" fill="#333">• Lai Nhân Cung gốc</text>
+    </g>
+
+    <!-- Mũi tên 3 -> 4 -->
+    <path d="M 520 120 L 535 120" stroke="#a67520" stroke-width="3"/>
+
+    <!-- Bước 4 -->
+    <g transform="translate(540, 0)">
+      <rect width="150" height="240" rx="10" fill="#fff" stroke="#7b1fa2" stroke-width="2.5"/>
+      <circle cx="75" cy="45" r="24" fill="#7b1fa2"/><text x="75" y="53" font-family="Arial" font-size="18" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+      <text x="75" y="95" font-family="'Roboto Slab', serif" font-size="15" font-weight="bold" fill="#7b1fa2" text-anchor="middle">VẬN HẠN THỰC THỜI</text>
+      <text x="15" y="125" font-family="Arial" font-size="12.5" fill="#333">• Đại Vận 10 năm hiện tại</text>
+      <text x="15" y="150" font-family="Arial" font-size="12.5" fill="#333">• Lưu Niên Thái Tuế năm</text>
+      <text x="15" y="175" font-family="Arial" font-size="12.5" fill="#333">• Nguyệt hạn từng tháng</text>
+      <text x="15" y="200" font-family="Arial" font-size="12.5" fill="#333">• Điểm ứng kỳ cát hung</text>
+    </g>
+  </g>
+
+  <rect x="60" y="390" width="680" height="45" rx="6" fill="#fff8e7" stroke="#b8860b" stroke-width="1.5"/>
+  <text x="400" y="418" font-family="Arial" font-size="14" font-weight="bold" fill="#7a2e00" text-anchor="middle">🎯 Nguyên tắc tối thượng: Cát hung bất tại tinh đẩu, biến hóa tại tâm cảnh và ứng kỳ thời vận.</text>
+</svg>

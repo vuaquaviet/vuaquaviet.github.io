@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">ĐỐI TRỌNG CỐT LÕI: LỤC CÁT TINH vs LỤC SÁT TINH</text>
+  <text x="400" y="65" text-anchor="middle" font-size="12.5" fill="#8C6524">12 Trợ tinh mạnh nhất chi phối toàn bộ năng lực thành - bại của 14 Chính Tinh</text>
+
+  <!-- Lục Cát Tinh -->
+  <g transform="translate(40, 85)">
+    <rect width="340" height="335" rx="8" fill="#FFF" stroke="#27AE60" stroke-width="2"/>
+    <rect width="340" height="40" rx="8" fill="#D5F5E3"/>
+    <text x="170" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#196F3D">🌟 LỤC CÁT TINH (6 SAO TỐT LÀNH)</text>
+    
+    <g transform="translate(15, 55)" font-size="12">
+      <!-- Pair 1 -->
+      <text x="0" y="20" font-weight="700" fill="#1E8449">1. TẢ PHỤ – HỮU BẬT [Mộc/Thổ]:</text>
+      <text x="15" y="40" fill="#555">Bạn bè, đồng nghiệp, cộng sự trung thành giúp sức</text>
+      <!-- Pair 2 -->
+      <text x="0" y="75" font-weight="700" fill="#1E8449">2. THIÊN KHÔI – THIÊN VIỆT [Hỏa]:</text>
+      <text x="15" y="95" fill="#555">Quý nhân cao cấp, cơ hội vượt bậc, thi cử đỗ đầu</text>
+      <!-- Pair 3 -->
+      <text x="0" y="130" font-weight="700" fill="#1E8449">3. VĂN XƯƠNG – VĂN KHÚC [Kim/Thủy]:</text>
+      <text x="15" y="150" fill="#555">Khoa bảng, bằng cấp, năng khiếu nghệ thuật, viết lách</text>
+    </g>
+
+    <rect x="15" y="240" width="310" height="75" rx="6" fill="#EAFAF1" stroke="#A9DFBF"/>
+    <text x="170" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#196F3D">Vai trò chiến lược:</text>
+    <text x="170" y="282" text-anchor="middle" font-size="11" fill="#444">Nâng đỡ cách cục, gia tăng quyền lực &amp; tài danh</text>
+    <text x="170" y="302" text-anchor="middle" font-size="11" fill="#444">Hóa giải tai ách khi chính tinh bị hãm địa</text>
+  </g>
+
+  <!-- Lục Sát Tinh -->
+  <g transform="translate(420, 85)">
+    <rect width="340" height="335" rx="8" fill="#FFF" stroke="#C0392B" stroke-width="2"/>
+    <rect width="340" height="40" rx="8" fill="#FADBD8"/>
+    <text x="170" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#922B21">⚔️ LỤC SÁT TINH (6 SAO SÁT PHẠT)</text>
+    
+    <g transform="translate(15, 55)" font-size="12">
+      <!-- Pair 1 -->
+      <text x="0" y="20" font-weight="700" fill="#C0392B">1. KÌNH DƯƠNG – ĐÀ LA [Kim]:</text>
+      <text x="15" y="40" fill="#555">Kình chống đối công khai · Đà theo sau ngầm hãm hại</text>
+      <!-- Pair 2 -->
+      <text x="0" y="75" font-weight="700" fill="#C0392B">2. HỎA TINH – LINH TINH [Hỏa]:</text>
+      <text x="15" y="95" fill="#555">Hỏa giận bộc phát · Linh hờn âm ỉ, tai nạn lửa điện</text>
+      <!-- Pair 3 -->
+      <text x="0" y="130" font-weight="700" fill="#C0392B">3. ĐỊA KHÔNG – ĐỊA KIẾP [Hỏa]:</text>
+      <text x="15" y="150" fill="#555">Bất ngờ phá tán tiền tài, biến cố chớp nhoáng, trắng tay</text>
+    </g>
+
+    <rect x="15" y="240" width="310" height="75" rx="6" fill="#F9EBEA" stroke="#E6B0AA"/>
+    <text x="170" y="262" text-anchor="middle" font-size="11.5" font-weight="700" fill="#922B21">Tính chất hai mặt:</text>
+    <text x="170" y="282" text-anchor="middle" font-size="11" fill="#444">Đắc địa: Tạo bạo phát, anh hùng thời loạn</text>
+    <text x="170" y="302" text-anchor="middle" font-size="11" fill="#444">Hãm địa: Phá bại, hình thương, hao tổn và đổ vỡ</text>
+  </g>
+</svg>

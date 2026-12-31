@@ -1,0 +1,30 @@
+{
+  "name": "Tử Vi Đời Sống – Xem Tử Vi Miễn Phí",
+  "short_name": "Tử Vi Đời Sống",
+  "description": "Nền tảng xem tử vi miễn phí, lập lá số đa trường phái (Nam Phái & Bắc Phái), tra lá số sai giờ, xem quẻ Kinh Dịch và lịch ngày tốt.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "vi",
+  "background_color": "#F6F7F5",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "/favicon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="auto" style="background:#FFFDF8; font-family:'Roboto Slab', serif, Arial;">
+  <rect x="10" y="10" width="780" height="430" rx="12" fill="#FAF6ED" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="400" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#7A4B00">BẢN CHẤT 14 CHÍNH TINH TẠI CUNG PHU THÊ</text>
+  <text x="400" y="65" text-anchor="middle" font-size="12.5" fill="#8C6524">Định hình mẫu người bạn đời, phong cách hôn nhân và bài học duyên nợ</text>
+
+  <!-- 4 Groups -->
+  <g transform="translate(40, 85)">
+    <!-- Group 1 -->
+    <rect width="340" height="155" rx="8" fill="#FFF" stroke="#2980B9" stroke-width="1.5"/>
+    <rect width="340" height="32" rx="8" fill="#D4E6F1"/>
+    <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#154360">TỬ PHỦ VŨ TƯỚNG (ĐỨNG ĐẮN, QUẢN TRỊ)</text>
+    <text x="15" y="55" font-size="11.5" font-weight="700" fill="#1B4F72">• Tử Vi / Thiên Phủ:</text><text x="140" y="55" font-size="11.5" fill="#555">Bạn đời có năng lực, thích chỉ huy</text>
+    <text x="15" y="80" font-size="11.5" font-weight="700" fill="#1B4F72">• Vũ Khúc:</text><text x="140" y="80" font-size="11.5" fill="#555">Giỏi kiếm tiền nhưng hơi khô khan, cô đơn</text>
+    <text x="15" y="105" font-size="11.5" font-weight="700" fill="#1B4F72">• Thiên Tướng:</text><text x="140" y="105" font-size="11.5" fill="#555">Chính đính, chu đáo, nể vì gia đình</text>
+    <text x="170" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2980B9">Cần nhường nhịn sự chỉ huy của bạn đời</text>
+  </g>
+
+  <g transform="translate(420, 85)">
+    <!-- Group 2 -->
+    <rect width="340" height="155" rx="8" fill="#FFF" stroke="#C0392B" stroke-width="1.5"/>
+    <rect width="340" height="32" rx="8" fill="#FADBD8"/>
+    <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#922B21">SÁT PHÁ THAM (BIẾN ĐỘNG, NỒNG NHIỆT)</text>
+    <text x="15" y="55" font-size="11.5" font-weight="700" fill="#C0392B">• Thất Sát:</text><text x="140" y="55" font-size="11.5" fill="#555">Cá tính mạnh, dễ kết hôn nhanh chóng</text>
+    <text x="15" y="80" font-size="11.5" font-weight="700" fill="#C0392B">• Phá Quân:</text><text x="140" y="80" font-size="11.5" fill="#555">Sóng gió, nên kết hôn muộn để tránh gãy</text>
+    <text x="15" y="105" font-size="11.5" font-weight="700" fill="#C0392B">• Tham Lang:</text><text x="140" y="105" font-size="11.5" fill="#555">Đào hoa, đòi hỏi sự mới mẻ và cảm xúc</text>
+    <text x="170" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#C0392B">Nên cưới sau 28-30 tuổi để vững bền</text>
+  </g>
+
+  <g transform="translate(40, 255)">
+    <!-- Group 3 -->
+    <rect width="340" height="155" rx="8" fill="#FFF" stroke="#27AE60" stroke-width="1.5"/>
+    <rect width="340" height="32" rx="8" fill="#D5F5E3"/>
+    <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#196F3D">CƠ NGUYỆT ĐỒNG LƯƠNG (HIỀN HÒA, TÌNH CẢM)</text>
+    <text x="15" y="55" font-size="11.5" font-weight="700" fill="#1E8449">• Thiên Cơ / Đồng:</text><text x="140" y="55" font-size="11.5" fill="#555">Trẻ trung, tâm hồn lãng mạn, hay dỗi</text>
+    <text x="15" y="80" font-size="11.5" font-weight="700" fill="#1E8449">• Thái Âm:</text><text x="140" y="80" font-size="11.5" fill="#555">Dịu dàng, biết thu vén việc gia đình</text>
+    <text x="15" y="105" font-size="11.5" font-weight="700" fill="#1E8449">• Thiên Lương:</text><text x="140" y="105" font-size="11.5" fill="#555">Người phối ngẫu lớn tuổi hơn hoặc như thầy</text>
+    <text x="170" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E8449">Êm ấm, phù hợp lối sống tri thức gia giáo</text>
+  </g>
+
+  <g transform="translate(420, 255)">
+    <!-- Group 4 -->
+    <rect width="340" height="155" rx="8" fill="#FFF" stroke="#E67E22" stroke-width="1.5"/>
+    <rect width="340" height="32" rx="8" fill="#FDEBD0"/>
+    <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#B9770E">CỰ NHẬT (GIAO TIẾP, QUAN ĐIỂM)</text>
+    <text x="15" y="60" font-size="11.5" font-weight="700" fill="#D35400">• Cự Môn:</text><text x="140" y="60" font-size="11.5" fill="#555">Hay bất đồng ngôn ngữ, cần lắng nghe</text>
+    <text x="15" y="90" font-size="11.5" font-weight="700" fill="#D35400">• Thái Dương:</text><text x="140" y="90" font-size="11.5" fill="#555">Bạn đời quảng giao, thích lo việc xã hội</text>
+    <text x="170" y="135" text-anchor="middle" font-size="10.5" font-weight="600" fill="#D35400">Lấy sự bao dung và trò chuyện làm gốc</text>
+  </g>
+</svg>

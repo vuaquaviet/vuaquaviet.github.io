@@ -1,0 +1,3 @@
+# Ban mirror du phong — chong trung lap index voi vuaquaviet.com
+User-agent: *
+Disallow: /
